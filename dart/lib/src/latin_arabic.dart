@@ -160,7 +160,8 @@ class LatinToArabic {
         ..write(arabic);
       at = end;
       // "and" is written together with the next word.
-      if (arabic == 'و' && at + 1 < text.length && text[at] == ' ' && _latinLetter.hasMatch(text[at + 1])) at++;
+      final joins = arabic == 'و' && at + 1 < text.length && text[at] == ' ' && _latinLetter.hasMatch(text[at + 1]);
+      if (joins) at++;
       if (at < text.length) {
         final mark = arabicPunctuation[text[at]];
         if (mark != null) {
