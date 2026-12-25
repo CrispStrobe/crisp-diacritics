@@ -41,8 +41,26 @@ void main() {
     expect(changes, hasLength(2));
   });
 
-  test('stray asterisk does not capitalize a later word and final sigma handles quotes and exclamation', () {
+  test('stray asterisk and marks outside letters stay literal, and final sigma handles quotes and exclamation', () {
     expect(betaCodeToGreek('a * b'), 'α * β');
+    expect(betaCodeToGreek('a / + b'), 'α / + β');
+    expect(betaCodeToGreek('*( b'), '*( β');
     expect(betaCodeToGreek('lo/gos! "qe/os"'), 'λόγος! "θέος"');
+  });
+
+  test('greekToBetaCode converts Unicode polytonic Greek back and round-trips', () {
+    const pairs = [
+      ('χαῖρε ὦ κόσμε', 'xai=re w)= ko/sme'),
+      ('μῆνιν ἄειδε θεὰ Πηληϊάδεω Ἀχιλῆος', r'mh=nin a)/eide qea\ *phlhi+a/dew *)axilh=os'),
+      ('ᾧᾯ', 'w(=|*(=w|'),
+      (
+        'Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν.',
+        r'*)en a)rxh=| h)=n o( lo/gos, kai\ o( lo/gos h)=n pro\s to\n qeo/n.',
+      ),
+    ];
+    for (final (greek, beta) in pairs) {
+      expect(greekToBetaCode(greek), beta, reason: greek);
+      expect(betaCodeToGreek(greekToBetaCode(greek)), greek, reason: greek);
+    }
   });
 }

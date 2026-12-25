@@ -136,5 +136,7 @@ List<TextChange> removalOf(String text, Set<MarkKind> kinds, {int start = 0, int
   return changes;
 }
 
-/// [text] without the marks of [kinds].
-String withoutMarks(String text, Set<MarkKind> kinds) => applyChanges(text, removalOf(text, kinds));
+/// [text] without the marks of [kinds]. Optional [start] and [end] limit
+/// removal to a part of the text.
+String withoutMarks(String text, Set<MarkKind> kinds, {int start = 0, int? end}) =>
+    applyChanges(text, removalOf(text, kinds, start: start, end: end));

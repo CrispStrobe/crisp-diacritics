@@ -7,7 +7,7 @@ The rules of the [Crisp Diacritics](../README.md) fonts for Dart, and what else 
 - **`LatinToArabic`** reads Arabic typed as it sounds: `mar7aba keef 7alak` is مرحبا كيف حالك, `inshallah` is إن شاء الله. See below.
 - **`KeyboardLayout` / `KeyboardComposer`** type Arabic, Persian (ISIRI 9147), Urdu, Ottoman, Hebrew (SI 1452, phonetic), Biblical Hebrew with cantillation (Tiro, SIL), polytonic Greek (dead keys or Beta Code), Syriac and Coptic, on any physical keyboard or on one drawn on the screen.
 - **`paletteFor`** lists marks, signs and transliteration letters with their names.
-- **`betaCodeToGreek`** converts `mh=nin a)/eide` to μῆνιν ἄειδε.
+- **`betaCodeToGreek` / `greekToBetaCode`** convert `mh=nin a)/eide` to μῆνιν ἄειδε and back.
 
 ```dart
 import 'dart:io';
