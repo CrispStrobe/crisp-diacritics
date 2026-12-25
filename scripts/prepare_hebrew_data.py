@@ -5,6 +5,8 @@ import xml.etree.ElementTree as ET
 from collections import Counter
 from pathlib import Path
 
+import pby
+
 NS = {"osis": "http://www.bibletechnologies.net/2003/OSIS/namespace"}
 
 HEB_LETTERS = "".join(chr(c) for c in range(0x05D0, 0x05EB))
@@ -217,6 +219,58 @@ def extract_text_dir(paths: list[Path], out_txt: Path, min_mark_ratio: float = 0
     print(f"Extracted {len(segs):,} segments ({tot_words:,} words) -> {out_txt}")
 
 
+def well_pointed(u: str, m: tuple) -> bool:
+    """Whether a word has as many vowels as a pointed edition gives it. One in between breaks the segment."""
+    vowels = sum(1 for d in m if any(c in VOWELS for c in d) or d == DAGESH)
+    return len(u) == 1 or vowels >= (1 if len(u) <= 3 else 2)
+
+
+def extract_literary(data: Path, part: str, out_txt: Path):
+    """Segments of the works of Project Ben-Yehuda that are pointed throughout."""
+    segs = []
+    for line in pby.lines(data, part):
+        for clause in re.split(r"[.!?;:,()\[\]{}…–—|/]+", line):
+            words = []
+            for tok in [*re.split(r"[\s\u05be\-]+", clause), "|"]:
+                tok = STRIP_MARKS_RE.sub("", tok.strip("\"'“”„’‘״׳*"))
+                ok = tok and all(c in HEB_SET or c in ALL_HEB_MARKS for c in tok)
+                u, m = parse_hebrew_word(tok) if ok else ("", ())
+                if u and well_pointed(u, m):
+                    words.append((u, m))
+                elif tok:
+                    if len(words) >= 2 or (words and len(words[0][0]) > 1):
+                        segs.append(" ".join(format_word(u, m) for u, m in words))
+                    words = []
+    out_txt.write_text("\n".join(segs) + "\n", encoding="utf-8")
+    print(f"Ben-Yehuda {part}: {len(segs):,} segments ({sum(s.count(' ') + 1 for s in segs):,} words) -> {out_txt}")
+
+
+OVERLAP = 5
+
+
+def shingles(lines: list[str]):
+    """(hash, first segment, last segment) of every OVERLAP words in a row, across the ends of segments."""
+    words, where = [], []
+    for i, line in enumerate(lines):
+        ws = pby.strip_marks(line).split()
+        words += map(hash, ws)
+        where += [i] * len(ws)
+    for i in range(len(words) - OVERLAP + 1):
+        yield hash(tuple(words[i : i + OVERLAP])), where[i], where[i + OVERLAP - 1]
+
+
+def remove_overlap(train: list[Path], tests: list[Path]):
+    """Drop the training segments that share words in a row with a test, whatever collection they came from."""
+    held_out = set()
+    for path in tests:
+        held_out.update(h for h, _, _ in shingles(path.read_text(encoding="utf-8").splitlines()))
+    for path in train:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        shared = {i for h, a, b in shingles(lines) if h in held_out for i in range(a, b + 1)}
+        path.write_text("\n".join(line for i, line in enumerate(lines) if i not in shared) + "\n", encoding="utf-8")
+        print(f"{path.name}: {len(shared):,} of {len(lines):,} segments overlap with a test and are left out")
+
+
 def main():
     data = Path("data")
     extract_wlc(data / "morphhb", data / "wlc_tanakh.tsv")
@@ -243,6 +297,21 @@ def main():
             extract_text_dir([hd / "dictaTestCorpus"], data / "hebrew_dicta_test.txt")
         if (hd / "test_modern").exists():
             extract_text_dir([hd / "test_modern"], data / "hebrew_modern_test.txt")
+
+    if (data / pby.DIRECTORY).exists():
+        extract_literary(data, "train", data / "hebrew_literary_train.txt")
+        extract_literary(data, "dev", data / "hebrew_literary_dev.txt")
+        extract_literary(data, "pointed", data / "hebrew_literary_test.txt")
+        partial = data / "hebrew_partial_test.txt"
+        partial.write_text(
+            "\n".join(" ".join(re.findall(pby.WORD_RE, line)) for line in pby.lines(data, "partial")) + "\n",
+            encoding="utf-8",
+        )
+        remove_overlap(
+            [data / f"hebrew_{name}_train.txt" for name in ("classical", "modern", "literary")],
+            [partial, *(data / f"hebrew_{name}_test.txt" for name in ("classical", "modern", "dicta", "literary")),
+             data / "hebrew_literary_dev.txt"],
+        )
 
 
 if __name__ == "__main__":

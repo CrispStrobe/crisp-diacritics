@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Prepare Ancient Greek datasets: 100% SBLGNT, Swete LXX, Perseus Classical Greek, and UD held-out splits."""
+import csv
 import re
 import unicodedata
 import xml.etree.ElementTree as ET
@@ -85,6 +86,18 @@ def extract_sblgnt(sbl_dir: Path, out_tsv: Path):
         for ref, txt in rows:
             f.write(f"{ref}\t{txt}\n")
     print(f"SBLGNT: {len(rows):,} verses, {tot_words:,} tokens -> {out_tsv}")
+
+
+def extract_byzantine(directory: Path, out_tsv: Path):
+    """The Byzantine text-form of Robinson and Pierpont (2018, accents corrected 2023), public domain."""
+    root = directory / "editions/rp2018-2023/csv/accented/no-variants"
+    rows = []
+    for path in sorted(root.glob("*.csv")):
+        with path.open(encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                rows.append(f"{path.stem} {row['chapter']}:{row['verse']}\t{clean_greek_text(row['text'].replace('¶', ''))}")
+    out_tsv.write_text("\n".join(rows) + "\n", encoding="utf-8")
+    print(f"Byzantine NT: {len(rows):,} verses -> {out_tsv}")
 
 
 def extract_lxx_swete(lxx_dir: Path, out_txt: Path):
@@ -260,6 +273,7 @@ def extract_perseus(perseus_dir: Path, exclude_tlgs: set[str], out_train: Path, 
 def main():
     data = Path("data")
     extract_sblgnt(data / "SBLGNT", data / "sblgnt_verses.tsv")
+    extract_byzantine(data / "byztxt", data / "greek_byzantine_nt.tsv")
     extract_lxx_swete(data / "lxx-swete", data / "greek_lxx_train.txt")
 
     # UD Perseus & PROIEL

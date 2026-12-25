@@ -156,24 +156,34 @@ parallel partially-pointed `txt/` edition (the PBY dump's `txt_stripped` is the 
 - No missing-glyph or layout failure was seen on the new corpora; automatic tests for corpus-level
   shaping are not yet part of this repository.
 
-### Planned work
+### What came of it
 
-- [ ] **Greek coverage:** add Byzantine/patristic vocabulary, proper names, enclitic/grave
-      context and iota-subscript rules; test against the RP2018-2023 corpus and a patristic
-      sample (Migne/Calfa) without regressing SBLGNT or held-out Perseus/PROIEL.
-- [ ] **Greek punctuation-free mode:** add an OpenType feature or build option for unpunctuated
-      sources that disables contextual grave/enclitic flips, or document a required
-      punctuation-preserving input variant. Test with CrispFolio's `byzantine-nt` TEI.
-- [ ] **Hebrew modern/literary layer:** either separate modern Hebrew lexicon/rules or a
-      conservative mode that leaves OOV words, proper names and acronyms unpointed; benchmark on
-      PBY with a fully-pointed held-out subset instead of partially-pointed text.
-- [ ] **Hebrew acronym/geresh/gershayim/proper-name protection** and a policy for the
-      Tetragrammaton; include tests from PBY examples above.
-- [ ] **Hebrew dagesh/shin/sin alignment with modern pointing conventions**, including prefixes
-      and final forms, measured by conflict rate rather than only exact full-mark match.
-- [ ] **Single-letter words:** inspect why some one-letter PBY tokens get no GSUB output and
-      add rules where appropriate.
-- [ ] **Reader integration:** choose default COLR palette (black vs writing-aid blue), expose a
-      raw/partial pointing switch, and benchmark shaping in Flutter and browser WASM.
-- [ ] **Reproducible benchmark:** add these corpus checks to an evaluation script with pinned
-      corpus hashes and at least a small fixture set so problems above stay fixed or tracked.
+Measured with `scripts/eval_corpora.py`, which refuses to run on other commits of the two sources than the pinned ones. Numbers are in the README.
+
+**Greek**
+
+- **1, 2 (accuracy, names): fixed.** The Byzantine New Testament is now in the training and in the exact rules. Exact verses with punctuation: 86.5 % → 97.1 %. It is no longer a held-out text, so this says that the edition is reproduced, not that the font does better on others; the held-out sets are unchanged. The 240 clauses that remain have the same words in both editions and other accents or breathings (`Ἰερουσαλήμ` / `Ἱερουσαλήμ`, `Πιλᾶτος` / `Πιλάτος`). There SBLGNT wins, and so it does for a name that stands alone.
+- **3 (no punctuation): option.** `ss06`, in Dart `MarkOption.acuteForGrave`, writes an acute wherever the font would add a grave. Compared in the same way, 93.4 % of the bare verses are right, before 86.6 %.
+- **4 (case)**: cannot be restored, as noted above.
+
+**Hebrew**
+
+- **1, 2 (literary Hebrew): better, not solved.** The pointed works of Project Ben-Yehuda are in the training, except those of the authors used in the test. Words in conflict with the marks of the partly pointed works: 31.2 % → 26.3 %. Most of what is left needs the sentence, not the two neighbours that a font can look at. Rules with the endings of the neighbouring words were tried and gave nothing; twice as many rules would give 0.4 points.
+- **3 (dagesh, dots of shin): better.** `ss05` shows only these.
+- **4 (foreign names): option.** `ss03`, in Dart `MarkOption.knownWordsOnly`, leaves words bare that are not in the lexicon. Of the guesses at such words only a fifth is right in every point.
+- **5 (modern words): fixed** for the examples and a few more in `scripts/hebrew_phrases.txt`. `טֵלֵפוֹן` is the form of the Academy of the Hebrew Language and stays.
+- **6 (abbreviations): fixed.** They stay bare, with Hebrew or ASCII marks, but for `וכו׳` and `וגו׳`.
+- **7 (single letters): kept bare** on purpose. Alone they are numerals, list labels or initials.
+- **8 (Tetragrammaton): option.** `ss04`, in Dart `MarkOption.divineNameBare`.
+- **9 (modes): `ss01` to `ss05`**, which can be combined.
+
+**Both**
+
+- **Colour.** Blue stays the default, since the point of the fonts is to tell added marks from typed ones. Palette 1 is black. Apps whose text engine cannot choose a palette (Flutter) should write the marks into the text with the Dart package; then they are ordinary marks in the colour of the text.
+- **Tests:** `tests/test_fonts.py` has the examples from above.
+
+### Still open
+
+- [ ] Greek church fathers (Migne, Calfa): not measured. The Perseus texts in the training hold few of them.
+- [ ] Hebrew homographs that depend on the sentence (`את`, `אל`, `עם`, `דבר`). This needs a model, not a font.
+- [ ] Shaping speed in WebKit and on slow phones. Measured so far: HarfBuzz on a desktop CPU (README) and the Dart package (`dart/benchmark/speed.dart`).

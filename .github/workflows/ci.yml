@@ -44,6 +44,6 @@ jobs:
           pip install "fonttools[woff]"
           cp -r lib/assets /tmp/committed
           python3 ../scripts/export_dart_rules.py --no-fixtures
-          for name in hebrew greek; do
+          for name in hebrew greek arabic; do
             cmp <(xz -dc -F xz < /tmp/committed/$name.cdr) <(xz -dc -F xz < lib/assets/$name.cdr)
           done

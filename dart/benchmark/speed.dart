@@ -6,7 +6,7 @@ import 'package:crisp_diacritics/crisp_diacritics.dart';
 
 void main() {
   final shaped = jsonDecode(File('test/fixtures/shaped.json').readAsStringSync()) as Map<String, Object?>;
-  for (final name in ['hebrew', 'greek']) {
+  for (final name in ['hebrew', 'greek', 'arabic']) {
     final watch = Stopwatch()..start();
     final rules = Diacritizer.read(File('lib/assets/$name.cdr').readAsBytesSync());
     print('$name: read in ${watch.elapsedMilliseconds} ms');

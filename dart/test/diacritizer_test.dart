@@ -14,10 +14,11 @@ List<String> _differences(List<Object?> pairs, String Function(String) convert) 
 void main() {
   final hebrew = Diacritizer.read(File('lib/assets/hebrew.cdr').readAsBytesSync());
   final greek = Diacritizer.read(File('lib/assets/greek.cdr').readAsBytesSync());
+  final arabic = Diacritizer.read(File('lib/assets/arabic.cdr').readAsBytesSync());
   final shaped = jsonDecode(File('test/fixtures/shaped.json').readAsStringSync()) as Map<String, Object?>;
 
   group('writes what the font shows', () {
-    for (final (name, rules) in [('hebrew', hebrew), ('greek', greek)]) {
+    for (final (name, rules) in [('hebrew', hebrew), ('greek', greek), ('arabic', arabic)]) {
       test(name, () {
         final pairs = shaped[name]! as List<Object?>;
         final wrong = _differences(pairs, rules.convert);
@@ -49,6 +50,32 @@ void main() {
   test('reduced marks', () {
     expect(greek.convert('εν αρχη ην ο λογος', amount: Amount.reduced), 'ἐν ἀρχῃ ἠν ὁ λογος');
     expect(compose(hebrew.convert('בראשית שוב', amount: Amount.reduced)), compose('בְרֵאשִׁית שׁוּב'));
+  });
+
+  test('Arabic without the endings that tell the case', () {
+    expect(compose(arabic.convert('ذهب الرجل إلى المدرسة')), compose('ذَهَبَ الرَّجُلُ إِلَى الْمَدْرَسَةِ'));
+    expect(
+      compose(arabic.convert('ذهب الرجل إلى المدرسة', amount: Amount.reduced)),
+      compose('ذَهَب الرَّجُل إِلَى الْمَدْرَسَة'),
+    );
+  });
+
+  test('tanwin that was typed on the alef is not written twice', () {
+    expect(compose(arabic.convert('قرأت كتاباً')), compose('قَرَأْتُ كِتَاباً'));
+  });
+
+  test('unknown words and the name of God can stay bare', () {
+    const text = 'סעראדאריו יהוה מלך';
+    expect(hebrew.convert(text).split(' ').first, isNot('סעראדאריו'));
+    final careful = hebrew.convert(text, options: {MarkOption.knownWordsOnly, MarkOption.divineNameBare});
+    expect(careful, startsWith('סעראדאריו יהוה מ'));
+    expect(withoutMarks(careful, {MarkKind.hebrewPoints}), text);
+    expect(careful, isNot(text));
+  });
+
+  test('texts without punctuation get no grave', () {
+    expect(greek.convert('αυτον και θεον ειδεν'), contains('ὸ'));
+    expect(greek.convert('αυτον και θεον ειδεν', options: {MarkOption.acuteForGrave}), 'αὐτόν καί θεόν εἶδεν');
   });
 
   test('other scripts, joiners and direction marks stay', () {

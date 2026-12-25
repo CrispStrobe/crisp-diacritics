@@ -73,7 +73,7 @@ function initLanguageSection(lang, prefix) {
         group.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
         chip.classList.add("active");
         target.textContent = chip.dataset.val;
-        target.classList.remove("mode-minimal", "mode-raw");
+        target.classList.remove("mode-minimal", "mode-raw", "mode-known", "mode-name", "mode-dots", "mode-acute");
         if (chip.dataset.mode) target.classList.add(chip.dataset.mode);
       });
     });
@@ -116,7 +116,7 @@ function initLanguageSection(lang, prefix) {
       btn.classList.add("active");
       const mode = btn.dataset[`${prefix}Mode`];
       autoNodes.forEach((n) => {
-        n.classList.remove("mode-full", "mode-minimal", "mode-raw");
+        n.classList.remove("mode-full", "mode-minimal", "mode-raw", "mode-known", "mode-name", "mode-dots", "mode-acute");
         n.classList.add(mode);
       });
     });

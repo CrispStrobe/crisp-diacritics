@@ -45,19 +45,35 @@ enum Amount {
 
   /// Hebrew without dagesh and mappiq in consonants (the point of shuruq
   /// stays), Greek with breathings, diaeresis and iota subscript but without
-  /// accents.
+  /// accents, Arabic without the vowel signs at the end of words, which tell
+  /// case and mood.
   reduced,
 }
 
+/// How [Diacritizer] treats what cannot be settled by rules.
+enum MarkOption {
+  /// Hebrew: words that the lexicon lacks stay bare, such as names and loan
+  /// words. Guesses at them are seldom right in every point.
+  knownWordsOnly,
+
+  /// Hebrew: the Tetragrammaton stays without points.
+  divineNameBare,
+
+  /// Greek: every word that could have a grave gets an acute. For texts without
+  /// punctuation, where nothing tells which words stand before a pause.
+  acuteForGrave,
+}
+
 /// Adds Hebrew points or Greek accents to a text by the rules of the Crisp
-/// Diacritics fonts, so that the text says what the font would show.
+/// Diacritics fonts, or Arabic vowel signs by those of Tashkeel Kitab, so that
+/// the text says what the font would show.
 ///
 /// Marks that are already there stay. Reading the rules takes a moment, so
 /// keep the object.
 class Diacritizer {
   Diacritizer._(this.script, this._table, this._characters, this._markers, this._blank);
 
-  /// Reads a rules file, `lib/assets/hebrew.cdr` or `lib/assets/greek.cdr`.
+  /// Reads a rules file: `hebrew.cdr`, `greek.cdr` or `arabic.cdr` in `lib/assets`.
   factory Diacritizer.read(Uint8List file) {
     final Uint8List data;
     try {
@@ -75,12 +91,20 @@ class Diacritizer {
         int.parse(key): value! as int,
     };
     return Diacritizer._(
-      header['script'] == 'grek' ? MarkedScript.greek : MarkedScript.hebrew,
+      switch (header['script']) {
+        'grek' => MarkedScript.greek,
+        'arab' => MarkedScript.arabic,
+        _ => MarkedScript.hebrew,
+      },
       GsubTable(
         Uint8List.sublistView(data, headerEnd),
         glyphCount: header['glyphs']! as int,
         marks: (header['marks']! as List<Object?>).cast<int>(),
         lookups: (header['lookups']! as List<Object?>).cast<int>(),
+        options: {
+          for (final MapEntry(:key, :value) in (header['options'] as Map<String, Object?>? ?? const {}).entries)
+            key: (value! as List<Object?>).cast<int>(),
+        },
       ),
       characters,
       {
@@ -102,14 +126,21 @@ class Diacritizer {
   };
 
   /// [text] with the marks added.
-  String convert(String text, {Amount amount = Amount.full}) => applyChanges(text, changes(text, amount: amount));
+  String convert(String text, {Amount amount = Amount.full, Set<MarkOption> options = const {}}) =>
+      applyChanges(text, changes(text, amount: amount, options: options));
 
   /// What to change in [text] to add the marks, in order. Give a whole
   /// sentence or paragraph: the rules look at the words around.
   ///
   /// [start] and [end] limit the changes to a part of the text, while the rest
   /// still tells how to read it.
-  List<TextChange> changes(String text, {int start = 0, int? end, Amount amount = Amount.full}) {
+  List<TextChange> changes(
+    String text, {
+    int start = 0,
+    int? end,
+    Amount amount = Amount.full,
+    Set<MarkOption> options = const {},
+  }) {
     if (!hasLetters(text, script)) return const [];
     final clusters = _clustersOf(text);
     final glyphs = <int>[], sources = <int>[];
@@ -120,7 +151,7 @@ class Diacritizer {
       }
     }
     final run = GlyphRun(glyphs, sources);
-    _table.apply(run);
+    _table.apply(run, options: options.map((o) => o.name));
 
     final result = <TextChange>[];
     var at = 0;
@@ -135,6 +166,13 @@ class Diacritizer {
         if (!run.glyphs.getRange(from, at).any(_markers.containsKey)) continue;
       }
       final added = _addedTo(cluster, run.glyphs.getRange(from, at), amount);
+      if (script == MarkedScript.arabic && amount == Amount.reduced && _endsWord(clusters, i)) {
+        added.removeWhere((r) => r != 0x651 && r != 0x670);
+      }
+      // Tanwin typed on the alef after the letter: كتاباً
+      if (script == MarkedScript.arabic && i + 1 < clusters.length && clusters[i + 1].runes.skip(1).contains(0x64B)) {
+        added.remove(0x64B);
+      }
       if (added.isEmpty) continue;
       final before = text.substring(cluster.start, cluster.end);
       final after = compose('$before${String.fromCharCodes(added)}');
@@ -150,6 +188,9 @@ class Diacritizer {
     return result;
   }
 
+  bool _endsWord(List<_Cluster> clusters, int i) =>
+      i + 1 == clusters.length || scriptOf(clusters[i + 1].runes.first) != MarkedScript.arabic;
+
   List<int> _addedTo(_Cluster cluster, Iterable<int> glyphs, Amount amount) {
     final there = decompose(String.fromCharCodes(cluster.runes));
     final added = <int>[];
@@ -164,7 +205,13 @@ class Diacritizer {
     // A shin has one dot: that which was typed.
     if (there.contains(0x5C1) || there.contains(0x5C2)) added.removeWhere((r) => r == 0x5C1 || r == 0x5C2);
     if (amount == Amount.reduced) {
-      added.removeWhere((r) => script == MarkedScript.greek ? isPitchAccent(r) : r == 0x5BC && there.first != 0x5D5);
+      added.removeWhere(
+        (r) => switch (script) {
+          MarkedScript.greek => isPitchAccent(r),
+          MarkedScript.hebrew => r == 0x5BC && there.first != 0x5D5,
+          MarkedScript.arabic => false,
+        },
+      );
     }
     return added;
   }
@@ -189,7 +236,7 @@ class Diacritizer {
     }
     for (final cluster in clusters) {
       if (cluster.runes.length == 1 && cluster.runes.first < 0x370) continue;
-      if (script == MarkedScript.greek) {
+      if (script != MarkedScript.hebrew) {
         cluster.runes = compose(String.fromCharCodes(cluster.runes)).runes.toList();
       } else if (cluster.runes.length > 2) {
         // The order in which a shaper puts them: dot of the shin, dagesh, vowel, accents.

@@ -5,6 +5,7 @@ library;
 export 'src/beta_code.dart';
 export 'src/diacritizer.dart';
 export 'src/keyboard.dart';
+export 'src/latin_arabic.dart' show ArabicSource, ArabicSuggestion, LatinToArabic;
 export 'src/marks.dart' hide isPitchAccent;
 export 'src/palette.dart';
 export 'src/unicode.dart' show compose, decompose, isMark;

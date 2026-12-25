@@ -296,6 +296,9 @@ html, body {
 .heb-auto.pal-emerald { font-palette: --heb-emerald; }
 .heb-auto.mode-minimal { font-feature-settings: "ss01" 1; }
 .heb-auto.mode-raw { font-feature-settings: "ss02" 1; }
+.heb-auto.mode-known { font-feature-settings: "ss03" 1; }
+.heb-auto.mode-name { font-feature-settings: "ss04" 1; }
+.heb-auto.mode-dots { font-feature-settings: "ss05" 1; }
 
 .grk-auto {
   font-family: "Polytonic Gentium", serif;
@@ -312,6 +315,7 @@ html, body {
 .grk-auto.pal-emerald { font-palette: --grk-emerald; }
 .grk-auto.mode-minimal { font-feature-settings: "ss02" 1; }
 .grk-auto.mode-raw { font-feature-settings: "ss03" 1; }
+.grk-auto.mode-acute { font-feature-settings: "ss06" 1; }
 
 .dark-surface {
   background: #14171f !important;

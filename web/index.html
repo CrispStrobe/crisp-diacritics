@@ -32,7 +32,7 @@
       <section class="hero">
         <h1>Niqqud Noto — Live Biblical Hebrew inside an OpenType font.</h1>
         <p class="hero-sub">
-          Type plain unvocalized Hebrew anywhere you can load a font — <code>&lt;textarea&gt;</code>, web pages, or desktop editors — and full niqqud (vowels, dagesh/mappiq, shin/sin dots) appear live via <strong>264,594 compiled OpenType <code>GSUB</code> rules</strong> over Noto Serif Hebrew. Zero JavaScript diacritization, zero text mutation: copying always leaves clean consonantal Hebrew on your clipboard, while any manually typed niqqud mark is preserved untouched.
+          Type plain unvocalized Hebrew anywhere you can load a font — <code>&lt;textarea&gt;</code>, web pages, or desktop editors — and full niqqud (vowels, dagesh/mappiq, shin/sin dots) appear live via <strong>444,122 compiled OpenType <code>GSUB</code> rules</strong> over Noto Serif Hebrew. Zero JavaScript diacritization, zero text mutation: copying always leaves clean consonantal Hebrew on your clipboard, while any manually typed niqqud mark is preserved untouched.
         </p>
 
         <div class="stat-strip">
@@ -41,15 +41,15 @@
             <div class="stat-lbl">23,213 / 23,213 WLC Tanakh canonical verses</div>
           </div>
           <div class="stat-card">
-            <div class="stat-val">92.31% / 94.33%</div>
+            <div class="stat-val">95.11% / 94.51%</div>
             <div class="stat-lbl">Held-out Rabbinic &amp; Modern char acc (no-dagesh)</div>
           </div>
           <div class="stat-card">
-            <div class="stat-val">1.79 MB</div>
-            <div class="stat-lbl">WOFF2 web font (264,594 GSUB rules)</div>
+            <div class="stat-val">2.62 MB</div>
+            <div class="stat-lbl">WOFF2 web font (444,122 GSUB rules)</div>
           </div>
           <div class="stat-card">
-            <div class="stat-val">1.18 ms</div>
+            <div class="stat-val">1.23 ms</div>
             <div class="stat-lbl">Average HarfBuzz shaping per verse</div>
           </div>
         </div>
@@ -74,8 +74,8 @@
         </div>
 
         <div class="dl-row">
-          <a class="dl-btn" href="./NiqqudNoto.woff2" download>Download NiqqudNoto.woff2 (1.79 MB)</a>
-          <a class="dl-btn secondary" href="./NiqqudNoto.ttf" download>Download NiqqudNoto.ttf (9.29 MB)</a>
+          <a class="dl-btn" href="./NiqqudNoto.woff2" download>Download NiqqudNoto.woff2 (2.62 MB)</a>
+          <a class="dl-btn secondary" href="./NiqqudNoto.ttf" download>Download NiqqudNoto.ttf (14.7 MB)</a>
         </div>
       </section>
 
@@ -117,6 +117,9 @@
               <button class="pill-btn active" data-heb-mode="mode-full" type="button">Full Niqqud</button>
               <button class="pill-btn" data-heb-mode="mode-minimal" type="button">ss01 (No Dagesh)</button>
               <button class="pill-btn" data-heb-mode="mode-raw" type="button">ss02 (Raw)</button>
+              <button class="pill-btn" data-heb-mode="mode-known" type="button">ss03 (Known words only)</button>
+              <button class="pill-btn" data-heb-mode="mode-name" type="button">ss04 (Tetragrammaton bare)</button>
+              <button class="pill-btn" data-heb-mode="mode-dots" type="button">ss05 (Dagesh and shin dots)</button>
               <select id="heb-size" class="pill-btn" aria-label="Hebrew font size">
                 <option value="sz-24">24px</option>
                 <option value="sz-30" selected>30px</option>
@@ -203,28 +206,28 @@
                 <td class="num"><strong>99.9996%</strong></td>
                 <td class="num"><strong>99.9997%</strong></td>
                 <td class="num"><strong>100.00%</strong> (23,213/23,213 canonical)</td>
-                <td class="num">0.83 ms/verse (15,830 w/s)</td>
+                <td class="num">1.23 ms/verse (10,702 w/s)</td>
               </tr>
               <tr>
                 <td><strong>Modern Hebrew Held-Out</strong> (20,694 words)</td>
-                <td class="num"><strong>93.43%</strong></td>
-                <td class="num"><strong>94.33%</strong></td>
-                <td class="num">85.15% / 85.91% word</td>
-                <td class="num">0.81 ms/seg (12,402 w/s)</td>
+                <td class="num"><strong>93.44%</strong></td>
+                <td class="num"><strong>94.51%</strong></td>
+                <td class="num">83.65% / 84.85% word</td>
+                <td class="num">1.26 ms/seg (7,986 w/s)</td>
               </tr>
               <tr>
                 <td><strong>Classical &amp; Rabbinic Held-Out</strong> (166,292 words)</td>
-                <td class="num"><strong>90.37%</strong></td>
-                <td class="num"><strong>92.31%</strong></td>
-                <td class="num">77.95% / 82.08% word</td>
-                <td class="num">0.43 ms/seg (14,722 w/s)</td>
+                <td class="num"><strong>93.31%</strong></td>
+                <td class="num"><strong>95.11%</strong></td>
+                <td class="num">82.93% / 87.57% word</td>
+                <td class="num">0.63 ms/seg (10,168 w/s)</td>
               </tr>
               <tr>
                 <td><strong>Dicta Test Corpus</strong> (5,798 words)</td>
-                <td class="num"><strong>88.09%</strong></td>
-                <td class="num"><strong>89.33%</strong></td>
-                <td class="num">73.63% / 74.89% word</td>
-                <td class="num">1.06 ms/seg (8,704 w/s)</td>
+                <td class="num"><strong>90.51%</strong></td>
+                <td class="num"><strong>91.63%</strong></td>
+                <td class="num">76.03% / 77.34% word</td>
+                <td class="num">1.68 ms/seg (5,517 w/s)</td>
               </tr>
             </tbody>
           </table>
@@ -267,19 +270,19 @@
 
         <div class="stat-strip">
           <div class="stat-card">
-            <div class="stat-val" id="grk-stat-sbl">99.9997%</div>
-            <div class="stat-lbl">7,925 / 7,927 SBLGNT verses exact (678,954/678,956 chars)</div>
+            <div class="stat-val" id="grk-stat-sbl">99.9994%</div>
+            <div class="stat-lbl">7,924 / 7,927 SBLGNT verses exact (678,952/678,956 chars)</div>
           </div>
           <div class="stat-card">
             <div class="stat-val" id="grk-stat-classical">98.67%–99.13%</div>
             <div class="stat-lbl">Unseen Classical Greek char acc (99.83% breathings+sub)</div>
           </div>
           <div class="stat-card">
-            <div class="stat-val" id="grk-stat-size">1.12 MB</div>
-            <div class="stat-lbl">WOFF2 web font (149,475 GSUB rules · 10M+ train words)</div>
+            <div class="stat-val" id="grk-stat-size">1.18 MB</div>
+            <div class="stat-lbl">WOFF2 web font (155,553 GSUB rules · 10M+ train words)</div>
           </div>
           <div class="stat-card">
-            <div class="stat-val" id="grk-stat-speed">2.49–3.11 ms</div>
+            <div class="stat-val" id="grk-stat-speed">3.24 ms</div>
             <div class="stat-lbl">HarfBuzz shaping with live grave &amp; enclitic rules</div>
           </div>
         </div>
@@ -304,8 +307,8 @@
         </div>
 
         <div class="dl-row">
-          <a class="dl-btn" href="./PolytonicGentium.woff2" download>Download PolytonicGentium.woff2 (1.12 MB)</a>
-          <a class="dl-btn secondary" href="./PolytonicGentium.ttf" download>Download PolytonicGentium.ttf (6.71 MB)</a>
+          <a class="dl-btn" href="./PolytonicGentium.woff2" download>Download PolytonicGentium.woff2 (1.18 MB)</a>
+          <a class="dl-btn secondary" href="./PolytonicGentium.ttf" download>Download PolytonicGentium.ttf (7.19 MB)</a>
         </div>
       </section>
 
@@ -349,6 +352,7 @@
               <button class="pill-btn active" data-grk-mode="mode-full" type="button">Full Polytonic</button>
               <button class="pill-btn" data-grk-mode="mode-minimal" type="button">ss02 (Breathings+Sub)</button>
               <button class="pill-btn" data-grk-mode="mode-raw" type="button">ss03 (Raw)</button>
+              <button class="pill-btn" data-grk-mode="mode-acute" type="button">ss06 (No grave)</button>
               <select id="grk-size" class="pill-btn" aria-label="Greek font size">
                 <option value="sz-24">24px</option>
                 <option value="sz-30" selected>30px</option>
@@ -428,31 +432,31 @@
             <tbody id="grk-bench-rows">
               <tr>
                 <td><strong>All 7,927 SBLGNT Verses</strong> (137,554 words)</td>
-                <td class="num"><strong>99.9997%</strong></td>
+                <td class="num"><strong>99.9994%</strong></td>
                 <td class="num"><strong>99.9999%</strong></td>
-                <td class="num"><strong>99.97%</strong> (7,925/7,927 verses)</td>
-                <td class="num">3.10 ms/verse (5,601 w/s)</td>
+                <td class="num"><strong>99.96%</strong> (7,924/7,927 verses)</td>
+                <td class="num">3.24 ms/verse (5,357 w/s)</td>
               </tr>
               <tr>
                 <td><strong>UD PROIEL Held-Out (Herodotus)</strong> (13,314 words)</td>
                 <td class="num"><strong>99.13%</strong></td>
                 <td class="num"><strong>99.83%</strong></td>
                 <td class="num">96.38% / 99.18% word</td>
-                <td class="num">2.47 ms/sent (5,142 w/s)</td>
+                <td class="num">2.53 ms/sent (5,024 w/s)</td>
               </tr>
               <tr>
                 <td><strong>Perseus 5% Work-Split Held-Out</strong> (62,555 words)</td>
-                <td class="num"><strong>98.67%</strong></td>
+                <td class="num"><strong>98.66%</strong></td>
                 <td class="num"><strong>99.73%</strong></td>
-                <td class="num">94.26% / 98.57% word</td>
-                <td class="num">2.53 ms/sent (4,949 w/s)</td>
+                <td class="num">94.25% / 98.56% word</td>
+                <td class="num">2.65 ms/sent (4,715 w/s)</td>
               </tr>
               <tr>
                 <td><strong>UD Perseus Held-Out (Athenaeus)</strong> (18,599 words)</td>
                 <td class="num"><strong>98.35%</strong></td>
-                <td class="num"><strong>99.62%</strong></td>
-                <td class="num">93.19% / 98.02% word</td>
-                <td class="num">2.91 ms/sent (4,888 w/s)</td>
+                <td class="num"><strong>99.63%</strong></td>
+                <td class="num">93.19% / 98.03% word</td>
+                <td class="num">3.04 ms/sent (4,686 w/s)</td>
               </tr>
             </tbody>
           </table>

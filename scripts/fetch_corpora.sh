@@ -14,9 +14,32 @@ clone_if_missing() {
   fi
 }
 
+# At a fixed commit; of a large repository only the paths named after it
+clone_at() {
+  local repo="$1" dest="$2" commit="$3"
+  shift 3
+  if [ -d "$dest" ]; then
+    echo "Already present: $dest"
+    return
+  fi
+  echo "Cloning $repo at $commit -> $dest"
+  git init -q "$dest.part"
+  git -C "$dest.part" remote add origin "https://github.com/${repo}.git"
+  if [ $# -gt 0 ]; then
+    git -C "$dest.part" sparse-checkout set --no-cone "$@"
+    git -C "$dest.part" fetch -q --depth=1 --filter=blob:none origin "$commit"
+  else
+    git -C "$dest.part" fetch -q --depth=1 origin "$commit"
+  fi
+  git -C "$dest.part" checkout -q FETCH_HEAD
+  mv "$dest.part" "$dest"
+}
+
 # Biblical & Classical/Modern Hebrew
 clone_if_missing "openscriptures/morphhb" "data/morphhb"
 clone_if_missing "elazarg/hebrew_diacritized" "data/hebrew_diacritized"
+clone_at "projectbenyehuda/public_domain_dump" "data/pby" 5e4277fead7b565f32cc4b352abd3565023a77d8 \
+  /pseudocatalogue.csv /README.md /txt/
 
 # Biblical & Classical Ancient Greek
 clone_if_missing "LogosBible/SBLGNT" "data/SBLGNT"
@@ -24,6 +47,7 @@ clone_if_missing "nathans/lxx-swete" "data/lxx-swete"
 clone_if_missing "UniversalDependencies/UD_Ancient_Greek-Perseus" "data/ud_grc_perseus"
 clone_if_missing "UniversalDependencies/UD_Ancient_Greek-PROIEL" "data/ud_grc_proiel"
 clone_if_missing "PerseusDL/canonical-greekLit" "data/canonical-greekLit"
+clone_at "byztxt/byzantine-majority-text" "data/byztxt" ec71074459e13b7ef9c3831fcc804d5e364f2dfc
 
 echo "All corpora ready in data/. Run:"
 echo "  .venv/bin/python scripts/prepare_hebrew_data.py"

@@ -4,23 +4,32 @@ import 'dart:typed_data';
 /// shaper does.
 ///
 /// It knows what the Crisp Diacritics fonts use: single and multiple
-/// substitution, chaining context by classes, reverse chaining, and extension.
+/// substitution, chaining context by classes or coverages, reverse chaining, and extension.
 /// Anything else is an [UnsupportedError] when the table is read.
 class GsubTable {
-  GsubTable(this._data, {required this.glyphCount, required Iterable<int> marks, required List<int> lookups})
-    : _isMark = Uint8List(glyphCount) {
+  GsubTable(
+    this._data, {
+    required this.glyphCount,
+    required Iterable<int> marks,
+    required List<int> lookups,
+    Map<String, List<int>> options = const {},
+  }) : _isMark = Uint8List(glyphCount) {
     for (final glyph in marks) {
       _isMark[glyph] = 1;
     }
     _lookupList = _u16(8);
-    _main = [for (final index in lookups) _lookup(index)];
+    _main = [for (final index in lookups) (index, _lookup(index))];
+    _options = {
+      for (final MapEntry(:key, :value) in options.entries) key: [for (final index in value) (index, _lookup(index))],
+    };
   }
 
   final Uint8List _data;
   final int glyphCount;
   final Uint8List _isMark;
   late final int _lookupList;
-  late final List<_Lookup> _main;
+  late final List<(int, _Lookup)> _main;
+  late final Map<String, List<(int, _Lookup)>> _options;
   final Map<int, _Lookup> _lookups = {};
   final Map<int, Uint16List> _classes = {};
   final Map<int, Int32List> _coverages = {};
@@ -28,9 +37,14 @@ class GsubTable {
   int _u16(int at) => _data[at] << 8 | _data[at + 1];
   int _u32(int at) => _u16(at) * 0x10000 + _u16(at + 2);
 
-  /// Applies all lookups to [run] in order.
-  void apply(GlyphRun run) {
-    for (final lookup in _main) {
+  /// Applies the lookups to [run], and those of [options], in the order in which
+  /// the table has them.
+  void apply(GlyphRun run, {Iterable<String> options = const []}) {
+    var lookups = _main;
+    if (options.isNotEmpty) {
+      lookups = [..._main, for (final option in options) ...?_options[option]]..sort((a, b) => a.$1 - b.$1);
+    }
+    for (final (_, lookup) in lookups) {
       lookup.apply(run);
     }
   }
@@ -52,7 +66,7 @@ class GsubTable {
     final skipsMarks = flags & 8 != 0;
     return switch (type) {
       1 || 2 => _Replace(this, skipsMarks, _replacements(type, subtables)),
-      6 => _Chain(this, skipsMarks, [for (final at in subtables) _ChainClasses(this, at)]),
+      6 => _Chain(this, skipsMarks, [for (final at in subtables) _Context(this, at)]),
       8 => _Reverse(this, skipsMarks, [for (final at in subtables) _ReverseContext(this, at)]),
       _ => throw UnsupportedError('Lookup $index is of type $type'),
     };
@@ -84,13 +98,14 @@ class GsubTable {
     final count = _u16(at + 2);
     if (_u16(at) == 1) {
       for (var i = 0; i < count; i++) {
-        result[_u16(at + 4 + 2 * i)] = i;
+        final glyph = _u16(at + 4 + 2 * i);
+        if (glyph < glyphCount) result[glyph] = i;
       }
     } else {
       for (var i = 0; i < count; i++) {
         final range = at + 4 + 6 * i, first = _u16(range);
         for (var glyph = first; glyph <= _u16(range + 2); glyph++) {
-          result[glyph] = _u16(range + 4) + glyph - first;
+          if (glyph < glyphCount) result[glyph] = _u16(range + 4) + glyph - first;
         }
       }
     }
@@ -161,16 +176,48 @@ class _Replace extends _Lookup {
   }
 }
 
-/// A chaining context subtable whose rules are written in classes.
-class _ChainClasses {
+/// A chaining context subtable.
+sealed class _Context {
+  factory _Context(GsubTable table, int at) => switch (table._u16(at)) {
+    2 => _ChainClasses(table, at),
+    3 => _ChainCoverages(table, at),
+    final format => throw UnsupportedError('Chaining context of format $format'),
+  };
+
+  /// The glyphs with which a match can begin.
+  Int32List get coverage;
+}
+
+/// One rule that lists the glyphs of each place.
+class _ChainCoverages implements _Context {
+  _ChainCoverages(GsubTable table, int at) {
+    actionsAt = at + 2;
+    List<Int32List> coverages() {
+      final count = table._u16(actionsAt);
+      actionsAt += 2;
+      return [for (var i = 0; i < count; i++, actionsAt += 2) table._coverage(at + table._u16(actionsAt))];
+    }
+
+    backtrack = coverages();
+    input = coverages();
+    lookahead = coverages();
+  }
+
+  late int actionsAt;
+  late final List<Int32List> backtrack, input, lookahead;
+
+  @override
+  Int32List get coverage => input.first;
+}
+
+/// Rules that are written in classes.
+class _ChainClasses implements _Context {
   _ChainClasses(GsubTable table, this.at)
     : coverage = table._coverage(at + table._u16(at + 2)),
       backtrack = _classesAt(table, at, 4),
       input = _classesAt(table, at, 6),
       lookahead = _classesAt(table, at, 8),
-      setCount = table._u16(at + 10) {
-    if (table._u16(at) != 2) throw UnsupportedError('Chaining context of format ${table._u16(at)}');
-  }
+      setCount = table._u16(at + 10);
 
   static Uint16List _classesAt(GsubTable table, int at, int field) {
     final offset = table._u16(at + field);
@@ -178,6 +225,7 @@ class _ChainClasses {
   }
 
   final int at;
+  @override
   final Int32List coverage;
   final Uint16List backtrack, input, lookahead;
   final int setCount;
@@ -196,10 +244,10 @@ class _Chain extends _Lookup {
     }
   }
 
-  final List<_ChainClasses> subtables;
+  final List<_Context> subtables;
 
   /// The subtables that have rules for a glyph.
-  late final List<List<_ChainClasses>?> byGlyph = List.filled(table.glyphCount, null);
+  late final List<List<_Context>?> byGlyph = List.filled(table.glyphCount, null);
 
   // What the matcher works on: what is done, what is to come, and where the
   // glyphs of the match are.
@@ -217,7 +265,10 @@ class _Chain extends _Lookup {
       var end = -1;
       if (candidates != null) {
         for (final subtable in candidates) {
-          end = _tryRules(subtable, i, run.sources);
+          end = switch (subtable) {
+            _ChainClasses() => _tryRules(subtable, i, run.sources),
+            _ChainCoverages() => _tryRule(subtable, i, run.sources),
+          };
           if (end >= 0) break;
         }
       }
@@ -232,6 +283,35 @@ class _Chain extends _Lookup {
     run
       ..glyphs = _out
       ..sources = _outSources;
+  }
+
+  /// Applies the only rule of [rule] if it fits at [start], and returns where
+  /// to go on, or -1.
+  int _tryRule(_ChainCoverages rule, int start, List<int> sources) {
+    var back = _out.length;
+    for (final coverage in rule.backtrack) {
+      do {
+        back--;
+      } while (back >= 0 && _skips(_out[back]));
+      if (back < 0 || coverage[_out[back]] < 0) return -1;
+    }
+    _positions.clear();
+    var next = start - 1;
+    bool step(Int32List coverage) {
+      do {
+        next++;
+      } while (next < _in.length && _skips(_in[next]));
+      return next < _in.length && coverage[_in[next]] >= 0;
+    }
+
+    for (final coverage in rule.input) {
+      if (!step(coverage)) return -1;
+      _positions.add(next);
+    }
+    final end = next + 1;
+    if (!rule.lookahead.every(step)) return -1;
+    _write(start, end, rule.actionsAt, sources);
+    return end;
   }
 
   /// Applies the first rule that fits at [start], and returns where to go on,

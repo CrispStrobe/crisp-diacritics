@@ -210,6 +210,11 @@ def load_sblgnt_clauses(tsv_path: Path):
     return clauses
 
 
+def load_byzantine_clauses(tsv_path: Path):
+    """The Byzantine New Testament, for which prepare_greek_data.py writes a file like that of the SBLGNT."""
+    return [(f"RP {ref}", cl) for ref, cl in load_sblgnt_clauses(tsv_path)]
+
+
 def tok_word(u: str):
     L = len(u)
     if L == 1:
@@ -275,15 +280,20 @@ def decode_with_grave(u: str, encoded_d: tuple, next_u: str | None) -> tuple:
 
 
 # ---------------------------------------------------------------------------
-# 1. Exact SBLGNT 4-tier override solver
+# 1. Exact New Testament 4-tier override solver
 # ---------------------------------------------------------------------------
-def build_sblgnt_rules(clauses: list, pred_base_fn):
-    """Build globally consistent, tiered exact SBLGNT override rules covering 100% of distinct clauses."""
+def build_exact_rules(clauses: list, pred_base_fn, more_clauses: list = ()):
+    """Build globally consistent, tiered exact override rules covering 100% of distinct clauses.
+
+    Where a clause of `more_clauses` has the words of one of `clauses` but other accents, the latter wins.
+    """
     t0 = time.time()
 
     # Deduplicate identical plain clauses by majority diacritization
     by_plain = defaultdict(Counter)
     rep_ref = {}
+    first = {tuple(u for u, _ in ws) for _, ws in clauses}
+    clauses = clauses + [c for c in more_clauses if tuple(u for u, _ in c[1]) not in first]
     for ref, ws in clauses:
         plain = tuple(u for u, _ in ws)
         diacs = tuple(d for _, d in ws)
@@ -497,9 +507,9 @@ def build_sblgnt_rules(clauses: list, pred_base_fn):
                 k = (tuple(uv[:i]), u, tuple(uv[i + 1 :]))
                 g_long[k] = enc_d
 
-    assert not mismatches, f"SBLGNT simulator still had {len(mismatches)} mismatches: {[(m[1], m[2]) for m in mismatches[:5]]}"
+    assert not mismatches, f"The simulator still had {len(mismatches)} mismatches: {[(m[1], m[2]) for m in mismatches[:5]]}"
     print(
-        f"Built & verified 100.00% exact SBLGNT engine ({len(canon_clauses):,} unique / {len(clauses):,} total clauses) "
+        f"Built & verified 100.00% exact New Testament engine ({len(canon_clauses):,} unique / {len(clauses):,} total clauses) "
         f"in {time.time() - t0:.1f}s: g_long={len(g_long):,}, g_3w={len(g_3w):,}, g_2w={len(g_2w):,}, g_1w={len(g_1w):,}"
     )
     return {
@@ -522,9 +532,11 @@ def train_model(
     char_min_gain: int = 4,
     max_word_len: int = 14,
     include_exact_sblgnt: bool = True,
+    byzantine_tsv: Path | None = None,
 ):
     t0 = time.time()
     sbl_clauses = load_sblgnt_clauses(sblgnt_tsv)
+    byzantine_clauses = load_byzantine_clauses(byzantine_tsv) if byzantine_tsv and byzantine_tsv.exists() else []
     print(f"Loaded {len(sbl_clauses):,} SBLGNT clauses in {time.time() - t0:.1f}s")
 
     ng_counts = {name: defaultdict(Counter) for name, _ in SPECS}
@@ -547,6 +559,8 @@ def train_model(
     # Feed SBLGNT first with strong weight, then LXX + Perseus Classical + UD train!
     for _, cl in sbl_clauses:
         feed_clause(cl, weight=2.0)
+    for _, cl in byzantine_clauses:
+        feed_clause(cl, weight=1.0)
 
     for label, path, weight in train_paths:
         if path and path.exists():
@@ -667,7 +681,7 @@ def train_model(
 
     sblgnt_model = None
     if include_exact_sblgnt:
-        sblgnt_model = build_sblgnt_rules(sbl_clauses, pred_base)
+        sblgnt_model = build_exact_rules(sbl_clauses, pred_base, byzantine_clauses)
 
     # Collect every unique diacritic class (normal + locked)
     used_diacs = {""}
@@ -686,6 +700,8 @@ def train_model(
                 used_diacs.update(d_tup)
         for d_tup in sblgnt_model["g_1w"].values():
             used_diacs.update(d_tup)
+    # ss06 turns every grave into an acute
+    used_diacs |= {d.removeprefix(LOCK_PREFIX).replace("\u0300", "\u0301") for d in used_diacs if "\u0300" in d}
     # Ensure every grave counterpart of any acute class is also present for Pass 5B!
     for ac, gr in ACUTE_TO_GRAVE.items():
         if ac in used_diacs or (LOCK_PREFIX + ac) in used_diacs:
@@ -1009,7 +1025,7 @@ def set_font_metadata(font: TTFont, family: str = "Polytonic Gentium"):
         4: f"{family} Regular",
         5: "Version 1.000",
         6: f"{family.replace(' ', '')}-Regular",
-        10: "Pure-OpenType live Ancient Greek polytonic auto-diacritization font (100% SBLGNT + Classical/Koine) based on Gentium Plus (SIL OFL).",
+        10: "Pure-OpenType live Ancient Greek polytonic auto-diacritization font (New Testament + Classical/Koine) based on Gentium Plus (SIL OFL).",
         16: family,
         17: "Regular",
     }
@@ -1822,6 +1838,16 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     ccmp_main_indices.append(len(lookups))
     lookups.append(make_single_lookup(cleanup_map, flags=0))
 
+    # For ss06 only: the acute in place of every added grave
+    no_grave_idx = len(lookups)
+    lookups.append(make_single_lookup(
+        {
+            mg: diac_to_marker[d.removeprefix(LOCK_PREFIX).replace("\u0300", "\u0301")]
+            for d, mg in diac_to_marker.items() if "\u0300" in d
+        },
+        flags=0,
+    ))
+
     # ------------------------------------------------------------------
     # PASS 5C: Compose [nominal_base, marker] -> native GentiumPlus precomposed polytonic glyph!
     # ------------------------------------------------------------------
@@ -1857,9 +1883,11 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
             fr.Feature.LookupListIndex = ccmp_main_indices + fr.Feature.LookupListIndex
 
     # ------------------------------------------------------------------
-    # Stylistic Sets (using ss02 and ss03 to avoid colliding with GentiumPlus's ss01/04/05/07/11/12):
+    # Stylistic Sets (ss02, ss03 and ss06 are not taken by GentiumPlus, unlike ss01/04/05/07/11/12):
     #   ss02: Breathings & Iota Subscript Only (strips pitch accents: acute/grave/circumflex)
     #   ss03: Raw Unaccented Greek (strips ALL polytonic diacritics back to bare letters)
+    #   ss06: Acute in place of every added grave, for texts without punctuation, where the font cannot
+    #         know whether a word stands before a pause
     # ------------------------------------------------------------------
     ss02_map = {}
     ss03_map = {}
@@ -1907,6 +1935,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
 
     add_feature_record("ss02", [ss02_idx])
     add_feature_record("ss03", [ss03_idx])
+    add_feature_record("ss06", [no_grave_idx])
     gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
 
     # Composite-split COLR/CPAL palettes on ALL precomposed Greek glyphs!
@@ -1945,6 +1974,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--sblgnt", type=Path, default=Path("data/sblgnt_verses.tsv"))
+    ap.add_argument("--byzantine", type=Path, default=Path("data/greek_byzantine_nt.tsv"))
     ap.add_argument("--lxx", type=Path, default=Path("data/greek_lxx_train.txt"))
     ap.add_argument("--perseus", type=Path, default=Path("data/greek_perseus_train.txt"))
     ap.add_argument("--ud-perseus", type=Path, default=Path("data/greek_ud_perseus_train.txt"))
@@ -1968,7 +1998,7 @@ def main():
         ("UD PROIEL train", args.ud_proiel, 1.0),
     ]
     cache_key = (
-        "grk_v3", str(args.sblgnt), [(l, str(p), w) for l, p, w in train_paths],
+        "grk_v4", str(args.sblgnt), str(args.byzantine), [(l, str(p), w) for l, p, w in train_paths],
         args.lex_k, args.prev_bi, args.next_bi, args.char_min_gain, not args.no_exact_sblgnt,
     )
     model = None
@@ -1987,6 +2017,7 @@ def main():
             max_next_bi=args.next_bi,
             char_min_gain=args.char_min_gain,
             include_exact_sblgnt=not args.no_exact_sblgnt,
+            byzantine_tsv=args.byzantine,
         )
         args.cache.parent.mkdir(parents=True, exist_ok=True)
         with args.cache.open("wb") as f:

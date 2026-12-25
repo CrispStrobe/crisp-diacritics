@@ -12,7 +12,7 @@ Pipeline compiled into GSUB (prepended to ccmp, before NotoSerifHebrew's native 
   Pass 2A:   Biblical + Classical/Rabbinic prev-word bigrams (prev_word + sep + word) [IgnoreMarks]
   Pass 2B:   Biblical + Classical/Rabbinic next-word bigrams (word + sep + next_word) [IgnoreMarks]
   Pass 2T-4: Standalone 1-word Tanakh overrides (after bigrams) [IgnoreMarks]
-  Pass 3:    Pruned word lexicon (WLC primary + Classical/Rabbinic + Modern OOV backoff) [IgnoreMarks]
+  Pass 3:    Word lexicon [IgnoreMarks]
   Pass 4:    Pruned boundary-aware character n-gram backoff cascade (5C -> 4R -> 4L -> 3C -> 3R -> 3L -> 2R -> 2L -> 1) [IgnoreMarks]
   Pass 5:    Cleanup: revert all temporary @D_*/@L*/@E glyphs back to nominal NotoSerifHebrew glyphs [flags=0]
   ... followed by NotoSerifHebrew's native ccmp -> calt -> GPOS mark/mkmk/kern!
@@ -23,6 +23,7 @@ Additional OpenType user controls:
   - COLR/CPAL: Palette 0 = Writing-Aid Blue, 1 = Black Ink, 2 = White Ink, 3 = Amber, 4 = Emerald
 """
 import argparse
+import math
 import pickle
 import re
 import time
@@ -149,6 +150,9 @@ def tok_word(u: str):
         return ["^" + u[0] + "$"]
     return ["^" + u[0]] + list(u[1:-1]) + [u[-1] + "$"]
 
+
+# The name of God, bare or behind the prefixes that a point may be asked for
+TETRAGRAMMATON = ["יהוה", *(p + "יהוה" for p in ("ב", "ה", "ו", "כ", "ל", "מ", "ש", "וב", "וכ", "ול", "ומ", "וש", "שב", "של"))]
 
 SPECS = [
     ("1",  lambda t, i: (t[i],)),
@@ -389,97 +393,107 @@ def build_tanakh_rules(verses: list, pred_base_fn):
 
 
 # ---------------------------------------------------------------------------
-# 2. Training (WLC Biblical primary + Classical/Rabbinic + Modern OOV backoff)
+# 2. Training
 # ---------------------------------------------------------------------------
+class Corpus:
+    """Counts of readings, of single words and beside their neighbours. A word and a reading are numbers here:
+    as tuples and strings, eight million words would not fit into memory.
+    """
+
+    def __init__(self):
+        self.words, self.word_ids = [], {}
+        self.readings, self.reading_ids = [], {}  # (word, marks of its letters)
+        self.count, self.prev, self.next = Counter(), Counter(), Counter()
+
+    def word(self, u: str) -> int:
+        i = self.word_ids.get(u)
+        if i is None:
+            i = self.word_ids[u] = len(self.words)
+            self.words.append(u)
+        return i
+
+    def add(self, sentences, weight: float):
+        count, prev, nxt = Counter(), Counter(), Counter()
+        known = {}
+        for sentence in sentences:
+            row = []
+            for word in sentence:
+                pair = known.get(word)
+                if pair is None:
+                    u, d = word
+                    key = (self.word(u), d)
+                    r = self.reading_ids.get(key)
+                    if r is None:
+                        r = self.reading_ids[key] = len(self.readings)
+                        self.readings.append(key)
+                    pair = known[word] = (key[0], r)
+                row.append(pair)
+            count.update(r for _, r in row)
+            prev.update((a << 32) | r for (a, _), (_, r) in zip(row, row[1:]))
+            nxt.update((b << 32) | r for (_, r), (b, _) in zip(row, row[1:]))
+        for total, part in ((self.count, count), (self.prev, prev), (self.next, nxt)):
+            for k, n in part.items():
+                total[k] += n * weight
+
+    def base(self, r: int):
+        """A reading without the dagesh of the first letter, which depends on the word before."""
+        w, d = self.readings[r]
+        return (d[0].replace(DAGESH, ""), *d[1:]) if self.words[w][0] in "בגדכפת" else d
+
+    def best(self, counts: dict) -> int:
+        """The most frequent reading: first its vowels, then whether it starts with a dagesh."""
+        if len(counts) == 1:
+            return next(iter(counts))
+        bases = Counter()
+        for r, n in counts.items():
+            bases[self.base(r)] += n
+        # Ties must not depend on the order of the corpora.
+        base = max(bases.items(), key=lambda kv: (kv[1], kv[0]))[0]
+        return max((r for r in counts if self.base(r) == base), key=lambda r: (counts[r], self.readings[r][1]))
+
+
 def train_model(
     wlc_tsv: Path,
-    classical_train_path: Path | None = None,
-    modern_train_path: Path | None = None,
-    lex_top_k: int = 120000,
-    backoff_lex_k: int = 40000,
-    max_prev_bi: int = 25000,
-    max_next_bi: int = 18000,
-    backoff_prev_bi: int = 10000,
-    backoff_next_bi: int = 6000,
-    char_min_gain: int = 4,
+    corpora: list[tuple[str, Path, float]],
+    lex_top_k: int = 250000,
+    max_prev_bi: int = 50000,
+    max_next_bi: int = 40000,
+    char_min_gain: int = 3,
     max_word_len: int = 12,
     include_exact_tanakh: bool = True,
-    wlc_weight: float = 1.0,
-    modern_weight: float = 1.0,
 ):
     t0 = time.time()
     wlc_verses = load_tanakh_verses(wlc_tsv)
     print(f"Loaded {len(wlc_verses):,} WLC Tanakh verses in {time.time() - t0:.1f}s")
-
-    ng_counts = {name: defaultdict(Counter) for name, _ in SPECS}
-    word_counts = Counter()
-    word_diac = defaultdict(Counter)
-    bi_prev = defaultdict(Counter)
-    bi_next = defaultdict(Counter)
-
-    # Primary: WLC Biblical Hebrew
-    for _, sent in wlc_verses:
-        for i, (u, d) in enumerate(sent):
-            word_counts[u] += 1
-            word_diac[u][d] += 1
-            if i > 0:
-                bi_prev[(sent[i - 1][0], u)][d] += 1
-            if i + 1 < len(sent):
-                bi_next[(u, sent[i + 1][0])][d] += 1
-            t = tok_word(u)
-            for pos, y in enumerate(d):
-                for name, fn in SPECS:
-                    k = fn(t, pos)
-                    if k is not None:
-                        ng_counts[name][k][y] += 1.0
-
-    # Classical/Rabbinic + Modern Hebrew. Their readings are counted together with those of the WLC. Where that
-    # changes a verse, the exact Tanakh rules below bring it back, so the Bible loses nothing.
-    b_wc = Counter()
-    b_wd = defaultdict(Counter)
-    b_bp = defaultdict(Counter)
-    b_bn = defaultdict(Counter)
-
-    for label, path, ng_weight, weight in [
-        ("Classical/Rabbinic", classical_train_path, 0.35, 1.0),
-        ("Modern", modern_train_path, 0.15, modern_weight),
-    ]:
-        if path and path.exists():
+    corpus = Corpus()
+    # The readings of all sources are counted together. Where that changes a verse, the exact Tanakh rules below
+    # bring it back, so the Bible loses nothing.
+    corpus.add((sent for _, sent in wlc_verses), 1.0)
+    biblical = set(range(len(corpus.words)))
+    for label, path, weight in corpora:
+        if path.exists():
             t1 = time.time()
-            sents = list(iter_sentences(path))
-            print(f"Loaded {len(sents):,} {label} OOV-backoff segments in {time.time() - t1:.1f}s")
-            for sent in sents:
-                for i, (u, d) in enumerate(sent):
-                    b_wc[u] += weight
-                    b_wd[u][d] += weight
-                    if u not in word_counts:
-                        t = tok_word(u)
-                        for pos, y in enumerate(d):
-                            for name, fn in SPECS:
-                                k = fn(t, pos)
-                                if k is not None:
-                                    ng_counts[name][k][y] += ng_weight
-                    if i > 0:
-                        b_bp[(sent[i - 1][0], u)][d] += weight
-                    if i + 1 < len(sent):
-                        b_bn[(u, sent[i + 1][0])][d] += weight
+            corpus.add(iter_sentences(path), weight)
+            print(f"Added {label} (w={weight}) in {time.time() - t1:.1f}s")
 
-    def merged(wlc: dict, others: dict) -> dict:
-        out = {}
-        for k in wlc.keys() | others.keys():
-            c = Counter()
-            for d, n in wlc.get(k, {}).items():
-                c[d] += n * wlc_weight
-            for d, n in others.get(k, {}).items():
-                c[d] += n
-            out[k] = c
-        return out
+    by_word = defaultdict(dict)
+    for r, n in corpus.count.items():
+        by_word[corpus.readings[r][0]][r] = n
+    words = corpus.words
+    word_total = {w: sum(c.values()) for w, c in by_word.items()}
+    word_best = {w: corpus.readings[corpus.best(c)][1] for w, c in by_word.items()}
 
-    def reading(counts: Counter):
-        # Ties must not depend on the order of the corpora.
-        return max(counts.items(), key=lambda kv: (kv[1], kv[0]))[0]
-
-    all_wd = merged(word_diac, b_wd)
+    # The character rules are for words that the lexicon does not know, so each word counts about once here,
+    # however frequent it is.
+    ng_counts = {name: defaultdict(Counter) for name, _ in SPECS}
+    for w, d in word_best.items():
+        t = tok_word(words[w])
+        weight = min(3.0, 1.0 + math.log10(max(1.0, word_total[w])))
+        for pos, y in enumerate(d):
+            for name, fn in SPECS:
+                k = fn(t, pos)
+                if k is not None:
+                    ng_counts[name][k][y] += weight
 
     # --- A. Pruned Character N-gram cascade ---
     char_tables = {}
@@ -528,51 +542,47 @@ def train_model(
         t = tok_word(u)
         return tuple(predict_coarse(t, i, active) for i in range(len(u)))
 
-    # --- B. Redundancy-pruned Lexicon (WLC primary + Classical/Rabbinic/Modern OOV backoff) ---
+    # --- B. Lexicon: of each word the letters that the character rules get wrong, and the last ---
+    # All words of the Bible, then the others by frequency. The last letter always gets its marks here, so that
+    # after this pass an open last letter tells that a word is unknown (ss03).
+    ranked = sorted(word_best, key=lambda w: (w not in biblical, -word_total[w], words[w]))
     raw_lex = {}
-    for w, _ in word_counts.most_common():
-        if 1 <= len(w) <= max_word_len and len(raw_lex) < lex_top_k:
-            raw_lex[w] = reading(all_wd[w])
-
-    backoff_lex_added = 0
-    if b_wc and backoff_lex_k > 0:
-        for w, _ in b_wc.most_common():
-            if w not in raw_lex and 1 <= len(w) <= max_word_len:
-                raw_lex[w] = reading(all_wd[w])
-                backoff_lex_added += 1
-                if backoff_lex_added >= backoff_lex_k:
-                    break
-
+    for w in ranked:
+        if len(raw_lex) == lex_top_k:
+            break
+        if len(words[w]) <= max_word_len:
+            raw_lex[words[w]] = word_best[w]
     pruned_lex = {}
     for w, d in raw_lex.items():
         cd = predict_char(w)
-        if d != cd:
-            diffs = [(i, d[i]) for i in range(len(w)) if d[i] != cd[i]]
-            pruned_lex[w] = (d, diffs)
+        pruned_lex[w] = (d, [(i, d[i]) for i in range(len(w)) if d[i] != cd[i] or i == len(w) - 1])
 
-    # --- C. High-gain prev & next bigrams (WLC primary + Classical/Modern OOV backoff) ---
-    def rank_bigrams(bdict, is_prev: bool, max_k: int, min_tot: int, min_mg: int, min_ratio: float):
-        ranked = []
-        for (a, b), cnt in bdict.items():
-            pw, w = (a, b) if is_prev else (b, a)
-            if not (1 <= len(a) <= 10 and 1 <= len(b) <= max_word_len):
+    # --- C. High-gain prev & next bigrams ---
+    def rank_bigrams(counts: Counter, max_k: int):
+        """(neighbour, word, marks) where the word is read otherwise beside this neighbour"""
+        groups = defaultdict(dict)
+        for k, n in counts.items():
+            r = k & 0xFFFFFFFF
+            groups[(k >> 32, corpus.readings[r][0])][r] = n
+        found = []
+        for (a, w), c in groups.items():
+            total = sum(c.values())
+            if total < 2 or len(words[a]) > 10 or len(words[w]) > max_word_len:
                 continue
-            tot = sum(cnt.values())
-            if tot < min_tot:
+            r = corpus.best(c)
+            d = corpus.readings[r][1]
+            usual = raw_lex.get(words[w]) or predict_char(words[w])
+            if d == usual:
                 continue
-            top_d = reading(cnt)
-            top_c = cnt[top_d]
-            base_d = raw_lex.get(w) or predict_char(w)
-            if top_d != base_d:
-                diff_chars = sum(1 for x, y in zip(top_d, base_d) if x != y)
-                margin = top_c - cnt.get(base_d, 0)
-                if margin >= min_mg and top_c / tot >= min_ratio:
-                    ranked.append((margin * diff_chars, margin, a, b, top_d))
-        ranked.sort(reverse=True)
-        return [(a, b, d) for _, _, a, b, d in ranked[:max_k]]
+            gain = c[r] - sum(n for x, n in c.items() if corpus.readings[x][1] == usual)
+            if gain >= 2 and c[r] / total >= 0.6:
+                found.append((gain, words[a], words[w], d))
+        found.sort(reverse=True)
+        return [x[1:] for x in found[:max_k]]
 
-    prev_bigrams = rank_bigrams(merged(bi_prev, b_bp), True, max_prev_bi + backoff_prev_bi, 2, 2, 0.60)
-    next_bigrams = rank_bigrams(merged(bi_next, b_bn), False, max_next_bi + backoff_next_bi, 2, 2, 0.60)
+    prev_bigrams = rank_bigrams(corpus.prev, max_prev_bi)
+    next_bigrams = [(b, a, d) for a, b, d in rank_bigrams(corpus.next, max_next_bi)]
+    del corpus
 
     pbi_map = {(a, b): d for a, b, d in prev_bigrams}
     nbi_map = {(a, b): d for a, b, d in next_bigrams}
@@ -612,7 +622,7 @@ def train_model(
     print(
         f"Trained Hebrew model in {time.time() - t0:.1f}s: "
         f"prev_bi={len(prev_bigrams):,}, next_bi={len(next_bigrams):,}, "
-        f"pruned_lex={len(pruned_lex):,} (WLC+OOV={backoff_lex_added:,}), "
+        f"lexicon={len(pruned_lex):,}, "
         f"char_ng={sum(len(v) for v in char_tables.values()):,}, "
         f"diac_classes={len(diac_classes)}"
     )
@@ -1075,6 +1085,16 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     ))
     add_main(make_reverse_lookup([(to_done, [], [done_glyphs])], gmap, flags=IGNORE_MARKS))
 
+    # Only with ss04: the Tetragrammaton stays bare, also after a prefix.
+    name_buckets = defaultdict(list)
+    for w in TETRAGRAMMATON:
+        c0, tail = word_input_classes(w)
+        name_buckets[c0].append(([], tail, [], [(pos, protect_done_idx) for pos in range(len(w))]))
+    bare_name_idx = len(lookups)
+    lookups.append(wrap_extension_lookup(
+        build_chunked_chain_subtables(gmap, word_inp_cls, {}, {}, name_buckets), flags=IGNORE_MARKS
+    ))
+
     # ------------------------------------------------------------------
     # PASS 1: Protect letters already followed by a user-typed Hebrew mark [flags=0]
     #   A shin that has only its dot is still open: the vowel is missing.
@@ -1226,7 +1246,22 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     ccmp_main_indices.append(len(lookups))
     lookups.append(wrap_extension_lookup(st_p3, flags=IGNORE_MARKS))
     total_rules += len(model["pruned_lex"])
-    print(f"  {'Pass 3  (Pruned Lex)':26s}: {len(model['pruned_lex']):6,} rules -> {len(st_p3):3d} subtables")
+    print(f"  {'Pass 3  (Lexicon)   ':26s}: {len(model['pruned_lex']):6,} rules -> {len(st_p3):3d} subtables")
+
+    # Only with ss03: a word whose last letter is still open is unknown and stays bare. Each letter looks for it.
+    ends = {g: 2 for g in E}
+    middles = {g: 1 for g in A + DM}
+    single = [L[1][i] for i in range(N)]
+    unknown_rules = {
+        1: [([], [], [1] * k + [2], lock) for k in range(24)],
+        2: [([], [], [], lock)],
+    }
+    unknown_inp = {**{g: 1 for g in open_glyphs}, **{g: 2 for g in E + single}}
+    known_only_idx = len(lookups)
+    lookups.append(wrap_extension_lookup(
+        [make_chain_fmt2_subtable(gmap, unknown_inp, {}, {**middles, **ends}, unknown_rules, open_glyphs)],
+        flags=IGNORE_MARKS,
+    ))
 
     # ------------------------------------------------------------------
     # PASS 4: Pruned Character N-gram Backoff Cascade [IgnoreMarks]
@@ -1335,6 +1370,9 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     # Stylistic Sets:
     #   ss01: Vowels & Shin/Sin dot only (hides consonant dagesh/mappiq, preserves vav shuruq וּ)
     #   ss02: Hide ALL niqqud (raw consonantal Hebrew)
+    #   ss03: Points only for words that the lexicon knows; names, loan words and misprints stay bare
+    #   ss04: The Tetragrammaton stays bare
+    #   ss05: Only dagesh, mappiq and the dots of shin and sin (hides vowels, and the point of shuruq)
     # ------------------------------------------------------------------
     dagesh_glyph = cmap[0x05BC]
     vav_glyph = cmap[0x05D5]
@@ -1368,6 +1406,15 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     ss02_main_idx = len(gsub.LookupList.Lookup)
     gsub.LookupList.Lookup.append(make_single_lookup(ss02_map, flags=0))
 
+    vowel_glyphs = [g for g in all_niqqud_glyphs if g not in (dagesh_glyph, *shin_sin_glyphs)]
+    st_shuruq = make_chain_fmt2_subtable(
+        gmap, ss01_inp, {vav_glyph: 1}, {g: 1 for g in vowel_glyphs},
+        {1: [([], [], [1], []), ([1], [], [], [(0, ss01_strip_idx)])]}, [dagesh_glyph],
+    )
+    ss05_idx = len(gsub.LookupList.Lookup)
+    gsub.LookupList.Lookup.append(wrap_extension_lookup([st_shuruq], flags=0))
+    gsub.LookupList.Lookup.append(make_single_lookup({g: BLANK_MARK for g in vowel_glyphs}, flags=0))
+
     def add_feature_record(tag: str, lk_indices: list):
         fr = ot.FeatureRecord()
         fr.FeatureTag = tag
@@ -1388,6 +1435,9 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
 
     add_feature_record("ss01", [ss01_main_idx])
     add_feature_record("ss02", [ss02_main_idx])
+    add_feature_record("ss03", [known_only_idx])
+    add_feature_record("ss04", [bare_name_idx])
+    add_feature_record("ss05", [ss05_idx, ss05_idx + 1])
     gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
 
     add_colr_palettes(font)
@@ -1427,29 +1477,34 @@ def main():
     ap.add_argument("--wlc", type=Path, default=Path("data/wlc_tanakh.tsv"))
     ap.add_argument("--classical", type=Path, default=Path("data/hebrew_classical_train.txt"))
     ap.add_argument("--modern", type=Path, default=Path("data/hebrew_modern_train.txt"))
+    ap.add_argument("--literary", type=Path, default=Path("data/hebrew_literary_train.txt"))
     ap.add_argument("--base-font", type=Path, default=Path("base/NotoSerifHebrew.ttf"))
     ap.add_argument("--out-ttf", type=Path, default=Path("dist/NiqqudNoto.ttf"))
     ap.add_argument("--out-woff2", type=Path, default=Path("dist/NiqqudNoto.woff2"))
-    ap.add_argument("--lex-k", type=int, default=120000)
-    ap.add_argument("--backoff-lex-k", type=int, default=120000)
-    ap.add_argument("--prev-bi", type=int, default=28000)
-    ap.add_argument("--next-bi", type=int, default=20000)
-    ap.add_argument("--backoff-prev-bi", type=int, default=25000)
-    ap.add_argument("--backoff-next-bi", type=int, default=15000)
+    ap.add_argument("--lex-k", type=int, default=250000)
+    ap.add_argument("--prev-bi", type=int, default=50000)
+    ap.add_argument("--next-bi", type=int, default=40000)
     ap.add_argument("--char-min-gain", type=int, default=3)
-    ap.add_argument("--wlc-weight", type=float, default=1.0)
     ap.add_argument("--modern-weight", type=float, default=3.0)
+    ap.add_argument("--literary-weight", type=float, default=1.0)
     ap.add_argument("--no-exact-tanakh", action="store_true")
     ap.add_argument("--cache", type=Path, default=Path("data/hebrew_model_cache.pkl"))
     ap.add_argument("--retrain", action="store_true")
     args = ap.parse_args()
 
-    cache_key = (
-        "heb_v2", str(args.wlc), str(args.classical), str(args.modern),
-        args.lex_k, args.backoff_lex_k, args.prev_bi, args.next_bi,
-        args.backoff_prev_bi, args.backoff_next_bi, args.char_min_gain,
-        not args.no_exact_tanakh, args.wlc_weight, args.modern_weight,
+    corpora = [
+        ("Classical/Rabbinic", args.classical, 1.0),
+        ("Modern", args.modern, args.modern_weight),
+        ("Modern literature", args.literary, args.literary_weight),
+        # Set phrases and everyday words that the corpora lack or, being quoted in the tests, had to lose
+        ("Phrases", Path(__file__).with_name("hebrew_phrases.txt"), 25.0),
+    ]
+    settings = dict(
+        lex_top_k=args.lex_k, max_prev_bi=args.prev_bi, max_next_bi=args.next_bi,
+        char_min_gain=args.char_min_gain, include_exact_tanakh=not args.no_exact_tanakh,
     )
+    sizes = [p.stat().st_size if p.exists() else 0 for p in (args.wlc, *(c[1] for c in corpora))]
+    cache_key = ("heb_v3", str(args.wlc), [(l, str(p), w) for l, p, w in corpora], sizes, settings)
     model = None
     if args.cache.exists() and not args.retrain:
         with args.cache.open("rb") as f:
@@ -1458,21 +1513,7 @@ def main():
             model = cached["model"]
             print(f"Loaded cached Hebrew model from {args.cache}")
     if model is None:
-        model = train_model(
-            args.wlc,
-            classical_train_path=args.classical,
-            modern_train_path=args.modern,
-            lex_top_k=args.lex_k,
-            backoff_lex_k=args.backoff_lex_k,
-            max_prev_bi=args.prev_bi,
-            max_next_bi=args.next_bi,
-            backoff_prev_bi=args.backoff_prev_bi,
-            backoff_next_bi=args.backoff_next_bi,
-            char_min_gain=args.char_min_gain,
-            include_exact_tanakh=not args.no_exact_tanakh,
-            wlc_weight=args.wlc_weight,
-            modern_weight=args.modern_weight,
-        )
+        model = train_model(args.wlc, corpora, **settings)
         args.cache.parent.mkdir(parents=True, exist_ok=True)
         with args.cache.open("wb") as f:
             pickle.dump({"key": cache_key, "model": model}, f)

@@ -6,8 +6,10 @@ document where the font only shows them. A rules file is XZ-compressed and holds
 
     "CDR1", length of the header (uint32, big endian), header (JSON), the GSUB table of the font
 
-The header names the lookups to run in order, the glyph of each character, the glyphs that are marks, and what the
-marker glyphs of the Greek font stand for.
+The header names the lookups to run in order, those that belong to an option of the Dart class, the glyph of each
+character, the glyphs that are marks, and what the marker glyphs of the Greek font stand for.
+
+The Arabic rules are those of Tashkeel Kitab by ieasybooks, see third_party/README.md.
 """
 
 import argparse
@@ -25,11 +27,30 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 # Everything else is one unknown character to the rules.
-CHARACTERS = [(0x20, 0x17F), (0x2B0, 0x3FF), (0x590, 0x5FF), (0x1F00, 0x1FFF), (0x2000, 0x206F), (0x27E8, 0x27E9)]
+CHARACTERS = [(0x20, 0x17F), (0x2B0, 0x3FF), (0x590, 0x6FF), (0x1F00, 0x1FFF), (0x2000, 0x206F), (0x27E8, 0x27E9)]
+
+
+TASHKEEL = "third_party/tashkeel-kitab/TashkeelKitab.ttf"
+
+ARABIC = [
+    "بسم الله الرحمن الرحيم", "الحمد لله رب العالمين", "قل هو الله أحد", "الله لا إله إلا هو الحي القيوم",
+    "إنا أعطيناك الكوثر", "ذهب الولد إلى المدرسة في الصباح", "كتب الطالب الدرس على السبورة",
+    "تقع مدينة دمشق في جنوب غرب سوريا", "أعلنت الحكومة عن خطة جديدة لتطوير التعليم", "قرأت كتابا مفيدا عن تاريخ العرب",
+    "لم يذهب الرجل إلى عمله اليوم", "إن العلم نور والجهل ظلام", "في سنة 1999 زار الوفد القاهرة، ثم عاد.",
+    "مرحبا بكم", "السلام عليكم ورحمة الله وبركاته", "هذا بيت كبير", "قال: من أنت؟", "",
+]
 
 
 def inner(lookup):
     return [s.ExtSubTable if s.LookupType == 7 else s for s in lookup.SubTable]
+
+
+# The stylistic sets that the Dart package offers as options
+OPTIONS = {
+    "hebr": {"knownWordsOnly": "ss03", "divineNameBare": "ss04"},
+    "grek": {"acuteForGrave": "ss06"},
+    "arab": {},
+}
 
 
 def export(font_path: Path, script: str, out: Path):
@@ -57,18 +78,22 @@ def export(font_path: Path, script: str, out: Path):
                 marker_text.setdefault(ligature.Component[0], marks)
                 assert marker_text[ligature.Component[0]] == marks
         main = ccmp[: end + 1]
-    else:
+    elif script == "hebr":
         main = ccmp[: end + 2]
+    else:
+        main = ccmp[: end + 1]
+    features = {f.FeatureTag: f.Feature.LookupListIndex for f in gsub.FeatureList.FeatureRecord}
 
     classes = font["GDEF"].table.GlyphClassDef.classDefs
     header = {
         "script": script,
         "glyphs": len(font.getGlyphOrder()),
         "lookups": main,
+        "options": {name: features[tag] for name, tag in OPTIONS[script].items()},
         "characters": {cp: gmap[g] for cp, g in sorted(cmap.items()) if any(a <= cp <= b for a, b in CHARACTERS)},
         "marks": sorted(gmap[g] for g, c in classes.items() if c == 3),
         "markers": {gmap[g]: text for g, text in marker_text.items()},
-        "blank": gmap["grk.blank" if script == "grek" else "niqqud.blank"],
+        "blank": gmap[{"grek": "grk.blank", "hebr": "niqqud.blank", "arab": ".null"}[script]],
     }
     head = json.dumps(header, separators=(",", ":"), ensure_ascii=True).encode()
     data = b"CDR1" + struct.pack(">I", len(head)) + head + raw
@@ -121,6 +146,22 @@ def fixtures(out: Path):
     result["greek"] = [
         [t, unicodedata.normalize("NFC", shape_to_polytonic(shaper, order, glyphs, t))] for t in texts
     ]
+    # Tashkeel Kitab names its glyphs after their characters. Its own lookups run alone here: the font takes the
+    # hamza off its letter afterwards.
+    path = ROOT / TASHKEEL
+    font, shaper = TTFont(path), hb.Font(hb.Face(hb.Blob(path.read_bytes())))
+    order, cmap = font.getGlyphOrder(), {g: chr(cp) for cp, g in font.getBestCmap().items()}
+    off = {t: False for t in ("init", "medi", "fina", "isol", "rlig", "liga", "calt", "mark", "mkmk", "curs", "kern")}
+
+    def arabic(text):
+        buffer = hb.Buffer()
+        buffer.add_str(text)
+        buffer.direction, buffer.script, buffer.language = "rtl", "Arab", "ar"
+        hb.shape(shaper, buffer, off)
+        return "".join(cmap[order[g.codepoint]] for g in reversed(buffer.glyph_infos))
+
+    texts = ARABIC + [half(" ".join(t.split())) for t in map(arabic, ARABIC)]
+    result["arabic"] = [[t, unicodedata.normalize("NFC", arabic(t))] for t in texts]
     out.write_text(json.dumps(result, ensure_ascii=False, indent=0) + "\n")
     print(f"{out.name}: {sum(map(len, result.values()))} texts")
 
@@ -133,6 +174,7 @@ def main():
     assets.mkdir(parents=True, exist_ok=True)
     export(ROOT / "dist" / "NiqqudNoto.ttf", "hebr", assets / "hebrew.cdr")
     export(ROOT / "dist" / "PolytonicGentium.ttf", "grek", assets / "greek.cdr")
+    export(ROOT / TASHKEEL, "arab", assets / "arabic.cdr")
     if not args.no_fixtures:
         fixtures(ROOT / "dart" / "test" / "fixtures" / "shaped.json")
 
