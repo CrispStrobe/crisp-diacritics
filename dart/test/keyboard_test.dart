@@ -85,6 +85,17 @@ void main() {
     expect(addMark('ב\u05BC', 0x5BC), const KeyEdit(''));
     expect(addMark('', 0x5B0), const KeyEdit('\u05B0'));
     expect(addMark('א ', 0x5B0), const KeyEdit('\u05B0'));
+
+    final composer = KeyboardComposer(KeyboardLayout.byId('hebrew-biblical')!);
+    expect(composer.type('\u05C2', before: 'ש\u05C1\u05B8').applyTo('ש\u05C1\u05B8'), 'ש\u05C2\u05B8');
+    expect(composer.type('\u05BC', before: 'ב\u05BC'), const KeyEdit(''));
+  });
+
+  test('Beta Code composer handles empty text and NFD accented sigma', () {
+    final composer = KeyboardComposer(KeyboardLayout.byId('greek-beta')!);
+    expect(composer.type('', before: 'λογοσ'), const KeyEdit(''));
+    expect(composer.type(' ', before: 'λο\u0301γοσ').applyTo('λο\u0301γοσ'), 'λο\u0301γος ');
+    expect(composer.type(' ', before: 'ο\u0301σ').applyTo('ο\u0301σ'), 'ο\u0301ς ');
   });
 
   test('palettes', () {

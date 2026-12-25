@@ -175,6 +175,7 @@ class KeyboardComposer {
 
   /// What to do when [text] is chosen, by a key or from a palette.
   KeyEdit type(String text, {String before = ''}) {
+    if (text.isEmpty) return const KeyEdit('');
     if (_waiting.isNotEmpty) {
       final marks = _waiting;
       _waiting = '';
@@ -186,20 +187,24 @@ class KeyboardComposer {
       return _withSigma(letter, before);
     }
     final rune = text.runes.length == 1 ? text.runes.first : 0;
-    if (isMark(rune) && (_greekGroups.any((g) => g.contains(rune)))) return addMark(before, rune);
+    if (isMark(rune)) return addMark(before, rune);
     return _withSigma(text, before);
   }
 
   /// In Beta Code there is one key for sigma: at the end of a word it is ς.
   KeyEdit _withSigma(String text, String before) {
-    if (!layout.marksFollow) return KeyEdit(text);
+    if (!layout.marksFollow || text.isEmpty) return KeyEdit(text);
     final greek = _isGreek(text.runes.first);
     if (greek && before.endsWith('ς')) return KeyEdit('σ$text', delete: 1);
-    if (!greek &&
-        before.endsWith('σ') &&
-        before.length > 1 &&
-        _isGreek(before.runes.elementAt(before.runes.length - 2))) {
-      return KeyEdit('ς$text', delete: 1);
+    if (!greek && before.endsWith('σ')) {
+      final runes = before.runes.toList();
+      var prev = runes.length - 2;
+      while (prev >= 0 && isMark(runes[prev])) {
+        prev--;
+      }
+      if (prev >= 0 && _isGreek(runes[prev])) {
+        return KeyEdit('ς$text', delete: 1);
+      }
     }
     return KeyEdit(text);
   }

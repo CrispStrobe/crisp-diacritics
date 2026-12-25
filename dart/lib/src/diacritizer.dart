@@ -59,6 +59,10 @@ enum MarkOption {
   /// Hebrew: the Tetragrammaton stays without points.
   divineNameBare,
 
+  /// Hebrew: only dagesh, mappiq and the dots of shin and sin (matches font
+  /// `ss05`; vowel points and the shuruq dot of vav are omitted).
+  dageshAndShinOnly,
+
   /// Greek: every word that could have a grave gets an acute. For texts without
   /// punctuation, where nothing tells which words stand before a pause.
   acuteForGrave,
@@ -165,7 +169,7 @@ class Diacritizer {
         // Rules only add marks, apart from hiding a second shin dot.
         if (!run.glyphs.getRange(from, at).any(_markers.containsKey)) continue;
       }
-      final added = _addedTo(cluster, run.glyphs.getRange(from, at), amount);
+      final added = _addedTo(cluster, run.glyphs.getRange(from, at), amount, options);
       if (script == MarkedScript.arabic && amount == Amount.reduced && _endsWord(clusters, i)) {
         added.removeWhere((r) => r != 0x651 && r != 0x670);
       }
@@ -191,7 +195,7 @@ class Diacritizer {
   bool _endsWord(List<_Cluster> clusters, int i) =>
       i + 1 == clusters.length || scriptOf(clusters[i + 1].runes.first) != MarkedScript.arabic;
 
-  List<int> _addedTo(_Cluster cluster, Iterable<int> glyphs, Amount amount) {
+  List<int> _addedTo(_Cluster cluster, Iterable<int> glyphs, Amount amount, Set<MarkOption> options) {
     final there = decompose(String.fromCharCodes(cluster.runes));
     final added = <int>[];
     for (final glyph in glyphs) {
@@ -204,6 +208,15 @@ class Diacritizer {
     }
     // A shin has one dot: that which was typed.
     if (there.contains(0x5C1) || there.contains(0x5C2)) added.removeWhere((r) => r == 0x5C1 || r == 0x5C2);
+    if (script == MarkedScript.hebrew && options.contains(MarkOption.dageshAndShinOnly)) {
+      bool isVowel(int r) => (r >= 0x5B0 && r <= 0x5BB) || r == 0x5C7;
+      final hasVowel = there.any(isVowel) || added.any(isVowel);
+      added.removeWhere((r) {
+        if (r == 0x5C1 || r == 0x5C2) return false;
+        if (r == 0x5BC) return there.first == 0x5D5 && !hasVowel; // omit vav shuruq
+        return true;
+      });
+    }
     if (amount == Amount.reduced) {
       added.removeWhere(
         (r) => switch (script) {

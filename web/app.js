@@ -3,6 +3,12 @@
 // and iota subscript is computed strictly inside the OpenType GSUB font tables.
 
 const HEB_MARK_RE = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
+const GRK_MARK_RE = /[\u0300-\u036F]/g;
+
+const stripMarks = (s, lang) => {
+  if (lang === "hebrew") return s.normalize("NFD").replace(HEB_MARK_RE, "").normalize("NFC");
+  return s.normalize("NFD").replace(GRK_MARK_RE, "").normalize("NFC");
+};
 
 const countMarks = (s, lang) => {
   if (lang === "hebrew") return (s.match(HEB_MARK_RE) || []).length;
@@ -27,7 +33,9 @@ function setActiveLang(lang, updateHash = false) {
   if (!panels[lang]) return;
   activeLang = lang;
   document.querySelectorAll("[data-lang-tab]").forEach((b) => {
-    b.classList.toggle("active", b.dataset.langTab === lang);
+    const isActive = b.dataset.langTab === lang;
+    b.classList.toggle("active", isActive);
+    b.setAttribute("aria-selected", String(isActive));
   });
   Object.entries(panels).forEach(([k, el]) => el.classList.toggle("hidden", k !== lang));
   if (updateHash && history.replaceState) {
@@ -52,6 +60,7 @@ function initLanguageSection(lang, prefix) {
   const heroInput = document.getElementById(`${prefix}-hero-input`);
   const heroBadge = document.getElementById(`${prefix}-hero-badge`);
   const heroCard = document.getElementById(`${prefix}-hero-surface`);
+  const heroStrip = document.getElementById(`${prefix}-hero-strip`);
 
   const syncHeroBadge = () => {
     const n = countMarks(heroInput.value, lang);
@@ -59,6 +68,12 @@ function initLanguageSection(lang, prefix) {
     heroBadge.classList.toggle("has-marks", n > 0);
   };
   heroInput.addEventListener("input", syncHeroBadge);
+  if (heroStrip) {
+    heroStrip.addEventListener("click", () => {
+      heroInput.value = stripMarks(heroInput.value, lang);
+      syncHeroBadge();
+    });
+  }
   syncHeroBadge();
 
   document.querySelectorAll(`[data-${prefix}-font]`).forEach((btn) => {
@@ -100,6 +115,7 @@ function initLanguageSection(lang, prefix) {
   const cmpPlain = document.getElementById(`${prefix}-cmp-plain`);
   const bookBody = document.getElementById(`${prefix}-book-body`);
   const sceneSurface = document.getElementById(`${prefix}-pg-surface`);
+  const pgStrip = document.getElementById(`${prefix}-pg-strip`);
 
   const syncPg = (val) => {
     if (pgText.value !== val) pgText.value = val;
@@ -108,6 +124,9 @@ function initLanguageSection(lang, prefix) {
     bookBody.textContent = val;
   };
   [pgText, cmpAuto, cmpPlain].forEach((el) => el.addEventListener("input", () => syncPg(el.value)));
+  if (pgStrip) {
+    pgStrip.addEventListener("click", () => syncPg(stripMarks(pgText.value, lang)));
+  }
   syncPg(pgText.value);
 
   const scenes = ["editor", "compare", "book"];

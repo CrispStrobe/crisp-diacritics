@@ -210,6 +210,64 @@ class _ChainCoverages implements _Context {
   Int32List get coverage => input.first;
 }
 
+/// A node in the per-set prefix trie over positions `depth = 1, 2, ...`
+/// (covering `input[1..]` followed by `lookahead[0..]`).
+/// Leaf slices store stride-2 `[rank, ruleOffset]` in ascending OpenType order.
+class _RuleNode {
+  const _RuleNode.leaf(this.leaf) : byInput = null, byAhead = null, any = null;
+  const _RuleNode.branch(this.byInput, this.byAhead, this.any) : leaf = null;
+
+  static const empty = _RuleNode.leaf(null);
+
+  final Int32List? leaf;
+  final Map<int, _RuleNode>? byInput;
+  final Map<int, _RuleNode>? byAhead;
+  final Int32List? any;
+
+  static _RuleNode build(GsubTable table, List<int> entries, int depth) {
+    if (entries.length <= 16 || depth >= 12) {
+      return _RuleNode.leaf(Int32List.fromList(entries));
+    }
+    final byInput = <int, List<int>>{};
+    final byAhead = <int, List<int>>{};
+    final any = <int>[];
+    for (var i = 0; i < entries.length; i += 2) {
+      final rank = entries[i];
+      final rule = entries[i + 1];
+      final inputAt = rule + 2 + 2 * table._u16(rule);
+      final inputCount = table._u16(inputAt);
+      if (depth < inputCount) {
+        final cls = table._u16(inputAt + 2 * depth);
+        (byInput[cls] ??= [])
+          ..add(rank)
+          ..add(rule);
+      } else {
+        final aheadAt = inputAt + 2 * inputCount;
+        final aheadCount = table._u16(aheadAt);
+        final aheadIdx = depth - inputCount;
+        if (aheadIdx < aheadCount) {
+          final cls = table._u16(aheadAt + 2 + 2 * aheadIdx);
+          (byAhead[cls] ??= [])
+            ..add(rank)
+            ..add(rule);
+        } else {
+          any
+            ..add(rank)
+            ..add(rule);
+        }
+      }
+    }
+    if (byInput.isEmpty && byAhead.isEmpty) {
+      return _RuleNode.leaf(Int32List.fromList(any));
+    }
+    return _RuleNode.branch(
+      byInput.isEmpty ? null : {for (final e in byInput.entries) e.key: build(table, e.value, depth + 1)},
+      byAhead.isEmpty ? null : {for (final e in byAhead.entries) e.key: build(table, e.value, depth + 1)},
+      any.isEmpty ? null : Int32List.fromList(any),
+    );
+  }
+}
+
 /// Rules that are written in classes.
 class _ChainClasses implements _Context {
   _ChainClasses(GsubTable table, this.at)
@@ -230,9 +288,33 @@ class _ChainClasses implements _Context {
   final Uint16List backtrack, input, lookahead;
   final int setCount;
 
-  /// The rules that may fit, by the class of the first glyph and the classes of
-  /// the next two.
-  final Map<int, Map<int, List<int>>> narrowed = {};
+  /// Per-set prefix trie, built lazily once on first access to that set.
+  List<_RuleNode?>? _sets;
+
+  _RuleNode? rootFor(GsubTable table, int set) {
+    final sets = _sets ??= List<_RuleNode?>.filled(setCount, null);
+    final cached = sets[set];
+    if (cached != null) return identical(cached, _RuleNode.empty) ? null : cached;
+    final setOffset = table._u16(at + 12 + 2 * set);
+    if (setOffset == 0) {
+      sets[set] = _RuleNode.empty;
+      return null;
+    }
+    final setAt = at + setOffset;
+    final count = table._u16(setAt);
+    if (count == 0) {
+      sets[set] = _RuleNode.empty;
+      return null;
+    }
+    final entries = List<int>.filled(count * 2, 0);
+    for (var r = 0; r < count; r++) {
+      entries[r * 2] = r;
+      entries[r * 2 + 1] = setAt + table._u16(setAt + 2 + 2 * r);
+    }
+    final root = _RuleNode.build(table, entries, 1);
+    sets[set] = root;
+    return root;
+  }
 }
 
 class _Chain extends _Lookup {
@@ -254,6 +336,29 @@ class _Chain extends _Lookup {
   List<int> _out = [], _outSources = [], _in = [];
   final List<int> _positions = [];
 
+  // Per-start lazy cache of non-skipped glyph indices at depths 0..12.
+  final Int32List _aheadIdx = Int32List(13);
+  int _aheadFilled = 0;
+
+  // Reusable buffers for collecting and merging candidate leaf slices.
+  final List<Int32List> _slices = [];
+  final List<int> _slicePos = [];
+
+  int _glyphAt(int depth) {
+    while (_aheadFilled <= depth) {
+      var pos = _aheadIdx[_aheadFilled - 1];
+      if (pos < _in.length) {
+        pos++;
+        while (pos < _in.length && _skips(_in[pos])) {
+          pos++;
+        }
+      }
+      _aheadIdx[_aheadFilled++] = pos;
+    }
+    final pos = _aheadIdx[depth];
+    return pos < _in.length ? _in[pos] : -1;
+  }
+
   @override
   void apply(GlyphRun run) {
     _in = run.glyphs;
@@ -264,6 +369,8 @@ class _Chain extends _Lookup {
       final candidates = _skips(_in[i]) ? null : byGlyph[_in[i]];
       var end = -1;
       if (candidates != null) {
+        _aheadIdx[0] = i;
+        _aheadFilled = 1;
         for (final subtable in candidates) {
           end = switch (subtable) {
             _ChainClasses() => _tryRules(subtable, i, run.sources),
@@ -314,94 +421,110 @@ class _Chain extends _Lookup {
     return end;
   }
 
+  void _collectNode(_ChainClasses subtable, _RuleNode node, int depth) {
+    final leaf = node.leaf;
+    if (leaf != null) {
+      _slices.add(leaf);
+      return;
+    }
+    final any = node.any;
+    if (any != null) _slices.add(any);
+    final glyph = _glyphAt(depth);
+    if (glyph < 0) return;
+    final inChild = node.byInput?[subtable.input[glyph]];
+    if (inChild != null) _collectNode(subtable, inChild, depth + 1);
+    final aheadChild = node.byAhead?[subtable.lookahead[glyph]];
+    if (aheadChild != null) _collectNode(subtable, aheadChild, depth + 1);
+  }
+
   /// Applies the first rule that fits at [start], and returns where to go on,
   /// or -1.
   int _tryRules(_ChainClasses subtable, int start, List<int> sources) {
-    final data = table._data;
     final set = subtable.input[_in[start]];
     if (set >= subtable.setCount) return -1;
-    final setOffset = table._u16(subtable.at + 12 + 2 * set);
-    if (setOffset == 0) return -1;
-    final setAt = subtable.at + setOffset;
+    final root = subtable.rootFor(table, set);
+    if (root == null) return -1;
 
-    rules:
-    for (final rule in _candidates(subtable, set, setAt, start)) {
-      var at = rule;
-      final backtrackCount = data[at] << 8 | data[at + 1];
-      at += 2;
-      var back = _out.length - 1;
-      for (var k = 0; k < backtrackCount; k++, at += 2, back--) {
-        while (back >= 0 && _skips(_out[back])) {
-          back--;
-        }
-        if (back < 0 || subtable.backtrack[_out[back]] != (data[at] << 8 | data[at + 1])) continue rules;
+    _slices.clear();
+    _collectNode(subtable, root, 1);
+    final count = _slices.length;
+    if (count == 0) return -1;
+
+    // Fast path when only one leaf slice is active (the common case).
+    if (count == 1) {
+      final slice = _slices[0];
+      for (var pos = 0; pos < slice.length; pos += 2) {
+        final end = _matchRule(subtable, slice[pos + 1], start, sources);
+        if (end >= 0) return end;
       }
-      final inputCount = data[at] << 8 | data[at + 1];
-      at += 2;
-      _positions
-        ..clear()
-        ..add(start);
-      var next = start + 1;
-      for (var k = 1; k < inputCount; k++, at += 2, next++) {
-        while (next < _in.length && _skips(_in[next])) {
-          next++;
-        }
-        if (next >= _in.length || subtable.input[_in[next]] != (data[at] << 8 | data[at + 1])) continue rules;
-        _positions.add(next);
-      }
-      final end = next;
-      final lookaheadCount = data[at] << 8 | data[at + 1];
-      at += 2;
-      for (var k = 0; k < lookaheadCount; k++, at += 2, next++) {
-        while (next < _in.length && _skips(_in[next])) {
-          next++;
-        }
-        if (next >= _in.length || subtable.lookahead[_in[next]] != (data[at] << 8 | data[at + 1])) continue rules;
-      }
-      _write(start, end, at, sources);
-      return end;
+      return -1;
     }
-    return -1;
+
+    // Merge active slices in ascending OpenType rule rank.
+    while (_slicePos.length < count) {
+      _slicePos.add(0);
+    }
+    for (var k = 0; k < count; k++) {
+      _slicePos[k] = 0;
+    }
+    while (true) {
+      var bestIdx = -1;
+      var bestRank = 0x7FFFFFFF;
+      for (var k = 0; k < count; k++) {
+        final slice = _slices[k];
+        final pos = _slicePos[k];
+        if (pos < slice.length) {
+          final rank = slice[pos];
+          if (rank < bestRank) {
+            bestRank = rank;
+            bestIdx = k;
+          }
+        }
+      }
+      if (bestIdx < 0) return -1;
+      final pos = _slicePos[bestIdx];
+      _slicePos[bestIdx] = pos + 2;
+      final end = _matchRule(subtable, _slices[bestIdx][pos + 1], start, sources);
+      if (end >= 0) return end;
+    }
   }
 
-  /// The rules of a set, in order, without those that the next two glyphs rule
-  /// out. Some sets hold thousands of rules, and the same neighbours come again
-  /// and again.
-  List<int> _candidates(_ChainClasses subtable, int set, int setAt, int start) {
-    int after(int i) {
-      i++;
-      while (i < _in.length && _skips(_in[i])) {
-        i++;
+  int _matchRule(_ChainClasses subtable, int rule, int start, List<int> sources) {
+    final data = table._data;
+    var at = rule;
+    final backtrackCount = data[at] << 8 | data[at + 1];
+    at += 2;
+    var back = _out.length - 1;
+    for (var k = 0; k < backtrackCount; k++, at += 2, back--) {
+      while (back >= 0 && _skips(_out[back])) {
+        back--;
       }
-      return i;
+      if (back < 0 || subtable.backtrack[_out[back]] != (data[at] << 8 | data[at + 1])) return -1;
     }
-
-    // Each neighbour as its class in the input, where rules go on with input, and in the lookahead. Beyond the end
-    // of the text there is no class.
-    const none = 0x3FFF;
-    final first = after(start), second = first < _in.length ? after(first) : first;
-    final input1 = first < _in.length ? subtable.input[_in[first]] : none;
-    final ahead1 = first < _in.length ? subtable.lookahead[_in[first]] : none;
-    final input2 = second < _in.length ? subtable.input[_in[second]] : none;
-    final ahead2 = second < _in.length ? subtable.lookahead[_in[second]] : none;
-    // Two numbers of 28 bits, as integers are exact only up to 53 bits on the web.
-    final bySecond = subtable.narrowed[set * 0x10000 + input1] ??= {};
-    final key = ahead1 * 0x10000000 + input2 * 0x4000 + ahead2;
-    return bySecond[key] ??= () {
-      final result = <int>[];
-      for (var r = 0; r < table._u16(setAt); r++) {
-        final rule = setAt + table._u16(setAt + 2 + 2 * r);
-        final inputAt = rule + 2 + 2 * table._u16(rule);
-        final inputCount = table._u16(inputAt);
-        final aheadAt = inputAt + 2 * inputCount;
-        final aheadCount = table._u16(aheadAt);
-        bool fits(int k, int inputClass, int aheadClass) => k < inputCount
-            ? table._u16(inputAt + 2 * k) == inputClass
-            : k - inputCount >= aheadCount || table._u16(aheadAt + 2 + 2 * (k - inputCount)) == aheadClass;
-        if (fits(1, input1, ahead1) && fits(2, input2, ahead2)) result.add(rule);
+    final inputCount = data[at] << 8 | data[at + 1];
+    at += 2;
+    _positions
+      ..clear()
+      ..add(start);
+    var next = start + 1;
+    for (var k = 1; k < inputCount; k++, at += 2, next++) {
+      while (next < _in.length && _skips(_in[next])) {
+        next++;
       }
-      return result;
-    }();
+      if (next >= _in.length || subtable.input[_in[next]] != (data[at] << 8 | data[at + 1])) return -1;
+      _positions.add(next);
+    }
+    final end = next;
+    final lookaheadCount = data[at] << 8 | data[at + 1];
+    at += 2;
+    for (var k = 0; k < lookaheadCount; k++, at += 2, next++) {
+      while (next < _in.length && _skips(_in[next])) {
+        next++;
+      }
+      if (next >= _in.length || subtable.lookahead[_in[next]] != (data[at] << 8 | data[at + 1])) return -1;
+    }
+    _write(start, end, at, sources);
+    return end;
   }
 
   /// Copies the match to the output and does there what the rule asks for.

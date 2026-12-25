@@ -16,8 +16,8 @@
         <span class="brand-badge">Pure OpenType</span>
       </a>
       <div class="lang-tabs" role="tablist" aria-label="Choose language font">
-        <button class="lang-tab active" data-lang-tab="hebrew" type="button">Biblical Hebrew · Niqqud Noto</button>
-        <button class="lang-tab" data-lang-tab="greek" type="button">Ancient Greek · Polytonic Gentium</button>
+        <button class="lang-tab active" role="tab" aria-selected="true" data-lang-tab="hebrew" type="button">Biblical Hebrew · Niqqud Noto</button>
+        <button class="lang-tab" role="tab" aria-selected="false" data-lang-tab="greek" type="button">Ancient Greek · Polytonic Gentium</button>
       </div>
       <nav class="header-links">
         <a href="https://github.com/CrispStrobe/crisp-diacritics" target="_blank" rel="noopener">GitHub</a>
@@ -60,14 +60,15 @@
             <div class="bar-group">
               <button class="pill-btn active" data-heb-font="auto" type="button">Niqqud Noto (Live)</button>
               <button class="pill-btn" data-heb-font="plain" type="button">Noto Serif Hebrew (Plain)</button>
+              <button class="pill-btn" id="heb-hero-strip" title="Remove typed Unicode niqqud from pasted text so the font vocalizes it live" type="button">Strip Marks</button>
               <span class="dom-badge" id="heb-hero-badge">0 marks in DOM</span>
             </div>
             <div class="swatches" aria-label="Color palettes">
-              <button class="swatch swatch-blue active" data-heb-pal="pal-blue" title="Writing-Aid Blue" type="button"></button>
-              <button class="swatch swatch-ink" data-heb-pal="pal-ink" title="Classic Black Ink" type="button"></button>
-              <button class="swatch swatch-white" data-heb-pal="pal-white" title="Dark-Mode White" type="button"></button>
-              <button class="swatch swatch-amber" data-heb-pal="pal-amber" title="Warm Amber" type="button"></button>
-              <button class="swatch swatch-emerald" data-heb-pal="pal-emerald" title="Emerald Green" type="button"></button>
+              <button class="swatch swatch-blue active" data-heb-pal="pal-blue" title="Writing-Aid Blue" aria-label="Writing-Aid Blue" type="button"></button>
+              <button class="swatch swatch-ink" data-heb-pal="pal-ink" title="Classic Black Ink" aria-label="Classic Black Ink" type="button"></button>
+              <button class="swatch swatch-white" data-heb-pal="pal-white" title="Dark-Mode White" aria-label="Dark-Mode White" type="button"></button>
+              <button class="swatch swatch-amber" data-heb-pal="pal-amber" title="Warm Amber" aria-label="Warm Amber" type="button"></button>
+              <button class="swatch swatch-emerald" data-heb-pal="pal-emerald" title="Emerald Green" aria-label="Emerald Green" type="button"></button>
             </div>
           </div>
           <textarea id="heb-hero-input" class="hero-editor heb-auto pal-blue" dir="rtl" spellcheck="false" aria-label="Live Biblical Hebrew editor">בראשית ברא אלהים את השמים ואת הארץ
@@ -116,6 +117,7 @@
               <button class="pill-btn active" data-heb-scene="editor" type="button">Editor</button>
               <button class="pill-btn" data-heb-scene="compare" type="button">Side-by-Side</button>
               <button class="pill-btn" data-heb-scene="book" type="button">Codex Page</button>
+              <button class="pill-btn" id="heb-pg-strip" title="Strip typed Unicode niqqud from the playground text" type="button">Strip Marks</button>
             </div>
             <div class="bar-group">
               <button class="pill-btn active" data-heb-mode="mode-full" type="button">Full Niqqud</button>
@@ -131,12 +133,12 @@
                 <option value="sz-44">44px</option>
               </select>
             </div>
-            <div class="swatches">
-              <button class="swatch swatch-blue active" data-heb-pgpal="pal-blue" type="button"></button>
-              <button class="swatch swatch-ink" data-heb-pgpal="pal-ink" type="button"></button>
-              <button class="swatch swatch-white" data-heb-pgpal="pal-white" type="button"></button>
-              <button class="swatch swatch-amber" data-heb-pgpal="pal-amber" type="button"></button>
-              <button class="swatch swatch-emerald" data-heb-pgpal="pal-emerald" type="button"></button>
+            <div class="swatches" aria-label="Hebrew playground color palettes">
+              <button class="swatch swatch-blue active" data-heb-pgpal="pal-blue" title="Writing-Aid Blue" aria-label="Writing-Aid Blue" type="button"></button>
+              <button class="swatch swatch-ink" data-heb-pgpal="pal-ink" title="Classic Black Ink" aria-label="Classic Black Ink" type="button"></button>
+              <button class="swatch swatch-white" data-heb-pgpal="pal-white" title="Dark-Mode White" aria-label="Dark-Mode White" type="button"></button>
+              <button class="swatch swatch-amber" data-heb-pgpal="pal-amber" title="Warm Amber" aria-label="Warm Amber" type="button"></button>
+              <button class="swatch swatch-emerald" data-heb-pgpal="pal-emerald" title="Emerald Green" aria-label="Emerald Green" type="button"></button>
             </div>
           </div>
           <div class="pg-samples">
@@ -300,14 +302,15 @@
             <div class="bar-group">
               <button class="pill-btn active" data-grk-font="auto" type="button">Polytonic Gentium (Live)</button>
               <button class="pill-btn" data-grk-font="plain" type="button">Gentium Plus (Plain)</button>
+              <button class="pill-btn" id="grk-hero-strip" title="Remove typed Unicode accents/breathings from pasted text so the font restores them live" type="button">Strip Marks</button>
               <span class="dom-badge" id="grk-hero-badge">0 marks in DOM</span>
             </div>
             <div class="swatches" aria-label="Color palettes">
-              <button class="swatch swatch-blue active" data-grk-pal="pal-blue" title="Writing-Aid Blue" type="button"></button>
-              <button class="swatch swatch-ink" data-grk-pal="pal-ink" title="Classic Black Ink" type="button"></button>
-              <button class="swatch swatch-white" data-grk-pal="pal-white" title="Dark-Mode White" type="button"></button>
-              <button class="swatch swatch-amber" data-grk-pal="pal-amber" title="Warm Amber" type="button"></button>
-              <button class="swatch swatch-emerald" data-grk-pal="pal-emerald" title="Emerald Green" type="button"></button>
+              <button class="swatch swatch-blue active" data-grk-pal="pal-blue" title="Writing-Aid Blue" aria-label="Writing-Aid Blue" type="button"></button>
+              <button class="swatch swatch-ink" data-grk-pal="pal-ink" title="Classic Black Ink" aria-label="Classic Black Ink" type="button"></button>
+              <button class="swatch swatch-white" data-grk-pal="pal-white" title="Dark-Mode White" aria-label="Dark-Mode White" type="button"></button>
+              <button class="swatch swatch-amber" data-grk-pal="pal-amber" title="Warm Amber" aria-label="Warm Amber" type="button"></button>
+              <button class="swatch swatch-emerald" data-grk-pal="pal-emerald" title="Emerald Green" aria-label="Emerald Green" type="button"></button>
             </div>
           </div>
           <textarea id="grk-hero-input" class="hero-editor grk-auto pal-blue" spellcheck="false" aria-label="Live Ancient Greek editor">Εν αρχη ην ο λογος, και ο λογος ην προς τον θεον, και θεος ην ο λογος.
@@ -357,6 +360,7 @@
               <button class="pill-btn active" data-grk-scene="editor" type="button">Editor</button>
               <button class="pill-btn" data-grk-scene="compare" type="button">Side-by-Side</button>
               <button class="pill-btn" data-grk-scene="book" type="button">Codex Page</button>
+              <button class="pill-btn" id="grk-pg-strip" title="Strip typed Unicode Greek accents and breathings from the playground text" type="button">Strip Marks</button>
             </div>
             <div class="bar-group">
               <button class="pill-btn active" data-grk-mode="mode-full" type="button">Full Polytonic</button>
@@ -370,12 +374,12 @@
                 <option value="sz-44">44px</option>
               </select>
             </div>
-            <div class="swatches">
-              <button class="swatch swatch-blue active" data-grk-pgpal="pal-blue" type="button"></button>
-              <button class="swatch swatch-ink" data-grk-pgpal="pal-ink" type="button"></button>
-              <button class="swatch swatch-white" data-grk-pgpal="pal-white" type="button"></button>
-              <button class="swatch swatch-amber" data-grk-pgpal="pal-amber" type="button"></button>
-              <button class="swatch swatch-emerald" data-grk-pgpal="pal-emerald" type="button"></button>
+            <div class="swatches" aria-label="Greek playground color palettes">
+              <button class="swatch swatch-blue active" data-grk-pgpal="pal-blue" title="Writing-Aid Blue" aria-label="Writing-Aid Blue" type="button"></button>
+              <button class="swatch swatch-ink" data-grk-pgpal="pal-ink" title="Classic Black Ink" aria-label="Classic Black Ink" type="button"></button>
+              <button class="swatch swatch-white" data-grk-pgpal="pal-white" title="Dark-Mode White" aria-label="Dark-Mode White" type="button"></button>
+              <button class="swatch swatch-amber" data-grk-pgpal="pal-amber" title="Warm Amber" aria-label="Warm Amber" type="button"></button>
+              <button class="swatch swatch-emerald" data-grk-pgpal="pal-emerald" title="Emerald Green" aria-label="Emerald Green" type="button"></button>
             </div>
           </div>
           <div class="pg-samples">

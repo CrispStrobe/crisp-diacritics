@@ -73,6 +73,14 @@ void main() {
     expect(careful, isNot(text));
   });
 
+  test('only dagesh and shin dots (ss05)', () {
+    const opts = {MarkOption.dageshAndShinOnly};
+    expect(compose(hebrew.convert('הדברים האלה', options: opts)), compose('הדּברים האלּה'));
+    expect(compose(hebrew.convert('שמע ישראל', options: opts)), compose('שׁמע ישׂראל'));
+    expect(compose(hebrew.convert('שוב', options: opts)), compose('שׁוב'));
+    expect(compose(hebrew.convert('וצונו', options: opts)), compose('וצוּנו'));
+  });
+
   test('texts without punctuation get no grave', () {
     expect(greek.convert('αυτον και θεον ειδεν'), contains('ὸ'));
     expect(greek.convert('αυτον και θεον ειδεν', options: {MarkOption.acuteForGrave}), 'αὐτόν καί θεόν εἶδεν');
