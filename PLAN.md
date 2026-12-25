@@ -177,3 +177,24 @@ parallel partially-pointed `txt/` edition (the PBY dump's `txt_stripped` is the 
       raw/partial pointing switch, and benchmark shaping in Flutter and browser WASM.
 - [ ] **Reproducible benchmark:** add these corpus checks to an evaluation script with pinned
       corpus hashes and at least a small fixture set so problems above stay fixed or tracked.
+
+## 2026-12-25 later: additional Greek editions and Sefaria Hebrew works
+
+CrispFolio added more unvocalized texts and spot-checked both fonts on them:
+
+- **`greek-nt-editions`** (135 books): Westcott–Hort, Elzevir, Stephanus, Scrivener and
+  Antoniades from `byztxt` (public domain, converted from Beta Code to Unicode). All sample
+  passages shape with PolytonicGentium without missing glyphs. The same Byzantine/name errors
+  seen on RP2018 occur (e.g. `ιερουσαλημ` -> `ἰερουσαλήμ` rather than `ἱερουσαλήμ`,
+  `πιλατος` -> `πιλᾶτος`, `καπερναουμ` -> `κἄπερναουμ`). The unpunctuated editions
+  (Westcott–Hort, Elzevir, Stephanus, Scrivener) suffer the same live grave-flip problem as the
+  mirrored RP TEI; Antoniades keeps punctuation and bracketed readings. All-CAPS edition headings
+  (`[ΤΟ ΚΑΤΑ ΜΑΤΘΑΙΟΝ ...]`) are left unaccented by design.
+- **Sefaria Hebrew works** (43): 33 unpointed Tosefta tractates (Lieberman edition, CC BY 4.0)
+  and 10 unpointed public-domain classics (Shulchan Arukh, Guide for the Perplexed, Eight
+  Chapters, Akeidat Yitzchak, Wars of the Lord, HaEmunot veHaDeot, Ohr Hashem). NiqqudNoto
+  renders them without missing glyphs, but the same modern/rabbinic problems occur; for
+  example Tosefta Berakhot 1:1 `מאמתי` is vocalized `מַאֲמִתִּי` instead of the intended
+  `מֵאֵימָתַי` reading, and acronyms/abbreviations such as `עכו"ם` and `עכ"פ` get lexical
+  vocalisation. These corpora should be added to the reproducible conflict benchmark planned
+  above.
