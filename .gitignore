@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+build/
+node_modules/
+.DS_Store
+base/NotoSerifHebrew-Regular.ttf

@@ -1,0 +1,58 @@
+{
+  "sblgnt": {
+    "verses_total": 7927,
+    "verses_exact": 7925,
+    "verse_exact_pct": 99.9748,
+    "words_total": 137554,
+    "words_exact": 137552,
+    "word_acc_pct": 99.9985,
+    "chars_total": 678956,
+    "chars_exact": 678954,
+    "char_acc_pct": 99.9997,
+    "elapsed_s": 24.631,
+    "ms_per_verse": 3.107,
+    "words_per_sec": 5584.6,
+    "longest_verse": "Rev 20:4",
+    "longest_verse_ms": 7.53,
+    "mismatched_count": 2
+  },
+  "ud_perseus_test": {
+    "sentences": 1306,
+    "words": 18599,
+    "chars": 99431,
+    "full_char_acc": 98.01,
+    "citation_char_acc": 98.12,
+    "breathing_char_acc": 99.62,
+    "full_word_acc": 91.87,
+    "citation_word_acc": 92.41,
+    "breathing_word_acc": 98.02,
+    "elapsed_s": 3.766,
+    "words_per_sec": 4939.1
+  },
+  "ud_proiel_test": {
+    "sentences": 1047,
+    "words": 13314,
+    "chars": 66325,
+    "full_char_acc": 98.97,
+    "citation_char_acc": 99.16,
+    "breathing_char_acc": 99.83,
+    "full_word_acc": 95.79,
+    "citation_word_acc": 96.73,
+    "breathing_word_acc": 99.18,
+    "elapsed_s": 2.454,
+    "words_per_sec": 5425.7
+  },
+  "perseus_work_held_out": {
+    "sentences": 5000,
+    "words": 62555,
+    "chars": 335165,
+    "full_char_acc": 98.45,
+    "citation_char_acc": 98.66,
+    "breathing_char_acc": 99.73,
+    "full_word_acc": 93.39,
+    "citation_word_acc": 94.54,
+    "breathing_word_acc": 98.57,
+    "elapsed_s": 12.437,
+    "words_per_sec": 5029.8
+  }
+}

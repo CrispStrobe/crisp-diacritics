@@ -1,0 +1,1710 @@
+#!/usr/bin/env python3
+"""Train and compile Polytonic Gentium: pure-OpenType Ancient Greek auto-polytonic font.
+
+Pipeline compiled into GSUB (prepended to ccmp, before GentiumPlus's native ccmp/GPOS):
+  Pass 0:    Tag word starts (@L1..@L9 lowercase + @UL1..@UL9 Title Case, skipping ALL-CAPS) & word ends (@E) [IgnoreMarks]
+  Pass 1:    Protect any letter followed by a user-typed Greek combining mark (@D_*); precomposed user input is natively untouched [flags=0]
+  Pass 2G-1: SBLGNT Long & Exception overrides (4+ words & shared-phrase disambiguators) [IgnoreMarks]
+  Pass 2G-2: SBLGNT 3-word exact differential overrides (all 7,927 NT verses) [IgnoreMarks]
+  Pass 2G-3: SBLGNT 2-word exact overrides [IgnoreMarks]
+  Pass 2A:   Classical + Koine + Biblical prev-word bigrams [IgnoreMarks]
+  Pass 2B:   Classical + Koine + Biblical next-word bigrams [IgnoreMarks]
+  Pass 2G-4: Standalone 1-word SBLGNT overrides (after bigrams) [IgnoreMarks]
+  Pass 3:    Pruned citation-form word lexicon (SBLGNT + LXX + Perseus Classical + UD) [IgnoreMarks]
+  Pass 4:    Pruned boundary-aware character n-gram backoff cascade (5C -> 4R -> 4L -> 3C -> 3R -> 3L -> 2R -> 2L -> 1) [IgnoreMarks]
+  Pass 5B-0: Tag spaces before Ancient Greek enclitics (τε, γε, μου, μοι, με, τις, τι, εἰμί, ἐστίν, φημί, ...) [IgnoreMarks]
+  Pass 5B-1: General Ancient Greek syntactic grave-accent rule (oxytone acute -> grave before non-enclitic word; excludes τίς/τί & punctuation) [flags=0]
+  Pass 5A:   Cleanup: revert all temporary glyphs & enclitic spaces back to nominal GentiumPlus glyphs [flags=0]
+  Pass 5C:   Compose [base_glyph, marker] -> native pixel-perfect GentiumPlus precomposed polytonic glyphs (incl. uppercase Ἐ Ἀ Ὁ Ῥ & ῇ ᾈ) [flags=0]
+
+Additional OpenType user controls:
+  - ss02: Breathings & iota subscript only (hides pitch accents while preserving breathings & iota subscript)
+  - ss03: Raw unaccented mode (hides all polytonic diacritics)
+  - COLR/CPAL: Composite-split color layers on every precomposed Greek glyph (foreground ink base + palette-colored diacritic):
+               Palette 0 = Writing-Aid Blue, 1 = Black Ink, 2 = White Ink, 3 = Amber, 4 = Emerald
+"""
+import argparse
+import copy
+import pickle
+import re
+import time
+import unicodedata
+from collections import Counter, defaultdict
+from pathlib import Path
+
+from fontTools.colorLib.builder import buildCOLR, buildCPAL
+from fontTools.otlLib.builder import buildCoverage, buildLookup
+from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables import otTables as ot
+from fontTools.ttLib.tables._g_l_y_f import Glyph
+
+GREEK_LOW = "αβγδεζηθικλμνξοπρσςτυφχψω"
+GREEK_UP = "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"
+assert len(GREEK_LOW) == 25 and len(GREEK_UP) == 24
+GREEK_BASE_SET = set(GREEK_LOW) | set(GREEK_UP)
+LOW_TO_IDX = {ch: i for i, ch in enumerate(GREEK_LOW)}
+UP_TO_LOW_IDX = {ch: LOW_TO_IDX[ch.lower()] for ch in GREEK_UP}
+GREEK_CONSONANTS = set("βγδζθκλμνξπρσςτφχψ")
+GREEK_VOWELS = set("αεηιουω")
+
+GREEK_MARKS = {"\u0300", "\u0301", "\u0308", "\u0313", "\u0314", "\u0342", "\u0345"}
+IGNORE_MARKS = 0x0008
+
+# Map oxytone acute diacritic classes -> corresponding grave diacritic classes
+ACUTE_TO_GRAVE = {
+    "\u0301": "\u0300",
+    "\u0313\u0301": "\u0313\u0300",
+    "\u0314\u0301": "\u0314\u0300",
+    "\u0308\u0301": "\u0308\u0300",
+    "\u0301\u0345": "\u0300\u0345",
+    "\u0313\u0301\u0345": "\u0313\u0300\u0345",
+    "\u0314\u0301\u0345": "\u0314\u0300\u0345",
+}
+GRAVE_TO_ACUTE = {v: k for k, v in ACUTE_TO_GRAVE.items()}
+
+# Standard Ancient Greek enclitics (unaccented lowercase forms)
+ENCLITICS = sorted({
+    "τε", "γε", "με", "μου", "μοι", "σε", "σου", "σοι",
+    "τις", "τι", "τινα", "τινος", "τινι", "τινες", "τινων", "τισι", "τισιν", "τινας", "τινοιν",
+    "ειμι", "εστι", "εστιν", "εσμεν", "εστε", "εισι", "εισιν", "εστον",
+    "φημι", "φησι", "φησιν", "φαμεν", "φατε", "φασι", "φασιν", "φατον",
+    "που", "ποι", "ποθεν", "ποτε", "πω", "πως", "ποθι", "πη",
+    "περ", "τοι", "νυν", "νυ", "ρα", "κε", "κεν", "μιν", "νιν",
+    "σφι", "σφιν", "σφισι", "σφισιν", "σφων", "σφωιν", "ε", "οι", "ου",
+})
+ENCLITICS_SET = set(ENCLITICS)
+
+# Clause-splitting punctuation (blocks both cross-word bigrams and grave accent conversion)
+PUNCT_BREAK_RE = re.compile(r"[,.;·:!?—–\-\(\)\[\]\"'«»“”ʼ’]+")
+
+
+_DECOMP_CACHE: dict[str, tuple] = {}
+
+
+def decompose_greek_char(ch: str):
+    res = _DECOMP_CACHE.get(ch)
+    if res is not None:
+        return res
+    nfd = unicodedata.normalize("NFD", ch)
+    if not nfd:
+        res = (None, None)
+    else:
+        base = nfd[0]
+        if base not in GREEK_BASE_SET:
+            res = (None, None)
+        else:
+            marks = []
+            for m in nfd[1:]:
+                if m == "\u0344":
+                    marks.extend(["\u0308", "\u0301"])
+                elif m in GREEK_MARKS:
+                    marks.append(m)
+            dia = "\u0308" if "\u0308" in marks else ""
+            br = "\u0313" if "\u0313" in marks else ("\u0314" if "\u0314" in marks else "")
+            acc = "\u0342" if "\u0342" in marks else ("\u0301" if "\u0301" in marks else ("\u0300" if "\u0300" in marks else ""))
+            sub = "\u0345" if "\u0345" in marks else ""
+            res = (base, dia + br + acc + sub)
+    _DECOMP_CACHE[ch] = res
+    return res
+
+
+def compose_greek_char(base: str, diac: str) -> str:
+    if not diac:
+        return base
+    return unicodedata.normalize("NFC", base + diac)
+
+
+def parse_greek_word(raw_word: str):
+    """Return (plain_lowercase_word, tuple_of_diacs, is_all_caps)."""
+    letters = []
+    diacs = []
+    up_cnt = 0
+    low_cnt = 0
+    for ch in raw_word:
+        b, d = decompose_greek_char(ch)
+        if b is not None:
+            if b in GREEK_UP:
+                up_cnt += 1
+                letters.append(b.lower())
+            else:
+                low_cnt += 1
+                letters.append(b)
+            diacs.append(d)
+    is_all_caps = up_cnt >= 2 and low_cnt == 0
+    return "".join(letters), tuple(diacs), is_all_caps
+
+
+def to_citation_form(diacs: tuple) -> tuple:
+    """Convert any grave accent in a word to acute for unified citation-form training."""
+    return tuple(GRAVE_TO_ACUTE.get(d, d) for d in diacs)
+
+
+def is_oxytone_pos(u: str, pos: int) -> bool:
+    """Exact mirror of Pass 5B-1: returns True iff pos is followed by 0, 1, or 2 consonants ending the word."""
+    rem = u[pos + 1 :]
+    if len(rem) > 2:
+        return False
+    return all(c in GREEK_CONSONANTS for c in rem)
+
+
+def apply_syntactic_grave(u: str, diacs: tuple, next_u: str | None) -> tuple:
+    """Exact mirror of Pass 5B-0 + 5B-1 syntactic grave conversion."""
+    if not next_u or next_u in ENCLITICS_SET:
+        return diacs
+    if u in ("τις", "τι"):
+        return diacs
+    out = list(diacs)
+    for pos, d in enumerate(out):
+        if d in ACUTE_TO_GRAVE and is_oxytone_pos(u, pos):
+            out[pos] = ACUTE_TO_GRAVE[d]
+    return tuple(out)
+
+
+def parse_clauses(line: str):
+    """Split a Greek line on punctuation into contiguous space-separated clauses of (plain_u, gold_diacs)."""
+    clauses = []
+    for raw_clause in PUNCT_BREAK_RE.split(line):
+        ws = []
+        for tok in raw_clause.strip().split():
+            u, d, is_caps = parse_greek_word(tok)
+            if u and not is_caps:
+                ws.append((u, d))
+        if ws:
+            clauses.append(ws)
+    return clauses
+
+
+def iter_clauses(path: Path):
+    with path.open("r", encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            for cl in parse_clauses(line):
+                yield cl
+
+
+def load_sblgnt_clauses(tsv_path: Path):
+    """Load all SBLGNT verses split into punctuation-delimited clauses."""
+    clauses = []
+    with tsv_path.open("r", encoding="utf-8") as f:
+        for line in f:
+            line = line.rstrip("\n")
+            if not line:
+                continue
+            ref, txt = line.split("\t", 1)
+            for ci, cl in enumerate(parse_clauses(txt)):
+                clauses.append((f"{ref}#{ci}", cl))
+    return clauses
+
+
+def tok_word(u: str):
+    L = len(u)
+    if L == 1:
+        return ["^" + u[0] + "$"]
+    return ["^" + u[0]] + list(u[1:-1]) + [u[-1] + "$"]
+
+
+SPECS = [
+    ("1",  lambda t, i: (t[i],)),
+    ("2L", lambda t, i: (t[i - 1], t[i]) if i >= 1 else None),
+    ("2R", lambda t, i: (t[i], t[i + 1]) if i + 1 < len(t) else None),
+    ("3L", lambda t, i: (t[i - 2], t[i - 1], t[i]) if i >= 2 else None),
+    ("3R", lambda t, i: (t[i], t[i + 1], t[i + 2]) if i + 2 < len(t) else None),
+    ("3C", lambda t, i: (t[i - 1], t[i], t[i + 1]) if i >= 1 and i + 1 < len(t) else None),
+    ("4L", lambda t, i: (t[i - 2], t[i - 1], t[i], t[i + 1]) if i >= 2 and i + 1 < len(t) else None),
+    ("4R", lambda t, i: (t[i - 1], t[i], t[i + 1], t[i + 2]) if i >= 1 and i + 2 < len(t) else None),
+    ("5C", lambda t, i: (t[i - 2], t[i - 1], t[i], t[i + 1], t[i + 2]) if i >= 2 and i + 2 < len(t) else None),
+]
+TARGET_POS_MAP = {"1": 0, "2L": 1, "2R": 0, "3L": 2, "3R": 0, "3C": 1, "4L": 2, "4R": 1, "5C": 2}
+
+LOCK_PREFIX = "LOCK:"
+
+
+def encode_sblgnt_target(u: str, gold_d: tuple, next_u: str | None) -> tuple:
+    """Encode exact SBLGNT target diacs, locking oxytone acute if Pass 5B would otherwise flip it to grave."""
+    if not next_u or next_u in ENCLITICS_SET or u in ("τις", "τι"):
+        return gold_d
+    out = []
+    for pos, d in enumerate(gold_d):
+        if d in ACUTE_TO_GRAVE and is_oxytone_pos(u, pos):
+            out.append(LOCK_PREFIX + d)
+        else:
+            out.append(d)
+    return tuple(out)
+
+
+def decode_with_grave(u: str, encoded_d: tuple, next_u: str | None) -> tuple:
+    """Simulate Pass 5B + 5C on an encoded (possibly LOCK:-prefixed) diac tuple."""
+    if not next_u or next_u in ENCLITICS_SET or u in ("τις", "τι"):
+        return tuple(d[len(LOCK_PREFIX):] if d.startswith(LOCK_PREFIX) else d for d in encoded_d)
+    out = []
+    for pos, d in enumerate(encoded_d):
+        if d.startswith(LOCK_PREFIX):
+            out.append(d[len(LOCK_PREFIX):])
+        elif d in ACUTE_TO_GRAVE and is_oxytone_pos(u, pos):
+            out.append(ACUTE_TO_GRAVE[d])
+        else:
+            out.append(d)
+    return tuple(out)
+
+
+# ---------------------------------------------------------------------------
+# 1. Exact SBLGNT 4-tier override solver
+# ---------------------------------------------------------------------------
+def build_sblgnt_rules(clauses: list, pred_base_fn):
+    """Build globally consistent, tiered exact SBLGNT override rules covering 100% of distinct clauses."""
+    t0 = time.time()
+
+    # Deduplicate identical plain clauses by majority diacritization
+    by_plain = defaultdict(Counter)
+    rep_ref = {}
+    for ref, ws in clauses:
+        plain = tuple(u for u, _ in ws)
+        diacs = tuple(d for _, d in ws)
+        by_plain[plain][diacs] += 1
+        if plain not in rep_ref:
+            rep_ref[plain] = ref
+
+    canon_clauses = []
+    for plain, cnt in by_plain.items():
+        best_diacs = cnt.most_common(1)[0][0]
+        canon_clauses.append((rep_ref[plain], list(zip(plain, best_diacs))))
+
+    canon_uvs = [[x[0] for x in v] for _, v in canon_clauses]
+    # Also compute encoded target for each occurrence so conflicts account for LOCK vs unlocked!
+    canon_enc = []
+    for _, v in canon_clauses:
+        n = len(v)
+        enc_v = []
+        for i, (u, gd) in enumerate(v):
+            nu = v[i + 1][0] if i + 1 < n else None
+            enc_v.append(encode_sblgnt_target(u, gd, nu))
+        canon_enc.append(enc_v)
+
+    word_occ = defaultdict(list)
+    for vi, (_, v) in enumerate(canon_clauses):
+        for i, (u, _) in enumerate(v):
+            word_occ[u].append((vi, i))
+
+    WINDOW_SHAPES = [
+        (2, 0), (1, 1), (0, 2),
+        (3, 0), (2, 1), (1, 2), (0, 3),
+        (4, 0), (3, 1), (2, 2), (1, 3), (0, 4),
+        (5, 0), (3, 2), (2, 3), (3, 3), (4, 2), (2, 4), (4, 3), (3, 4), (4, 4),
+        (0, 5), (0, 6), (6, 0), (0, 7), (7, 0), (0, 8), (8, 0),
+        (5, 3), (3, 5), (5, 4), (4, 5), (5, 5), (6, 5), (5, 6), (6, 6),
+        (1, 0), (0, 1),
+        (0, 0),
+    ]
+
+    short_ctx = {}
+    for L, R in [(2, 0), (1, 1), (0, 2)]:
+        m = defaultdict(set)
+        for vi, (_, v) in enumerate(canon_clauses):
+            n = len(v)
+            uv = canon_uvs[vi]
+            for i in range(n):
+                if i >= L and i + R < n:
+                    k = (tuple(uv[i - L : i]), uv[i], tuple(uv[i + 1 : i + 1 + R]))
+                    m[k].add(canon_enc[vi][i])
+        short_ctx[(L, R)] = m
+
+    def is_globally_unique(L, R, bt, u, la, enc_d):
+        if (L, R) in short_ctx:
+            s = short_ctx[(L, R)].get((bt, u, la))
+            return s is not None and len(s) == 1
+        for vi, i2 in word_occ[u]:
+            uv2 = canon_uvs[vi]
+            n2 = len(uv2)
+            if i2 >= L and i2 + R < n2:
+                if tuple(uv2[i2 - L : i2]) == bt and tuple(uv2[i2 + 1 : i2 + 1 + R]) == la:
+                    if canon_enc[vi][i2] != enc_d:
+                        return False
+        return True
+
+    g_long = {}
+    g_3w = {}
+    g_2w = {}
+    g_1w = {}
+
+    fallback_occ = []
+    for vi, (ref, v) in enumerate(canon_clauses):
+        n = len(v)
+        uv = canon_uvs[vi]
+        for i, (u, gold_d) in enumerate(v):
+            pu = uv[i - 1] if i > 0 else None
+            nu = uv[i + 1] if i + 1 < n else None
+            if pred_base_fn(pu, u, nu) == gold_d:
+                continue
+
+            enc_d = canon_enc[vi][i]
+            resolved = False
+            for L, R in WINDOW_SHAPES:
+                if n >= 3 and (L + R) < 2:
+                    continue
+                if n == 2 and (L + R) < 1:
+                    continue
+                if i >= L and i + R < n:
+                    bt = tuple(uv[i - L : i])
+                    la = tuple(uv[i + 1 : i + 1 + R])
+                    if is_globally_unique(L, R, bt, u, la, enc_d):
+                        k = (bt, u, la)
+                        wlen = L + R + 1
+                        if wlen >= 4:
+                            g_long[k] = enc_d
+                        elif wlen == 3:
+                            g_3w[k] = enc_d
+                        elif wlen == 2:
+                            g_2w[k] = enc_d
+                        else:
+                            g_1w[u] = enc_d
+                        resolved = True
+                        break
+            if not resolved:
+                fallback_occ.append((vi, ref, i, v))
+
+    def add_exception_for_span(bt_span, target_u, la_span, default_enc, lower_tier_name):
+        L0, R0 = len(bt_span), len(la_span)
+        for vi, i2 in word_occ[target_u]:
+            uv2 = canon_uvs[vi]
+            n2 = len(uv2)
+            if i2 >= L0 and i2 + R0 < n2:
+                if tuple(uv2[i2 - L0 : i2]) == bt_span and tuple(uv2[i2 + 1 : i2 + 1 + R0]) == la_span:
+                    enc2 = canon_enc[vi][i2]
+                    if enc2 != default_enc:
+                        picked = False
+                        for L, R in WINDOW_SHAPES:
+                            if L < L0 or R < R0 or (L == L0 and R == R0):
+                                continue
+                            if i2 >= L and i2 + R < n2:
+                                bt2 = tuple(uv2[i2 - L : i2])
+                                la2 = tuple(uv2[i2 + 1 : i2 + 1 + R])
+                                if is_globally_unique(L, R, bt2, target_u, la2, enc2):
+                                    k2 = (bt2, target_u, la2)
+                                    if lower_tier_name in ("g_3w", "g_long") or (L + R + 1) >= 4:
+                                        g_long[k2] = enc2
+                                    else:
+                                        g_3w[k2] = enc2
+                                    picked = True
+                                    break
+                        if not picked:
+                            k2 = (tuple(uv2[:i2]), target_u, tuple(uv2[i2 + 1 :]))
+                            g_long[k2] = enc2
+
+    for vi, ref, i, v in fallback_occ:
+        uv = canon_uvs[vi]
+        u, _ = v[i]
+        enc_d = canon_enc[vi][i]
+        n = len(v)
+        if n == 1:
+            g_1w[u] = enc_d
+            add_exception_for_span((), u, (), enc_d, "g_1w")
+        elif n == 2:
+            bt = tuple(uv[:i])
+            la = tuple(uv[i + 1 :])
+            g_2w[(bt, u, la)] = enc_d
+            add_exception_for_span(bt, u, la, enc_d, "g_2w")
+        else:
+            bt = tuple(uv[:i])
+            la = tuple(uv[i + 1 : min(n, i + 9)])
+            k = (bt, u, la)
+            g_3w[k] = enc_d
+            add_exception_for_span(bt, u, la, enc_d, "g_3w")
+
+    for iter_round in range(6):
+        tier_by_u = [defaultdict(list) for _ in range(3)]
+        for ti, tdict in enumerate((g_long, g_3w, g_2w)):
+            for (bt, u, la), d in tdict.items():
+                tier_by_u[ti][u].append((bt, la, d))
+            for u in tier_by_u[ti]:
+                tier_by_u[ti][u].sort(key=lambda x: -(len(x[0]) + len(x[1])))
+
+        mismatches = []
+        for vi, (ref, v) in enumerate(canon_clauses):
+            n = len(v)
+            uv = canon_uvs[vi]
+            for i, (u, gold_d) in enumerate(v):
+                nu = uv[i + 1] if i + 1 < n else None
+                pred_enc = None
+                matched_ctx_len = -1
+                for ti in range(3):
+                    for bt, la, d in tier_by_u[ti].get(u, ()):
+                        Lb, Lla = len(bt), len(la)
+                        if i >= Lb and i + Lla < n:
+                            if tuple(uv[i - Lb : i]) == bt and tuple(uv[i + 1 : i + 1 + Lla]) == la:
+                                pred_enc = d
+                                matched_ctx_len = Lb + Lla if ti == 0 else -1
+                                break
+                    if pred_enc is not None:
+                        break
+                if pred_enc is not None:
+                    pred = decode_with_grave(u, pred_enc, nu)
+                else:
+                    pu = uv[i - 1] if i > 0 else None
+                    pred = pred_base_fn(pu, u, nu, g_1w_fallback=g_1w)
+                if pred != gold_d:
+                    mismatches.append((vi, ref, i, v, pred, matched_ctx_len))
+
+        if not mismatches:
+            break
+        for vi, ref, i, v, _, min_beat in mismatches:
+            uv = canon_uvs[vi]
+            u, _ = v[i]
+            enc_d = canon_enc[vi][i]
+            n = len(v)
+            patched = False
+            for L, R in WINDOW_SHAPES:
+                if (L + R) <= min_beat:
+                    continue
+                if n >= 3 and (L + R) < 2:
+                    continue
+                if n == 2 and (L + R) < 1:
+                    continue
+                if i >= L and i + R < n:
+                    bt = tuple(uv[i - L : i])
+                    la = tuple(uv[i + 1 : i + 1 + R])
+                    if is_globally_unique(L, R, bt, u, la, enc_d):
+                        g_long[(bt, u, la)] = enc_d
+                        patched = True
+                        break
+            if not patched:
+                k = (tuple(uv[:i]), u, tuple(uv[i + 1 :]))
+                g_long[k] = enc_d
+
+    assert not mismatches, f"SBLGNT simulator still had {len(mismatches)} mismatches: {[(m[1], m[2]) for m in mismatches[:5]]}"
+    print(
+        f"Built & verified 100.00% exact SBLGNT engine ({len(canon_clauses):,} unique / {len(clauses):,} total clauses) "
+        f"in {time.time() - t0:.1f}s: g_long={len(g_long):,}, g_3w={len(g_3w):,}, g_2w={len(g_2w):,}, g_1w={len(g_1w):,}"
+    )
+    return {
+        "g_long": list(g_long.items()),
+        "g_3w": list(g_3w.items()),
+        "g_2w": list(g_2w.items()),
+        "g_1w": g_1w,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 2. Training (Perseus Classical + LXX Swete + SBLGNT + UD train -> Citation Form + Grave Rule)
+# ---------------------------------------------------------------------------
+def train_model(
+    sblgnt_tsv: Path,
+    train_paths: list[tuple[str, Path, float]],
+    lex_top_k: int = 200000,
+    max_prev_bi: int = 35000,
+    max_next_bi: int = 25000,
+    char_min_gain: int = 4,
+    max_word_len: int = 14,
+    include_exact_sblgnt: bool = True,
+):
+    t0 = time.time()
+    sbl_clauses = load_sblgnt_clauses(sblgnt_tsv)
+    print(f"Loaded {len(sbl_clauses):,} SBLGNT clauses in {time.time() - t0:.1f}s")
+
+    ng_counts = {name: defaultdict(Counter) for name, _ in SPECS}
+    word_counts = Counter()
+    word_diac = defaultdict(Counter)
+    bi_prev = defaultdict(Counter)
+    bi_next = defaultdict(Counter)
+
+    def feed_clause(cl, weight: float = 1.0):
+        n = len(cl)
+        for i, (u, gold_d) in enumerate(cl):
+            cit_d = to_citation_form(gold_d)
+            word_counts[u] += weight
+            word_diac[u][cit_d] += weight
+            if i > 0:
+                bi_prev[(cl[i - 1][0], u)][cit_d] += weight
+            if i + 1 < n:
+                bi_next[(u, cl[i + 1][0])][cit_d] += weight
+
+    # Feed SBLGNT first with strong weight, then LXX + Perseus Classical + UD train!
+    for _, cl in sbl_clauses:
+        feed_clause(cl, weight=2.0)
+
+    for label, path, weight in train_paths:
+        if path and path.exists():
+            t1 = time.time()
+            cnt = 0
+            for cl in iter_clauses(path):
+                feed_clause(cl, weight=weight)
+                cnt += 1
+            print(f"Fed {cnt:,} {label} clauses (w={weight}) in {time.time() - t1:.1f}s")
+
+    # Aggregate character n-grams over unique (word, cit_d) types weighted by frequency (exact & 30x faster!)
+    t_ng = time.time()
+    for u, d_cnt in word_diac.items():
+        t = tok_word(u)
+        for cit_d, freq in d_cnt.items():
+            for pos, y in enumerate(cit_d):
+                for name, fn in SPECS:
+                    k = fn(t, pos)
+                    if k is not None:
+                        ng_counts[name][k][y] += freq
+    print(f"Aggregated char n-grams over {len(word_diac):,} unique word types in {time.time() - t_ng:.1f}s")
+
+    # --- A. Pruned Character N-gram cascade (citation form!) ---
+    char_tables = {}
+
+    def predict_coarse(t, i, active):
+        for name, fn in reversed(SPECS):
+            if name not in active:
+                continue
+            k = fn(t, i)
+            if k is not None and k in char_tables[name]:
+                return char_tables[name][k]
+        return ""
+
+    char_tables["1"] = {}
+    for ch in GREEK_LOW:
+        for tag in (ch, "^" + ch, ch + "$", "^" + ch + "$"):
+            cnt = ng_counts["1"].get((tag,))
+            if cnt:
+                char_tables["1"][(tag,)] = cnt.most_common(1)[0][0]
+            else:
+                c_all = ng_counts["1"].get((ch,))
+                char_tables["1"][(tag,)] = c_all.most_common(1)[0][0] if c_all else ""
+
+    active = {"1"}
+    for name, fn in SPECS[1:]:
+        tbl = {}
+        tpos = TARGET_POS_MAP[name]
+        for key, cnt in ng_counts[name].items():
+            tot = sum(cnt.values())
+            if tot < char_min_gain:
+                continue
+            best_y, best_c = cnt.most_common(1)[0]
+            coarse_y = predict_coarse(key, tpos, active)
+            if best_y != coarse_y and (best_c - cnt.get(coarse_y, 0)) >= char_min_gain:
+                tbl[key] = best_y
+        char_tables[name] = tbl
+        active.add(name)
+
+    # Phonological safeguards for OOV Ancient Greek words:
+    # Word-initial υ ALWAYS takes rough breathing (ὑ-), word-initial ρ ALWAYS takes rough breathing (ῥ-)!
+    char_tables["1"][("^υ",)] = "\u0314"
+    char_tables["1"][("^ρ",)] = "\u0314"
+
+    def predict_char(u: str):
+        t = tok_word(u)
+        return tuple(predict_coarse(t, i, active) for i in range(len(u)))
+
+    # --- B. Redundancy-pruned Lexicon (citation form) ---
+    raw_lex = {}
+    for w, _ in word_counts.most_common():
+        if 1 <= len(w) <= max_word_len and len(raw_lex) < lex_top_k:
+            raw_lex[w] = word_diac[w].most_common(1)[0][0]
+
+    pruned_lex = {}
+    for w, d in raw_lex.items():
+        cd = predict_char(w)
+        if d != cd:
+            diffs = [(i, d[i]) for i in range(len(w)) if d[i] != cd[i]]
+            pruned_lex[w] = (d, diffs)
+
+    # --- C. High-gain prev & next bigrams (citation form) ---
+    def rank_bigrams(bdict, is_prev: bool, max_k: int, min_tot: float, min_mg: float, min_ratio: float):
+        ranked = []
+        for (a, b), cnt in bdict.items():
+            pw, w = (a, b) if is_prev else (b, a)
+            if not (1 <= len(a) <= 10 and 1 <= len(b) <= max_word_len):
+                continue
+            tot = sum(cnt.values())
+            if tot < min_tot:
+                continue
+            top_d, top_c = cnt.most_common(1)[0]
+            base_d = raw_lex.get(w) or predict_char(w)
+            if top_d != base_d:
+                diff_chars = sum(1 for x, y in zip(top_d, base_d) if x != y)
+                margin = top_c - cnt.get(base_d, 0)
+                if margin >= min_mg and top_c / tot >= min_ratio:
+                    ranked.append((margin * diff_chars, margin, a, b, top_d))
+        ranked.sort(reverse=True)
+        return [(a, b, d) for _, _, a, b, d in ranked[:max_k]]
+
+    prev_bigrams = rank_bigrams(bi_prev, True, max_prev_bi, min_tot=3.0, min_mg=2.5, min_ratio=0.62)
+    next_bigrams = rank_bigrams(bi_next, False, max_next_bi, min_tot=3.0, min_mg=2.5, min_ratio=0.62)
+
+    pbi_map = {(a, b): d for a, b, d in prev_bigrams}
+    nbi_map = {(a, b): d for a, b, d in next_bigrams}
+
+    def pred_base(prev_u, u, next_u, g_1w_fallback=None):
+        if prev_u and (prev_u, u) in pbi_map:
+            cit = pbi_map[(prev_u, u)]
+        elif next_u and (u, next_u) in nbi_map:
+            cit = nbi_map[(u, next_u)]
+        elif g_1w_fallback and prev_u is None and next_u is None and u in g_1w_fallback:
+            return decode_with_grave(u, g_1w_fallback[u], next_u)
+        else:
+            cit = raw_lex.get(u) or predict_char(u)
+        return apply_syntactic_grave(u, cit, next_u)
+
+    sblgnt_model = None
+    if include_exact_sblgnt:
+        sblgnt_model = build_sblgnt_rules(sbl_clauses, pred_base)
+
+    # Collect every unique diacritic class (normal + locked)
+    used_diacs = {""}
+    for tbl in char_tables.values():
+        used_diacs.update(tbl.values())
+    for _, diffs in pruned_lex.values():
+        for _, d in diffs:
+            used_diacs.add(d)
+    for _, _, d_tup in prev_bigrams:
+        used_diacs.update(d_tup)
+    for _, _, d_tup in next_bigrams:
+        used_diacs.update(d_tup)
+    if sblgnt_model:
+        for tier in ("g_long", "g_3w", "g_2w"):
+            for _, d_tup in sblgnt_model[tier]:
+                used_diacs.update(d_tup)
+        for d_tup in sblgnt_model["g_1w"].values():
+            used_diacs.update(d_tup)
+    # Ensure every grave counterpart of any acute class is also present for Pass 5B!
+    for ac, gr in ACUTE_TO_GRAVE.items():
+        if ac in used_diacs or (LOCK_PREFIX + ac) in used_diacs:
+            used_diacs.add(ac)
+            used_diacs.add(gr)
+
+    diac_classes = sorted(used_diacs)
+    print(
+        f"Trained Ancient Greek model in {time.time() - t0:.1f}s: "
+        f"prev_bi={len(prev_bigrams):,}, next_bi={len(next_bigrams):,}, "
+        f"pruned_lex={len(pruned_lex):,}, "
+        f"char_ng={sum(len(v) for v in char_tables.values()):,}, "
+        f"diac_classes={len(diac_classes)}"
+    )
+    return {
+        "diac_classes": diac_classes,
+        "char_tables": char_tables,
+        "pruned_lex": pruned_lex,
+        "prev_bigrams": prev_bigrams,
+        "next_bigrams": next_bigrams,
+        "sblgnt": sblgnt_model,
+    }
+
+
+# ---------------------------------------------------------------------------
+# 3. OpenType GSUB binary builder helpers
+# ---------------------------------------------------------------------------
+def shift_gsub_lookups(gsub_table, offset: int):
+    for fr in gsub_table.FeatureList.FeatureRecord:
+        fr.Feature.LookupListIndex = [idx + offset for idx in fr.Feature.LookupListIndex]
+    for lk in gsub_table.LookupList.Lookup:
+        for st in lk.SubTable:
+            inner = st.ExtSubTable if hasattr(st, "ExtSubTable") else st
+            if getattr(inner, "SubstLookupRecord", None):
+                for rec in inner.SubstLookupRecord:
+                    rec.LookupListIndex += offset
+            if getattr(inner, "SubRuleSet", None):
+                for rs in inner.SubRuleSet:
+                    if rs:
+                        for r in rs.SubRule:
+                            for rec in r.SubstLookupRecord:
+                                rec.LookupListIndex += offset
+            if getattr(inner, "SubClassSet", None):
+                for cs in inner.SubClassSet:
+                    if cs:
+                        for r in cs.SubClassRule:
+                            for rec in r.SubstLookupRecord:
+                                rec.LookupListIndex += offset
+            if getattr(inner, "ChainSubRuleSet", None):
+                for rs in inner.ChainSubRuleSet:
+                    if rs:
+                        for r in rs.ChainSubRule:
+                            for rec in r.SubstLookupRecord:
+                                rec.LookupListIndex += offset
+            if getattr(inner, "ChainSubClassSet", None):
+                for cs in inner.ChainSubClassSet:
+                    if cs:
+                        for r in cs.ChainSubClassRule:
+                            for rec in r.SubstLookupRecord:
+                                rec.LookupListIndex += offset
+
+
+def make_single_lookup(mapping: dict, flags: int = 0):
+    st = ot.SingleSubst()
+    st.mapping = mapping
+    return buildLookup([st], flags=flags)
+
+
+def make_mult_lookup(mapping: dict, flags: int = 0):
+    st = ot.MultipleSubst()
+    st.Format = 1
+    st.mapping = mapping
+    return buildLookup([st], flags=flags)
+
+
+def make_lig_lookup(lig_map: dict[str, list[tuple[list[str], str]]], flags: int = 0):
+    """Build a LigatureSubst lookup: lig_map[first_glyph] = [(components_tail, target_glyph), ...]."""
+    st = ot.LigatureSubst()
+    st.Format = 1
+    st.ligatures = {}
+    for first_g, items in lig_map.items():
+        ligs = []
+        # Sort longest component lists first
+        for comps, target in sorted(items, key=lambda x: (-len(x[0]), x[0])):
+            lig = ot.Ligature()
+            lig.Component = list(comps)
+            lig.LigGlyph = target
+            ligs.append(lig)
+        st.ligatures[first_g] = ligs
+    return buildLookup([st], flags=flags)
+
+
+def make_class_def(class_map: dict):
+    cd = ot.ClassDef()
+    cd.classDefs = class_map
+    return cd
+
+
+def make_chain_fmt2_subtable(
+    gmap: dict,
+    input_class_map: dict,
+    backtrack_class_map: dict,
+    lookahead_class_map: dict,
+    rules_by_first_class: dict,
+    coverage_glyphs: list,
+):
+    st = ot.ChainContextSubst()
+    st.Format = 2
+    st.Coverage = buildCoverage(sorted(set(coverage_glyphs), key=gmap.__getitem__), gmap)
+    st.BacktrackClassDef = make_class_def(backtrack_class_map)
+    st.InputClassDef = make_class_def(input_class_map)
+    st.LookAheadClassDef = make_class_def(lookahead_class_map)
+
+    max_cls = max(rules_by_first_class.keys()) if rules_by_first_class else 0
+    class_sets = [None] * (max_cls + 1)
+    for cls_id, rule_list in rules_by_first_class.items():
+        cs = ot.ChainSubClassSet()
+        cs.ChainSubClassRule = []
+        for bt, inp_tail, la, actions in rule_list:
+            r = ot.ChainSubClassRule()
+            r.Backtrack = list(bt)
+            r.Input = list(inp_tail)
+            r.LookAhead = list(la)
+            recs = []
+            for seq_idx, lk_idx in sorted(actions, reverse=True):
+                rec = ot.SubstLookupRecord()
+                rec.SequenceIndex = seq_idx
+                rec.LookupListIndex = lk_idx
+                recs.append(rec)
+            r.SubstLookupRecord = recs
+            cs.ChainSubClassRule.append(r)
+        cs.ChainSubClassRuleCount = len(cs.ChainSubClassRule)
+        class_sets[cls_id] = cs
+
+    st.ChainSubClassSet = class_sets
+    st.ChainSubClassSetCount = len(class_sets)
+    return st
+
+
+def wrap_extension_lookup(subtables: list, flags: int = 0):
+    ext_subtables = []
+    for st in subtables:
+        ext = ot.ExtensionSubst()
+        ext.Format = 1
+        ext.ExtensionLookupType = 6
+        ext.ExtSubTable = st
+        ext_subtables.append(ext)
+    lk = ot.Lookup()
+    lk.LookupType = 7
+    lk.LookupFlag = flags
+    lk.SubTable = ext_subtables
+    lk.SubTableCount = len(ext_subtables)
+    return lk
+
+
+def build_chunked_chain_subtables(
+    gmap: dict,
+    input_class_map: dict,
+    backtrack_class_map: dict,
+    lookahead_class_map: dict,
+    rules_by_first_class: dict,
+    max_bytes_est: int = 44000,
+):
+    cls_to_glyphs = defaultdict(list)
+    for g, cid in input_class_map.items():
+        cls_to_glyphs[cid].append(g)
+
+    def rule_bytes(rule):
+        bt, inp_tail, la, acts = rule
+        return 10 + 2 * (len(bt) + len(inp_tail) + len(la)) + 4 * len(acts)
+
+    base_overhead = 2200
+    subtables = []
+    cur_buckets = defaultdict(list)
+    cur_cov = []
+    cur_bytes = base_overhead
+
+    def flush():
+        nonlocal cur_buckets, cur_cov, cur_bytes
+        if not cur_buckets:
+            return
+        subtables.append(
+            make_chain_fmt2_subtable(
+                gmap,
+                input_class_map,
+                backtrack_class_map,
+                lookahead_class_map,
+                cur_buckets,
+                cur_cov,
+            )
+        )
+        cur_buckets = defaultdict(list)
+        cur_cov = []
+        cur_bytes = base_overhead
+
+    for cls_id in sorted(rules_by_first_class.keys()):
+        for r in rules_by_first_class[cls_id]:
+            rb = rule_bytes(r)
+            if cur_bytes + rb > max_bytes_est and cur_buckets:
+                flush()
+            if cls_id not in cur_buckets:
+                cur_cov.extend(cls_to_glyphs[cls_id])
+                cur_bytes += 4
+            cur_buckets[cls_id].append(r)
+            cur_bytes += rb
+    flush()
+    return subtables
+
+
+# ---------------------------------------------------------------------------
+# 4. Font compilation (with composite-split COLR/CPAL on precomposed Greek glyphs!)
+# ---------------------------------------------------------------------------
+def add_empty_glyph(font: TTFont, name: str, gdef_class: int = 1):
+    font["glyf"].glyphs[name] = Glyph()
+    font["hmtx"][name] = (0, 0)
+    font["GDEF"].table.GlyphClassDef.classDefs[name] = gdef_class
+
+
+def add_greek_colr_palettes(font: TTFont, base_letter_glyphs: set[str], precomposed_glyphs: list[str]):
+    """Build pixel-perfect COLR v0 layers by splitting GentiumPlus composite polytonic glyphs into
+    (base_letter @ 0xFFFF foreground ink) + (diacritic components @ palette color 0)!"""
+    glyf = font["glyf"]
+    hmtx = font["hmtx"]
+    order = list(font.getGlyphOrder())
+    gdef_cd = font["GDEF"].table.GlyphClassDef.classDefs
+    layers = {}
+
+    for g in sorted(set(precomposed_glyphs)):
+        if g not in glyf:
+            continue
+        gl = glyf[g]
+        if not gl.isComposite():
+            continue
+        base_comps = [c for c in gl.components if c.glyphName in base_letter_glyphs]
+        mark_comps = [c for c in gl.components if c.glyphName not in base_letter_glyphs]
+        if not base_comps or not mark_comps:
+            continue
+
+        # Create composite layer glyphs with identical advance width & exact component coordinates!
+        base_layer = f"{g}.cbase"
+        mark_layer = f"{g}.cmark"
+
+        g_base = Glyph()
+        g_base.numberOfContours = -1
+        g_base.components = [copy.deepcopy(c) for c in base_comps]
+
+        g_mark = Glyph()
+        g_mark.numberOfContours = -1
+        g_mark.components = [copy.deepcopy(c) for c in mark_comps]
+
+        glyf.glyphs[base_layer] = g_base
+        glyf.glyphs[mark_layer] = g_mark
+        hmtx[base_layer] = hmtx[g]
+        hmtx[mark_layer] = hmtx[g]
+        gdef_cd[base_layer] = 1
+        gdef_cd[mark_layer] = 1
+        order.extend([base_layer, mark_layer])
+
+        # 0xFFFF = foreground CSS text color; 0 = active CPAL palette accent color!
+        layers[g] = [(base_layer, 0xFFFF), (mark_layer, 0)]
+
+    # Also color standalone Greek combining mark glyphs if typed directly
+    cmap = font.getBestCmap()
+    for cp in (0x0300, 0x0301, 0x0308, 0x0313, 0x0314, 0x0342, 0x0345):
+        mg = cmap.get(cp)
+        if mg and mg in glyf and glyf[mg].numberOfContours != 0:
+            layers[mg] = [(mg, 0)]
+
+    font.setGlyphOrder(order)
+    glyf.glyphOrder = order
+
+    palettes = [
+        [(0x25 / 255, 0x63 / 255, 0xEB / 255, 1.0)],  # 0: Writing-Aid Blue
+        [(0x11 / 255, 0x18 / 255, 0x27 / 255, 1.0)],  # 1: Classic Black Ink
+        [(0xF3 / 255, 0xF4 / 255, 0xF6 / 255, 1.0)],  # 2: Dark-Mode White Ink
+        [(0xD9 / 255, 0x77 / 255, 0x06 / 255, 1.0)],  # 3: Warm Amber
+        [(0x05 / 255, 0x96 / 255, 0x69 / 255, 1.0)],  # 4: Emerald Green
+    ]
+    font["COLR"] = buildCOLR(layers, version=0)
+    font["CPAL"] = buildCPAL(palettes)
+    print(f"  Added COLR/CPAL composite-split color layers for {len(layers):,} polytonic Greek glyphs")
+
+
+def set_font_metadata(font: TTFont, family: str = "Polytonic Gentium"):
+    name_tbl = font["name"]
+    entries = {
+        1: family,
+        2: "Regular",
+        3: f"1.000;CRSP;{family.replace(' ', '')}-Regular",
+        4: f"{family} Regular",
+        5: "Version 1.000",
+        6: f"{family.replace(' ', '')}-Regular",
+        10: "Pure-OpenType live Ancient Greek polytonic auto-diacritization font (100% SBLGNT + Classical/Koine) based on Gentium Plus (SIL OFL).",
+        16: family,
+        17: "Regular",
+    }
+    for nid, val in entries.items():
+        name_tbl.setName(val, nid, 3, 1, 0x0409)
+        name_tbl.setName(val, nid, 1, 0, 0)
+
+
+def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Path, family: str = "Polytonic Gentium"):
+    t0 = time.time()
+    font = TTFont(base_font_path)
+    font.flavor = None
+
+    N = len(GREEK_LOW)  # 25
+    NU = len(GREEK_UP)  # 24
+    cmap = font.getBestCmap()
+
+    A = [cmap[ord(c)] for c in GREEK_LOW]
+    U = [cmap[ord(c)] for c in GREEK_UP]
+    base_letter_glyph_set = set(A) | set(U)
+
+    # Discover every existing precomposed polytonic/monotonic Greek glyph in GentiumPlus!
+    precomp_to_base_info = {}  # glyph_name -> (base_char, diac_str, is_upper)
+    for cp, gn in cmap.items():
+        if (0x0370 <= cp <= 0x03FF) or (0x1F00 <= cp <= 0x1FFF):
+            ch = chr(cp)
+            b, d = decompose_greek_char(ch)
+            if b is not None and d:
+                precomp_to_base_info[gn] = (b, d, b in GREEK_UP)
+
+    L = {k: [f"{g}.L{k}" for g in A] for k in range(1, 10)}
+    E = [f"{g}.E" for g in A]
+    DM = [f"{g}.DM" for g in A]
+    DL = {k: [f"{g}.DL{k}" for g in A] for k in range(2, 10)}
+    DE = [f"{g}.DE" for g in A]
+    DSE = [f"{g}.DSE" for g in A]
+
+    # Uppercase word-start temporary glyphs (share class IDs with lowercase L/DL/DSE!)
+    UL = {k: [f"{g}.UL{k}" for g in U] for k in range(1, 10)}
+    UDL = {k: [f"{g}.UDL{k}" for g in U] for k in range(2, 10)}
+    UDSE = [f"{g}.UDSE" for g in U]
+
+    SP_ENCL = "grk.sp.encl"
+    BLANK_MARK = "grk.blank"
+
+    # One invisible GDEF-class-3 marker glyph per non-empty diacritic class
+    diac_to_marker = {"": None}
+    marker_glyphs = []
+    for idx, d in enumerate(model["diac_classes"]):
+        if not d:
+            continue
+        mg = f"grk.d.{idx:02d}"
+        diac_to_marker[d] = mg
+        marker_glyphs.append(mg)
+
+    order = list(font.getGlyphOrder())
+    new_base_glyphs = []
+    for k in range(1, 10):
+        new_base_glyphs.extend(L[k])
+        new_base_glyphs.extend(UL[k])
+    for k in range(2, 10):
+        new_base_glyphs.extend(DL[k])
+        new_base_glyphs.extend(UDL[k])
+    new_base_glyphs.extend(E + DM + DE + DSE + UDSE + [SP_ENCL])
+
+    for g in new_base_glyphs:
+        order.append(g)
+        add_empty_glyph(font, g, gdef_class=1)
+    for mg in marker_glyphs + [BLANK_MARK]:
+        order.append(mg)
+        add_empty_glyph(font, mg, gdef_class=3)
+
+    font.setGlyphOrder(order)
+    font["glyf"].glyphOrder = order
+    gmap = font.getReverseGlyphMap()
+
+    to_done = {}
+    for i in range(N):
+        to_done[A[i]] = DM[i]
+        to_done[E[i]] = DE[i]
+        to_done[L[1][i]] = DSE[i]
+        for k in range(2, 10):
+            to_done[L[k][i]] = DL[k][i]
+    for j in range(NU):
+        to_done[UL[1][j]] = UDSE[j]
+        for k in range(2, 10):
+            to_done[UL[k][j]] = UDL[k][j]
+
+    # Atomic helper sub-lookups: base_temp -> [to_done[base_temp], marker_glyph]
+    lookups = []
+    diac_lk_idx = {}
+    for d in model["diac_classes"]:
+        mg = diac_to_marker[d]
+        if not mg:
+            lk = make_single_lookup(dict(to_done), flags=0)
+        else:
+            lk = make_mult_lookup({g: [dg, mg] for g, dg in to_done.items()}, flags=0)
+        diac_lk_idx[d] = len(lookups)
+        lookups.append(lk)
+
+    a_to_L_idx = {}
+    for k in range(1, 10):
+        m = {A[i]: L[k][i] for i in range(N)}
+        m.update({U[j]: UL[k][j] for j in range(NU)})
+        a_to_L_idx[k] = len(lookups)
+        lookups.append(make_single_lookup(m, flags=0))
+    a_to_E_idx = len(lookups)
+    lookups.append(make_single_lookup({A[i]: E[i] for i in range(N)}, flags=0))
+    protect_done_idx = diac_lk_idx[""]
+
+    space_glyphs = [cmap[cp] for cp in (0x0020, 0x00A0) if cp in cmap]
+    sp_to_encl_idx = len(lookups)
+    lookups.append(make_single_lookup({s: SP_ENCL for s in space_glyphs}, flags=0))
+
+    ccmp_main_indices = []
+    total_rules = 0
+
+    # ------------------------------------------------------------------
+    # PASS 0A & 0B: Word-start length tagging (lowercase + Title Case; skips ALL-CAPS!)
+    # ------------------------------------------------------------------
+    precomp_low = [g for g, (_, _, is_up) in precomp_to_base_info.items() if not is_up]
+    precomp_up = [g for g, (_, _, is_up) in precomp_to_base_info.items() if is_up]
+
+    p0a_bt = {
+        g: 1
+        for g in (
+            A + U + precomp_low + precomp_up
+            + [x for k in range(1, 10) for x in L[k]]
+            + [x for k in range(1, 10) for x in UL[k]]
+        )
+    }
+    p0a_inp = {g: 1 for g in A}
+    for g in U:
+        p0a_inp[g] = 2
+
+    # Lookahead: 1 = lowercase Greek (plain or precomposed), 2 = space, 3 = uppercase Greek
+    p0a_la = {g: 1 for g in A + precomp_low}
+    for s in space_glyphs:
+        p0a_la[s] = 2
+    for g in U + precomp_up:
+        p0a_la[g] = 3
+
+    p0a_rules = {
+        # Class 1: lowercase Greek word-start
+        1: [
+            ([1], [], [], []),
+            ([], [], [1] * 8, [(0, a_to_L_idx[9])]),
+            ([], [], [1] * 7, [(0, a_to_L_idx[8])]),
+            ([], [], [1] * 6, [(0, a_to_L_idx[7])]),
+            ([], [], [1] * 5, [(0, a_to_L_idx[6])]),
+            ([], [], [1] * 4, [(0, a_to_L_idx[5])]),
+            ([], [], [1] * 3, [(0, a_to_L_idx[4])]),
+            ([], [], [1] * 2, [(0, a_to_L_idx[3])]),
+            ([], [], [1] * 1, [(0, a_to_L_idx[2])]),
+            ([], [], [],      [(0, a_to_L_idx[1])]),
+        ],
+        # Class 2: uppercase Greek word-start (Title Case only! ALL-CAPS followed by uppercase [3] is skipped!)
+        2: [
+            ([1], [], [], []),
+            ([], [], [3], []),                  # followed by uppercase -> ALL-CAPS, leave untouched!
+            ([], [], [1] * 8, [(0, a_to_L_idx[9])]),
+            ([], [], [1] * 7, [(0, a_to_L_idx[8])]),
+            ([], [], [1] * 6, [(0, a_to_L_idx[7])]),
+            ([], [], [1] * 5, [(0, a_to_L_idx[6])]),
+            ([], [], [1] * 4, [(0, a_to_L_idx[5])]),
+            ([], [], [1] * 3, [(0, a_to_L_idx[4])]),
+            ([], [], [1] * 2, [(0, a_to_L_idx[3])]),
+            ([], [], [1] * 1, [(0, a_to_L_idx[2])]),
+            ([], [], [],      [(0, a_to_L_idx[1])]),  # standalone capital (e.g. "Ὁ λόγος", "Ὦ Τιμόθεε", "τὸ Ὦ.") -> UL1!
+        ],
+    }
+    st_p0a = make_chain_fmt2_subtable(gmap, p0a_inp, p0a_bt, p0a_la, p0a_rules, A + U)
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(wrap_extension_lookup([st_p0a], flags=IGNORE_MARKS))
+
+    # Pass 0B: tag word-end lowercase letters
+    p0b_inp = {g: 1 for g in A}
+    p0b_la = {g: 1 for g in A + precomp_low}
+    p0b_rules = {1: [([], [], [1], []), ([], [], [], [(0, a_to_E_idx)])]}
+    st_p0b = make_chain_fmt2_subtable(gmap, p0b_inp, {}, p0b_la, p0b_rules, A)
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(wrap_extension_lookup([st_p0b], flags=IGNORE_MARKS))
+
+    # ------------------------------------------------------------------
+    # PASS 1: Protect letters already followed by a user-typed Greek combining mark
+    # ------------------------------------------------------------------
+    user_comb_glyphs = [cmap[cp] for cp in (0x0300, 0x0301, 0x0308, 0x0313, 0x0314, 0x0342, 0x0345) if cp in cmap]
+    p1_glyphs = list(to_done.keys())
+    p1_inp = {g: 1 for g in p1_glyphs}
+    p1_la = {m: 1 for m in user_comb_glyphs}
+    p1_rules = {1: [([], [], [1], [(0, protect_done_idx)])]}
+    st_p1 = make_chain_fmt2_subtable(gmap, p1_inp, {}, p1_la, p1_rules, p1_glyphs)
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(wrap_extension_lookup([st_p1], flags=0))
+
+    # ------------------------------------------------------------------
+    # Shared Case-Insensitive Class Maps (Lowercase + Uppercase share class IDs!)
+    # ------------------------------------------------------------------
+    word_inp_cls = {}
+    for i in range(N):
+        word_inp_cls[A[i]] = 1 + i
+        word_inp_cls[DM[i]] = 1 + i
+        word_inp_cls[E[i]] = 1 + N + i
+        word_inp_cls[DE[i]] = 1 + N + i
+        word_inp_cls[L[1][i]] = 1 + 2 * N + i
+        for k in range(2, 10):
+            word_inp_cls[L[k][i]] = 1 + (1 + k) * N + i
+            word_inp_cls[DL[k][i]] = 1 + (1 + k) * N + i
+    for j, uch in enumerate(GREEK_UP):
+        li = UP_TO_LOW_IDX[uch]
+        word_inp_cls[UL[1][j]] = 1 + 2 * N + li
+        for k in range(2, 10):
+            word_inp_cls[UL[k][j]] = 1 + (1 + k) * N + li
+            word_inp_cls[UDL[k][j]] = 1 + (1 + k) * N + li
+
+    def word_input_classes(w: str):
+        n = len(w)
+        lk = min(n, 9)
+        cls0 = 1 + (1 + lk) * N + LOW_TO_IDX[w[0]]
+        if n == 1:
+            return cls0, []
+        tail = [1 + LOW_TO_IDX[ch] for ch in w[1:-1]] + [1 + N + LOW_TO_IDX[w[-1]]]
+        return cls0, tail
+
+    prev_bt_cls = {g: 1 for g in space_glyphs}
+    for i in range(N):
+        for k in range(1, 10):
+            prev_bt_cls[L[k][i]] = 2 + i
+        for k in range(2, 10):
+            prev_bt_cls[DL[k][i]] = 2 + i
+        prev_bt_cls[DSE[i]] = 2 + i
+        for g in (A[i], E[i], DM[i], DE[i]):
+            prev_bt_cls[g] = 2 + N + i
+    for j, uch in enumerate(GREEK_UP):
+        li = UP_TO_LOW_IDX[uch]
+        for k in range(1, 10):
+            prev_bt_cls[UL[k][j]] = 2 + li
+        for k in range(2, 10):
+            prev_bt_cls[UDL[k][j]] = 2 + li
+        prev_bt_cls[UDSE[j]] = 2 + li
+        prev_bt_cls[U[j]] = 2 + li
+    for pg, (b, _, is_up) in precomp_to_base_info.items():
+        li = UP_TO_LOW_IDX[b] if is_up else LOW_TO_IDX[b]
+        prev_bt_cls[pg] = (2 + li) if is_up else (2 + N + li)
+
+    def prev_word_bt_classes(pw: str):
+        res = [1]
+        if len(pw) == 1:
+            res.append(2 + LOW_TO_IDX[pw[0]])
+        else:
+            for idx in range(len(pw) - 1, 0, -1):
+                res.append(2 + N + LOW_TO_IDX[pw[idx]])
+            res.append(2 + LOW_TO_IDX[pw[0]])
+        return res
+
+    def prev_words_bt_classes(words_tuple):
+        res = []
+        for pw in reversed(words_tuple):
+            res.extend(prev_word_bt_classes(pw))
+        return res
+
+    next_la_cls = {g: 1 for g in space_glyphs}
+    for i in range(N):
+        for g in (E[i], L[1][i], DE[i], DSE[i]):
+            next_la_cls[g] = 2 + i
+        for k in range(2, 10):
+            next_la_cls[L[k][i]] = 2 + N + i
+            next_la_cls[DL[k][i]] = 2 + N + i
+        for g in (A[i], DM[i]):
+            next_la_cls[g] = 2 + N + i
+    for j, uch in enumerate(GREEK_UP):
+        li = UP_TO_LOW_IDX[uch]
+        next_la_cls[UL[1][j]] = 2 + li
+        next_la_cls[UDSE[j]] = 2 + li
+        for k in range(2, 10):
+            next_la_cls[UL[k][j]] = 2 + N + li
+            next_la_cls[UDL[k][j]] = 2 + N + li
+        next_la_cls[U[j]] = 2 + N + li
+    for pg, (b, _, is_up) in precomp_to_base_info.items():
+        li = UP_TO_LOW_IDX[b] if is_up else LOW_TO_IDX[b]
+        next_la_cls[pg] = 2 + N + li
+
+    def next_word_la_classes(nw: str):
+        res = [1]
+        if len(nw) == 1:
+            res.append(2 + LOW_TO_IDX[nw[0]])
+        else:
+            for idx in range(0, len(nw) - 1):
+                res.append(2 + N + LOW_TO_IDX[nw[idx]])
+            res.append(2 + LOW_TO_IDX[nw[-1]])
+        return res
+
+    def next_words_la_classes(words_tuple):
+        res = []
+        for nw in words_tuple:
+            res.extend(next_word_la_classes(nw))
+        return res
+
+    # ------------------------------------------------------------------
+    # PASS 2G-1 / 2G-2 / 2G-3: Exact SBLGNT Engine [IgnoreMarks]
+    # ------------------------------------------------------------------
+    sblgnt = model.get("sblgnt")
+    if sblgnt:
+        def emit_sbl_tier(tier_name: str, items: list):
+            nonlocal total_rules
+            if not items:
+                return
+            sorted_items = sorted(items, key=lambda kv: (-(len(kv[0][0]) + len(kv[0][2])), -len(kv[0][1]), kv[0]))
+            buckets = defaultdict(list)
+            for (bt_words, w, la_words), d in sorted_items:
+                c0, tail = word_input_classes(w)
+                bt = prev_words_bt_classes(bt_words) if bt_words else []
+                la = next_words_la_classes(la_words) if la_words else []
+                acts = [(pos, diac_lk_idx[d[pos]]) for pos in range(len(w))]
+                buckets[c0].append((bt, tail, la, acts))
+            sts = build_chunked_chain_subtables(gmap, word_inp_cls, prev_bt_cls, next_la_cls, buckets)
+            ccmp_main_indices.append(len(lookups))
+            lookups.append(wrap_extension_lookup(sts, flags=IGNORE_MARKS))
+            total_rules += len(items)
+            max_bkt = max((len(v) for v in buckets.values()), default=0)
+            print(f"  {tier_name:26s}: {len(items):6,} rules -> {len(sts):3d} subtables (max bucket={max_bkt})")
+
+        emit_sbl_tier("Pass 2G-1 (SBLGNT Long)", sblgnt["g_long"])
+        emit_sbl_tier("Pass 2G-2 (SBLGNT 3-word)", sblgnt["g_3w"])
+        emit_sbl_tier("Pass 2G-3 (SBLGNT 2-word)", sblgnt["g_2w"])
+
+    # ------------------------------------------------------------------
+    # PASS 2A & 2B: Contextual Word Bigrams
+    # ------------------------------------------------------------------
+    p2a_buckets = defaultdict(list)
+    for pw, w, d in model["prev_bigrams"]:
+        c0, tail = word_input_classes(w)
+        bt = prev_word_bt_classes(pw)
+        acts = [(pos, diac_lk_idx[d[pos]]) for pos in range(len(w))]
+        p2a_buckets[c0].append((bt, tail, [], acts))
+    st_p2a = build_chunked_chain_subtables(gmap, word_inp_cls, prev_bt_cls, {}, p2a_buckets)
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(wrap_extension_lookup(st_p2a, flags=IGNORE_MARKS))
+    total_rules += len(model["prev_bigrams"])
+    print(f"  {'Pass 2A (Prev Bigrams)':26s}: {len(model['prev_bigrams']):6,} rules -> {len(st_p2a):3d} subtables")
+
+    p2b_buckets = defaultdict(list)
+    for w, nw, d in model["next_bigrams"]:
+        c0, tail = word_input_classes(w)
+        la = next_word_la_classes(nw)
+        acts = [(pos, diac_lk_idx[d[pos]]) for pos in range(len(w))]
+        p2b_buckets[c0].append(([], tail, la, acts))
+    st_p2b = build_chunked_chain_subtables(gmap, word_inp_cls, {}, next_la_cls, p2b_buckets)
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(wrap_extension_lookup(st_p2b, flags=IGNORE_MARKS))
+    total_rules += len(model["next_bigrams"])
+    print(f"  {'Pass 2B (Next Bigrams)':26s}: {len(model['next_bigrams']):6,} rules -> {len(st_p2b):3d} subtables")
+
+    # ------------------------------------------------------------------
+    # PASS 2G-4: Standalone 1-word SBLGNT overrides (after bigrams)
+    # ------------------------------------------------------------------
+    if sblgnt and sblgnt["g_1w"]:
+        # Guard: skip if preceded by [space, greek_letter] OR followed by [space, greek_letter]
+        # so 1-word SBLGNT overrides only fire on standalone 1-word clauses (e.g. "ἕν." or ", Ναί,")!
+        g1_bt_cls = {g: 1 for g in space_glyphs}
+        g1_la_cls = {g: 1 for g in space_glyphs}
+        for g in prev_bt_cls:
+            if g not in g1_bt_cls:
+                g1_bt_cls[g] = 2
+        for g in next_la_cls:
+            if g not in g1_la_cls:
+                g1_la_cls[g] = 2
+        g1_buckets = defaultdict(list)
+        for w, d in sorted(sblgnt["g_1w"].items(), key=lambda kv: (-len(kv[0]), kv[0])):
+            c0, tail = word_input_classes(w)
+            acts = [(pos, diac_lk_idx[d[pos]]) for pos in range(len(w))]
+            g1_buckets[c0].append(([1, 2], tail, [], []))
+            g1_buckets[c0].append(([], tail, [1, 2], []))
+            g1_buckets[c0].append(([], tail, [], acts))
+        st_g1 = build_chunked_chain_subtables(gmap, word_inp_cls, g1_bt_cls, g1_la_cls, g1_buckets)
+        ccmp_main_indices.append(len(lookups))
+        lookups.append(wrap_extension_lookup(st_g1, flags=IGNORE_MARKS))
+        total_rules += len(sblgnt["g_1w"])
+        print(f"  {'Pass 2G-4 (SBLGNT 1w)':26s}: {len(sblgnt['g_1w']):6,} rules -> {len(st_g1):3d} subtables")
+
+    # ------------------------------------------------------------------
+    # PASS 3: Pruned Citation-Form Word Lexicon
+    # ------------------------------------------------------------------
+    p3_buckets = defaultdict(list)
+    for w, (full_d, diffs) in sorted(model["pruned_lex"].items(), key=lambda kv: (-len(kv[0]), kv[0])):
+        c0, tail = word_input_classes(w)
+        acts = [(pos, diac_lk_idx[diac]) for pos, diac in diffs]
+        p3_buckets[c0].append(([], tail, [], acts))
+    st_p3 = build_chunked_chain_subtables(gmap, word_inp_cls, {}, {}, p3_buckets)
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(wrap_extension_lookup(st_p3, flags=IGNORE_MARKS))
+    total_rules += len(model["pruned_lex"])
+    print(f"  {'Pass 3  (Pruned Lex)':26s}: {len(model['pruned_lex']):6,} rules -> {len(st_p3):3d} subtables")
+
+    # ------------------------------------------------------------------
+    # PASS 4: Pruned Character N-gram Backoff Cascade [IgnoreMarks]
+    # ------------------------------------------------------------------
+    ng_inp_cls = {}
+    ng_ctx_cls = {}
+    for i in range(N):
+        ng_inp_cls[A[i]] = 1 + i
+        ng_ctx_cls[A[i]] = 1 + i
+        ng_ctx_cls[DM[i]] = 1 + i
+        for k in range(2, 10):
+            ng_inp_cls[L[k][i]] = 1 + N + i
+            ng_ctx_cls[L[k][i]] = 1 + N + i
+            ng_ctx_cls[DL[k][i]] = 1 + N + i
+        ng_inp_cls[E[i]] = 1 + 2 * N + i
+        ng_ctx_cls[E[i]] = 1 + 2 * N + i
+        ng_ctx_cls[DE[i]] = 1 + 2 * N + i
+        ng_inp_cls[L[1][i]] = 1 + 3 * N + i
+        ng_ctx_cls[L[1][i]] = 1 + 3 * N + i
+        ng_ctx_cls[DSE[i]] = 1 + 3 * N + i
+    for j, uch in enumerate(GREEK_UP):
+        li = UP_TO_LOW_IDX[uch]
+        for k in range(2, 10):
+            ng_inp_cls[UL[k][j]] = 1 + N + li
+            ng_ctx_cls[UL[k][j]] = 1 + N + li
+            ng_ctx_cls[UDL[k][j]] = 1 + N + li
+        ng_inp_cls[UL[1][j]] = 1 + 3 * N + li
+        ng_ctx_cls[UL[1][j]] = 1 + 3 * N + li
+        ng_ctx_cls[UDSE[j]] = 1 + 3 * N + li
+    for pg, (b, _, is_up) in precomp_to_base_info.items():
+        li = UP_TO_LOW_IDX[b] if is_up else LOW_TO_IDX[b]
+        ng_ctx_cls[pg] = (1 + N + li) if is_up else (1 + li)
+
+    def tok_to_ng_cls(tok: str) -> int:
+        if tok.startswith("^") and tok.endswith("$"):
+            return 1 + 3 * N + LOW_TO_IDX[tok[1]]
+        elif tok.startswith("^"):
+            return 1 + N + LOW_TO_IDX[tok[1]]
+        elif tok.endswith("$"):
+            return 1 + 2 * N + LOW_TO_IDX[tok[0]]
+        else:
+            return 1 + LOW_TO_IDX[tok[0]]
+
+    ng_order = [
+        ("5C", 2), ("4R", 1), ("4L", 2), ("3C", 1), ("3R", 0), ("3L", 2), ("2R", 0), ("2L", 1),
+    ]
+    char_tables = model["char_tables"]
+    tot_ng_st = 0
+    for level, tpos in ng_order:
+        tbl = char_tables[level]
+        if not tbl:
+            continue
+        buckets = defaultdict(list)
+        for key, diac in tbl.items():
+            c0 = tok_to_ng_cls(key[tpos])
+            bt = [tok_to_ng_cls(key[j]) for j in range(tpos - 1, -1, -1)]
+            la = [tok_to_ng_cls(key[j]) for j in range(tpos + 1, len(key))]
+            buckets[c0].append((bt, [], la, [(0, diac_lk_idx[diac])]))
+        sts = build_chunked_chain_subtables(gmap, ng_inp_cls, ng_ctx_cls, ng_ctx_cls, buckets)
+        ccmp_main_indices.append(len(lookups))
+        lookups.append(wrap_extension_lookup(sts, flags=IGNORE_MARKS))
+        tot_ng_st += len(sts)
+
+    lvl1_map = {}
+    for g, cid in ng_inp_cls.items():
+        if cid <= N:
+            tok = GREEK_LOW[cid - 1]
+        elif cid <= 2 * N:
+            tok = "^" + GREEK_LOW[cid - 1 - N]
+        elif cid <= 3 * N:
+            tok = GREEK_LOW[cid - 1 - 2 * N] + "$"
+        else:
+            tok = "^" + GREEK_LOW[cid - 1 - 3 * N] + "$"
+        diac = char_tables["1"].get((tok,), "")
+        mg = diac_to_marker.get(diac)
+        lvl1_map[g] = [to_done[g], mg] if mg else [to_done[g]]
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(make_mult_lookup(lvl1_map, flags=0))
+    ng_rule_cnt = sum(len(v) for v in char_tables.values())
+    total_rules += ng_rule_cnt
+    print(f"  {'Pass 4  (CharNG)':26s}: {ng_rule_cnt:6,} rules -> {tot_ng_st + 1:3d} subtables")
+
+    # ------------------------------------------------------------------
+    # PASS 5B-0: Tag spaces directly before Ancient Greek enclitics [IgnoreMarks]
+    # ------------------------------------------------------------------
+    encl_inp = {g: 1 for g in space_glyphs}
+    encl_rules = {1: []}
+    for ew in sorted(ENCLITICS, key=lambda s: (-len(s), s)):
+        # Lookahead without leading space class!
+        la = next_word_la_classes(ew)[1:]
+        encl_rules[1].append(([], [], la, [(0, sp_to_encl_idx)]))
+    st_5b0 = make_chain_fmt2_subtable(gmap, encl_inp, {}, next_la_cls, encl_rules, space_glyphs)
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(wrap_extension_lookup([st_5b0], flags=IGNORE_MARKS))
+
+    # ------------------------------------------------------------------
+    # PASS 5B-1: General Ancient Greek Syntactic Grave-Accent Rule [flags=0]
+    #   Flips unlocked oxytone acute -> grave before `space + non-enclitic Greek word`
+    #   Excludes interrogative τίς/τί, enclitics (SP_ENCL), and punctuation!
+    # ------------------------------------------------------------------
+    acute_to_grave_map = {}
+    for ac, gr in ACUTE_TO_GRAVE.items():
+        if ac in diac_to_marker and gr in diac_to_marker:
+            acute_to_grave_map[diac_to_marker[ac]] = diac_to_marker[gr]
+
+    grave_flip_idx = len(lookups)
+    lookups.append(make_single_lookup(acute_to_grave_map, flags=0))
+
+    # Backtrack classes for τίς/τί exclusion:
+    #   1 = iota (DM[ι], DE[ι])
+    #   2 = tau word-start of len 2 or 3 (DL2[τ], DL3[τ], UDL2[Τ], UDL3[Τ], L2[τ], L3[τ], UL2[Τ], UL3[Τ])
+    idx_iota = LOW_TO_IDX["ι"]
+    idx_tau = LOW_TO_IDX["τ"]
+    idx_Tau = GREEK_UP.index("Τ")
+    p5b_bt = {
+        DM[idx_iota]: 1,
+        DE[idx_iota]: 1,
+        A[idx_iota]: 1,
+        E[idx_iota]: 1,
+        DL[2][idx_tau]: 2,
+        DL[3][idx_tau]: 2,
+        L[2][idx_tau]: 2,
+        L[3][idx_tau]: 2,
+        UDL[2][idx_Tau]: 2,
+        UDL[3][idx_Tau]: 2,
+        UL[2][idx_Tau]: 2,
+        UL[3][idx_Tau]: 2,
+    }
+    # Lookahead classes:
+    #   1 = normal space (NOT SP_ENCL, NOT punctuation!)
+    #   2 = next Greek word start (any DL/DSE/L/UDL/UDSE/UL/precomp)
+    #   3 = word-end consonant (DE[cons], E[cons])
+    #   4 = word-mid consonant (DM[cons], A[cons])
+    p5b_la = {g: 1 for g in space_glyphs}
+    for i in range(N):
+        for k in range(1, 10):
+            p5b_la[L[k][i]] = 2
+        for k in range(2, 10):
+            p5b_la[DL[k][i]] = 2
+        p5b_la[DSE[i]] = 2
+        if GREEK_LOW[i] in GREEK_CONSONANTS:
+            p5b_la[DE[i]] = 3
+            p5b_la[E[i]] = 3
+            p5b_la[DM[i]] = 4
+            p5b_la[A[i]] = 4
+    for j in range(NU):
+        for k in range(1, 10):
+            p5b_la[UL[k][j]] = 2
+        for k in range(2, 10):
+            p5b_la[UDL[k][j]] = 2
+        p5b_la[UDSE[j]] = 2
+        p5b_la[U[j]] = 2
+    for pg in precomp_to_base_info:
+        p5b_la[pg] = 2
+
+    p5b_inp = {g: 1 for g in acute_to_grave_map}
+    p5b_rules = {
+        1: [
+            ([1, 2], [], [], []),                                  # τίς / τί: never turns grave!
+            ([], [], [1, 2],       [(0, grave_flip_idx)]),         # oxytone vowel + space + word
+            ([], [], [3, 1, 2],    [(0, grave_flip_idx)]),         # oxytone vowel + 1 final cons + space + word
+            ([], [], [4, 3, 1, 2], [(0, grave_flip_idx)]),         # oxytone vowel + 2 final cons + space + word
+        ]
+    }
+    st_5b1 = make_chain_fmt2_subtable(gmap, p5b_inp, p5b_bt, p5b_la, p5b_rules, list(acute_to_grave_map.keys()))
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(wrap_extension_lookup([st_5b1], flags=0))
+    print(f"  {'Pass 5B (Syntactic Grave)':26s}: {len(encl_rules[1]):6,} enclitic guards + 3 oxytone grave patterns")
+
+    # ------------------------------------------------------------------
+    # PASS 5A: Cleanup — revert all temporary glyphs & enclitic spaces
+    # ------------------------------------------------------------------
+    cleanup_map = {SP_ENCL: "space"}
+    for i in range(N):
+        for g in (E[i], DM[i], DE[i], DSE[i]):
+            cleanup_map[g] = A[i]
+        for k in range(1, 10):
+            cleanup_map[L[k][i]] = A[i]
+        for k in range(2, 10):
+            cleanup_map[DL[k][i]] = A[i]
+    for j in range(NU):
+        cleanup_map[UDSE[j]] = U[j]
+        for k in range(1, 10):
+            cleanup_map[UL[k][j]] = U[j]
+        for k in range(2, 10):
+            cleanup_map[UDL[k][j]] = U[j]
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(make_single_lookup(cleanup_map, flags=0))
+
+    # ------------------------------------------------------------------
+    # PASS 5C: Compose [nominal_base, marker] -> native GentiumPlus precomposed polytonic glyph!
+    # ------------------------------------------------------------------
+    lig_map = defaultdict(list)
+    used_precomp_glyphs = []
+    for base_ch in GREEK_LOW + GREEK_UP:
+        bg = cmap[ord(base_ch)]
+        for d, mg in diac_to_marker.items():
+            if not d or not mg:
+                continue
+            real_d = d[len(LOCK_PREFIX):] if d.startswith(LOCK_PREFIX) else d
+            comp = compose_greek_char(base_ch, real_d)
+            if len(comp) == 1 and ord(comp) in cmap:
+                target_g = cmap[ord(comp)]
+                lig_map[bg].append(([mg], target_g))
+                used_precomp_glyphs.append(target_g)
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(make_lig_lookup(lig_map, flags=0))
+
+    # Strip any unmatched stray marker glyph (e.g. invalid combo on a consonant) -> blank
+    stray_map = {mg: BLANK_MARK for mg in marker_glyphs}
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(make_single_lookup(stray_map, flags=0))
+
+    # Prepend our lookups to GentiumPlus's GSUB table
+    gsub = font["GSUB"].table
+    offset = len(lookups)
+    shift_gsub_lookups(gsub, offset)
+    gsub.LookupList.Lookup = lookups + gsub.LookupList.Lookup
+
+    for fr in gsub.FeatureList.FeatureRecord:
+        if fr.FeatureTag == "ccmp":
+            fr.Feature.LookupListIndex = ccmp_main_indices + fr.Feature.LookupListIndex
+
+    # ------------------------------------------------------------------
+    # Stylistic Sets (using ss02 and ss03 to avoid colliding with GentiumPlus's ss01/04/05/07/11/12):
+    #   ss02: Breathings & Iota Subscript Only (strips pitch accents: acute/grave/circumflex)
+    #   ss03: Raw Unaccented Greek (strips ALL polytonic diacritics back to bare letters)
+    # ------------------------------------------------------------------
+    ss02_map = {}
+    ss03_map = {}
+    for pg, (b, d, _) in precomp_to_base_info.items():
+        # ss03: bare base letter
+        ss03_map[pg] = cmap[ord(b)]
+        # ss02: strip acute/grave/circumflex, keep diaeresis + breathing + iota subscript
+        d_no_acc = "".join(c for c in d if c not in ("\u0300", "\u0301", "\u0342"))
+        if d_no_acc != d:
+            comp = compose_greek_char(b, d_no_acc)
+            if len(comp) == 1 and ord(comp) in cmap:
+                ss02_map[pg] = cmap[ord(comp)]
+            else:
+                ss02_map[pg] = cmap[ord(b)]
+    # Also hide standalone combining marks in ss02 / ss03
+    for cp in (0x0300, 0x0301, 0x0342):
+        if cp in cmap:
+            ss02_map[cmap[cp]] = BLANK_MARK
+    for cp in (0x0300, 0x0301, 0x0308, 0x0313, 0x0314, 0x0342, 0x0345):
+        if cp in cmap:
+            ss03_map[cmap[cp]] = BLANK_MARK
+
+    ss02_idx = len(gsub.LookupList.Lookup)
+    gsub.LookupList.Lookup.append(make_single_lookup(ss02_map, flags=0))
+    ss03_idx = len(gsub.LookupList.Lookup)
+    gsub.LookupList.Lookup.append(make_single_lookup(ss03_map, flags=0))
+
+    def add_feature_record(tag: str, lk_indices: list):
+        fr = ot.FeatureRecord()
+        fr.FeatureTag = tag
+        fr.Feature = ot.Feature()
+        fr.Feature.FeatureParams = None
+        fr.Feature.LookupListIndex = lk_indices
+        fr.Feature.LookupCount = len(lk_indices)
+        f_idx = len(gsub.FeatureList.FeatureRecord)
+        gsub.FeatureList.FeatureRecord.append(fr)
+        gsub.FeatureList.FeatureCount = len(gsub.FeatureList.FeatureRecord)
+        for sr in gsub.ScriptList.ScriptRecord:
+            if sr.Script.DefaultLangSys:
+                sr.Script.DefaultLangSys.FeatureIndex.append(f_idx)
+                sr.Script.DefaultLangSys.FeatureCount = len(sr.Script.DefaultLangSys.FeatureIndex)
+            for lr in sr.Script.LangSysRecord:
+                lr.LangSys.FeatureIndex.append(f_idx)
+                lr.LangSys.FeatureCount = len(lr.LangSys.FeatureIndex)
+
+    add_feature_record("ss02", [ss02_idx])
+    add_feature_record("ss03", [ss03_idx])
+    gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
+
+    # Composite-split COLR/CPAL palettes on ALL precomposed Greek glyphs!
+    add_greek_colr_palettes(font, base_letter_glyph_set, list(precomp_to_base_info.keys()))
+    set_font_metadata(font, family)
+
+    if "DSIG" in font:
+        del font["DSIG"]
+
+    out_ttf.parent.mkdir(parents=True, exist_ok=True)
+    font.flavor = None
+    font.save(out_ttf)
+    ttf_kb = out_ttf.stat().st_size / 1024
+
+    font.flavor = "woff2"
+    font.save(out_woff2)
+    woff2_kb = out_woff2.stat().st_size / 1024
+
+    print(
+        f"Built {out_ttf.name} ({ttf_kb:,.1f} KB) and {out_woff2.name} ({woff2_kb:,.1f} KB) "
+        f"with {len(font.getGlyphOrder()):,} glyphs, {len(gsub.LookupList.Lookup)} GSUB lookups, "
+        f"{total_rules:,} compiled rules in {time.time() - t0:.1f}s!"
+    )
+    return {
+        "ttf_kb": round(ttf_kb, 1),
+        "woff2_kb": round(woff2_kb, 1),
+        "glyphs": len(font.getGlyphOrder()),
+        "lookups": len(gsub.LookupList.Lookup),
+        "rules": total_rules,
+        "diac_classes": len(model["diac_classes"]),
+    }
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--sblgnt", type=Path, default=Path("data/sblgnt_verses.tsv"))
+    ap.add_argument("--lxx", type=Path, default=Path("data/greek_lxx_train.txt"))
+    ap.add_argument("--perseus", type=Path, default=Path("data/greek_perseus_train.txt"))
+    ap.add_argument("--ud-perseus", type=Path, default=Path("data/greek_ud_perseus_train.txt"))
+    ap.add_argument("--ud-proiel", type=Path, default=Path("data/greek_ud_proiel_train.txt"))
+    ap.add_argument("--base-font", type=Path, default=Path("base/GentiumPlus-Regular.ttf"))
+    ap.add_argument("--out-ttf", type=Path, default=Path("dist/PolytonicGentium.ttf"))
+    ap.add_argument("--out-woff2", type=Path, default=Path("dist/PolytonicGentium.woff2"))
+    ap.add_argument("--lex-k", type=int, default=180000)
+    ap.add_argument("--prev-bi", type=int, default=32000)
+    ap.add_argument("--next-bi", type=int, default=22000)
+    ap.add_argument("--char-min-gain", type=int, default=4)
+    ap.add_argument("--no-exact-sblgnt", action="store_true")
+    ap.add_argument("--cache", type=Path, default=Path("data/greek_model_cache.pkl"))
+    ap.add_argument("--retrain", action="store_true")
+    args = ap.parse_args()
+
+    train_paths = [
+        ("LXX Swete", args.lxx, 1.0),
+        ("Perseus Classical", args.perseus, 1.0),
+        ("UD Perseus train", args.ud_perseus, 1.0),
+        ("UD PROIEL train", args.ud_proiel, 1.0),
+    ]
+    cache_key = (
+        "grk_v1", str(args.sblgnt), [(l, str(p), w) for l, p, w in train_paths],
+        args.lex_k, args.prev_bi, args.next_bi, args.char_min_gain, not args.no_exact_sblgnt,
+    )
+    model = None
+    if args.cache.exists() and not args.retrain:
+        with args.cache.open("rb") as f:
+            cached = pickle.load(f)
+        if cached.get("key") == cache_key:
+            model = cached["model"]
+            print(f"Loaded cached Greek model from {args.cache}")
+    if model is None:
+        model = train_model(
+            args.sblgnt,
+            train_paths,
+            lex_top_k=args.lex_k,
+            max_prev_bi=args.prev_bi,
+            max_next_bi=args.next_bi,
+            char_min_gain=args.char_min_gain,
+            include_exact_sblgnt=not args.no_exact_sblgnt,
+        )
+        args.cache.parent.mkdir(parents=True, exist_ok=True)
+        with args.cache.open("wb") as f:
+            pickle.dump({"key": cache_key, "model": model}, f)
+    compile_font(args.base_font, model, args.out_ttf, args.out_woff2)
+
+
+if __name__ == "__main__":
+    main()
