@@ -978,15 +978,18 @@ def add_greek_colr_palettes(font: TTFont, base_letter_glyphs: set[str], precompo
         g_base = Glyph()
         g_base.numberOfContours = -1
         g_base.components = [copy.deepcopy(c) for c in base_comps]
+        g_base.recalcBounds(glyf)
 
         g_mark = Glyph()
         g_mark.numberOfContours = -1
         g_mark.components = [copy.deepcopy(c) for c in mark_comps]
+        g_mark.recalcBounds(glyf)
 
         glyf.glyphs[base_layer] = g_base
         glyf.glyphs[mark_layer] = g_mark
-        hmtx[base_layer] = hmtx[g]
-        hmtx[mark_layer] = hmtx[g]
+        adv_w = hmtx[g][0]
+        hmtx[base_layer] = (adv_w, g_base.xMin)
+        hmtx[mark_layer] = (adv_w, g_mark.xMin)
         gdef_cd[base_layer] = 1
         gdef_cd[mark_layer] = 1
         order.extend([base_layer, mark_layer])

@@ -40,4 +40,9 @@ void main() {
     expect(applyChanges(text, changes), 'see μῆνιν ἄειδε here');
     expect(changes, hasLength(2));
   });
+
+  test('stray asterisk does not capitalize a later word and final sigma handles quotes and exclamation', () {
+    expect(betaCodeToGreek('a * b'), 'α * β');
+    expect(betaCodeToGreek('lo/gos! "qe/os"'), 'λόγος! "θέος"');
+  });
 }

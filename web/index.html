@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Crisp Diacritics — Pure-OpenType Biblical Hebrew &amp; Ancient Greek Fonts</title>
   <meta name="description" content="Live Biblical Hebrew Niqqud (100% WLC Tanakh) and Ancient Greek Polytonic (100% SBLGNT + Classical/Koine) auto-diacritization compiled inside OpenType font files — zero JavaScript, zero server, zero text mutation.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2318181b'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23ffffff' font-family='serif' font-size='34'%3E%CE%91%3C/text%3E%3Ccircle cx='46' cy='18' r='5' fill='%232563eb'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
@@ -93,12 +94,15 @@
             </div>
           </div>
           <div class="flip-card">
-            <div class="flip-title">Manual-Mark Preservation</div>
+            <div class="flip-title">Manual Marks, Abbreviations &amp; Stylistic Sets</div>
             <div class="flip-stage heb-auto pal-blue" id="heb-flip-2" dir="rtl">בראשית ברא אלהים</div>
             <div class="chip-row" data-flip-target="heb-flip-2">
               <button class="chip active" data-val="בראשית ברא אלהים" type="button">All plain (auto)</button>
               <button class="chip" data-val="בַראשית ברא אלהים" type="button">Manual בַ kept</button>
+              <button class="chip" data-val="רש״י אמר: ר׳ עקיבא" type="button">Abbrev. bare</button>
               <button class="chip" data-val="בראשית ברא אלהים" data-mode="mode-minimal" type="button">ss01 (No Dagesh)</button>
+              <button class="chip" data-val="שמע ישראל יהוה אלהינו" data-mode="mode-name" type="button">ss04 (Name bare)</button>
+              <button class="chip" data-val="שמע ישראל" data-mode="mode-dots" type="button">ss05 (Dagesh/Shin)</button>
             </div>
           </div>
         </div>
@@ -116,10 +120,10 @@
             <div class="bar-group">
               <button class="pill-btn active" data-heb-mode="mode-full" type="button">Full Niqqud</button>
               <button class="pill-btn" data-heb-mode="mode-minimal" type="button">ss01 (No Dagesh)</button>
+              <button class="pill-btn" data-heb-mode="mode-dots" type="button">ss05 (Dagesh/Shin)</button>
               <button class="pill-btn" data-heb-mode="mode-raw" type="button">ss02 (Raw)</button>
-              <button class="pill-btn" data-heb-mode="mode-known" type="button">ss03 (Known words only)</button>
-              <button class="pill-btn" data-heb-mode="mode-name" type="button">ss04 (Tetragrammaton bare)</button>
-              <button class="pill-btn" data-heb-mode="mode-dots" type="button">ss05 (Dagesh and shin dots)</button>
+              <button class="pill-btn" data-heb-flag="mode-known" aria-pressed="false" type="button">+ ss03 (Known words)</button>
+              <button class="pill-btn" data-heb-flag="mode-name" aria-pressed="false" type="button">+ ss04 (Name bare)</button>
               <select id="heb-size" class="pill-btn" aria-label="Hebrew font size">
                 <option value="sz-24">24px</option>
                 <option value="sz-30" selected>30px</option>
@@ -142,8 +146,8 @@
 ואהבת את יהוה אלהיך בכל לבבך ובכל נפשך ובכל מאדך" type="button">Shema (Deut 6:4–5)</button>
             <button class="chip" data-heb-sample="מזמור לדוד יהוה רעי לא אחסר
 בנאות דשא ירביצני על מי מנחות ינהלני" type="button">Psalm 23:1–2</button>
-            <button class="chip" data-heb-sample="קדוש קדוש קדוש יהוה צבאות מלא כל הארץ כבודו" type="button">Isaiah 6:3</button>
-            <button class="chip" data-heb-sample="וכתוב בתורה בראשית ברא אלהים את השמים ואת הארץ וזה פסוק ראשון בספר בראשית" type="button">Biblical in Prose</button>
+            <button class="chip" data-heb-sample="מאימתי קורין את שמע בערבין משעה שהכהנים נכנסים לאכול בתרומתן" type="button">Mishnah Berakhot 1:1</button>
+            <button class="chip" data-heb-sample="רש״י אמר: תנו רבנן, וכתוב בתורה בראשית ברא אלהים את השמים ואת הארץ" type="button">Rabbinic &amp; Abbrev.</button>
           </div>
           <div class="scene-wrap" id="heb-pg-surface">
             <div id="heb-scene-editor">
@@ -251,8 +255,12 @@
 .hebrew-text {
   font-family: "Niqqud Noto", serif;
   font-palette: --niqqud-blue;
-  /* Optional: font-feature-settings: "ss01" 1; (vowels + shin/sin only, keeps shuruq) */
-  /* Optional: font-feature-settings: "ss02" 1; (hide all niqqud) */
+  /* Combinable stylistic sets:
+     "ss01" 1  vowels + shin/sin only (keeps vav shuruq וּ)
+     "ss02" 1  hide all niqqud
+     "ss03" 1  known lexicon words only (foreign names stay bare)
+     "ss04" 1  Tetragrammaton bare
+     "ss05" 1  dagesh/mappiq and shin/sin dots only */
 }</pre>
         </div>
       </section>
@@ -274,7 +282,7 @@
             <div class="stat-lbl">7,924 / 7,927 SBLGNT verses exact (678,952/678,956 chars)</div>
           </div>
           <div class="stat-card">
-            <div class="stat-val" id="grk-stat-classical">98.67%–99.13%</div>
+            <div class="stat-val" id="grk-stat-classical">98.66%–99.13%</div>
             <div class="stat-lbl">Unseen Classical Greek char acc (99.83% breathings+sub)</div>
           </div>
           <div class="stat-card">
@@ -323,6 +331,7 @@
               <button class="chip active" data-val="καλος" type="button">Alone (acute)</button>
               <button class="chip" data-val="καλος ανθρωπος" type="button">+ Word (grave)</button>
               <button class="chip" data-val="καλος εστιν" type="button">+ Enclitic (acute)</button>
+              <button class="chip" data-val="ανθρωπος τις" type="button">Enclitic 2nd accent</button>
               <button class="chip" data-val="καλος, και αγαθος" type="button">+ Comma (acute)</button>
               <button class="chip" data-val="τις εστιν ουτος;" type="button">Interrogative τις</button>
             </div>
@@ -334,6 +343,7 @@
               <button class="chip active" data-val="Εν αρχη ην ο λογος" type="button">Title Case</button>
               <button class="chip" data-val="ΚΑΤΑ ΙΩΑΝΝΗΝ" type="button">ALL-CAPS untouched</button>
               <button class="chip" data-val="Εν αρχη ην ο λογος" data-mode="mode-minimal" type="button">ss02 (Breathings+Sub)</button>
+              <button class="chip" data-val="αυτον και θεον ειδεν" data-mode="mode-acute" type="button">ss06 (No grave)</button>
             </div>
           </div>
         </div>
@@ -352,7 +362,7 @@
               <button class="pill-btn active" data-grk-mode="mode-full" type="button">Full Polytonic</button>
               <button class="pill-btn" data-grk-mode="mode-minimal" type="button">ss02 (Breathings+Sub)</button>
               <button class="pill-btn" data-grk-mode="mode-raw" type="button">ss03 (Raw)</button>
-              <button class="pill-btn" data-grk-mode="mode-acute" type="button">ss06 (No grave)</button>
+              <button class="pill-btn" data-grk-flag="mode-acute" aria-pressed="false" type="button">+ ss06 (No grave)</button>
               <select id="grk-size" class="pill-btn" aria-label="Greek font size">
                 <option value="sz-24">24px</option>
                 <option value="sz-30" selected>30px</option>
@@ -480,8 +490,10 @@
 .greek-text {
   font-family: "Polytonic Gentium", serif;
   font-palette: --polytonic-blue;
-  /* Optional: font-feature-settings: "ss02" 1; (breathings &amp; iota subscript only) */
-  /* Optional: font-feature-settings: "ss03" 1; (hide all polytonic diacritics) */
+  /* Stylistic sets:
+     "ss02" 1  breathings &amp; iota subscript only (no pitch accents)
+     "ss03" 1  hide all polytonic diacritics
+     "ss06" 1  acute in place of every grave (for texts without punctuation) */
 }</pre>
         </div>
       </section>

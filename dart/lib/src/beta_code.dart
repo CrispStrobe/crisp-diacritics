@@ -73,6 +73,7 @@ String betaCodeToGreek(String source) {
   for (final c in source.split('')) {
     if (c == '*') {
       flush();
+      if (upper) out.write('*');
       upper = true;
     } else if (_letters[c.toLowerCase()] case final letter?) {
       flush();
@@ -81,10 +82,15 @@ String betaCodeToGreek(String source) {
       marks.add(mark);
     } else {
       flush();
+      if (upper) {
+        out.write('*');
+        upper = false;
+      }
       out.write(c);
     }
   }
   flush();
+  if (upper) out.write('*');
   return _finalSigma(compose(out.toString()));
 }
 
@@ -97,4 +103,4 @@ List<TextChange> betaCodeChanges(String text, {int start = 0, int? end}) => [
 ];
 
 /// A sigma at the end of a word is written ς.
-String _finalSigma(String text) => text.replaceAllMapped(RegExp(r'σ(?=[,.:;·\s]|$)'), (_) => 'ς');
+String _finalSigma(String text) => text.replaceAllMapped(RegExp(r'σ(?![\p{Script=Greek}\p{M}])', unicode: true), (_) => 'ς');

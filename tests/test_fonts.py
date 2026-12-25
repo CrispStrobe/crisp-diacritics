@@ -175,6 +175,30 @@ class PackageTest(unittest.TestCase):
                 self.assertEqual(ttf.getGlyphOrder(), woff.getGlyphOrder())
                 self.assertEqual(ttf.reader["GSUB"], woff.reader["GSUB"])
 
+    def test_hebrew_colr_excludes_maqqef_and_punctuation(self):
+        for ext in ("ttf", "woff2"):
+            with self.subTest(ext=ext):
+                tt = TTFont(ROOT / "dist" / f"NiqqudNoto.{ext}")
+                layers = tt["COLR"].ColorLayers
+                for punct in ("uni05BD", "uni05BE", "uni05BF"):
+                    self.assertNotIn(punct, layers)
+                self.assertEqual(len(tt["CPAL"].palettes), 5)
+
+    def test_greek_colr_composite_layers_align_lsb_to_xmin(self):
+        for ext in ("ttf", "woff2"):
+            with self.subTest(ext=ext):
+                tt = TTFont(ROOT / "dist" / f"PolytonicGentium.{ext}")
+                glyf = tt["glyf"]
+                hmtx = tt["hmtx"]
+                checked = 0
+                for gn in tt.getGlyphOrder():
+                    if gn.endswith((".cbase", ".cmark")):
+                        gl = glyf[gn]
+                        gl.recalcBounds(glyf)
+                        self.assertEqual(hmtx[gn][1], gl.xMin, f"{gn} LSB {hmtx[gn][1]} != xMin {gl.xMin}")
+                        checked += 1
+                self.assertGreater(checked, 400)
+
 
 if __name__ == "__main__":
     unittest.main()

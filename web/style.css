@@ -3,26 +3,32 @@
 @font-face {
   font-family: "Niqqud Noto";
   src: url("./NiqqudNoto.woff2") format("woff2"),
-       url("./NiqqudNoto.ttf") format("truetype");
+       url("../dist/NiqqudNoto.woff2") format("woff2"),
+       url("./NiqqudNoto.ttf") format("truetype"),
+       url("../dist/NiqqudNoto.ttf") format("truetype");
   font-display: swap;
 }
 
 @font-face {
   font-family: "Noto Serif Hebrew Plain";
-  src: url("./fonts/NotoSerifHebrew.ttf") format("truetype");
+  src: url("./fonts/NotoSerifHebrew.ttf") format("truetype"),
+       url("../base/NotoSerifHebrew.ttf") format("truetype");
   font-display: swap;
 }
 
 @font-face {
   font-family: "Polytonic Gentium";
   src: url("./PolytonicGentium.woff2") format("woff2"),
-       url("./PolytonicGentium.ttf") format("truetype");
+       url("../dist/PolytonicGentium.woff2") format("woff2"),
+       url("./PolytonicGentium.ttf") format("truetype"),
+       url("../dist/PolytonicGentium.ttf") format("truetype");
   font-display: swap;
 }
 
 @font-face {
   font-family: "Gentium Plus Plain";
-  src: url("./fonts/GentiumPlus-Regular.ttf") format("truetype");
+  src: url("./fonts/GentiumPlus-Regular.ttf") format("truetype"),
+       url("../base/GentiumPlus-Regular.ttf") format("truetype");
   font-display: swap;
 }
 
@@ -286,6 +292,12 @@ html, body {
   direction: rtl;
   text-align: right;
   font-palette: --heb-blue;
+  --ss01: "ss01" 0;
+  --ss02: "ss02" 0;
+  --ss03: "ss03" 0;
+  --ss04: "ss04" 0;
+  --ss05: "ss05" 0;
+  font-feature-settings: var(--ss01), var(--ss02), var(--ss03), var(--ss04), var(--ss05);
 }
 
 .heb-auto.plain { font-family: "Noto Serif Hebrew Plain", serif; }
@@ -294,17 +306,21 @@ html, body {
 .heb-auto.pal-white { font-palette: --heb-white; }
 .heb-auto.pal-amber { font-palette: --heb-amber; }
 .heb-auto.pal-emerald { font-palette: --heb-emerald; }
-.heb-auto.mode-minimal { font-feature-settings: "ss01" 1; }
-.heb-auto.mode-raw { font-feature-settings: "ss02" 1; }
-.heb-auto.mode-known { font-feature-settings: "ss03" 1; }
-.heb-auto.mode-name { font-feature-settings: "ss04" 1; }
-.heb-auto.mode-dots { font-feature-settings: "ss05" 1; }
+.heb-auto.mode-minimal { --ss01: "ss01" 1; }
+.heb-auto.mode-raw { --ss02: "ss02" 1; }
+.heb-auto.mode-known { --ss03: "ss03" 1; }
+.heb-auto.mode-name { --ss04: "ss04" 1; }
+.heb-auto.mode-dots { --ss05: "ss05" 1; }
 
 .grk-auto {
   font-family: "Polytonic Gentium", serif;
   direction: ltr;
   text-align: left;
   font-palette: --grk-blue;
+  --ss02: "ss02" 0;
+  --ss03: "ss03" 0;
+  --ss06: "ss06" 0;
+  font-feature-settings: var(--ss02), var(--ss03), var(--ss06);
 }
 
 .grk-auto.plain { font-family: "Gentium Plus Plain", serif; }
@@ -313,9 +329,9 @@ html, body {
 .grk-auto.pal-white { font-palette: --grk-white; }
 .grk-auto.pal-amber { font-palette: --grk-amber; }
 .grk-auto.pal-emerald { font-palette: --grk-emerald; }
-.grk-auto.mode-minimal { font-feature-settings: "ss02" 1; }
-.grk-auto.mode-raw { font-feature-settings: "ss03" 1; }
-.grk-auto.mode-acute { font-feature-settings: "ss06" 1; }
+.grk-auto.mode-minimal { --ss02: "ss02" 1; }
+.grk-auto.mode-raw { --ss03: "ss03" 1; }
+.grk-auto.mode-acute { --ss06: "ss06" 1; }
 
 .dark-surface {
   background: #14171f !important;
@@ -324,7 +340,7 @@ html, body {
 
 .hero-editor {
   width: 100%;
-  min-height: 150px;
+  min-height: 220px;
   border: none;
   outline: none;
   resize: vertical;

@@ -2,8 +2,7 @@
 // Every vowel point, dagesh, shin/sin dot, breathing, accent, grave flip,
 // and iota subscript is computed strictly inside the OpenType GSUB font tables.
 
-const HEB_MARK_RE = /[\u0591-\u05C7]/g;
-const GRK_MARK_RE = /[\u0300-\u036F\u1F00-\u1FFF\u0386-\u03CE]/g;
+const HEB_MARK_RE = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
 
 const countMarks = (s, lang) => {
   if (lang === "hebrew") return (s.match(HEB_MARK_RE) || []).length;
@@ -18,19 +17,35 @@ const countMarks = (s, lang) => {
 
 let activeLang = "hebrew";
 
-// Language panel switching
+// Language panel switching (with #hebrew / #greek URL hash support)
 const panels = {
   hebrew: document.getElementById("panel-hebrew"),
   greek: document.getElementById("panel-greek"),
 };
 
-document.querySelectorAll("[data-lang-tab]").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    activeLang = btn.dataset.langTab;
-    document.querySelectorAll("[data-lang-tab]").forEach((b) => b.classList.toggle("active", b === btn));
-    Object.entries(panels).forEach(([k, el]) => el.classList.toggle("hidden", k !== activeLang));
+function setActiveLang(lang, updateHash = false) {
+  if (!panels[lang]) return;
+  activeLang = lang;
+  document.querySelectorAll("[data-lang-tab]").forEach((b) => {
+    b.classList.toggle("active", b.dataset.langTab === lang);
   });
+  Object.entries(panels).forEach(([k, el]) => el.classList.toggle("hidden", k !== lang));
+  if (updateHash && history.replaceState) {
+    history.replaceState(null, "", `#${lang}`);
+  }
+}
+
+document.querySelectorAll("[data-lang-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => setActiveLang(btn.dataset.langTab, true));
 });
+
+const syncHash = () => {
+  if (location.hash === "#greek" || location.hash === "#hebrew") {
+    setActiveLang(location.hash.slice(1), false);
+  }
+};
+window.addEventListener("hashchange", syncHash);
+syncHash();
 
 // Wire up an independent language showcase controller (reused for both Hebrew & Greek!)
 function initLanguageSection(lang, prefix) {
@@ -116,9 +131,18 @@ function initLanguageSection(lang, prefix) {
       btn.classList.add("active");
       const mode = btn.dataset[`${prefix}Mode`];
       autoNodes.forEach((n) => {
-        n.classList.remove("mode-full", "mode-minimal", "mode-raw", "mode-known", "mode-name", "mode-dots", "mode-acute");
+        n.classList.remove("mode-full", "mode-minimal", "mode-raw", "mode-dots");
         n.classList.add(mode);
       });
+    });
+  });
+
+  document.querySelectorAll(`[data-${prefix}-flag]`).forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const on = btn.classList.toggle("active");
+      btn.setAttribute("aria-pressed", String(on));
+      const flag = btn.dataset[`${prefix}Flag`];
+      autoNodes.forEach((n) => n.classList.toggle(flag, on));
     });
   });
 

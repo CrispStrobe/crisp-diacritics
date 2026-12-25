@@ -134,4 +134,12 @@ void main() {
     expect(applyChanges(text, changes), 'Say مرحبا، كيف حالك today');
     expect(changes.length, greaterThan(1));
   });
+
+  test('proclitics keep their space before unconverted or out-of-range words', () {
+    expect(reader.convert('w 123'), 'و 123');
+    const longWord = 'aaaaaaaaaaaaaaaaaaaaaaaaa';
+    expect(reader.convert('w $longWord'), 'و $longWord');
+    const text = 'el walad';
+    expect(applyChanges(text, reader.changes(text, start: 0, end: 5)), 'ال walad');
+  });
 }

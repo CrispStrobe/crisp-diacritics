@@ -854,9 +854,14 @@ def add_colr_palettes(font: TTFont):
             0x05C2, 0x05C7,
         ]
     }
-    # Also color any Noto mark ligature variants if present
+    # Also color any Noto niqqud mark ligature variants (excluding punctuation like uni05BE maqqef!)
+    niqqud_prefixes = (
+        "uni05B0", "uni05B1", "uni05B2", "uni05B3", "uni05B4", "uni05B5", "uni05B6",
+        "uni05B7", "uni05B8", "uni05B9", "uni05BA", "uni05BB", "uni05BC",
+        "uni05C1", "uni05C2", "uni05C7",
+    )
     for g in font.getGlyphOrder():
-        if g.startswith(("uni05B", "uni05C1", "uni05C2", "uni05C7")):
+        if g.startswith(niqqud_prefixes):
             mark_glyphs.add(g)
 
     layers = {}
