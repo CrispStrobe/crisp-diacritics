@@ -180,10 +180,42 @@ Measured with `scripts/eval_corpora.py`, which refuses to run on other commits o
 **Both**
 
 - **Colour.** Blue stays the default, since the point of the fonts is to tell added marks from typed ones. Palette 1 is black. Apps whose text engine cannot choose a palette (Flutter) should write the marks into the text with the Dart package; then they are ordinary marks in the colour of the text.
-- **Tests:** `tests/test_fonts.py` has the examples from above.
+- **Tests:** `tests/test_fonts.py` has the examples from above (plus COLR/hmtx alignment and maqqef-exclusion regression checks).
+
+## 2026-12-25 later: additional Greek editions and Sefaria Hebrew works
+
+CrispFolio added more unvocalized texts and spot-checked both fonts on them (at `4ac5d9a`):
+
+- **`greek-nt-editions`** (135 books): Westcott–Hort, Elzevir, Stephanus, Scrivener and
+  Antoniades from `byztxt` (public domain, converted from Beta Code to Unicode). All sample
+  passages shape with PolytonicGentium without missing glyphs. The same Byzantine/name errors
+  seen on RP2018 occur (e.g. `ιερουσαλημ` -> `ἰερουσαλήμ` rather than `ἱερουσαλήμ`,
+  `πιλατος` -> `πιλᾶτος`, `καπερναουμ` -> `κἄπερναουμ`). The unpunctuated editions
+  (Westcott–Hort, Elzevir, Stephanus, Scrivener) suffer the same live grave-flip problem as the
+  mirrored RP TEI; Antoniades keeps punctuation and bracketed readings. All-CAPS edition headings
+  (`[ΤΟ ΚΑΤΑ ΜΑΤΘΑΙΟΝ ...]`) are left unaccented by design. (Byzantine training + `ss06` now
+  address most of these; cross-edition spot-check on Westcott–Hort/Stephanus/Antoniades remains.)
+- **Sefaria Hebrew works** (43): 33 unpointed Tosefta tractates (Lieberman edition, CC BY 4.0)
+  and 10 unpointed public-domain classics (Shulchan Arukh, Guide for the Perplexed, Eight
+  Chapters, Akeidat Yitzchak, Wars of the Lord, HaEmunot veHaDeot, Ohr Hashem). NiqqudNoto
+  renders them without missing glyphs, but the same modern/rabbinic problems occur; for
+  example Tosefta Berakhot 1:1 `מאמתי` is vocalized `מַאֲמִתִּי` instead of the intended
+  `מֵאֵימָתַי` reading, and acronyms/abbreviations such as `עכו"ם` and `עכ"פ` previously got lexical
+  vocalisation (acronyms with gershayim/quotes are now kept bare). These corpora should be added
+  to the reproducible conflict benchmark.
+
+### 2026-12-25 later additions: Midrash and minor tractates
+
+CrispFolio also added 21 Sefaria midrashim and 13 Vilna minor tractates (34 unpointed Hebrew/Aramaic
+works). Spot checks with NiqqudNoto show no missing glyphs; manual niqqud embedded in biblical
+quotations inside Bereshit Rabbah is preserved. Aramaic words in minor tractates still receive
+ordinary Hebrew vocalisation, and some works are only partially pointed in Sefaria. Include these
+collections in the planned Hebrew conflict benchmark.
 
 ### Still open
 
 - [ ] Greek church fathers (Migne, Calfa): not measured. The Perseus texts in the training hold few of them.
+- [ ] Re-evaluate `greek-nt-editions` (Westcott–Hort, Elzevir, Stephanus, Scrivener, Antoniades) with the updated Byzantine rules and `ss06`.
+- [ ] Add Sefaria Tosefta, classical works, Midrashim, and Vilna minor tractates (including Rabbinic/Aramaic forms like `מאמתי`) to the reproducible Hebrew conflict benchmark.
 - [ ] Hebrew homographs that depend on the sentence (`את`, `אל`, `עם`, `דבר`). This needs a model, not a font.
 - [ ] Shaping speed in WebKit and on slow phones. Measured so far: HarfBuzz on a desktop CPU (README) and the Dart package (`dart/benchmark/speed.dart`).
