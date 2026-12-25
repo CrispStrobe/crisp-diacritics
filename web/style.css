@@ -479,6 +479,8 @@ html, body {
   margin-bottom: 8px;
 }
 
+.card-bar .compare-label { margin-bottom: 0; }
+
 .book-frame {
   max-width: 680px;
   margin: 0 auto;

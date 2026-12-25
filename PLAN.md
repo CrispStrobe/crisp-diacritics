@@ -256,4 +256,4 @@ readings and missing punctuation, not how it does on unseen text. It found two f
 - [ ] Rabbinic Hebrew: about 5 % of the words of the Tosefta and the Midrashim are unknown to the lexicon, mostly full spellings (`יתחייב`) and Aramaic. There is no pointed text of this kind to measure with, other than the 194 pointed words in the 77 works.
 - [ ] `לעזר` in `רבי לעזר` is read as the verb (`לַעֲזֹר`). Editions point the name in different ways, so somebody has to choose.
 - [ ] Hebrew homographs that depend on the sentence (`את`, `אל`, `עם`, `דבר`). This needs a model, not a font.
-- [ ] Shaping speed in WebKit and on slow phones. Measured so far: HarfBuzz on a desktop CPU (README) and the Dart package (`dart/benchmark/speed.dart`).
+- [ ] Shaping speed in WebKit and on slow phones. Measured so far on desktop CPU: HarfBuzz (README), the Dart package (`dart/benchmark/speed.dart`: ~20k words/s warm for Hebrew, Greek, and Arabic), and headless Chromium WOFF2 forced layout (Hebrew: 14.8 ms / 105 words, 125.6 ms / 1,050 words; Greek: 31.0 ms / 108 words, 293.6 ms / 1,080 words).

@@ -92,6 +92,7 @@
               <button class="chip active" data-val="על פני תהום" type="button">Space: על פני תהום</button>
               <button class="chip" data-val="על־פני תהום" type="button">Maqqef: על־פני תהום</button>
               <button class="chip" data-val="על־פני המים" type="button">Gen 1:2: על־פני המים</button>
+              <button class="chip" data-val="מאמתי שאין שנאמר" type="button">Rabbinic: מאמתי</button>
             </div>
           </div>
           <div class="flip-card">
@@ -243,7 +244,11 @@
       <section class="section">
         <h2>CSS Usage (Niqqud Noto)</h2>
         <div class="card">
-          <pre class="code-block">@font-face {
+          <div class="card-bar">
+            <span class="compare-label">Live CSS (updates with playground palette &amp; stylistic sets)</span>
+            <button id="heb-css-copy" class="pill-btn active" type="button">Copy CSS</button>
+          </div>
+          <pre id="heb-css-code" class="code-block">@font-face {
   font-family: "Niqqud Noto";
   src: url("./NiqqudNoto.woff2") format("woff2");
   font-display: swap;
@@ -337,6 +342,7 @@
               <button class="chip" data-val="ανθρωπος τις" type="button">Enclitic 2nd accent</button>
               <button class="chip" data-val="καλος, και αγαθος" type="button">+ Comma (acute)</button>
               <button class="chip" data-val="τις εστιν ουτος;" type="button">Interrogative τις</button>
+              <button class="chip" data-val="δι’ ου μεθ’ ων" type="button">Elision: δι’ οὗ</button>
             </div>
           </div>
           <div class="flip-card">
@@ -480,7 +486,11 @@
       <section class="section">
         <h2>CSS Usage (Polytonic Gentium)</h2>
         <div class="card">
-          <pre class="code-block">@font-face {
+          <div class="card-bar">
+            <span class="compare-label">Live CSS (updates with playground palette &amp; stylistic sets)</span>
+            <button id="grk-css-copy" class="pill-btn active" type="button">Copy CSS</button>
+          </div>
+          <pre id="grk-css-code" class="code-block">@font-face {
   font-family: "Polytonic Gentium";
   src: url("./PolytonicGentium.woff2") format("woff2");
   font-display: swap;

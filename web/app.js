@@ -143,16 +143,94 @@ function initLanguageSection(lang, prefix) {
 
   const autoNodes = document.querySelectorAll(`#${prefix}-pg-surface .auto-node`);
   const sizeNodes = document.querySelectorAll(`#${prefix}-pg-surface .size-node`);
+  const cssCodeEl = document.getElementById(`${prefix}-css-code`);
+  const cssCopyBtn = document.getElementById(`${prefix}-css-copy`);
+
+  const PALETTES = {
+    "pal-blue": { idx: 0, name: "blue", label: "Writing-Aid Blue" },
+    "pal-ink": { idx: 1, name: "ink", label: "Classic Black Ink" },
+    "pal-white": { idx: 2, name: "white", label: "Dark-Mode White" },
+    "pal-amber": { idx: 3, name: "amber", label: "Warm Amber" },
+    "pal-emerald": { idx: 4, name: "emerald", label: "Emerald Green" },
+  };
+  let curPal = "pal-blue";
+  let curMode = "mode-full";
+  const curFlags = new Set();
+
+  const updateCssSnippet = () => {
+    if (!cssCodeEl) return;
+    const p = PALETTES[curPal] || PALETTES["pal-blue"];
+    const isHeb = lang === "hebrew";
+    const family = isHeb ? "Niqqud Noto" : "Polytonic Gentium";
+    const file = isHeb ? "./NiqqudNoto.woff2" : "./PolytonicGentium.woff2";
+    const palId = isHeb ? `--niqqud-${p.name}` : `--polytonic-${p.name}`;
+    const clsName = isHeb ? ".hebrew-text" : ".greek-text";
+    const tags = [];
+    if (isHeb) {
+      if (curMode === "mode-minimal") tags.push('"ss01" 1');
+      if (curMode === "mode-raw") tags.push('"ss02" 1');
+      if (curMode === "mode-dots") tags.push('"ss05" 1');
+      if (curFlags.has("mode-known")) tags.push('"ss03" 1');
+      if (curFlags.has("mode-name")) tags.push('"ss04" 1');
+    } else {
+      if (curMode === "mode-minimal") tags.push('"ss02" 1');
+      if (curMode === "mode-raw") tags.push('"ss03" 1');
+      if (curFlags.has("mode-acute")) tags.push('"ss06" 1');
+    }
+    const ffsLine = tags.length ? `\n  font-feature-settings: ${tags.join(", ")};` : "";
+    const comment = isHeb
+      ? `  /* Combinable stylistic sets:
+     "ss01" 1  vowels + shin/sin only (keeps vav shuruq וּ)
+     "ss02" 1  hide all niqqud
+     "ss03" 1  known lexicon words only (foreign names stay bare)
+     "ss04" 1  Tetragrammaton bare
+     "ss05" 1  dagesh/mappiq and shin/sin dots only */`
+      : `  /* Stylistic sets:
+     "ss02" 1  breathings & iota subscript only (no pitch accents)
+     "ss03" 1  hide all polytonic diacritics
+     "ss06" 1  acute in place of every grave (for texts without punctuation) */`;
+    cssCodeEl.textContent = `@font-face {
+  font-family: "${family}";
+  src: url("${file}") format("woff2");
+  font-display: swap;
+}
+
+@font-palette-values ${palId} {
+  font-family: "${family}";
+  base-palette: ${p.idx}; /* ${p.label} (0: Blue, 1: Black, 2: White, 3: Amber, 4: Emerald) */
+}
+
+${clsName} {
+  font-family: "${family}", serif;
+  font-palette: ${palId};${ffsLine}
+${comment}
+}`;
+  };
+
+  if (cssCopyBtn && cssCodeEl) {
+    cssCopyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(cssCodeEl.textContent);
+        cssCopyBtn.textContent = "Copied!";
+        setTimeout(() => { cssCopyBtn.textContent = "Copy CSS"; }, 1400);
+      } catch {
+        cssCopyBtn.textContent = "Select & copy below";
+        setTimeout(() => { cssCopyBtn.textContent = "Copy CSS"; }, 1400);
+      }
+    });
+  }
 
   document.querySelectorAll(`[data-${prefix}-mode]`).forEach((btn) => {
     btn.addEventListener("click", () => {
       document.querySelectorAll(`[data-${prefix}-mode]`).forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       const mode = btn.dataset[`${prefix}Mode`];
+      curMode = mode;
       autoNodes.forEach((n) => {
         n.classList.remove("mode-full", "mode-minimal", "mode-raw", "mode-dots");
         n.classList.add(mode);
       });
+      updateCssSnippet();
     });
   });
 
@@ -161,7 +239,10 @@ function initLanguageSection(lang, prefix) {
       const on = btn.classList.toggle("active");
       btn.setAttribute("aria-pressed", String(on));
       const flag = btn.dataset[`${prefix}Flag`];
+      if (on) curFlags.add(flag);
+      else curFlags.delete(flag);
       autoNodes.forEach((n) => n.classList.toggle(flag, on));
+      updateCssSnippet();
     });
   });
 
@@ -170,13 +251,17 @@ function initLanguageSection(lang, prefix) {
       document.querySelectorAll(`[data-${prefix}-pgpal]`).forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       const pal = btn.dataset[`${prefix}Pgpal`];
+      curPal = pal;
       autoNodes.forEach((n) => {
         n.classList.remove("pal-blue", "pal-ink", "pal-white", "pal-amber", "pal-emerald");
         n.classList.add(pal);
       });
       sceneSurface.classList.toggle("dark-surface", pal === "pal-white");
+      updateCssSnippet();
     });
   });
+
+  updateCssSnippet();
 
   document.getElementById(`${prefix}-size`).addEventListener("change", (e) => {
     sizeNodes.forEach((n) => {
