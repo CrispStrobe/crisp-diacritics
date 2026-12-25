@@ -56,7 +56,7 @@ void main() {
     // Partial Greek range.
     const greek = 'ἐν ἀρχῇ ἦν ὁ λόγος';
     expect(
-      applyChanges(greek, removalOf(greek, {MarkKind.greekAccents, MarkKind.greekBreathings}, start: 3, end: 7)),
+      withoutMarks(greek, {MarkKind.greekAccents, MarkKind.greekBreathings}, start: 3, end: 7),
       'ἐν αρχῃ ἦν ὁ λόγος',
     );
   });

@@ -137,14 +137,36 @@ function initLanguageSection(lang, prefix) {
   const bookBody = document.getElementById(`${prefix}-book-body`);
   const sceneSurface = document.getElementById(`${prefix}-pg-surface`);
   const pgStrip = document.getElementById(`${prefix}-pg-strip`);
+  const pgBadge = document.getElementById(`${prefix}-pg-badge`);
 
   const syncPg = (val) => {
     if (pgText.value !== val) pgText.value = val;
     if (cmpAuto.value !== val) cmpAuto.value = val;
     if (cmpPlain.value !== val) cmpPlain.value = val;
     bookBody.textContent = val;
+    if (pgBadge) {
+      const trimmed = val.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      const marks = countMarks(val, lang);
+      pgBadge.textContent = `${words} ${words === 1 ? "word" : "words"} · ${marks} ${marks === 1 ? "mark" : "marks"}`;
+      pgBadge.classList.toggle("has-marks", marks > 0);
+    }
   };
   [pgText, cmpAuto, cmpPlain].forEach((el) => el.addEventListener("input", () => syncPg(el.value)));
+
+  // Keep side-by-side comparison panes scrolled together
+  let syncingScroll = false;
+  const linkScroll = (src, dst) => {
+    src.addEventListener("scroll", () => {
+      if (syncingScroll) return;
+      syncingScroll = true;
+      dst.scrollTop = src.scrollTop;
+      syncingScroll = false;
+    });
+  };
+  linkScroll(cmpAuto, cmpPlain);
+  linkScroll(cmpPlain, cmpAuto);
+
   if (pgStrip) {
     pgStrip.addEventListener("click", () => syncPg(stripMarks(pgText.value, lang)));
   }

@@ -46,6 +46,7 @@ void main() {
     );
 
     expect(await run(['beta', 'mh=nin a)/eide']), 'μῆνιν ἄειδε');
+    expect(await run(['beta', '--to-beta', 'μῆνιν ἄειδε']), 'mh=nin a)/eide');
     expect(await run(['latin', 'mar7aba keef 7alak']), 'مرحبا كيف حالك');
 
     expect(await run(['beta'], stdinLines: ['lo/gos', '*qe/os']), 'λόγος\nΘέος');

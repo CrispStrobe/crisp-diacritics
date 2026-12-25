@@ -58,6 +58,7 @@ String betaCodeToGreek(String source) {
   var upper = false;
   var base = '';
   final marks = <String>[];
+  final rawMarks = <String>[];
 
   void flush() {
     if (base.isEmpty) return;
@@ -67,31 +68,130 @@ String betaCodeToGreek(String source) {
       ..writeAll(marks);
     base = '';
     marks.clear();
+    rawMarks.clear();
+    upper = false;
+  }
+
+  void flushStrayUpper() {
+    if (!upper) return;
+    out
+      ..write('*')
+      ..writeAll(rawMarks);
+    marks.clear();
+    rawMarks.clear();
     upper = false;
   }
 
   for (final c in source.split('')) {
     if (c == '*') {
       flush();
-      if (upper) out.write('*');
+      flushStrayUpper();
       upper = true;
     } else if (_letters[c.toLowerCase()] case final letter?) {
       flush();
       base = letter;
     } else if (_marks[c] case final mark?) {
-      marks.add(mark);
+      if (base.isEmpty && !upper) {
+        out.write(c);
+      } else {
+        marks.add(mark);
+        rawMarks.add(c);
+      }
     } else {
       flush();
-      if (upper) {
-        out.write('*');
-        upper = false;
-      }
+      flushStrayUpper();
       out.write(c);
     }
   }
   flush();
-  if (upper) out.write('*');
+  flushStrayUpper();
   return _finalSigma(compose(out.toString()));
+}
+
+const _greekToBeta = {
+  'α': 'a',
+  'β': 'b',
+  'γ': 'g',
+  'δ': 'd',
+  'ε': 'e',
+  'ζ': 'z',
+  'η': 'h',
+  'θ': 'q',
+  'ι': 'i',
+  'κ': 'k',
+  'λ': 'l',
+  'μ': 'm',
+  'ν': 'n',
+  'ξ': 'c',
+  'ο': 'o',
+  'π': 'p',
+  'ρ': 'r',
+  'σ': 's',
+  'ς': 's',
+  'τ': 't',
+  'υ': 'u',
+  'φ': 'f',
+  'χ': 'x',
+  'ψ': 'y',
+  'ω': 'w',
+  'ϝ': 'v',
+};
+
+const _markToBeta = {0x0313: ')', 0x0314: '(', 0x0308: '+', 0x0300: r'\', 0x0301: '/', 0x0342: '=', 0x0345: '|'};
+
+const _betaMarkRank = {0x0313: 0, 0x0314: 1, 0x0308: 2, 0x0300: 3, 0x0301: 4, 0x0342: 5, 0x0345: 6};
+
+/// Converts Unicode polytonic Greek to canonical Beta Code: `ἄνθρωπος` is
+/// `a)/nqrwpos` and `Ἀχιλῆος` is `*)axilh=os`.
+///
+/// Capitals place breathing and accent marks between `*` and the letter, with
+/// iota subscript (`|`) after the letter (Perseus / TLG convention). Non-Greek
+/// characters pass through unchanged.
+String greekToBetaCode(String source) {
+  final runes = decompose(source);
+  final out = StringBuffer();
+  var i = 0;
+  while (i < runes.length) {
+    final baseRune = runes[i++];
+    final marks = <int>[];
+    while (i < runes.length && isMark(runes[i])) {
+      marks.add(runes[i++]);
+    }
+    final ch = String.fromCharCode(baseRune);
+    final lower = ch.toLowerCase();
+    final beta = _greekToBeta[lower];
+    if (beta == null) {
+      out.write(ch);
+      for (final m in marks) {
+        out.writeCharCode(m);
+      }
+      continue;
+    }
+    final isUpper = ch != lower;
+    marks.sort((a, b) => (_betaMarkRank[a] ?? 99).compareTo(_betaMarkRank[b] ?? 99));
+    final betaMarks = <String>[];
+    var hasSubscript = false;
+    for (final m in marks) {
+      if (m == 0x0345) {
+        hasSubscript = true;
+      } else if (_markToBeta[m] case final sym?) {
+        betaMarks.add(sym);
+      }
+    }
+    if (isUpper) {
+      out
+        ..write('*')
+        ..writeAll(betaMarks)
+        ..write(beta);
+      if (hasSubscript) out.write('|');
+    } else {
+      out
+        ..write(beta)
+        ..writeAll(betaMarks);
+      if (hasSubscript) out.write('|');
+    }
+  }
+  return out.toString();
 }
 
 /// What [betaCodeToGreek] changes in [text], word by word, in order. [start] and

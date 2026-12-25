@@ -23,6 +23,7 @@ Options:
   --dots-only    Hebrew: dagesh/mappiq and shin/sin dots only (ss05)
   --no-grave     Greek: keep acute in place of every grave (ss06)
   --strip        Remove diacritics instead of adding them
+  --to-beta      Beta: convert Unicode Greek back to Beta Code
   -h, --help     Show this help message
 
 If no text arguments are given, reads UTF-8 lines from stdin.
@@ -59,6 +60,7 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
 
   var amount = Amount.full;
   var strip = false;
+  var toBeta = false;
   final options = <MarkOption>{};
   final positional = <String>[];
   var parseFlags = true;
@@ -82,6 +84,8 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
           options.add(MarkOption.acuteForGrave);
         case '--strip':
           strip = true;
+        case '--to-beta':
+          toBeta = true;
         default:
           stderrSink.writeln('Unknown option: $arg\n');
           stderrSink.write(_usage);
@@ -94,7 +98,7 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
 
   final String Function(String) transform;
   if (command == 'beta') {
-    transform = betaCodeToGreek;
+    transform = toBeta ? greekToBetaCode : betaCodeToGreek;
   } else if (command == 'latin') {
     final reader = LatinToArabic.read(await _readAsset('arabic_words.xz'));
     transform = reader.convert;
