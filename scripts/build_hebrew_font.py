@@ -3,7 +3,9 @@
 
 Pipeline compiled into GSUB (prepended to ccmp, before NotoSerifHebrew's native ccmp/calt/GPOS):
   Pass 0:    Tag word starts with exact length (@L1..@L9) & word ends (@E) [IgnoreMarks]
+  Pass 0C:   Leave abbreviations and numerals bare: רש״י, כ״ג, ר׳ (gershayim, geresh and their ASCII forms) [IgnoreMarks]
   Pass 1:    Protect any letter already followed by a user-typed niqqud/cantillation mark (@D_*) [flags=0]
+             (a shin with nothing but its dot still gets its vowel)
   Pass 2T-1: Tanakh Long & Exception overrides (4+ words & shared-phrase disambiguators) [IgnoreMarks]
   Pass 2T-2: Tanakh 3-word exact differential overrides (all 23,213 WLC verses) [IgnoreMarks]
   Pass 2T-3: Tanakh 2-word exact overrides [IgnoreMarks]
@@ -52,6 +54,13 @@ IGNORE_MARKS = 0x0008
 
 # All Hebrew combining marks that trigger Pass 1 manual-mark protection if typed by the user
 USER_MARK_GLYPHS = [f"uni{cp:04X}" for cp in list(range(0x0591, 0x05B0)) + list(range(0x05B0, 0x05BE)) + [0x05BF, 0x05C1, 0x05C2, 0x05C4, 0x05C5, 0x05C7]]
+
+
+# Abbreviations that are often written with an apostrophe instead of a geresh. With a real geresh (U+05F3)
+# every word is taken for an abbreviation, but an apostrophe may also close a quotation.
+APOSTROPHE_ABBREVIATIONS = ["יי", "עמ", "מס", "סי", "פי", "אפי", "תוס", "גמ", "מתני", "גב", "רח", "וכד"]
+# Abbreviations that pointed editions do point: וְכוּ׳, וְגוֹ׳
+POINTED_ABBREVIATIONS = ["וכו", "וגו", "כו", "גו"]
 
 
 def normalize_niqqud(raw_marks: str, base_letter: str = "") -> str:
@@ -395,6 +404,8 @@ def train_model(
     char_min_gain: int = 4,
     max_word_len: int = 12,
     include_exact_tanakh: bool = True,
+    wlc_weight: float = 1.0,
+    modern_weight: float = 1.0,
 ):
     t0 = time.time()
     wlc_verses = load_tanakh_verses(wlc_tsv)
@@ -422,15 +433,16 @@ def train_model(
                     if k is not None:
                         ng_counts[name][k][y] += 1.0
 
-    # Backoff: Classical/Rabbinic + Modern Hebrew (never overrides WLC words or WLC bigrams!)
+    # Classical/Rabbinic + Modern Hebrew. Their readings are counted together with those of the WLC. Where that
+    # changes a verse, the exact Tanakh rules below bring it back, so the Bible loses nothing.
     b_wc = Counter()
     b_wd = defaultdict(Counter)
     b_bp = defaultdict(Counter)
     b_bn = defaultdict(Counter)
 
-    for label, path, ng_weight in [
-        ("Classical/Rabbinic", classical_train_path, 0.35),
-        ("Modern", modern_train_path, 0.15),
+    for label, path, ng_weight, weight in [
+        ("Classical/Rabbinic", classical_train_path, 0.35, 1.0),
+        ("Modern", modern_train_path, 0.15, modern_weight),
     ]:
         if path and path.exists():
             t1 = time.time()
@@ -438,8 +450,8 @@ def train_model(
             print(f"Loaded {len(sents):,} {label} OOV-backoff segments in {time.time() - t1:.1f}s")
             for sent in sents:
                 for i, (u, d) in enumerate(sent):
-                    b_wc[u] += 1
-                    b_wd[u][d] += 1
+                    b_wc[u] += weight
+                    b_wd[u][d] += weight
                     if u not in word_counts:
                         t = tok_word(u)
                         for pos, y in enumerate(d):
@@ -447,10 +459,27 @@ def train_model(
                                 k = fn(t, pos)
                                 if k is not None:
                                     ng_counts[name][k][y] += ng_weight
-                    if i > 0 and (sent[i - 1][0], u) not in bi_prev:
-                        b_bp[(sent[i - 1][0], u)][d] += 1
-                    if i + 1 < len(sent) and (u, sent[i + 1][0]) not in bi_next:
-                        b_bn[(u, sent[i + 1][0])][d] += 1
+                    if i > 0:
+                        b_bp[(sent[i - 1][0], u)][d] += weight
+                    if i + 1 < len(sent):
+                        b_bn[(u, sent[i + 1][0])][d] += weight
+
+    def merged(wlc: dict, others: dict) -> dict:
+        out = {}
+        for k in wlc.keys() | others.keys():
+            c = Counter()
+            for d, n in wlc.get(k, {}).items():
+                c[d] += n * wlc_weight
+            for d, n in others.get(k, {}).items():
+                c[d] += n
+            out[k] = c
+        return out
+
+    def reading(counts: Counter):
+        # Ties must not depend on the order of the corpora.
+        return max(counts.items(), key=lambda kv: (kv[1], kv[0]))[0]
+
+    all_wd = merged(word_diac, b_wd)
 
     # --- A. Pruned Character N-gram cascade ---
     char_tables = {}
@@ -503,13 +532,13 @@ def train_model(
     raw_lex = {}
     for w, _ in word_counts.most_common():
         if 1 <= len(w) <= max_word_len and len(raw_lex) < lex_top_k:
-            raw_lex[w] = word_diac[w].most_common(1)[0][0]
+            raw_lex[w] = reading(all_wd[w])
 
     backoff_lex_added = 0
     if b_wc and backoff_lex_k > 0:
         for w, _ in b_wc.most_common():
             if w not in raw_lex and 1 <= len(w) <= max_word_len:
-                raw_lex[w] = b_wd[w].most_common(1)[0][0]
+                raw_lex[w] = reading(all_wd[w])
                 backoff_lex_added += 1
                 if backoff_lex_added >= backoff_lex_k:
                     break
@@ -531,7 +560,8 @@ def train_model(
             tot = sum(cnt.values())
             if tot < min_tot:
                 continue
-            top_d, top_c = cnt.most_common(1)[0]
+            top_d = reading(cnt)
+            top_c = cnt[top_d]
             base_d = raw_lex.get(w) or predict_char(w)
             if top_d != base_d:
                 diff_chars = sum(1 for x, y in zip(top_d, base_d) if x != y)
@@ -541,23 +571,8 @@ def train_model(
         ranked.sort(reverse=True)
         return [(a, b, d) for _, _, a, b, d in ranked[:max_k]]
 
-    prev_bigrams = rank_bigrams(bi_prev, True, max_prev_bi, min_tot=2, min_mg=2, min_ratio=0.60)
-    next_bigrams = rank_bigrams(bi_next, False, max_next_bi, min_tot=2, min_mg=2, min_ratio=0.60)
-
-    if b_bp and backoff_prev_bi > 0:
-        seen_p = {(a, b) for a, b, _ in prev_bigrams}
-        extra_p = [
-            x for x in rank_bigrams(b_bp, True, backoff_prev_bi + 2000, min_tot=4, min_mg=3, min_ratio=0.65)
-            if (x[0], x[1]) not in seen_p
-        ][:backoff_prev_bi]
-        prev_bigrams.extend(extra_p)
-    if b_bn and backoff_next_bi > 0:
-        seen_n = {(a, b) for a, b, _ in next_bigrams}
-        extra_n = [
-            x for x in rank_bigrams(b_bn, False, backoff_next_bi + 2000, min_tot=4, min_mg=3, min_ratio=0.65)
-            if (x[0], x[1]) not in seen_n
-        ][:backoff_next_bi]
-        next_bigrams.extend(extra_n)
+    prev_bigrams = rank_bigrams(merged(bi_prev, b_bp), True, max_prev_bi + backoff_prev_bi, 2, 2, 0.60)
+    next_bigrams = rank_bigrams(merged(bi_next, b_bn), False, max_next_bi + backoff_next_bi, 2, 2, 0.60)
 
     pbi_map = {(a, b): d for a, b, d in prev_bigrams}
     nbi_map = {(a, b): d for a, b, d in next_bigrams}
@@ -653,6 +668,37 @@ def make_single_lookup(mapping: dict, flags: int = 0):
     st = ot.SingleSubst()
     st.mapping = mapping
     return buildLookup([st], flags=flags)
+
+
+def make_reverse_lookup(subtables: list, gmap: dict, flags: int = 0):
+    """Reverse chaining substitution (type 8), the only lookup that runs from the end of a word to its start.
+
+    `subtables` holds (mapping, lookahead glyph sets); the first that fits a glyph decides. A mapping of a glyph
+    to itself leaves it as it is.
+    """
+    ext_subtables = []
+    for mapping, backtrack, lookahead in subtables:
+        st = ot.ReverseChainSingleSubst()
+        st.Format = 1
+        order = sorted(mapping, key=gmap.__getitem__)
+        st.Coverage = buildCoverage(order, gmap)
+        st.BacktrackCoverage = [buildCoverage(sorted(g, key=gmap.__getitem__), gmap) for g in backtrack]
+        st.BacktrackGlyphCount = len(st.BacktrackCoverage)
+        st.LookAheadCoverage = [buildCoverage(sorted(g, key=gmap.__getitem__), gmap) for g in lookahead]
+        st.LookAheadGlyphCount = len(st.LookAheadCoverage)
+        st.Substitute = [mapping[g] for g in order]
+        st.GlyphCount = len(order)
+        ext = ot.ExtensionSubst()
+        ext.Format = 1
+        ext.ExtensionLookupType = 8
+        ext.ExtSubTable = st
+        ext_subtables.append(ext)
+    lk = ot.Lookup()
+    lk.LookupType = 7
+    lk.LookupFlag = flags
+    lk.SubTable = ext_subtables
+    lk.SubTableCount = len(ext_subtables)
+    return lk
 
 
 def make_mult_lookup(mapping: dict, flags: int = 0):
@@ -940,17 +986,6 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     lookups.append(wrap_extension_lookup([st_p0b], flags=IGNORE_MARKS))
 
     # ------------------------------------------------------------------
-    # PASS 1: Protect letters already followed by a user-typed Hebrew mark
-    # ------------------------------------------------------------------
-    p1_glyphs = list(to_done.keys())
-    p1_inp = {g: 1 for g in p1_glyphs}
-    p1_la = {m: 1 for m in USER_MARK_GLYPHS if m in gmap}
-    p1_rules = {1: [([], [], [1], [(0, protect_done_idx)])]}
-    st_p1 = make_chain_fmt2_subtable(gmap, p1_inp, {}, p1_la, p1_rules, p1_glyphs)
-    ccmp_main_indices.append(len(lookups))
-    lookups.append(wrap_extension_lookup([st_p1], flags=0))
-
-    # ------------------------------------------------------------------
     # Shared class maps for Tanakh, Bigrams, and Lexicon
     # ------------------------------------------------------------------
     word_inp_cls = {}
@@ -972,6 +1007,90 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
             return cls0, []
         tail = [1 + LETTER_TO_IDX[ch] for ch in w[1:-1]] + [1 + N + LETTER_TO_IDX[w[-1]]]
         return cls0, tail
+
+    # ------------------------------------------------------------------
+    # PASS 0C: Leave abbreviations and numerals bare [IgnoreMarks]
+    # ------------------------------------------------------------------
+    open_glyphs = list(to_done.keys())
+
+    def glyphs_of(*cps):
+        return [cmap[cp] for cp in cps if cp in cmap]
+
+    def add_main(lookup):
+        ccmp_main_indices.append(len(lookups))
+        lookups.append(lookup)
+
+    # Seeds: the letters beside a gershayim. Classes: 1 = ״, 2 = letter, 3 = " and curly quotes, which only count
+    # before the last letter of a word, as in רש"י but not in ה"שלום".
+    abbr_ctx = {g: 2 for g in open_glyphs + list(to_done.values())}
+    abbr_ctx.update({g: 1 for g in glyphs_of(0x05F4)})
+    abbr_ctx.update({g: 3 for g in glyphs_of(0x0022, 0x201C, 0x201D, 0x201E)})
+    lock = [(0, protect_done_idx)]
+    gershayim_rules = {
+        1: [
+            ([], [], [1, 2], lock),
+            ([1, 2], [], [], lock),
+            ([], [], [3, 2, 2], []),
+            ([], [], [3, 2], lock),
+            ([3, 2], [], [2], []),
+            ([3, 2], [], [], lock),
+        ]
+    }
+    add_main(wrap_extension_lookup(
+        [make_chain_fmt2_subtable(gmap, {g: 1 for g in open_glyphs}, abbr_ctx, abbr_ctx, gershayim_rules, open_glyphs)],
+        flags=IGNORE_MARKS,
+    ))
+
+    # Whole words before a geresh. Classes: 1 = ׳, 2 = letter, 3 = apostrophe.
+    geresh_la = {g: 2 for g in open_glyphs + list(to_done.values())}
+    geresh_la.update({g: 1 for g in glyphs_of(0x05F3)})
+    geresh_la.update({g: 3 for g in glyphs_of(0x0027, 0x2019)})
+    geresh_buckets = defaultdict(list)
+    for w in POINTED_ABBREVIATIONS:
+        c0, tail = word_input_classes(w)
+        geresh_buckets[c0].append(([], tail, [1], []))
+    for w in APOSTROPHE_ABBREVIATIONS:
+        c0, tail = word_input_classes(w)
+        geresh_buckets[c0].append(([], tail, [3, 2], []))
+        geresh_buckets[c0].append(([], tail, [3], [(pos, protect_done_idx) for pos in range(len(w))]))
+    for i in range(N):
+        single, _ = word_input_classes(HEB_LETTERS[i])
+        for mark in (1, 3):
+            geresh_buckets[single].append(([], [], [mark, 2], []))
+            geresh_buckets[single].append(([], [], [mark], lock))
+        end = 1 + N + i
+        geresh_buckets[end].append(([], [], [1, 2], []))
+        geresh_buckets[end].append(([], [], [1], lock))
+    add_main(wrap_extension_lookup(
+        build_chunked_chain_subtables(gmap, word_inp_cls, {}, geresh_la, geresh_buckets), flags=IGNORE_MARKS
+    ))
+
+    # The rest of such a word: forwards, then backwards.
+    done_glyphs = list(to_done.values())
+    add_main(wrap_extension_lookup(
+        [make_chain_fmt2_subtable(
+            gmap, {g: 1 for g in open_glyphs}, {g: 1 for g in done_glyphs}, {}, {1: [([1], [], [], lock)]}, open_glyphs
+        )],
+        flags=IGNORE_MARKS,
+    ))
+    add_main(make_reverse_lookup([(to_done, [], [done_glyphs])], gmap, flags=IGNORE_MARKS))
+
+    # ------------------------------------------------------------------
+    # PASS 1: Protect letters already followed by a user-typed Hebrew mark [flags=0]
+    #   A shin that has only its dot is still open: the vowel is missing.
+    # ------------------------------------------------------------------
+    dot_glyphs = glyphs_of(0x05C1, 0x05C2)
+    shin = LETTER_TO_IDX["ש"]
+    shin_forms = {A[shin], E[shin], *(L[k][shin] for k in range(1, 10))}
+    p1_inp = {g: 2 if g in shin_forms else 1 for g in open_glyphs}
+    p1_la = {m: 2 if m in dot_glyphs else 1 for m in USER_MARK_GLYPHS if m in gmap}
+    p1_rules = {
+        1: [([], [], [1], lock), ([], [], [2], lock)],
+        2: [([], [], [1], lock), ([], [], [2, 1], lock), ([], [], [2, 2], lock)],
+    }
+    add_main(wrap_extension_lookup(
+        [make_chain_fmt2_subtable(gmap, p1_inp, {}, p1_la, p1_rules, open_glyphs)], flags=0
+    ))
 
     prev_bt_cls = {g: 1 for g in sep_glyphs}
     for i in range(N):
@@ -1192,6 +1311,16 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     ccmp_main_indices.append(len(lookups))
     lookups.append(make_single_lookup(cleanup_map, flags=0))
 
+    # A shin with a typed dot has got a second one from the rules: the typed one, which comes last, counts.
+    hide_dot_idx = len(lookups)
+    lookups.append(make_single_lookup({g: BLANK_MARK for g in dot_glyphs}, flags=0))
+    other_marks = [cmap[cp] for cp in range(0x05B0, 0x05C8) if cp in cmap and cmap[cp] not in dot_glyphs]
+    dot_ctx = {**{g: 1 for g in dot_glyphs}, **{g: 2 for g in other_marks}}
+    dot_rules = {1: [([], [], [2] * k + [1], [(0, hide_dot_idx)]) for k in range(4)]}
+    add_main(wrap_extension_lookup(
+        [make_chain_fmt2_subtable(gmap, {g: 1 for g in dot_glyphs}, {}, dot_ctx, dot_rules, dot_glyphs)], flags=0
+    ))
+
     # Prepend our lookups to NotoSerifHebrew's GSUB table
     gsub = font["GSUB"].table
     offset = len(lookups)
@@ -1272,8 +1401,10 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     font.save(out_ttf)
     ttf_kb = out_ttf.stat().st_size / 1024
 
-    font.flavor = "woff2"
-    font.save(out_woff2)
+    # The compiled tables are taken over as they are; packing GSUB a second time would take a minute more.
+    packed = TTFont(out_ttf, lazy=True)
+    packed.flavor = "woff2"
+    packed.save(out_woff2)
     woff2_kb = out_woff2.stat().st_size / 1024
 
     print(
@@ -1306,16 +1437,18 @@ def main():
     ap.add_argument("--backoff-prev-bi", type=int, default=25000)
     ap.add_argument("--backoff-next-bi", type=int, default=15000)
     ap.add_argument("--char-min-gain", type=int, default=3)
+    ap.add_argument("--wlc-weight", type=float, default=1.0)
+    ap.add_argument("--modern-weight", type=float, default=3.0)
     ap.add_argument("--no-exact-tanakh", action="store_true")
     ap.add_argument("--cache", type=Path, default=Path("data/hebrew_model_cache.pkl"))
     ap.add_argument("--retrain", action="store_true")
     args = ap.parse_args()
 
     cache_key = (
-        "heb_v1", str(args.wlc), str(args.classical), str(args.modern),
+        "heb_v2", str(args.wlc), str(args.classical), str(args.modern),
         args.lex_k, args.backoff_lex_k, args.prev_bi, args.next_bi,
         args.backoff_prev_bi, args.backoff_next_bi, args.char_min_gain,
-        not args.no_exact_tanakh,
+        not args.no_exact_tanakh, args.wlc_weight, args.modern_weight,
     )
     model = None
     if args.cache.exists() and not args.retrain:
@@ -1337,6 +1470,8 @@ def main():
             backoff_next_bi=args.backoff_next_bi,
             char_min_gain=args.char_min_gain,
             include_exact_tanakh=not args.no_exact_tanakh,
+            wlc_weight=args.wlc_weight,
+            modern_weight=args.modern_weight,
         )
         args.cache.parent.mkdir(parents=True, exist_ok=True)
         with args.cache.open("wb") as f:

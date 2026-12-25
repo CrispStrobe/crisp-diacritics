@@ -22,41 +22,8 @@ jobs:
       - name: Install OpenType verification tools
         run: pip install "fonttools[woff]" uharfbuzz brotli
 
-      - name: Smoke-test compiled fonts with HarfBuzz
-        run: |
-          PYTHONPATH=. python3 -c '
-          from pathlib import Path
-          import uharfbuzz as hb
-          from fontTools.ttLib import TTFont
-          from scripts.eval_hebrew_font import build_glyph_to_niqqud, shape_to_vocalized
-          from scripts.eval_greek_font import build_glyph_to_char, shape_to_polytonic
-
-          # Hebrew smoke tests
-          hf = Path("dist/NiqqudNoto.ttf")
-          htt = TTFont(hf)
-          hhb = hb.Font(hb.Face(hb.Blob(hf.read_bytes())))
-          hg2m = build_glyph_to_niqqud(htt)
-          h_out = shape_to_vocalized(hhb, htt.getGlyphOrder(), hg2m, "בראשית ברא אלהים את השמים ואת הארץ")
-          assert h_out == "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ", f"Hebrew mismatch: {h_out}"
-          h_guard = shape_to_vocalized(hhb, htt.getGlyphOrder(), hg2m, "בַראשית ברא אלהים")
-          assert h_guard.startswith("בַרֵאשִׁית"), f"Hebrew manual guard mismatch: {h_guard}"
-          print("Hebrew HarfBuzz smoke tests PASSED:", h_out)
-
-          # Greek smoke tests
-          gf = Path("dist/PolytonicGentium.ttf")
-          gtt = TTFont(gf)
-          ghb = hb.Font(hb.Face(hb.Blob(gf.read_bytes())))
-          gg2c = build_glyph_to_char(gtt)
-          g_out = shape_to_polytonic(ghb, gtt.getGlyphOrder(), gg2c, "Εν αρχη ην ο λογος, και ο λογος ην προς τον θεον, και θεος ην ο λογος.")
-          assert g_out == "Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν, καὶ θεὸς ἦν ὁ λόγος.", f"Greek mismatch: {g_out}"
-          g_grave = shape_to_polytonic(ghb, gtt.getGlyphOrder(), gg2c, "καλος ανθρωπος")
-          assert g_grave == "καλὸς ἄνθρωπος", f"Greek grave flip mismatch: {g_grave}"
-          g_encl = shape_to_polytonic(ghb, gtt.getGlyphOrder(), gg2c, "καλος εστιν")
-          assert g_encl.startswith("καλός "), f"Greek enclitic guard mismatch: {g_encl}"
-          g_caps = shape_to_polytonic(ghb, gtt.getGlyphOrder(), gg2c, "ΚΑΤΑ ΙΩΑΝΝΗΝ")
-          assert g_caps == "ΚΑΤΑ ΙΩΑΝΝΗΝ", f"Greek ALL-CAPS mismatch: {g_caps}"
-          print("Greek HarfBuzz smoke tests PASSED:", g_out)
-          '
+      - name: Shape test texts through the compiled fonts with HarfBuzz
+        run: python -m unittest discover -s tests -v
 
       - name: Build static playground and check strict CSP
         run: npm run build

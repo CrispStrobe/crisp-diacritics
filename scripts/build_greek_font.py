@@ -3,6 +3,8 @@
 
 Pipeline compiled into GSUB (prepended to ccmp, before GentiumPlus's native ccmp/GPOS):
   Pass 0:    Tag word starts (@L1..@L9 lowercase + @UL1..@UL9 Title Case, skipping ALL-CAPS) & word ends (@E) [IgnoreMarks]
+  Pass 0C:   Leave numerals (ιβʹ) and words that already bear an accent as typed; only a missing breathing on the
+             first syllable is still added (αρχή -> ἀρχή, but ἄνθρωπος stays ἄνθρωπος) [IgnoreMarks]
   Pass 1:    Protect any letter followed by a user-typed Greek combining mark (@D_*); precomposed user input is natively untouched [flags=0]
   Pass 2G-1: SBLGNT Long & Exception overrides (4+ words & shared-phrase disambiguators) [IgnoreMarks]
   Pass 2G-2: SBLGNT 3-word exact differential overrides (all 7,927 NT verses) [IgnoreMarks]
@@ -12,7 +14,9 @@ Pipeline compiled into GSUB (prepended to ccmp, before GentiumPlus's native ccmp
   Pass 2G-4: Standalone 1-word SBLGNT overrides (after bigrams) [IgnoreMarks]
   Pass 3:    Pruned citation-form word lexicon (SBLGNT + LXX + Perseus Classical + UD) [IgnoreMarks]
   Pass 4:    Pruned boundary-aware character n-gram backoff cascade (5C -> 4R -> 4L -> 3C -> 3R -> 3L -> 2R -> 2L -> 1) [IgnoreMarks]
+  Pass 4B:   No accent beside one that was typed; no accent before the last three syllables; one accent per word [flags=0]
   Pass 5B-0: Tag spaces before Ancient Greek enclitics (τε, γε, μου, μοι, με, τις, τι, εἰμί, ἐστίν, φημί, ...) [IgnoreMarks]
+  Pass 4C:   Second accent before enclitics (ἄνθρωπός τις, δῶρόν μου) [flags=0]
   Pass 5B-1: General Ancient Greek syntactic grave-accent rule (oxytone acute -> grave before non-enclitic word; excludes τίς/τί & punctuation) [flags=0]
   Pass 5A:   Cleanup: revert all temporary glyphs & enclitic spaces back to nominal GentiumPlus glyphs [flags=0]
   Pass 5C:   Compose [base_glyph, marker] -> native pixel-perfect GentiumPlus precomposed polytonic glyphs (incl. uppercase Ἐ Ἀ Ὁ Ῥ & ῇ ᾈ) [flags=0]
@@ -70,7 +74,8 @@ ENCLITICS = sorted({
     "φημι", "φησι", "φησιν", "φαμεν", "φατε", "φασι", "φασιν", "φατον",
     "που", "ποι", "ποθεν", "ποτε", "πω", "πως", "ποθι", "πη",
     "περ", "τοι", "νυν", "νυ", "ρα", "κε", "κεν", "μιν", "νιν",
-    "σφι", "σφιν", "σφισι", "σφισιν", "σφων", "σφωιν", "ε", "οι", "ου",
+    "σφι", "σφιν", "σφισι", "σφισιν", "σφων", "σφωιν",
+    # Not ε, οι, ου: as pronouns they are enclitic, but unaccented text nearly always means the article οἱ or οὐ.
 })
 ENCLITICS_SET = set(ENCLITICS)
 
@@ -106,6 +111,13 @@ def decompose_greek_char(ch: str):
             res = (base, dia + br + acc + sub)
     _DECOMP_CACHE[ch] = res
     return res
+
+
+PITCH_ACCENTS = "\u0300\u0301\u0342"
+
+
+def without_accent(diac: str) -> str:
+    return "".join(c for c in diac.removeprefix(LOCK_PREFIX) if c not in PITCH_ACCENTS)
 
 
 def compose_greek_char(base: str, diac: str) -> str:
@@ -221,8 +233,21 @@ TARGET_POS_MAP = {"1": 0, "2L": 1, "2R": 0, "3L": 2, "3R": 0, "3C": 1, "4L": 2, 
 LOCK_PREFIX = "LOCK:"
 
 
+def accents_at_risk(u: str, gold_d: tuple, next_u: str | None) -> bool:
+    """True if Pass 4B or 4C might change these accents, so that only an exact rule with locked ones keeps them."""
+    at = [pos for pos, d in enumerate(gold_d) if any(c in PITCH_ACCENTS for c in d)]
+    if len(at) > 1:
+        return next_u not in ENCLITICS_SET
+    if not at or next_u not in ENCLITICS_SET:
+        return False
+    vowels_after = sum(c in GREEK_VOWELS for c in u[at[0] + 1 :])
+    return vowels_after >= (1 if "\u0342" in gold_d[at[0]] else 2)
+
+
 def encode_sblgnt_target(u: str, gold_d: tuple, next_u: str | None) -> tuple:
-    """Encode exact SBLGNT target diacs, locking oxytone acute if Pass 5B would otherwise flip it to grave."""
+    """Encode exact SBLGNT target diacs, locking the accents that Pass 4B, 4C or 5B would otherwise change."""
+    if accents_at_risk(u, gold_d, next_u):
+        return tuple(LOCK_PREFIX + d if any(c in PITCH_ACCENTS for c in d) else d for d in gold_d)
     if not next_u or next_u in ENCLITICS_SET or u in ("τις", "τι"):
         return gold_d
     out = []
@@ -335,7 +360,7 @@ def build_sblgnt_rules(clauses: list, pred_base_fn):
         for i, (u, gold_d) in enumerate(v):
             pu = uv[i - 1] if i > 0 else None
             nu = uv[i + 1] if i + 1 < n else None
-            if pred_base_fn(pu, u, nu) == gold_d:
+            if pred_base_fn(pu, u, nu) == gold_d and not accents_at_risk(u, gold_d, nu):
                 continue
 
             enc_d = canon_enc[vi][i]
@@ -443,7 +468,7 @@ def build_sblgnt_rules(clauses: list, pred_base_fn):
                 else:
                     pu = uv[i - 1] if i > 0 else None
                     pred = pred_base_fn(pu, u, nu, g_1w_fallback=g_1w)
-                if pred != gold_d:
+                if pred != gold_d or (pred_enc != canon_enc[vi][i] and accents_at_risk(u, gold_d, nu)):
                     mismatches.append((vi, ref, i, v, pred, matched_ctx_len))
 
         if not mismatches:
@@ -729,6 +754,37 @@ def make_single_lookup(mapping: dict, flags: int = 0):
     return buildLookup([st], flags=flags)
 
 
+def make_reverse_lookup(subtables: list, gmap: dict, flags: int = 0):
+    """Reverse chaining substitution (type 8), the only lookup that runs from the end of a word to its start.
+
+    `subtables` holds (mapping, lookahead glyph sets); the first that fits a glyph decides. A mapping of a glyph
+    to itself leaves it as it is.
+    """
+    ext_subtables = []
+    for mapping, backtrack, lookahead in subtables:
+        st = ot.ReverseChainSingleSubst()
+        st.Format = 1
+        order = sorted(mapping, key=gmap.__getitem__)
+        st.Coverage = buildCoverage(order, gmap)
+        st.BacktrackCoverage = [buildCoverage(sorted(g, key=gmap.__getitem__), gmap) for g in backtrack]
+        st.BacktrackGlyphCount = len(st.BacktrackCoverage)
+        st.LookAheadCoverage = [buildCoverage(sorted(g, key=gmap.__getitem__), gmap) for g in lookahead]
+        st.LookAheadGlyphCount = len(st.LookAheadCoverage)
+        st.Substitute = [mapping[g] for g in order]
+        st.GlyphCount = len(order)
+        ext = ot.ExtensionSubst()
+        ext.Format = 1
+        ext.ExtensionLookupType = 8
+        ext.ExtSubTable = st
+        ext_subtables.append(ext)
+    lk = ot.Lookup()
+    lk.LookupType = 7
+    lk.LookupFlag = flags
+    lk.SubTable = ext_subtables
+    lk.SubTableCount = len(ext_subtables)
+    return lk
+
+
 def make_mult_lookup(mapping: dict, flags: int = 0):
     st = ot.MultipleSubst()
     st.Format = 1
@@ -997,12 +1053,15 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     UDSE = [f"{g}.UDSE" for g in U]
 
     SP_ENCL = "grk.sp.encl"
+    SP_ASKS = "grk.sp.asks"  # before an interrogative that is spelled like an enclitic
     BLANK_MARK = "grk.blank"
 
     # One invisible GDEF-class-3 marker glyph per non-empty diacritic class
     diac_to_marker = {"": None}
     marker_glyphs = []
-    for idx, d in enumerate(model["diac_classes"]):
+    diac_classes = list(model["diac_classes"])
+    diac_classes += sorted({without_accent(d) for d in diac_classes} - set(diac_classes))
+    for idx, d in enumerate(diac_classes):
         if not d:
             continue
         mg = f"grk.d.{idx:02d}"
@@ -1017,7 +1076,10 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     for k in range(2, 10):
         new_base_glyphs.extend(DL[k])
         new_base_glyphs.extend(UDL[k])
-    new_base_glyphs.extend(E + DM + DE + DSE + UDSE + [SP_ENCL])
+    # Letters of a word that already bears an accent
+    LM = [f"{g}.LM" for g in A]
+    LE = [f"{g}.LE" for g in A]
+    new_base_glyphs.extend(E + DM + DE + DSE + UDSE + LM + LE + [SP_ENCL, SP_ASKS])
 
     for g in new_base_glyphs:
         order.append(g)
@@ -1045,7 +1107,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     # Atomic helper sub-lookups: base_temp -> [to_done[base_temp], marker_glyph]
     lookups = []
     diac_lk_idx = {}
-    for d in model["diac_classes"]:
+    for d in diac_classes:
         mg = diac_to_marker[d]
         if not mg:
             lk = make_single_lookup(dict(to_done), flags=0)
@@ -1077,17 +1139,14 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     precomp_low = [g for g, (_, _, is_up) in precomp_to_base_info.items() if not is_up]
     precomp_up = [g for g, (_, _, is_up) in precomp_to_base_info.items() if is_up]
 
-    p0a_bt = {
-        g: 1
-        for g in (
-            A + U + precomp_low + precomp_up
-            + [x for k in range(1, 10) for x in L[k]]
-            + [x for k in range(1, 10) for x in UL[k]]
-        )
-    }
+    # Backtrack: 1 = lowercase Greek, 2 = space, 3 = uppercase Greek
+    p0a_bt = {g: 1 for g in A + precomp_low + [x for k in range(1, 10) for x in L[k]]}
+    p0a_bt.update({g: 3 for g in U + precomp_up + [x for k in range(1, 10) for x in UL[k]]})
+    p0a_bt.update({s: 2 for s in space_glyphs})
+    # Input: 1 = lowercase, 2 = uppercase, 3 = uppercase that is no word by itself in most texts (Α, Ε, Ι, Ρ, Υ)
     p0a_inp = {g: 1 for g in A}
-    for g in U:
-        p0a_inp[g] = 2
+    for ch, g in zip(GREEK_UP, U):
+        p0a_inp[g] = 3 if ch in "ΑΕΙΡΥ" else 2
 
     # Lookahead: 1 = lowercase Greek (plain or precomposed), 2 = space, 3 = uppercase Greek
     p0a_la = {g: 1 for g in A + precomp_low}
@@ -1096,34 +1155,20 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     for g in U + precomp_up:
         p0a_la[g] = 3
 
+    not_word_start = [([1], [], [], []), ([3], [], [], [])]
+    tag_by_length = [([], [], [1] * (k - 1), [(0, a_to_L_idx[k])]) for k in range(9, 1, -1)]
+    alone = ([], [], [], [(0, a_to_L_idx[1])])
+    # Uppercase word-start (Title Case only!): in ALL-CAPS nothing is added, nor to a single capital among them,
+    # as in Ο ΛΟΓΟΣ.
+    all_caps = [([], [], [3], [])]
+    alone_in_caps = [([], [], [2, 3, 3], []), ([2, 3, 3], [], [], [])]
     p0a_rules = {
-        # Class 1: lowercase Greek word-start
-        1: [
-            ([1], [], [], []),
-            ([], [], [1] * 8, [(0, a_to_L_idx[9])]),
-            ([], [], [1] * 7, [(0, a_to_L_idx[8])]),
-            ([], [], [1] * 6, [(0, a_to_L_idx[7])]),
-            ([], [], [1] * 5, [(0, a_to_L_idx[6])]),
-            ([], [], [1] * 4, [(0, a_to_L_idx[5])]),
-            ([], [], [1] * 3, [(0, a_to_L_idx[4])]),
-            ([], [], [1] * 2, [(0, a_to_L_idx[3])]),
-            ([], [], [1] * 1, [(0, a_to_L_idx[2])]),
-            ([], [], [],      [(0, a_to_L_idx[1])]),
-        ],
-        # Class 2: uppercase Greek word-start (Title Case only! ALL-CAPS followed by uppercase [3] is skipped!)
-        2: [
-            ([1], [], [], []),
-            ([], [], [3], []),                  # followed by uppercase -> ALL-CAPS, leave untouched!
-            ([], [], [1] * 8, [(0, a_to_L_idx[9])]),
-            ([], [], [1] * 7, [(0, a_to_L_idx[8])]),
-            ([], [], [1] * 6, [(0, a_to_L_idx[7])]),
-            ([], [], [1] * 5, [(0, a_to_L_idx[6])]),
-            ([], [], [1] * 4, [(0, a_to_L_idx[5])]),
-            ([], [], [1] * 3, [(0, a_to_L_idx[4])]),
-            ([], [], [1] * 2, [(0, a_to_L_idx[3])]),
-            ([], [], [1] * 1, [(0, a_to_L_idx[2])]),
-            ([], [], [],      [(0, a_to_L_idx[1])]),  # standalone capital (e.g. "Ὁ λόγος", "Ὦ Τιμόθεε", "τὸ Ὦ.") -> UL1!
-        ],
+        1: not_word_start + tag_by_length + [alone],
+        # standalone capital (e.g. "Ὁ λόγος", "Ὦ Τιμόθεε", "τὸ Ὦ.") -> UL1!
+        2: not_word_start + all_caps + tag_by_length + alone_in_caps + [alone],
+        # ... but Α, Ε, ... only where a sentence goes on ("Ἃ ὀφθαλμὸς"), not as a label ("τὸ Α, ΑΒ, Α.")
+        3: not_word_start + all_caps + tag_by_length + alone_in_caps
+        + [([2, 1], [], [], []), ([], [], [2, 1], [(0, a_to_L_idx[1])])],
     }
     st_p0a = make_chain_fmt2_subtable(gmap, p0a_inp, p0a_bt, p0a_la, p0a_rules, A + U)
     ccmp_main_indices.append(len(lookups))
@@ -1136,6 +1181,64 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     st_p0b = make_chain_fmt2_subtable(gmap, p0b_inp, {}, p0b_la, p0b_rules, A)
     ccmp_main_indices.append(len(lookups))
     lookups.append(wrap_extension_lookup([st_p0b], flags=IGNORE_MARKS))
+
+    # ------------------------------------------------------------------
+    # PASS 0C: Numerals and words that already bear an accent [IgnoreMarks]
+    # ------------------------------------------------------------------
+    def add_main(lookup):
+        ccmp_main_indices.append(len(lookups))
+        lookups.append(lookup)
+
+    letters_now = (
+        A + U + E + precomp_low + precomp_up
+        + [x for k in range(1, 10) for x in L[k]] + [x for k in range(1, 10) for x in UL[k]]
+        + list(to_done.values())
+    )
+    keraia = [cmap[cp] for cp in (0x0374, 0x02B9) if cp in cmap]
+    open_glyphs = list(to_done.keys())
+    keraia_la = {g: 2 for g in letters_now}
+    keraia_la.update({g: 1 for g in keraia})
+    keraia_rules = {1: [([], [], [2] * k + [1], [(0, protect_done_idx)]) for k in range(5)]}
+    add_main(wrap_extension_lookup(
+        [make_chain_fmt2_subtable(gmap, {g: 1 for g in open_glyphs}, {}, keraia_la, keraia_rules, open_glyphs)],
+        flags=IGNORE_MARKS,
+    ))
+
+    accented = [g for g, (_, d, _) in precomp_to_base_info.items() if without_accent(d) != d]
+    unaccented = [g for g, (_, d, _) in precomp_to_base_info.items() if without_accent(d) == d]
+    breathed = [g for g, (_, d, _) in precomp_to_base_info.items() if "\u0313" in d or "\u0314" in d]
+    settled = accented + LM + LE
+    to_locked = {**dict(zip(A, LM)), **dict(zip(E, LE))}
+    # Forwards: all that follows the accent
+    lock_idx = len(lookups)
+    lookups.append(make_single_lookup(to_locked, flags=0))
+    settled_bt = {**{g: 1 for g in settled}, **{g: 2 for g in unaccented}}
+    add_main(wrap_extension_lookup(
+        [make_chain_fmt2_subtable(
+            gmap, {g: 1 for g in to_locked}, settled_bt, {},
+            {1: [([1], [], [], [(0, lock_idx)]), ([2, 1], [], [], [(0, lock_idx)])]}, list(to_locked),
+        )],
+        flags=IGNORE_MARKS,
+    ))
+    # Backwards: all that stands before it, except where a breathing is missing: a first vowel or rho, and the
+    # second letter of a diphthong. A first vowel before a letter with a breathing needs none.
+    first_vowels = [
+        x for k in range(2, 10) for x in
+        [L[k][i] for i, ch in enumerate(GREEK_LOW) if ch in GREEK_VOWELS or ch == "ρ"]
+        + [UL[k][j] for j, ch in enumerate(GREEK_UP) if ch.lower() in GREEK_VOWELS or ch == "Ρ"]
+    ]
+    seconds = {A[LOW_TO_IDX[ch]]: A[LOW_TO_IDX[ch]] for ch in "ιυ"}
+    before = dict(zip(A, LM))
+    add_main(make_reverse_lookup(
+        [
+            ({g: to_done[g] for g in first_vowels}, [], [breathed]),
+            (seconds, [first_vowels], [settled]),
+            (before, [], [settled]),
+            (before, [], [unaccented, settled]),
+        ],
+        gmap,
+        flags=IGNORE_MARKS,
+    ))
 
     # ------------------------------------------------------------------
     # PASS 1: Protect letters already followed by a user-typed Greek combining mark
@@ -1185,7 +1288,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         for k in range(2, 10):
             prev_bt_cls[DL[k][i]] = 2 + i
         prev_bt_cls[DSE[i]] = 2 + i
-        for g in (A[i], E[i], DM[i], DE[i]):
+        for g in (A[i], E[i], DM[i], DE[i], LM[i], LE[i]):
             prev_bt_cls[g] = 2 + N + i
     for j, uch in enumerate(GREEK_UP):
         li = UP_TO_LOW_IDX[uch]
@@ -1217,12 +1320,12 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
 
     next_la_cls = {g: 1 for g in space_glyphs}
     for i in range(N):
-        for g in (E[i], L[1][i], DE[i], DSE[i]):
+        for g in (E[i], L[1][i], DE[i], DSE[i], LE[i]):
             next_la_cls[g] = 2 + i
         for k in range(2, 10):
             next_la_cls[L[k][i]] = 2 + N + i
             next_la_cls[DL[k][i]] = 2 + N + i
-        for g in (A[i], DM[i]):
+        for g in (A[i], DM[i], LM[i]):
             next_la_cls[g] = 2 + N + i
     for j, uch in enumerate(GREEK_UP):
         li = UP_TO_LOW_IDX[uch]
@@ -1357,6 +1460,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         ng_inp_cls[A[i]] = 1 + i
         ng_ctx_cls[A[i]] = 1 + i
         ng_ctx_cls[DM[i]] = 1 + i
+        ng_ctx_cls[LM[i]] = 1 + i
         for k in range(2, 10):
             ng_inp_cls[L[k][i]] = 1 + N + i
             ng_ctx_cls[L[k][i]] = 1 + N + i
@@ -1364,6 +1468,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         ng_inp_cls[E[i]] = 1 + 2 * N + i
         ng_ctx_cls[E[i]] = 1 + 2 * N + i
         ng_ctx_cls[DE[i]] = 1 + 2 * N + i
+        ng_ctx_cls[LE[i]] = 1 + 2 * N + i
         ng_inp_cls[L[1][i]] = 1 + 3 * N + i
         ng_ctx_cls[L[1][i]] = 1 + 3 * N + i
         ng_ctx_cls[DSE[i]] = 1 + 3 * N + i
@@ -1430,6 +1535,101 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     print(f"  {'Pass 4  (CharNG)':26s}: {ng_rule_cnt:6,} rules -> {tot_ng_st + 1:3d} subtables")
 
     # ------------------------------------------------------------------
+    # PASS 4B: No accent beside a typed one, and at most one accent, in the last three syllables [flags=0]
+    # ------------------------------------------------------------------
+    accent_markers = [mg for d, mg in diac_to_marker.items() if mg and without_accent(d) != d.removeprefix(LOCK_PREFIX)]
+    other_markers = [mg for mg in marker_glyphs if mg not in set(accent_markers)]
+    drop_accent_idx = len(lookups)
+    lookups.append(make_single_lookup(
+        {mg: diac_to_marker[without_accent(d)] or BLANK_MARK for d, mg in diac_to_marker.items() if mg in set(accent_markers)},
+        flags=0,
+    ))
+    drop = [(0, drop_accent_idx)]
+    # Locked accents come from the exact rules and stay.
+    locked_markers = {mg for d, mg in diac_to_marker.items() if mg and d.startswith(LOCK_PREFIX)}
+    open_accents = [mg for mg in accent_markers if mg not in locked_markers]
+    marker_inp = {g: 1 for g in open_accents}
+    typed_la = {
+        **{g: 1 for g in settled},
+        **{g: 2 for g in list(to_done.values())},
+        **{g: 3 for g in marker_glyphs},
+    }
+    typed_rules = {1: [([], [], la, drop) for la in ([1], [2, 1], [2, 3, 1])]}
+    add_main(wrap_extension_lookup(
+        [make_chain_fmt2_subtable(gmap, marker_inp, {}, typed_la, typed_rules, open_accents)], flags=0
+    ))
+
+    # Classes of what is left of a word: consonant, the vowels by what they form with a following ι or υ, their
+    # forms at the end of a word, and the markers.
+    CONS, AO, EPS, LONG, IOTA, UPS, CONS_END, SHORT_END, LONG_END, IOTA_END, UPS_END, ACC, MARK, SPACE_ENCL = range(1, 15)
+    middle = {"α": AO, "ο": AO, "ε": EPS, "η": LONG, "ω": LONG, "ι": IOTA, "υ": UPS}
+    ending = {"α": SHORT_END, "ο": SHORT_END, "ε": SHORT_END, "η": LONG_END, "ω": LONG_END, "ι": IOTA_END, "υ": UPS_END}
+    syllable_cls = {SP_ENCL: SPACE_ENCL}
+    for i, ch in enumerate(GREEK_LOW):
+        syllable_cls[DM[i]] = middle.get(ch, CONS)
+        syllable_cls[DE[i]] = ending.get(ch, CONS_END)
+        for k in range(2, 10):
+            syllable_cls[DL[k][i]] = middle.get(ch, CONS)
+    for j, ch in enumerate(GREEK_UP):
+        for k in range(2, 10):
+            syllable_cls[UDL[k][j]] = middle.get(ch.lower(), CONS)
+    syllable_cls.update({g: ACC for g in accent_markers})
+    syllable_cls.update({g: MARK for g in other_markers})
+
+    vowels = [AO, EPS, LONG, IOTA, UPS]
+    nuclei = [[v] for v in vowels] + [[v, w] for v in (AO, EPS, LONG) for w in (IOTA, UPS)] + [[UPS, IOTA]]
+
+    # The accent is before the last three syllables if three more vowels follow. Coarser classes do for this:
+    # an open vowel, ι or υ, a consonant, any marker.
+    OPEN, CLOSE, CONSONANT, ANY_MARK = 1, 2, 3, 4
+    coarse = {CONS: CONSONANT, AO: OPEN, EPS: OPEN, LONG: OPEN, IOTA: CLOSE, UPS: CLOSE, SHORT_END: OPEN,
+              LONG_END: OPEN, IOTA_END: CLOSE, UPS_END: CLOSE, ACC: ANY_MARK, MARK: ANY_MARK}
+    coarse_cls = {g: coarse[c] for g, c in syllable_cls.items() if c in coarse}
+    early = []
+    for c1 in range(4):
+        for n1 in ([OPEN], [CLOSE], [OPEN, CLOSE], [CLOSE, CLOSE]):
+            for m1 in ([], [ANY_MARK]):
+                for c2 in range(4):
+                    for n2 in ([OPEN], [CLOSE], [OPEN, CLOSE], [CLOSE, CLOSE]):
+                        # Without a consonant between them, two vowels must not form a diphthong.
+                        if c2 == 0 and len(n1) == 1 and n2[0] == CLOSE:
+                            continue
+                        for m2 in ([], [ANY_MARK]):
+                            for c3 in range(4):
+                                for v in (OPEN, CLOSE):
+                                    if c3 == 0 and len(n2) == 1 and v == CLOSE:
+                                        continue
+                                    early.append(
+                                        [CONSONANT] * c1 + n1 + m1 + [CONSONANT] * c2 + n2 + m2 + [CONSONANT] * c3 + [v]
+                                    )
+    # On the third syllable from the end only if the last is short, or in -εως and -εων (πόλεως). Asked only where
+    # another accent competes, as there are more exceptions.
+    long_ends = [
+        [LONG_END], [LONG_END, MARK], [LONG_END, ACC], [LONG, CONS_END], [LONG, ACC, CONS_END], [LONG, MARK, CONS_END],
+        [AO, UPS_END], [EPS, UPS_END], [EPS, IOTA_END], [AO, UPS_END, ACC], [EPS, UPS_END, ACC], [EPS, IOTA_END, ACC],
+        *([v, w, *m, CONS_END] for v in (AO, EPS) for w in (IOTA, UPS) for m in ([], [ACC])),
+    ]
+    third = []
+    for c1 in range(3):
+        for nucleus in nuclei:
+            for m1 in ([], [ACC]):
+                for c2 in range(3):
+                    for end in long_ends:
+                        if nucleus == [EPS] and c2 == 0 and end[0] in (LONG, LONG_END):
+                            continue
+                        if ACC in m1 + end:
+                            third.append([CONS] * c1 + nucleus + m1 + [CONS] * c2 + end)
+    # Otherwise the first accent stays, and a later one goes unless an enclitic follows.
+    enclitic_next = [[SPACE_ENCL], [CONS_END, SPACE_ENCL], [CONS, CONS_END, SPACE_ENCL]]
+    in_word = {g: 1 for g, c in syllable_cls.items() if c not in (ACC, SPACE_ENCL)}
+    in_word.update({g: 2 for g in accent_markers})
+    accent_rules = {
+        1: [([], [], la, drop) for la in third]
+        + [([], [], la, []) for la in enclitic_next]
+        + [([1] * n + [2], [], [], drop) for n in range(1, 11)]
+    }
+
+    # ------------------------------------------------------------------
     # PASS 5B-0: Tag spaces directly before Ancient Greek enclitics [IgnoreMarks]
     # ------------------------------------------------------------------
     encl_inp = {g: 1 for g in space_glyphs}
@@ -1441,6 +1641,84 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     st_5b0 = make_chain_fmt2_subtable(gmap, encl_inp, {}, next_la_cls, encl_rules, space_glyphs)
     ccmp_main_indices.append(len(lookups))
     lookups.append(wrap_extension_lookup([st_5b0], flags=IGNORE_MARKS))
+
+    # An enclitic that has an accent although no other enclitic follows is none (τίς, ποῦ, πῶς).
+    asks_idx = len(lookups)
+    lookups.append(make_single_lookup({SP_ENCL: SP_ASKS}, flags=0))
+    asks_la = {g: 1 for g in marker_glyphs}
+    asks_la.update({g: 2 for g in accent_markers})
+    asks_la.update({g: 3 for g in list(to_done.values()) + settled})
+    asks_la[SP_ENCL] = 4
+    asks = [[3] * n + [2] + [3] * m for n in range(1, 4) for m in range(3)]
+    asks_rules = {1: [([], [], la + [4], []) for la in asks if len(la) > 1]
+                  + [([], [], [3] * n + [2], [(0, asks_idx)]) for n in range(1, 4)]}
+    add_main(wrap_extension_lookup(
+        [make_chain_fmt2_subtable(gmap, {SP_ENCL: 1}, {}, asks_la, asks_rules, [SP_ENCL])], flags=0
+    ))
+
+    # Pass 4B needs the enclitics, so it stands here.
+    add_main(wrap_extension_lookup(
+        build_chunked_chain_subtables(
+            gmap, marker_inp, {}, coarse_cls, {1: [([], [], la, drop) for la in early]}
+        ),
+        flags=0,
+    ))
+    print(f"  {'Pass 4B (One Accent)':26s}: {len(early) + len(accent_rules[1]):6,} rules")
+    add_main(wrap_extension_lookup(
+        build_chunked_chain_subtables(gmap, marker_inp, in_word, syllable_cls, accent_rules), flags=0
+    ))
+
+    # ------------------------------------------------------------------
+    # PASS 4C: Second accent before an enclitic [flags=0]
+    #   An acute on the third syllable from the end or a circumflex on the second calls for one more on the last.
+    # ------------------------------------------------------------------
+    acute_marker, circumflex_marker = diac_to_marker["\u0301"], diac_to_marker["\u0342"]
+    add_acute_idx = len(lookups)
+    finals = [g for i, ch in enumerate(GREEK_LOW) if ch in GREEK_VOWELS for g in (DM[i], DE[i])]
+    lookups.append(make_mult_lookup({g: [g, acute_marker] for g in finals}, flags=0))
+    CIRC, ACUTE = 1, 2
+    before_cls = {}
+    for d, mg in diac_to_marker.items():
+        if mg in locked_markers:
+            before_cls[mg] = 9
+        elif mg and "\u0342" in d:
+            before_cls[mg] = CIRC
+        elif mg and "\u0301" in d:
+            before_cls[mg] = ACUTE
+        elif mg:
+            before_cls[mg] = 9
+    for g, c in syllable_cls.items():
+        if c in (CONS, AO, EPS, LONG, IOTA, UPS):
+            before_cls[g] = 2 + c
+    b_cons, b_ao, b_eps, b_long, b_iota, b_ups = range(3, 9)
+    b_nuclei = [[b_ao], [b_eps], [b_long], [b_iota], [b_ups]]
+    b_nuclei += [[v, w] for v in (b_ao, b_eps, b_long) for w in (b_iota, b_ups)] + [[b_ups, b_iota]]
+    b_open = (b_ao, b_eps, b_long)
+    # Input: 1 = α ε η ο ω, 2 = ι υ, which may be the second half of a diphthong
+    final_inp = {g: 2 if g in (DM[LOW_TO_IDX["ι"]], DE[LOW_TO_IDX["ι"]], DM[LOW_TO_IDX["υ"]], DE[LOW_TO_IDX["υ"]]) else 1 for g in finals}
+    final_la = {SP_ENCL: 1}
+    final_la.update({g: 2 for g, c in syllable_cls.items() if c == CONS_END})
+    final_la.update({g: 3 for g, c in syllable_cls.items() if c == CONS})
+    second_accent = {1: [], 2: []}
+    for la in ([1], [2, 1], [3, 2, 1]):
+        for cls, nucleus_tails in ((1, [[]]), (2, [[], [b_ao], [b_eps], [b_long]])):
+            for tail in nucleus_tails:
+                # What stands before the vowel of the last syllable, in reading order
+                for cons in range(4):
+                    if cls == 2 and not tail and cons == 0:
+                        continue
+                    before_last = [b_cons] * cons + tail
+                    ways = [[CIRC] + before_last]
+                    for nucleus in b_nuclei:
+                        if cons == 0 and nucleus[-1] in b_open and cls == 2 and not tail:
+                            continue
+                        for c2 in range(4):
+                            ways.append([ACUTE] + [b_cons] * c2 + nucleus + before_last)
+                    for way in ways:
+                        second_accent[cls].append((way[::-1], [], la, [(0, add_acute_idx)]))
+    add_main(wrap_extension_lookup(
+        build_chunked_chain_subtables(gmap, final_inp, before_cls, final_la, second_accent), flags=0
+    ))
 
     # ------------------------------------------------------------------
     # PASS 5B-1: General Ancient Greek Syntactic Grave-Accent Rule [flags=0]
@@ -1480,7 +1758,9 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     #   2 = next Greek word start (any DL/DSE/L/UDL/UDSE/UL/precomp)
     #   3 = word-end consonant (DE[cons], E[cons])
     #   4 = word-mid consonant (DM[cons], A[cons])
+    #   5 = opening square or angle bracket or quotation mark; before a parenthesis, editions keep the acute
     p5b_la = {g: 1 for g in space_glyphs}
+    p5b_la.update({cmap[ord(c)]: 5 for c in "[<«‹“‘„\"'†⟨" if ord(c) in cmap})
     for i in range(N):
         for k in range(1, 10):
             p5b_la[L[k][i]] = 2
@@ -1492,6 +1772,8 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
             p5b_la[E[i]] = 3
             p5b_la[DM[i]] = 4
             p5b_la[A[i]] = 4
+            p5b_la[LE[i]] = 3
+            p5b_la[LM[i]] = 4
     for j in range(NU):
         for k in range(1, 10):
             p5b_la[UL[k][j]] = 2
@@ -1509,6 +1791,10 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
             ([], [], [1, 2],       [(0, grave_flip_idx)]),         # oxytone vowel + space + word
             ([], [], [3, 1, 2],    [(0, grave_flip_idx)]),         # oxytone vowel + 1 final cons + space + word
             ([], [], [4, 3, 1, 2], [(0, grave_flip_idx)]),         # oxytone vowel + 2 final cons + space + word
+            # The same if the next word stands in brackets or quotation marks
+            ([], [], [1, 5, 2],       [(0, grave_flip_idx)]),
+            ([], [], [3, 1, 5, 2],    [(0, grave_flip_idx)]),
+            ([], [], [4, 3, 1, 5, 2], [(0, grave_flip_idx)]),
         ]
     }
     st_5b1 = make_chain_fmt2_subtable(gmap, p5b_inp, p5b_bt, p5b_la, p5b_rules, list(acute_to_grave_map.keys()))
@@ -1519,9 +1805,9 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     # ------------------------------------------------------------------
     # PASS 5A: Cleanup — revert all temporary glyphs & enclitic spaces
     # ------------------------------------------------------------------
-    cleanup_map = {SP_ENCL: "space"}
+    cleanup_map = {SP_ENCL: "space", SP_ASKS: "space"}
     for i in range(N):
-        for g in (E[i], DM[i], DE[i], DSE[i]):
+        for g in (E[i], DM[i], DE[i], DSE[i], LM[i], LE[i]):
             cleanup_map[g] = A[i]
         for k in range(1, 10):
             cleanup_map[L[k][i]] = A[i]
@@ -1635,8 +1921,10 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     font.save(out_ttf)
     ttf_kb = out_ttf.stat().st_size / 1024
 
-    font.flavor = "woff2"
-    font.save(out_woff2)
+    # The compiled tables are taken over as they are; packing GSUB a second time would take a minute more.
+    packed = TTFont(out_ttf, lazy=True)
+    packed.flavor = "woff2"
+    packed.save(out_woff2)
     woff2_kb = out_woff2.stat().st_size / 1024
 
     print(
@@ -1680,7 +1968,7 @@ def main():
         ("UD PROIEL train", args.ud_proiel, 1.0),
     ]
     cache_key = (
-        "grk_v1", str(args.sblgnt), [(l, str(p), w) for l, p, w in train_paths],
+        "grk_v3", str(args.sblgnt), [(l, str(p), w) for l, p, w in train_paths],
         args.lex_k, args.prev_bi, args.next_bi, args.char_min_gain, not args.no_exact_sblgnt,
     )
     model = None
