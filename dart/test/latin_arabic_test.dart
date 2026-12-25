@@ -127,4 +127,11 @@ void main() {
   test('refuses other files', () {
     expect(() => LatinToArabic.read(File('pubspec.yaml').readAsBytesSync()), throwsFormatException);
   });
+
+  test('a part of a text is changed word by word', () {
+    const text = 'Say mar7aba, keef 7alak today';
+    final changes = reader.changes(text, start: 4, end: 23);
+    expect(applyChanges(text, changes), 'Say مرحبا، كيف حالك today');
+    expect(changes.length, greaterThan(1));
+  });
 }

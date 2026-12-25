@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:archive/archive.dart';
 import 'package:collection/collection.dart';
 
+import 'diacritizer.dart';
 import 'latin_arabic_rules.dart';
 
 /// Where an [ArabicSuggestion] comes from.
@@ -143,38 +144,38 @@ class LatinToArabic {
   /// [text] with each word in Latin letters replaced by its first suggestion.
   /// Other text stays; commas, semicolons and question marks beside replaced
   /// words become Arabic.
-  String convert(String text) {
-    final out = StringBuffer();
+  String convert(String text) => applyChanges(text, changes(text));
+
+  /// What [convert] changes in [text], word by word, in order. [start] and
+  /// [end] limit it to a part of the text.
+  List<TextChange> changes(String text, {int start = 0, int? end}) {
+    final out = <TextChange>[], stop = end ?? text.length;
     var at = 0;
     for (final piece in _pieces.allMatches(text)) {
-      if (piece.start < at) continue;
+      if (piece.start < at || piece.start < start || piece.end > stop) continue;
       // A phrase of several words, the longest first
-      var end = piece.end;
+      var to = piece.end;
       String? arabic;
       final words = _wordsFrom(text, piece.start, 5);
       for (var n = words.length; n > 1 && arabic == null; n--) {
         arabic = _phrases[_phraseKey(words.take(n).map((w) => w.$1).join())];
         if (arabic != null && !_phraseFits(words.take(n).length, arabic)) arabic = null;
-        if (arabic != null) end = words[n - 1].$2;
+        if (arabic != null && words[n - 1].$2 > stop) arabic = null;
+        if (arabic != null) to = words[n - 1].$2;
       }
       arabic ??= suggest(piece[0]!, limit: 1).firstOrNull?.text;
       if (arabic == null) continue;
-      out
-        ..write(text.substring(at, piece.start))
-        ..write(arabic);
-      at = end;
-      final joins = joinsNext(arabic) && at + 1 < text.length && text[at] == ' ' && _latinLetter.hasMatch(text[at + 1]);
-      if (joins) at++;
-      if (at < text.length) {
+      out.add(TextChange(piece.start, to, arabic));
+      at = to;
+      final joins = joinsNext(arabic) && at + 1 < stop && text[at] == ' ' && _latinLetter.hasMatch(text[at + 1]);
+      if (joins) {
+        out.add(TextChange(at, ++at, ''));
+      } else if (at < stop) {
         final mark = arabicPunctuation[text[at]];
-        if (mark != null) {
-          out.write(mark);
-          at++;
-        }
+        if (mark != null) out.add(TextChange(at, ++at, mark));
       }
     }
-    out.write(text.substring(at));
-    return out.toString();
+    return out;
   }
 
   static final _pieces = RegExp(

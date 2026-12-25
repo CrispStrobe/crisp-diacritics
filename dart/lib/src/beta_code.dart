@@ -1,3 +1,4 @@
+import 'diacritizer.dart';
 import 'unicode.dart';
 
 /// The Greek letters of Beta Code. The ASCII case says nothing: a capital is
@@ -86,6 +87,14 @@ String betaCodeToGreek(String source) {
   flush();
   return _finalSigma(compose(out.toString()));
 }
+
+/// What [betaCodeToGreek] changes in [text], word by word, in order. [start] and
+/// [end] limit it to a part of the text.
+List<TextChange> betaCodeChanges(String text, {int start = 0, int? end}) => [
+  for (final word in RegExp(r'\S+').allMatches(text.substring(start, end)))
+    if (betaCodeToGreek(word[0]!) case final greek when greek != word[0])
+      TextChange(start + word.start, start + word.end, greek),
+];
 
 /// A sigma at the end of a word is written ς.
 String _finalSigma(String text) => text.replaceAllMapped(RegExp(r'σ(?=[,.:;·\s]|$)'), (_) => 'ς');

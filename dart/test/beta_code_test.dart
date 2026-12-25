@@ -33,4 +33,11 @@ void main() {
     expect(betaCodeToGreek('v'), 'ϝ');
     expect(betaCodeToGreek('*v'), 'Ϝ');
   });
+
+  test('a part of a text is read as Beta Code, word by word', () {
+    const text = 'see mh=nin a)/eide here';
+    final changes = betaCodeChanges(text, start: 4, end: 18);
+    expect(applyChanges(text, changes), 'see μῆνιν ἄειδε here');
+    expect(changes, hasLength(2));
+  });
 }
