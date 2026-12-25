@@ -198,3 +198,12 @@ CrispFolio added more unvocalized texts and spot-checked both fonts on them:
   `מֵאֵימָתַי` reading, and acronyms/abbreviations such as `עכו"ם` and `עכ"פ` get lexical
   vocalisation. These corpora should be added to the reproducible conflict benchmark planned
   above.
+
+### 2026-12-25 later additions: Midrash and minor tractates
+
+CrispFolio also added 21 Sefaria midrashim and 13 Vilna minor tractates (34 unpointed Hebrew/Aramaic
+works). Spot checks with NiqqudNoto show no missing glyphs; manual niqqud embedded in biblical
+quotations inside Bereshit Rabbah is preserved. The same limitations apply: acronyms/abbreviations
+and Aramaic words in minor tractates receive ordinary Hebrew vocalisation (e.g. `ספרים` / `עכו"ם`
+and Talmudic abbreviations), and some works are only partially pointed in Sefaria. Include these
+collections in the planned Hebrew conflict benchmark.
