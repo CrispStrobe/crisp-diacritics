@@ -5,11 +5,9 @@ this file records what fails outside the benchmark sets.
 
 ## Next
 
-Taken on 25 December 2026 by `claude/zen-faraday-sl211x`, in this order:
+Taken on 25 December 2026 by `claude/zen-faraday-sl211x`:
 
-1. **Greek church fathers**: measure the Greek font on accented texts of the *Patrologia Graeca*, which are not in the
-   training, and repair the commonest errors.
-2. **Rabbinic Hebrew**: go on with the commonest unknown full spellings of the Tosefta and the Midrashim.
+1. **Rabbinic Hebrew**: go on with the commonest unknown full spellings of the Tosefta and the Midrashim.
 
 ## 2026-12-25: CrispFolio unvocalized Greek and Hebrew test
 
@@ -260,7 +258,6 @@ readings and missing punctuation, not how it does on unseen text. It found two f
 
 ### Still open
 
-- [ ] Greek church fathers (Migne, Calfa): not measured. The Perseus texts in the training hold few of them.
 - [ ] Rabbinic Hebrew: about 5 % of the words of the Tosefta and the Midrashim are unknown to the lexicon, mostly full spellings (`יתחייב`) and Aramaic. There is no pointed text of this kind to measure with, other than the 194 pointed words in the 77 works.
 - [ ] `לעזר` in `רבי לעזר` is read as the verb (`לַעֲזֹר`). Editions point the name in different ways, so somebody has to choose.
 - [ ] Hebrew homographs that depend on the sentence (`את`, `אל`, `עם`, `דבר`). This needs a model, not a font.
@@ -268,6 +265,7 @@ readings and missing punctuation, not how it does on unseen text. It found two f
 
 ### Completed (2026-12-25)
 
+- [x] **Greek church fathers measured:** `eval_corpora.py fathers` sets Clement of Alexandria (*Patrologia Graeca* 9, 106,174 words, none of them in the training). 91.56 % of the words are right, 93.44 % with graves as acutes, 96.8 % in breathings and iota subscripts; the held-out classical works reach 94.34 %. Twenty million words of 100 other volumes were tried as training and left out again: as ordinary texts they bring 0.7 points for Clement and take 0.3 to 0.4 from the classical authors, and if they only add words and pairs that no other text has, they bring 0.2 points for a font that is an eighth larger.
 - [x] **Dart `removalOf` / `withoutMarks` partial-range support:** added optional `{int start = 0, int? end}` to `removalOf()` and `withoutMarks()` in `dart/lib/src/marks.dart` (matching `Diacritizer.changes`, `betaCodeChanges`, and `LatinToArabic.changes`) while preserving script context from before `start` and keeping deletions strictly within `[start, end)`, with unit tests in `dart/test/marks_test.dart`.
 - [x] **Dart Beta Code round-trip (`greekToBetaCode`) & stray-mark preservation:** added `greekToBetaCode()` to `dart/lib/src/beta_code.dart` (Perseus/TLG mark ordering and capital `*` placement), preserved stray non-Greek marks outside letters in `betaCodeToGreek()`, added `--to-beta` on `dart run crisp_diacritics beta`, and added round-trip tests in `dart/test/beta_code_test.dart` and `dart/test/cli_test.dart`.
 - [x] **Playground Unicode codepoint inspector, keyboard tabs, scroll sync & word/mark badges:** added a strict-CSP `U+XXXX` codepoint pill strip to the Zero Text Mutation Proof inspector, WAI-ARIA `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard switching on the language tablist, synchronized side-by-side scrolling, and live `N words · M marks` playground badges.

@@ -4,6 +4,7 @@
     fetch_corpora.sh                               # once: the corpora, at the commits pinned here
     eval_corpora.py greek  [--font F] [--top N]    # Byzantine New Testament (Robinson-Pierpont 2018, 2023)
     eval_corpora.py greek-editions --features ss06 # five other editions of the New Testament, by byztxt
+    eval_corpora.py fathers [--font F] [--top N]   # Clement of Alexandria in the Patrologia Graeca
     eval_corpora.py hebrew [--font F] [--top N]    # Project Ben-Yehuda, modern and literary Hebrew
     eval_corpora.py rabbinic [--font F] [--top N]  # Sefaria: Tosefta, Midrashim, minor tractates, codes, philosophy
 
@@ -15,6 +16,10 @@ verse is aligned with the accented Robinson-Pierpont and SBLGNT, and a word that
 accented like it. Both are in the training, so this shows how the font copes with other readings around a word and with
 missing punctuation, not how it does on unseen text. "words_without_counterpart" cannot be checked.
 
+Fathers: volume 9 of the Patrologia Graeca (Stromata V-VIII, Quis dives salvetur and others) is the only one whose
+transcription was corrected against the facsimile. No church fathers are in the training. Migne writes a grave before
+commas too, so "word_grave_as_acute" is the number to look at.
+
 Hebrew: "pointed" are works that are pointed throughout, by authors of whom nothing was used in training. "partial" are
 the 715 works of CrispFolio's test, in which only some letters are pointed. A font can only disagree with those marks:
 a word is in conflict when a letter has another vowel, lacks the dagesh or has the other dot of shin.
@@ -25,6 +30,7 @@ pointed by the endings and letters around, which often goes wrong. Numbers in He
 import argparse
 import csv
 import difflib
+import hashlib
 import json
 import re
 import subprocess
@@ -195,6 +201,49 @@ def greek_editions(args):
     return out
 
 
+# clement315, Patrologiae Graecae Patris Migne, CC BY 4.0; the checksum is that of the corpus in the pinned commit
+FATHERS = ("patrologia-graeca/PG009/PG009_Greek_Text.jsonl", "fabd33e61ecf5ed8f0b2b9fcb7f355f8d701d8668c4f1b47f20cd496e0d95e3d")
+SENTENCE_END = re.compile(r"(?<=[.;·])\s+(?=\S)")
+
+
+def fathers_sentences(data: Path):
+    """The text without the breaks of lines and columns. Lines with verses or doubtful letters stay as they are."""
+    path = data / FATHERS[0]
+    if not path.exists():
+        raise SystemExit(f"{path} is missing: run scripts/fetch_corpora.sh")
+    raw = path.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != FATHERS[1]:
+        raise SystemExit(f"{path} is not the pinned edition")
+    lines = [row["text"] for page in raw.decode("utf-8").splitlines() for row in json.loads(page)["rows"]]
+    text = re.sub(r"(?<=\w)-\s*\n\s*(?=\w)", "", "\n".join(lines))
+    # The transcription has an acute accent sign for the apostrophe of an elision
+    text = re.sub(r"\s+", " ", text).replace("\u00b4", "\u2019")
+    return SENTENCE_END.split(text)
+
+
+def fathers(args):
+    n = exact = acute = breath = 0
+    wrong = Counter()
+    sentences = fathers_sentences(args.data)
+    with Pool(args.jobs, open_font, (str(args.font), args.features)) as pool:
+        for _, gold, got in pool.imap(greek_verse, [("", s, False) for s in sentences], chunksize=50):
+            assert [u for u, _ in gold] == [u for u, _ in got]
+            for (u, g), (_, d) in zip(gold, got):
+                if not any(g):  # a numeral, an elided word or an error of the transcription
+                    continue
+                n += 1
+                exact += g == d
+                breath += G.strip_pitch_accents(g) == G.strip_pitch_accents(d)
+                g, d = G.normalize_grave_to_acute(g), G.normalize_grave_to_acute(d)
+                acute += g == d
+                if g != d:
+                    wrong[(spell(u, g), spell(u, d))] += 1
+    out = {"sentences": len(sentences), "words": n, "word_exact": round(100 * exact / n, 2),
+           "word_grave_as_acute": round(100 * acute / n, 2), "word_breathing_iota": round(100 * breath / n, 2)}
+    show("Clement of Alexandria, PG 9", out, wrong, args.top)
+    return {"PG 9": out}
+
+
 def spell(u, d):
     return "".join(G.unicodedata.normalize("NFC", c + m) for c, m in zip(u, d))
 
@@ -326,7 +375,7 @@ def show(name, result, wrong, top):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("language", choices=["greek", "greek-editions", "hebrew", "rabbinic"])
+    ap.add_argument("language", choices=["greek", "greek-editions", "fathers", "hebrew", "rabbinic"])
     ap.add_argument("--data", type=Path, default=Path("data"))
     ap.add_argument("--font", type=Path)
     ap.add_argument("--features", nargs="*", default=[], help="OpenType features to turn on, such as ss04")
@@ -337,8 +386,10 @@ def main():
     ap.add_argument("--json", type=Path)
     args = ap.parse_args()
     args.features = {f: True for f in args.features}
-    args.font = args.font or Path("dist") / ("PolytonicGentium.ttf" if args.language.startswith("greek") else "NiqqudNoto.ttf")
-    out = {"greek": greek, "greek-editions": greek_editions, "hebrew": hebrew, "rabbinic": rabbinic}[args.language](args)
+    args.font = args.font or Path("dist") / ("PolytonicGentium.ttf" if args.language.startswith(("greek", "fathers")) else "NiqqudNoto.ttf")
+    out = {
+        "greek": greek, "greek-editions": greek_editions, "fathers": fathers, "hebrew": hebrew, "rabbinic": rabbinic,
+    }[args.language](args)
     if args.json:
         args.json.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 

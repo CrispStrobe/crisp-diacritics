@@ -184,6 +184,7 @@ Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with **157,317 c
 | **Perseus 5% Work-Split Held-Out** (`62,555` words) | **98.68%** | **99.74%** | `94.34%` full / `98.61%` breath+sub word | `2.69 ms/sent` (`4,652 w/s`) |
 | **UD Perseus Held-Out (Athenaeus)** (`18,599` words) | **98.41%** | **99.68%** | `93.48%` full / `98.30%` breath+sub word | `3.68 ms/sent` (`3,872 w/s`) |
 
+- On a church father, none of whose works are in the training (Clement of Alexandria, *Patrologia Graeca* 9, `106,174` words), `91.56%` of the words are right, `93.44%` with graves as acutes, and `96.8%` in breathings and iota subscripts.
 - On the unpunctuated, lowercase Byzantine edition, `67.76%` of verses are exact by default, rising to `94.13%` with `ss06` (comparing graves as acutes). In five other editions without punctuation or accents (Antoniades, Elzevir, Scrivener, Stephens, Westcott–Hort), `99.87–99.96%` of the words that have a counterpart in the accented texts are right with `ss06`.
 - **Longest NT verse (Rev 20:4 — 58 words):** `9.2 ms`, zero HarfBuzz ops cutoffs.
 
@@ -220,6 +221,7 @@ uv pip install --python .venv/bin/python "fonttools[woff]" uharfbuzz brotli
 # Corpus evaluations at pinned commits (Byzantine NT, Project Ben-Yehuda, Rabbinic works from Sefaria)
 .venv/bin/python scripts/eval_corpora.py greek
 .venv/bin/python scripts/eval_corpora.py greek-editions --features ss06
+.venv/bin/python scripts/eval_corpora.py fathers
 .venv/bin/python scripts/eval_corpora.py hebrew
 .venv/bin/python scripts/eval_corpora.py rabbinic
 
@@ -240,5 +242,5 @@ npm run build
 
 - **Code, build/eval scripts, Dart package, and playground:** MIT (see [`LICENSE`](LICENSE) and [`dart/LICENSE`](dart/LICENSE)).
 - **Font outlines (`NiqqudNoto.*`, `PolytonicGentium.*`, `base/NotoSerifHebrew.ttf`, `base/GentiumPlus-Regular.ttf`):** SIL Open Font License 1.1.
-- **Corpora:** WLC / OSHB (Public Domain / CC BY 4.0), SBLGNT (CC BY 4.0), Swete LXX (MIT), Perseus `canonical-greekLit` (CC BY-SA 4.0), Universal Dependencies Ancient Greek, Byzantine New Testament of Robinson & Pierpont ([byztxt](https://github.com/byztxt/byzantine-majority-text), Public Domain), Project Ben-Yehuda ([public_domain_dump](https://github.com/projectbenyehuda/public_domain_dump)), and `elazarg/hebrew_diacritized`. For the Arabic lexicon see [`dart/README.md`](dart/README.md).
+- **Corpora:** WLC / OSHB (Public Domain / CC BY 4.0), SBLGNT (CC BY 4.0), Swete LXX (MIT), Perseus `canonical-greekLit` (CC BY-SA 4.0), Universal Dependencies Ancient Greek, Byzantine New Testament of Robinson & Pierpont ([byztxt](https://github.com/byztxt/byzantine-majority-text), Public Domain), *Patrologia Graeca* 9 in the transcription of [clement315](https://github.com/clement315/Patrologiae-Graecae-Patris-Migne) (CC BY 4.0, for measuring only), Project Ben-Yehuda ([public_domain_dump](https://github.com/projectbenyehuda/public_domain_dump)), and `elazarg/hebrew_diacritized`. For the Arabic lexicon see [`dart/README.md`](dart/README.md).
 - **Third-party fonts in `third_party/`:** Tashkeel Kitab and Poetry Kitab by ieasybooks (SIL OFL 1.1), see [`third_party/README.md`](third_party/README.md).
