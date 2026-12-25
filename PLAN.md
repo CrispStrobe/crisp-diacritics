@@ -7,7 +7,9 @@ this file records what fails outside the benchmark sets.
 
 Taken on 25 December 2026 by `claude/zen-faraday-sl211x`:
 
-1. **Rabbinic Hebrew**: go on with the commonest unknown full spellings of the Tosefta and the Midrashim.
+1. **Aramaic of the Midrashim and the Tosefta**: most of what is still unknown there and stands more than a few times.
+2. **Full spellings with two prefixes** (`שיחוייב`, `בביטול`): `derive_full_spellings.py` leaves them out, since a
+   ב, כ or ל may or may not contain the article.
 
 ## 2026-12-25: CrispFolio unvocalized Greek and Hebrew test
 
@@ -234,6 +236,21 @@ are no conflicts to count. It counts the words that the lexicon knows instead, a
   the better in the list of the commonest. Known words in the Tosefta: 93.3 % → 94.6 %. Held-out sets: classical
   82.93 → 83.00 % of words, Dicta 76.03 → 76.06 %, modern 83.65 % as before, Tanakh exact as before.
 
+### Full spellings from the words that are known (2026-12-25, evening)
+
+`derive_full_spellings.py` points the words of the Sefaria works that the training does not have, by those that differ
+from them only in a vav or yod or in a conjunction: `מקודשת` by `מְקֻדֶּשֶׁת`, `שיתחייב` by `יִתְחַיֵּב`. It takes only what is
+clear, 1,806 words, and they are in `scripts/hebrew_full_spellings.txt`. The commonest 700 were gone through by eye; 138
+that it misses or gets wrong are now pointed by hand in `scripts/hebrew_rabbinic.txt`.
+
+- The rules find 95 % of the full spellings that the training does have, when these are hidden from them.
+- In the held-out texts, 122 of the new words stand 157 times. 53 were right before, 123 are now. The rest are mostly
+  other words with the same letters, and forms that these texts point without a dagesh.
+- Known words: Tosefta 94.6 → 95.6 %, Midrashim 95.3 → 95.8 %, others 94.8 → 95.6 %. Hebrew numerals (`יא`, `טז`) count as
+  unknown words there and are rightly left to themselves.
+- Held-out sets: classical 83.00 → 82.99 % of words, Dicta 76.06 → 76.04 %, modern 83.65 → 83.70 %, Ben-Yehuda 81.23 →
+  81.24 %, Tanakh exact as before. The font has the same size, since rare words made room.
+
 ### Five other editions of the Greek New Testament (2026-12-25, later)
 
 `eval_corpora.py greek-editions` aligns Antoniades, Elzevir, Scrivener, Stephens and Westcott-Hort verse by verse with
@@ -258,14 +275,14 @@ readings and missing punctuation, not how it does on unseen text. It found two f
 
 ### Still open
 
-- [ ] Rabbinic Hebrew: about 5 % of the words of the Tosefta and the Midrashim are unknown to the lexicon, mostly full spellings (`יתחייב`) and Aramaic. There is no pointed text of this kind to measure with, other than the 194 pointed words in the 77 works.
+- [ ] Rabbinic Hebrew: about 4 % of the words of the Tosefta and the Midrashim are unknown to the lexicon, mostly Aramaic, rare full spellings and names. There is no pointed text of this kind to measure with, other than the 194 pointed words in the 77 works.
 - [ ] `לעזר` in `רבי לעזר` is read as the verb (`לַעֲזֹר`). Editions point the name in different ways, so somebody has to choose.
 - [ ] Hebrew homographs that depend on the sentence (`את`, `אל`, `עם`, `דבר`). This needs a model, not a font.
 - [ ] Shaping speed in WebKit and on slow phones. Measured so far on desktop CPU: HarfBuzz (README), the Dart package (`dart/benchmark/speed.dart`: ~20k words/s warm for Hebrew, Greek, and Arabic), and headless Chromium WOFF2 forced layout (Hebrew: 14.8 ms / 105 words, 125.6 ms / 1,050 words; Greek: 31.0 ms / 108 words, 293.6 ms / 1,080 words).
 
 ### Completed (2026-12-25)
 
-- [x] **Greek church fathers measured:** `eval_corpora.py fathers` sets Clement of Alexandria (*Patrologia Graeca* 9, 106,174 words, none of them in the training). 91.56 % of the words are right, 93.44 % with graves as acutes, 96.8 % in breathings and iota subscripts; the held-out classical works reach 94.34 %. Twenty million words of 100 other volumes were tried as training and left out again: as ordinary texts they bring 0.7 points for Clement and take 0.3 to 0.4 from the classical authors, and if they only add words and pairs that no other text has, they bring 0.2 points for a font that is an eighth larger.
+- [x] **Greek church fathers measured:** `eval_corpora.py fathers` sets Clement of Alexandria (*Patrologia Graeca* 9, 106,174 words, none of them in the training). 91.56 % of the words are right, 93.44 % with graves as acutes, 96.8 % in breathings and iota subscripts; the held-out classical works reach 94.34 %. Twenty million words of 100 other volumes were tried as training and left out again: as ordinary texts they bring 0.7 points for Clement and take 0.3 to 0.4 from the classical authors, and if they only add words and pairs that no other text has, they bring 0.2 points for a font that is an eighth larger. What remains wrong are words that only the sense tells apart (`ἡ`/`ἤ`, `ὅ`/`ὁ`, `τίς`/`τις`), Migne's own spellings (`ζῶον`, `ζῇν`, `Μωϋσῆς`) and slips of the transcription (`ἐπτά`).
 - [x] **Dart `removalOf` / `withoutMarks` partial-range support:** added optional `{int start = 0, int? end}` to `removalOf()` and `withoutMarks()` in `dart/lib/src/marks.dart` (matching `Diacritizer.changes`, `betaCodeChanges`, and `LatinToArabic.changes`) while preserving script context from before `start` and keeping deletions strictly within `[start, end)`, with unit tests in `dart/test/marks_test.dart`.
 - [x] **Dart Beta Code round-trip (`greekToBetaCode`) & stray-mark preservation:** added `greekToBetaCode()` to `dart/lib/src/beta_code.dart` (Perseus/TLG mark ordering and capital `*` placement), preserved stray non-Greek marks outside letters in `betaCodeToGreek()`, added `--to-beta` on `dart run crisp_diacritics beta`, and added round-trip tests in `dart/test/beta_code_test.dart` and `dart/test/cli_test.dart`.
 - [x] **Playground Unicode codepoint inspector, keyboard tabs, scroll sync & word/mark badges:** added a strict-CSP `U+XXXX` codepoint pill strip to the Zero Text Mutation Proof inspector, WAI-ARIA `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard switching on the language tablist, synchronized side-by-side scrolling, and live `N words · M marks` playground badges.

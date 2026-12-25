@@ -157,18 +157,18 @@ Every number below is measured by shaping raw undiacritized text end-to-end thro
 
 ### 1. Biblical & Classical Hebrew — `Niqqud Noto` (`dist/NiqqudNoto.ttf`)
 
-Built on [Noto Serif Hebrew](base/OFL-notoserifhebrew.txt) (SIL OFL 1.1) with **443,984 compiled OpenType `GSUB` rules** (`66` niqqud classes, `120` lookups, `1,040` glyphs; `2.63 MB` WOFF2 / `14.7 MB` TTF). Tanakh, rabbinic, literary (Project Ben-Yehuda), and modern Hebrew are combined in one lexicon so post-Biblical vocabulary does not lose to rare Biblical readings, while the exact Tanakh tiers sit above it and reproduce every canonical WLC verse verbatim.
+Built on [Noto Serif Hebrew](base/OFL-notoserifhebrew.txt) (SIL OFL 1.1) with **444,429 compiled OpenType `GSUB` rules** (`66` niqqud classes, `120` lookups, `1,040` glyphs; `2.62 MB` WOFF2 / `14.7 MB` TTF). Tanakh, rabbinic, literary (Project Ben-Yehuda), and modern Hebrew are combined in one lexicon so post-Biblical vocabulary does not lose to rare Biblical readings, while the exact Tanakh tiers sit above it and reproduce every canonical WLC verse verbatim.
 
 | Benchmark | Full Niqqud Char Acc | No-Dagesh Char Acc | Word / Verse Exact | Speed |
 |---|---:|---:|---:|---:|
 | **All 23,213 WLC Tanakh Verses** (`305,517` words) | **99.9996%** | **99.9997%** | **100.00%** *(23,213/23,213 canonical; 23,208/23,213 incl. 5 identical-consonant WLC micro-variants)* | `1.23 ms/verse` (`10,702 w/s`) |
-| **Modern Hebrew Held-Out** (`20,694` words) | **93.43%** | **94.52%** | `83.65%` / `84.86%` word | `1.26 ms/seg` (`7,986 w/s`) |
-| **Classical & Rabbinic Held-Out** (`166,292` words) | **93.33%** | **95.13%** | `83.00%` / `87.68%` word | `0.63 ms/seg` (`10,168 w/s`) |
-| **Dicta Test Corpus** (`5,798` words) | **90.60%** | **91.72%** | `76.06%` / `77.39%` word | `1.68 ms/seg` (`5,517 w/s`) |
+| **Modern Hebrew Held-Out** (`20,694` words) | **93.46%** | **94.54%** | `83.70%` / `84.91%` word | `1.26 ms/seg` (`7,986 w/s`) |
+| **Classical & Rabbinic Held-Out** (`166,292` words) | **93.33%** | **95.13%** | `82.99%` / `87.67%` word | `0.63 ms/seg` (`10,168 w/s`) |
+| **Dicta Test Corpus** (`5,798` words) | **90.60%** | **91.73%** | `76.04%` / `77.35%` word | `1.68 ms/seg` (`5,517 w/s`) |
 | **Project Ben-Yehuda, pointed** (`154,925` words, held-out authors) | **92.19%** | — | `81.23%` word (`84.41%` non-conflicting) | — |
 
 - In 715 partly pointed Project Ben-Yehuda works (`160,576` pointed words), `73.67%` of words do not conflict with the human pointing (up from `68.79%` before literary Hebrew training).
-- In 77 unpointed Rabbinic works from Sefaria, the lexicon knows `94.6%` of the words of the Tosefta, `95.3%` of the Midrashim and `94.8%` of codes, minor tractates and philosophy. The rest is pointed by its letters and endings, which often goes wrong.
+- In 77 unpointed Rabbinic works from Sefaria, the lexicon knows `95.6%` of the words of the Tosefta, `95.8%` of the Midrashim and `95.6%` of codes, minor tractates and philosophy. The rest is pointed by its letters and endings, which often goes wrong.
 - Training passages sharing 5 consecutive words with any held-out test passage are removed from training (`19%` of classical, `1.7%` of literary, and `197` modern segments) to prevent cross-collection leakage.
 - **Longest Tanakh verse (Esther 8:9 — 43 words):** `3.6 ms`, zero HarfBuzz ops cutoffs.
 
@@ -210,6 +210,7 @@ uv pip install --python .venv/bin/python "fonttools[woff]" uharfbuzz brotli
 
 # Biblical & Classical Hebrew (Niqqud Noto)
 .venv/bin/python scripts/prepare_hebrew_data.py
+.venv/bin/python scripts/derive_full_spellings.py  # points מקודשת by מְקֻדֶּשֶׁת; the result is in the repository
 .venv/bin/python scripts/build_hebrew_font.py
 .venv/bin/python scripts/eval_hebrew_font.py
 
