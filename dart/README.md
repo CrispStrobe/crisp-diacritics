@@ -47,6 +47,19 @@ The chat messages are from [arabizi-kit-corpus](https://huggingface.co/datasets/
 
 The list holds words and frequencies counted from [Wikipedia](https://huggingface.co/datasets/wikimedia/wikipedia) in Arabic and Moroccan Arabic (CC BY-SA 4.0), [tweets in five dialects](https://huggingface.co/datasets/amgadhasan/arabic_tweets_dialects) (MIT) and the [Arabic Dialects Dataset](https://huggingface.co/datasets/drelhaj/Arabic-Dialects) by El-Haj, Rayson and Aboelezz (CC BY 4.0). `scripts/build_latin_arabic.py` builds it.
 
+## Command line
+
+```sh
+dart run crisp_diacritics hebrew "בראשית ברא אלהים"
+dart run crisp_diacritics hebrew --known-only --bare-name "סעראדאריו יהוה מלך"
+dart run crisp_diacritics greek --no-grave "αυτον και θεον ειδεν"
+dart run crisp_diacritics arabic --reduced "ذهب الرجل إلى المدرسة"
+dart run crisp_diacritics beta "mh=nin a)/eide"
+dart run crisp_diacritics latin "mar7aba keef 7alak"
+```
+
+Pass `--strip` to remove marks instead of adding them, or pipe UTF-8 lines on stdin.
+
 ## Development
 
 ```sh

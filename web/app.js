@@ -47,13 +47,21 @@ document.querySelectorAll("[data-lang-tab]").forEach((btn) => {
   btn.addEventListener("click", () => setActiveLang(btn.dataset.langTab, true));
 });
 
+const controllers = {};
+
 const syncHash = () => {
-  if (location.hash === "#greek" || location.hash === "#hebrew") {
-    setActiveLang(location.hash.slice(1), false);
+  const raw = location.hash.replace(/^#/, "");
+  const qIdx = raw.indexOf("?");
+  const lang = qIdx >= 0 ? raw.slice(0, qIdx) : raw;
+  const query = qIdx >= 0 ? raw.slice(qIdx + 1) : "";
+  if (lang === "greek" || lang === "hebrew") {
+    setActiveLang(lang, false);
+    if (query && controllers[lang]) {
+      controllers[lang].applyParams(new URLSearchParams(query));
+    }
   }
 };
 window.addEventListener("hashchange", syncHash);
-syncHash();
 
 // Wire up an independent language showcase controller (reused for both Hebrew & Greek!)
 function initLanguageSection(lang, prefix) {
@@ -263,16 +271,58 @@ ${comment}
 
   updateCssSnippet();
 
-  document.getElementById(`${prefix}-size`).addEventListener("change", (e) => {
+  const sizeSelect = document.getElementById(`${prefix}-size`);
+  const shareBtn = document.getElementById(`${prefix}-pg-share`);
+
+  const setScene = (target) => {
+    if (!scenes.includes(target)) return;
+    document.querySelectorAll(`[data-${prefix}-scene]`).forEach((b) => {
+      b.classList.toggle("active", b.dataset[`${prefix}Scene`] === target);
+    });
+    scenes.forEach((s) => {
+      document.getElementById(`${prefix}-scene-${s}`).classList.toggle("hidden", s !== target);
+    });
+  };
+
+  const setSize = (sz) => {
+    if (!["sz-24", "sz-30", "sz-36", "sz-44"].includes(sz)) return;
+    sizeSelect.value = sz;
     sizeNodes.forEach((n) => {
       n.classList.remove("sz-24", "sz-30", "sz-36", "sz-44");
-      n.classList.add(e.target.value);
+      n.classList.add(sz);
     });
-  });
+  };
+
+  sizeSelect.addEventListener("change", (e) => setSize(e.target.value));
 
   document.querySelectorAll(`[data-${prefix}-sample]`).forEach((btn) => {
     btn.addEventListener("click", () => syncPg(btn.dataset[`${prefix}Sample`]));
   });
+
+  if (shareBtn) {
+    shareBtn.addEventListener("click", async () => {
+      const params = new URLSearchParams();
+      const activeScene = document.querySelector(`[data-${prefix}-scene].active`)?.dataset[`${prefix}Scene`];
+      if (activeScene && activeScene !== "editor") params.set("scene", activeScene);
+      if (curMode !== "mode-full") params.set("mode", curMode.replace(/^mode-/, ""));
+      if (curFlags.size > 0) params.set("flags", [...curFlags].map((f) => f.replace(/^mode-/, "")).join(","));
+      if (curPal !== "pal-blue") params.set("pal", curPal.replace(/^pal-/, ""));
+      if (sizeSelect.value !== "sz-30") params.set("sz", sizeSelect.value.replace(/^sz-/, ""));
+      if (pgText.value.trim()) params.set("text", pgText.value);
+      const q = params.toString();
+      const hash = q ? `#${lang}?${q}` : `#${lang}`;
+      if (history.replaceState) history.replaceState(null, "", hash);
+      else location.hash = hash;
+      try {
+        await navigator.clipboard.writeText(location.href);
+        shareBtn.textContent = "Link Copied!";
+        setTimeout(() => { shareBtn.textContent = "Share Link"; }, 1400);
+      } catch {
+        shareBtn.textContent = "URL Updated";
+        setTimeout(() => { shareBtn.textContent = "Share Link"; }, 1400);
+      }
+    });
+  }
 
   // Copy & paste proof
   const cpSrc = document.getElementById(`${prefix}-cp-source`);
@@ -303,7 +353,32 @@ ${comment}
       ? `0 diacritic marks across ${v.length} characters — all vocalization lives purely in the OpenType font!`
       : `${m} explicit diacritic mark(s) found in ${v.length} characters (user-typed marks are preserved untouched).`;
   });
+
+  return {
+    applyParams(params) {
+      if (params.has("scene")) setScene(params.get("scene"));
+      if (params.has("mode")) {
+        const btn = document.querySelector(`[data-${prefix}-mode="mode-${params.get("mode")}"]`);
+        if (btn) btn.click();
+      }
+      if (params.has("flags")) {
+        const want = new Set(params.get("flags").split(",").filter(Boolean).map((f) => `mode-${f}`));
+        document.querySelectorAll(`[data-${prefix}-flag]`).forEach((btn) => {
+          const flag = btn.dataset[`${prefix}Flag`];
+          const isOn = btn.classList.contains("active");
+          if (want.has(flag) !== isOn) btn.click();
+        });
+      }
+      if (params.has("pal")) {
+        const btn = document.querySelector(`[data-${prefix}-pgpal="pal-${params.get("pal")}"]`);
+        if (btn) btn.click();
+      }
+      if (params.has("sz")) setSize(`sz-${params.get("sz")}`);
+      if (params.has("text")) syncPg(params.get("text"));
+    },
+  };
 }
 
-initLanguageSection("hebrew", "heb");
-initLanguageSection("greek", "grk");
+controllers.hebrew = initLanguageSection("hebrew", "heb");
+controllers.greek = initLanguageSection("greek", "grk");
+syncHash();
