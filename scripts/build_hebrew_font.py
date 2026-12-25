@@ -1503,6 +1503,8 @@ def main():
         ("Modern literature", args.literary, args.literary_weight),
         # Set phrases and everyday words that the corpora lack or, being quoted in the tests, had to lose
         ("Phrases", Path(__file__).with_name("hebrew_phrases.txt"), 25.0),
+        # Rabbinic words in full spelling, names and Aramaic that the corpora lack, pointed by hand
+        ("Rabbinic words", Path(__file__).with_name("hebrew_rabbinic.txt"), 25.0),
     ]
     settings = dict(
         lex_top_k=args.lex_k, max_prev_bi=args.prev_bi, max_next_bi=args.next_bi,

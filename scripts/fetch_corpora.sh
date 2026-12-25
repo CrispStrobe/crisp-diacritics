@@ -41,6 +41,26 @@ clone_if_missing "elazarg/hebrew_diacritized" "data/hebrew_diacritized"
 clone_at "projectbenyehuda/public_domain_dump" "data/pby" 5e4277fead7b565f32cc4b352abd3565023a77d8 \
   /pseudocatalogue.csv /README.md /txt/
 
+# Rabbinic Hebrew without points, from Sefaria: Tosefta, Midrashim, minor tractates, codes and philosophy
+SEFARIA=8e8c39816eb9d2313b17e2af9f448aaf472d17e8
+if [ -d data/sefaria ]; then
+  echo "Already present: data/sefaria"
+else
+  hub="https://huggingface.co"
+  echo "Downloading cstr/crispfolio-sources at $SEFARIA -> data/sefaria"
+  mkdir -p data/sefaria.part
+  curl -sSfL "$hub/api/datasets/cstr/crispfolio-sources/revision/$SEFARIA" \
+    | python3 -c 'import json, sys
+for f in json.load(sys.stdin)["siblings"]:
+    if "/sefaria-" in f["rfilename"]: print(f["rfilename"])' \
+    | while read -r file; do
+        curl -sSfL --retry 4 "$hub/datasets/cstr/crispfolio-sources/resolve/$SEFARIA/$file" \
+          -o "data/sefaria.part/$(echo "$file" | cut -d/ -f2,4 | tr / _).json"
+      done
+  echo "$SEFARIA" > data/sefaria.part/REVISION
+  mv data/sefaria.part data/sefaria
+fi
+
 # Biblical & Classical Ancient Greek
 clone_if_missing "LogosBible/SBLGNT" "data/SBLGNT"
 clone_if_missing "nathans/lxx-swete" "data/lxx-swete"

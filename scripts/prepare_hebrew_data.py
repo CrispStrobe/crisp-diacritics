@@ -12,6 +12,7 @@ NS = {"osis": "http://www.bibletechnologies.net/2003/OSIS/namespace"}
 HEB_LETTERS = "".join(chr(c) for c in range(0x05D0, 0x05EB))
 assert len(HEB_LETTERS) == 27
 HEB_SET = set(HEB_LETTERS)
+FORMS = Path(__file__).with_name("hebrew_rambam_forms.tsv")
 
 # Standard niqqud marks (vowels + dagesh/mappiq + shin/sin dot; excludes cantillation 0591-05AF, meteg 05BD, rafe 05BF)
 VOWELS = {
@@ -90,6 +91,22 @@ def parse_hebrew_word(raw: str):
         else:
             i += 1
     return "".join(letters), tuple(marks)
+
+
+def rambam_forms() -> dict:
+    """The edition of the Rambam follows another tradition in some of the commonest words (אֵלָא, שְׁהוּא, אֵינוּ). It is
+    more than half of the Rabbinic texts, so its forms would win everywhere. They become the usual ones here."""
+    rows = (line.split("\t") for line in FORMS.read_text(encoding="utf-8").splitlines())
+    return {parse_hebrew_word(a): parse_hebrew_word(b)[1] for a, b in rows}
+
+
+def usual_form(u: str, m: tuple, forms: dict) -> tuple:
+    """The marks of a word after `forms`, which hold it without the dagesh that its first letter may have."""
+    first = m[0].replace(DAGESH, "") if u[0] != "ו" else m[0]
+    usual = forms.get((u, (first, *m[1:])))
+    if usual is None:
+        return m
+    return (DAGESH + usual[0], *usual[1:]) if first != m[0] else usual
 
 
 def format_word(u: str, m: tuple) -> str:
@@ -177,6 +194,7 @@ def extract_text_dir(paths: list[Path], out_txt: Path, min_mark_ratio: float = 0
             files = [p]
         for fp in files:
             text = fp.read_text(encoding="utf-8", errors="ignore")
+            forms = rambam_forms() if fp.name == "rambam_mamre.txt" else {}
             for raw_seg in SENT_SPLIT_RE.split(text):
                 raw_seg = raw_seg.strip()
                 if not raw_seg:
@@ -205,6 +223,7 @@ def extract_text_dir(paths: list[Path], out_txt: Path, min_mark_ratio: float = 0
                         continue
                     u, m = parse_hebrew_word(cleaned)
                     if u:
+                        m = usual_form(u, m, forms)
                         words.append((u, m))
                         total_letters += len(u)
                         marked_letters += sum(1 for d in m if d)

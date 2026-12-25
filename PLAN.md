@@ -212,10 +212,27 @@ quotations inside Bereshit Rabbah is preserved. Aramaic words in minor tractates
 ordinary Hebrew vocalisation, and some works are only partially pointed in Sefaria. Include these
 collections in the planned Hebrew conflict benchmark.
 
+### Rabbinic Hebrew (2026-12-25, later)
+
+`eval_corpora.py rabbinic` reads the 77 Sefaria works (33 tractates of the Tosefta, 21 Midrashim, 13 minor tractates,
+10 classics) at commit `8e8c3981` of `cstr/crispfolio-sources`. They have 194 pointed words among 5 million, so there
+are no conflicts to count. It counts the words that the lexicon knows instead, and lists the others.
+
+- **The commonest words were wrong.** The Rambam of Mechon Mamre is more than half of the Rabbinic training text and
+  follows a tradition of its own: `אֵלָא`, `שְׁאֵין`, `שְׁהוּא`, `אֵינוּ`, `שֶׁנֶּאֱמָר`. Its forms won everywhere. 220 of them
+  (`scripts/hebrew_rambam_forms.tsv`) become the usual ones when the text is read. The list was found by comparing with
+  the other training texts and gone through by hand, since some differences are other words (`לָעֲזָרָה`, `טֶבֶל`).
+- **Full spellings, names and Aramaic**: `scripts/hebrew_rabbinic.txt` has the commonest ones, pointed by hand, among
+  them `מֵאֵמָתַי`, `חֲבִירוֹ`, `דְּמַיי`, `יוֹסֵה`.
+- Result: 3.0 % of the words of the Tosefta and 1.9 % of those of the Midrashim are pointed differently, nearly all for
+  the better in the list of the commonest. Known words in the Tosefta: 93.3 % → 94.6 %. Held-out sets: classical
+  82.93 → 83.00 % of words, Dicta 76.03 → 76.06 %, modern 83.65 % as before, Tanakh exact as before.
+
 ### Still open
 
 - [ ] Greek church fathers (Migne, Calfa): not measured. The Perseus texts in the training hold few of them.
 - [ ] Re-evaluate `greek-nt-editions` (Westcott–Hort, Elzevir, Stephanus, Scrivener, Antoniades) with the updated Byzantine rules and `ss06`.
-- [ ] Add Sefaria Tosefta, classical works, Midrashim, and Vilna minor tractates (including Rabbinic/Aramaic forms like `מאמתי`) to the reproducible Hebrew conflict benchmark.
+- [ ] Rabbinic Hebrew: about 5 % of the words of the Tosefta and the Midrashim are unknown to the lexicon, mostly full spellings (`יתחייב`) and Aramaic. There is no pointed text of this kind to measure with, other than the 194 pointed words in the 77 works.
+- [ ] `לעזר` in `רבי לעזר` is read as the verb (`לַעֲזֹר`). Editions point the name in different ways, so somebody has to choose.
 - [ ] Hebrew homographs that depend on the sentence (`את`, `אל`, `עם`, `דבר`). This needs a model, not a font.
 - [ ] Shaping speed in WebKit and on slow phones. Measured so far: HarfBuzz on a desktop CPU (README) and the Dart package (`dart/benchmark/speed.dart`).

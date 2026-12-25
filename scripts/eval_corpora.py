@@ -4,6 +4,7 @@
     fetch_corpora.sh                               # once: the corpora, at the commits pinned here
     eval_corpora.py greek  [--font F] [--top N]    # Byzantine New Testament (Robinson-Pierpont 2018, 2023)
     eval_corpora.py hebrew [--font F] [--top N]    # Project Ben-Yehuda, modern and literary Hebrew
+    eval_corpora.py rabbinic [--font F] [--top N]  # Sefaria: Tosefta, Midrashim, minor tractates, codes, philosophy
 
 Greek is shaped twice: with the case and punctuation of the accented edition, and as bare lowercase words the way the
 unaccented edition has it.
@@ -11,6 +12,9 @@ unaccented edition has it.
 Hebrew: "pointed" are works that are pointed throughout, by authors of whom nothing was used in training. "partial" are
 the 715 works of CrispFolio's test, in which only some letters are pointed. A font can only disagree with those marks:
 a word is in conflict when a letter has another vowel, lacks the dagesh or has the other dot of shin.
+
+Rabbinic: the 77 works have no points to compare with. Counted is how many words the lexicon knows (ss03); the others are
+pointed by the endings and letters around, which often goes wrong. Numbers in Hebrew letters count as unknown too.
 """
 import argparse
 import csv
@@ -28,6 +32,7 @@ import eval_greek_font as G
 import eval_hebrew_font as H
 import pby
 
+SEFARIA = ("sefaria", "8e8c39816eb9d2313b17e2af9f448aaf472d17e8")
 BYZTXT = ("byztxt", "ec71074459e13b7ef9c3831fcc804d5e364f2dfc")
 _state = {}
 
@@ -187,17 +192,63 @@ def hebrew(args):
     return out
 
 
+# --- Rabbinic Hebrew -------------------------------------------------------
+
+def strings(node):
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, (list, dict)):
+        for child in node.values() if isinstance(node, dict) else node:
+            yield from strings(child)
+
+
+def known_words(line):
+    """The words of a line as the font points them, and whether its lexicon knows them."""
+    def shaped(features):
+        return pby.words(H.shape_to_vocalized(_state["font"], _state["order"], _state["g2m"], line, features))
+
+    return [
+        ("".join(map(str.__add__, u, d)), any(k))
+        for (u, d), (_, k) in zip(shaped(_state["features"]), shaped({**_state["features"], "ss03": True}))
+        if len(u) > 1
+    ]
+
+
+def rabbinic(args):
+    root = args.data / SEFARIA[0]
+    if not root.exists() or (root / "REVISION").read_text().strip() != SEFARIA[1]:
+        raise SystemExit(f"{root} is missing or at another revision: run scripts/fetch_corpora.sh")
+    groups = {"tosefta": [], "midrash": [], "other": []}
+    for path in sorted(root.glob("*.json")):
+        name = next((g for g in ("tosefta", "midrash") if path.name.startswith(g)), "other")
+        text = strings(json.loads(path.read_text(encoding="utf-8"))["text"])
+        groups[name] += [pby.strip_marks(re.sub("<[^>]*>", "", s)) for s in text if s.strip()]
+    out = {}
+    with Pool(args.jobs, open_font, (str(args.font), args.features)) as pool:
+        for name, lines in groups.items():
+            step = max(1, len(lines) // max(1, args.lines // 10))
+            n, unknown = 0, Counter()
+            for words in pool.imap(known_words, lines[::step], chunksize=20):
+                n += len(words)
+                unknown.update(word for word, known in words if not known)
+            out[name] = {"words": n, "words_known": round(100 * (1 - unknown.total() / n), 2)}
+            show(name, out[name], {}, 0)
+            for word, count in unknown.most_common(args.top):
+                print(f"  {count:5d}  {word}")
+    return out
+
+
 def show(name, result, wrong, top):
     print(f"\n{name}")
     for k, v in result.items():
         print(f"  {k:32s} {v:,}")
-    for (gold, got), count in wrong.most_common(top):
+    for (gold, got), count in wrong.most_common(top) if top else ():
         print(f"  {count:5d}  {gold} -> {got}")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("language", choices=["greek", "hebrew"])
+    ap.add_argument("language", choices=["greek", "hebrew", "rabbinic"])
     ap.add_argument("--data", type=Path, default=Path("data"))
     ap.add_argument("--font", type=Path)
     ap.add_argument("--features", nargs="*", default=[], help="OpenType features to turn on, such as ss04")
@@ -209,7 +260,7 @@ def main():
     args = ap.parse_args()
     args.features = {f: True for f in args.features}
     args.font = args.font or Path("dist") / ("PolytonicGentium.ttf" if args.language == "greek" else "NiqqudNoto.ttf")
-    out = (greek if args.language == "greek" else hebrew)(args)
+    out = {"greek": greek, "hebrew": hebrew, "rabbinic": rabbinic}[args.language](args)
     if args.json:
         args.json.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 
