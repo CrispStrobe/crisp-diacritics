@@ -257,3 +257,9 @@ readings and missing punctuation, not how it does on unseen text. It found two f
 - [ ] `לעזר` in `רבי לעזר` is read as the verb (`לַעֲזֹר`). Editions point the name in different ways, so somebody has to choose.
 - [ ] Hebrew homographs that depend on the sentence (`את`, `אל`, `עם`, `דבר`). This needs a model, not a font.
 - [ ] Shaping speed in WebKit and on slow phones. Measured so far on desktop CPU: HarfBuzz (README), the Dart package (`dart/benchmark/speed.dart`: ~20k words/s warm for Hebrew, Greek, and Arabic), and headless Chromium WOFF2 forced layout (Hebrew: 14.8 ms / 105 words, 125.6 ms / 1,050 words; Greek: 31.0 ms / 108 words, 293.6 ms / 1,080 words).
+
+### Completed (2026-12-25)
+
+- [x] **Dart `removalOf` partial-range support:** added optional `{int start = 0, int? end}` to `removalOf()` in `dart/lib/src/marks.dart` (matching `Diacritizer.changes`, `betaCodeChanges`, and `LatinToArabic.changes`) while preserving script context from before `start` and keeping deletions strictly within `[start, end)`, with unit tests in `dart/test/marks_test.dart`.
+- [x] **Playground Unicode codepoint inspector & keyboard tabs:** added a strict-CSP `U+XXXX` codepoint pill strip to the Zero Text Mutation Proof inspector (highlighting explicit combining marks vs bare letters) and WAI-ARIA `ArrowLeft`/`ArrowRight`/`Home`/`End` keyboard switching on the language tablist.
+- [x] **CI concurrency & README consistency:** added `concurrency` (`cancel-in-progress: true`) and `dart format --output=none --set-exit-if-changed .` to `.github/workflows/ci.yml`, removed the stale "Three SBLGNT verses" limit in `README.md`, and documented the `dart run crisp_diacritics` CLI and `MarkOption.dageshAndShinOnly`.

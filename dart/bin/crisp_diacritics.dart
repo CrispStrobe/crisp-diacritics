@@ -41,12 +41,7 @@ Future<Uint8List> _readAsset(String name) async {
 
 /// Runs the CLI with [arguments], writing output to [out] and errors to [err].
 /// Returns the process exit code (0 on success, 2 on usage error).
-Future<int> runCli(
-  List<String> arguments, {
-  StringSink? out,
-  StringSink? err,
-  Stream<String>? inputLines,
-}) async {
+Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, Stream<String>? inputLines}) async {
   final stdoutSink = out ?? stdout;
   final stderrSink = err ?? stderr;
 

@@ -32,14 +32,8 @@ void main() {
       return out.toString().trimRight();
     }
 
-    expect(
-      compose(await run(['hebrew', 'בראשית ברא אלהים'])),
-      compose('בְּרֵאשִׁית בָּרָא אֱלֹהִים'),
-    );
-    expect(
-      compose(await run(['hebrew', '--bare-name', '--dots-only', 'יהוה שמע ישראל'])),
-      compose('יהוה שׁמע ישׂראל'),
-    );
+    expect(compose(await run(['hebrew', 'בראשית ברא אלהים'])), compose('בְּרֵאשִׁית בָּרָא אֱלֹהִים'));
+    expect(compose(await run(['hebrew', '--bare-name', '--dots-only', 'יהוה שמע ישראל'])), compose('יהוה שׁמע ישׂראל'));
     expect(await run(['hebrew', '--strip', 'בְּרֵאשִׁית']), 'בראשית');
 
     expect(await run(['greek', 'Εν αρχη ην ο λογος']), 'Ἐν ἀρχῇ ἦν ὁ λόγος');
@@ -54,9 +48,6 @@ void main() {
     expect(await run(['beta', 'mh=nin a)/eide']), 'μῆνιν ἄειδε');
     expect(await run(['latin', 'mar7aba keef 7alak']), 'مرحبا كيف حالك');
 
-    expect(
-      await run(['beta'], stdinLines: ['lo/gos', '*qe/os']),
-      'λόγος\nΘέος',
-    );
+    expect(await run(['beta'], stdinLines: ['lo/gos', '*qe/os']), 'λόγος\nΘέος');
   });
 }

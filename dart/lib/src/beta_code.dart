@@ -103,4 +103,5 @@ List<TextChange> betaCodeChanges(String text, {int start = 0, int? end}) => [
 ];
 
 /// A sigma at the end of a word is written ς.
-String _finalSigma(String text) => text.replaceAllMapped(RegExp(r'σ(?![\p{Script=Greek}\p{M}])', unicode: true), (_) => 'ς');
+String _finalSigma(String text) =>
+    text.replaceAllMapped(RegExp(r'σ(?![\p{Script=Greek}\p{M}])', unicode: true), (_) => 'ς');

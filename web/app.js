@@ -43,8 +43,21 @@ function setActiveLang(lang, updateHash = false) {
   }
 }
 
-document.querySelectorAll("[data-lang-tab]").forEach((btn) => {
+const langTabButtons = [...document.querySelectorAll("[data-lang-tab]")];
+langTabButtons.forEach((btn, idx) => {
   btn.addEventListener("click", () => setActiveLang(btn.dataset.langTab, true));
+  btn.addEventListener("keydown", (e) => {
+    let next = -1;
+    if (e.key === "ArrowRight") next = (idx + 1) % langTabButtons.length;
+    else if (e.key === "ArrowLeft") next = (idx - 1 + langTabButtons.length) % langTabButtons.length;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = langTabButtons.length - 1;
+    if (next >= 0) {
+      e.preventDefault();
+      langTabButtons[next].focus();
+      setActiveLang(langTabButtons[next].dataset.langTab, true);
+    }
+  });
 });
 
 const controllers = {};
@@ -329,6 +342,36 @@ ${comment}
   const cpBtn = document.getElementById(`${prefix}-cp-btn`);
   const cpPaste = document.getElementById(`${prefix}-cp-paste`);
   const cpReport = document.getElementById(`${prefix}-cp-report`);
+  const cpCodes = document.getElementById(`${prefix}-cp-codes`);
+
+  const renderCodepoints = (v) => {
+    if (!cpCodes) return;
+    cpCodes.textContent = "";
+    if (!v) return;
+    const chars = [...v];
+    const limit = 24;
+    for (const ch of chars.slice(0, limit)) {
+      const cp = ch.codePointAt(0);
+      const hex = `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`;
+      const isExplicitMark =
+        lang === "hebrew"
+          ? HEB_MARK_RE.test(ch)
+          : ch.normalize("NFD").length > 1 || GRK_MARK_RE.test(ch);
+      HEB_MARK_RE.lastIndex = 0;
+      GRK_MARK_RE.lastIndex = 0;
+      const span = document.createElement("span");
+      span.className = isExplicitMark ? "cp-code is-mark" : "cp-code";
+      const display = ch === " " ? "SP" : ch === "\n" ? "NL" : isExplicitMark && ch.normalize("NFD").length === 1 ? `\u25CC${ch}` : ch;
+      span.textContent = `${display} ${hex}`;
+      cpCodes.appendChild(span);
+    }
+    if (chars.length > limit) {
+      const more = document.createElement("span");
+      more.className = "cp-code";
+      more.textContent = `+${chars.length - limit} more`;
+      cpCodes.appendChild(more);
+    }
+  };
 
   cpBtn.addEventListener("click", async () => {
     const raw = cpSrc.textContent.trim();
@@ -344,6 +387,7 @@ ${comment}
 
   cpPaste.addEventListener("input", () => {
     const v = cpPaste.value;
+    renderCodepoints(v);
     if (!v) {
       cpReport.textContent = "Paste copied text above to inspect underlying Unicode codepoints.";
       return;

@@ -120,7 +120,7 @@ All Hebrew sets (`ss01`–`ss05`) can be combined (for example `font-feature-set
   \newfontfamily\hebrewfont[Script=Hebrew]{Niqqud Noto}
   \newfontfamily\greekfont[Script=Greek]{Polytonic Gentium}
   ```
-- **Flutter & Apps That Need Actual Unicode Marks:** Engines that cannot pick a `COLR` palette (or editors that need real Unicode diacritics saved to disk/DOCX/Markdown) should use the pure-Dart package in [`dart/`](dart/README.md), which runs the exact same rules and returns word-by-word `TextChange` spans so rich formatting stays intact.
+- **Flutter, CLI & Apps That Need Actual Unicode Marks:** Engines that cannot pick a `COLR` palette (or editors/pipelines that need real Unicode diacritics saved to disk/DOCX/Markdown) should use the pure-Dart package in [`dart/`](dart/README.md) (`dart run crisp_diacritics hebrew|greek|arabic|beta|latin ...`), which runs the exact same rules (including `ss03`–`ss06`) and returns word-by-word `TextChange` spans so rich formatting stays intact.
 
 ---
 
@@ -194,7 +194,6 @@ Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with **157,317 c
 - **Narrow context:** The fonts resolve homographs using neighboring words (not full-sentence syntax). In rabbinic or modern Hebrew roughly 1 word in 4–6 still has at least one wrong or missing mark; in unseen Classical Greek roughly 1 word in 20. Proofread before publishing, or override ambiguous letters inline by typing a mark directly.
 - **No separate Hebrew dev split:** The mixing weights across Hebrew corpora were chosen from a handful of settings against the held-out sets above, so those scores are slightly optimistic.
 - **Aramaic (Talmud, Targum):** Pointed like Hebrew where the corpora lack an example.
-- **Three SBLGNT verses** differ slightly from the printed edition (cross-punctuation/elision edge cases).
 - **Sentence-level Hebrew homographs** (`את` *you* vs. object marker, `אל`, `עם`, `דבר`) need a neural model rather than fixed-window font rules. See [`PLAN.md`](PLAN.md) for detailed corpus audits and open work.
 
 ---

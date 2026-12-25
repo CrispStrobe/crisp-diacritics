@@ -84,45 +84,54 @@ bool hasLetters(String text, MarkedScript script) => text.runes.any((r) => scrip
 /// What to change in [text] to take away the marks of [kinds], in order. Only
 /// marks on letters of their own script go: an acute in *café* stays.
 ///
+/// [start] and [end] limit the changes to a part of the text while still
+/// reading the script of any letter just before [start].
+///
 /// The paseq (׀) is a character of its own and goes with the Hebrew accents,
 /// together with the space before it.
-List<TextChange> removalOf(String text, Set<MarkKind> kinds) {
+List<TextChange> removalOf(String text, Set<MarkKind> kinds, {int start = 0, int? end}) {
+  final stop = end ?? text.length;
   final changes = <TextChange>[];
   MarkedScript? script;
   var at = 0;
   var space = false;
   final runes = text.runes.toList();
-  for (var i = 0; i < runes.length; i++) {
+  for (var i = 0; i < runes.length && at < stop; i++) {
     final rune = runes[i];
-    final end = at + (rune > 0xFFFF ? 2 : 1);
-    // A sign between two words goes with the space before it.
-    final from = space && (i + 1 == runes.length || runes[i + 1] == 0x20) ? at - 1 : at;
+    final runeEnd = at + (rune > 0xFFFF ? 2 : 1);
+    final inRange = at >= start && runeEnd <= stop;
+    // A sign between two words goes with the space before it, if that space is in range.
+    final from = space && at - 1 >= start && (i + 1 == runes.length || runes[i + 1] == 0x20) ? at - 1 : at;
     if (isMark(rune)) {
       // Pause marks may stand after a space.
-      if (kinds.contains(_kindOf(rune, script ?? MarkedScript.arabic))) changes.add(TextChange(from, end, ''));
+      if (inRange && kinds.contains(_kindOf(rune, script ?? MarkedScript.arabic))) {
+        changes.add(TextChange(from, runeEnd, ''));
+      }
+    } else if (rune == 0x5C0) {
+      if (inRange && kinds.contains(MarkKind.hebrewAccents)) {
+        changes.add(TextChange(from, runeEnd, ''));
+      }
+    } else if (rune == 0x6E5 || rune == 0x6E6) {
+      // Small waw and yeh are letters to Unicode.
+      if (inRange && kinds.contains(MarkKind.arabicRecitation)) {
+        changes.add(TextChange(at, runeEnd, ''));
+      }
     } else {
-      if (rune == 0x5C0 && kinds.contains(MarkKind.hebrewAccents)) {
-        changes.add(TextChange(from, end, ''));
-      } else if ((rune == 0x6E5 || rune == 0x6E6) && kinds.contains(MarkKind.arabicRecitation)) {
-        // Small waw and yeh are letters to Unicode.
-        changes.add(TextChange(at, end, ''));
-      } else {
-        script = scriptOf(rune);
-        if (script == MarkedScript.greek || script == MarkedScript.hebrew) {
-          // Letters that hold their marks: ἄ, שׁ
-          final parts = decompose(String.fromCharCode(rune));
-          final kept = [
-            for (final (j, part) in parts.indexed)
-              if (j == 0 || !kinds.contains(_kindOf(part, script!))) part,
-          ];
-          if (kept.length < parts.length) {
-            changes.add(TextChange(at, end, compose(String.fromCharCodes(kept))));
-          }
+      script = scriptOf(rune);
+      if (inRange && (script == MarkedScript.greek || script == MarkedScript.hebrew)) {
+        // Letters that hold their marks: ἄ, שׁ
+        final parts = decompose(String.fromCharCode(rune));
+        final kept = [
+          for (final (j, part) in parts.indexed)
+            if (j == 0 || !kinds.contains(_kindOf(part, script!))) part,
+        ];
+        if (kept.length < parts.length) {
+          changes.add(TextChange(at, runeEnd, compose(String.fromCharCodes(kept))));
         }
       }
     }
     space = rune == 0x20;
-    at = end;
+    at = runeEnd;
   }
   return changes;
 }

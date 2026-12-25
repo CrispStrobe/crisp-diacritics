@@ -168,11 +168,7 @@ class LatinToArabic {
       out.add(TextChange(piece.start, to, arabic));
       at = to;
       final next = at + 1 < stop && text[at] == ' ' ? _pieces.matchAsPrefix(text, at + 1) : null;
-      final joins =
-          joinsNext(arabic) &&
-          next != null &&
-          next.end <= stop &&
-          isReadable(next[0]!);
+      final joins = joinsNext(arabic) && next != null && next.end <= stop && isReadable(next[0]!);
       if (joins) {
         out.add(TextChange(at, ++at, ''));
       } else if (at < stop) {

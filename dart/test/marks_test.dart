@@ -38,4 +38,26 @@ void main() {
     expect(removalOf('בָּא', {MarkKind.hebrewPoints}), const [TextChange(1, 2, ''), TextChange(2, 3, '')]);
     expect(removalOf('ὁ', {MarkKind.greekBreathings}), const [TextChange(0, 1, 'ο')]);
   });
+
+  test('a part of the text loses its marks without touching the rest', () {
+    const hebrew = 'בְּרֵאשִׁית בָּרָא אֱלֹהִים';
+    final midStart = hebrew.indexOf('בָּרָא');
+    final midEnd = midStart + 'בָּרָא'.length;
+    expect(
+      applyChanges(hebrew, removalOf(hebrew, {MarkKind.hebrewPoints}, start: midStart, end: midEnd)),
+      'בְּרֵאשִׁית ברא אֱלֹהִים',
+    );
+    // Starting right on a combining mark still knows the script of the preceding letter.
+    expect(applyChanges('בָּא', removalOf('בָּא', {MarkKind.hebrewPoints}, start: 1, end: 3)), 'בא');
+    // Paseq at start does not delete the space before start.
+    const paseq = 'אוֹר ׀ יוֹם';
+    final pIdx = paseq.indexOf('׀');
+    expect(applyChanges(paseq, removalOf(paseq, {MarkKind.hebrewAccents}, start: pIdx)), 'אוֹר  יוֹם');
+    // Partial Greek range.
+    const greek = 'ἐν ἀρχῇ ἦν ὁ λόγος';
+    expect(
+      applyChanges(greek, removalOf(greek, {MarkKind.greekAccents, MarkKind.greekBreathings}, start: 3, end: 7)),
+      'ἐν αρχῃ ἦν ὁ λόγος',
+    );
+  });
 }
