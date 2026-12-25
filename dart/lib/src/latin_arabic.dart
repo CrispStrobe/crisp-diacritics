@@ -180,7 +180,7 @@ class LatinToArabic {
   }
 
   static final _pieces = RegExp(
-    r"(?<![\p{L}\p{M}])[A-Za-z0-9'’‘ʼ`]+(?:-[A-Za-z0-9'’‘ʼ`]+)*(?![\p{L}\p{M}])",
+    r"(?<![\p{L}\p{M}/@._])[A-Za-z0-9'’‘ʼ`]+(?:-[A-Za-z0-9'’‘ʼ`]+)*(?![\p{L}\p{M}/@_]|://|\.[A-Za-z0-9])",
     unicode: true,
   );
   static final _spaces = RegExp(r'[ \u00A0]+');

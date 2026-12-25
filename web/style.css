@@ -59,6 +59,31 @@
   --shadow: 0 2px 12px rgba(24, 24, 27, 0.05);
 }
 
+html[data-theme="dark"] {
+  --bg: #0f1218;
+  --surface: #161b24;
+  --surface-alt: #1d2430;
+  --ink: #f3f4f6;
+  --muted: #9ca3af;
+  --border: #2a3242;
+  --accent: #60a5fa;
+  --accent-soft: #1e293b;
+  --shadow: 0 2px 14px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .site-header { background: rgba(15, 18, 24, 0.92); }
+html[data-theme="dark"] .brand-badge,
+html[data-theme="dark"] .lang-tab.active,
+html[data-theme="dark"] .pill-btn.active,
+html[data-theme="dark"] .chip.active,
+html[data-theme="dark"] .dl-btn { background: #f3f4f6; color: #0f1218; border-color: #f3f4f6; }
+html[data-theme="dark"] .dl-btn.secondary { background: var(--surface); color: var(--ink); border-color: var(--border); }
+html[data-theme="dark"] .pill-btn:hover { border-color: #4b5563; }
+html[data-theme="dark"] .dom-badge { background: #14532d; color: #bbf7d0; }
+html[data-theme="dark"] .dom-badge.has-marks,
+html[data-theme="dark"] .cp-code.is-mark { background: #78350f; color: #fde68a; border-color: #d97706; }
+html[data-theme="dark"] .book-frame { background: rgba(255, 255, 255, 0.03); }
+
 * { box-sizing: border-box; }
 
 html, body {
