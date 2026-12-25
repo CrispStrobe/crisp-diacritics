@@ -110,9 +110,13 @@ class LatinToArabic {
   static final _readable = RegExp(r"^[A-Za-z0-9'’‘ʼ`-]{1,24}$");
   static final _latinLetter = RegExp('[A-Za-z]');
 
+  /// Whether [arabic] is written together with the next word: "and", the article.
+  static bool joinsNext(String arabic) => const {'و', 'ال', 'عال', 'بال', 'لل'}.contains(arabic);
+
   /// The word in Latin letters at the end of [text], where someone is typing, or
   /// null. With [phrase], as many words as make up a set phrase (in sha allah)
-  /// count as one. Capitals alone, as in OR, and parts of longer words are none.
+  /// count as one. Capitals alone, as in OR, and parts of longer words are none,
+  /// but it may follow what [joinsNext].
   static String? wordAtEnd(String text, {bool phrase = true}) {
     final tail = text.length > 80 ? text.substring(text.length - 80) : text;
     final last = _lastWord.firstMatch(tail)?[0];
@@ -131,7 +135,7 @@ class LatinToArabic {
   }
 
   static final _lastWord = RegExp(
-    r"(?<![\p{L}\p{M}\p{N}/@._'’‘ʼ`-])[A-Za-z0-9'’‘ʼ`]+(?:-[A-Za-z0-9'’‘ʼ`]+)*$",
+    r"(?<!(?!\p{Script=Arabic})[\p{L}\p{M}\p{N}/@._'’‘ʼ`-])[A-Za-z0-9'’‘ʼ`]+(?:-[A-Za-z0-9'’‘ʼ`]+)*$",
     unicode: true,
   );
   static final _digit = RegExp('[0-9]');
@@ -159,8 +163,7 @@ class LatinToArabic {
         ..write(text.substring(at, piece.start))
         ..write(arabic);
       at = end;
-      // "and" is written together with the next word.
-      final joins = arabic == 'و' && at + 1 < text.length && text[at] == ' ' && _latinLetter.hasMatch(text[at + 1]);
+      final joins = joinsNext(arabic) && at + 1 < text.length && text[at] == ' ' && _latinLetter.hasMatch(text[at + 1]);
       if (joins) at++;
       if (at < text.length) {
         final mark = arabicPunctuation[text[at]];
