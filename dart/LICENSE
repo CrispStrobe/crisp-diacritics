@@ -35,3 +35,12 @@ License 1.1 (../base/OFL-*.txt in the repository). They were counted from the
 corpora named in the README of the repository, some of which ask for
 attribution: Open Scriptures Hebrew Bible (CC BY 4.0), SBLGNT (CC BY 4.0),
 Perseus Digital Library (CC BY-SA 4.0), Universal Dependencies.
+
+lib/assets/arabic.cdr holds the glyph substitution tables of the font Tashkeel
+Kitab by ieasybooks (https://github.com/ieasybooks/tashkeel-kitab; code under
+the MIT License, font under the SIL Open Font License 1.1).
+
+lib/assets/arabic_words.xz holds words and how frequent they are, counted from
+Wikipedia in Arabic and Moroccan Arabic (CC BY-SA 4.0), arabic_tweets_dialects
+by amgadhasan (MIT) and the Arabic Dialects Dataset by Mahmoud El-Haj, Paul
+Rayson and Mariam Aboelezz (CC BY 4.0).
