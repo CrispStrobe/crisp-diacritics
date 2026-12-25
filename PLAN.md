@@ -3,6 +3,14 @@
 Open problems and planned work. Font README benchmark claims stay in `README.md`;
 this file records what fails outside the benchmark sets.
 
+## Next
+
+Taken on 25 December 2026 by `claude/zen-faraday-sl211x`, in this order:
+
+1. **Greek church fathers**: measure the Greek font on accented texts of the *Patrologia Graeca*, which are not in the
+   training, and repair the commonest errors.
+2. **Rabbinic Hebrew**: go on with the commonest unknown full spellings of the Tosefta and the Midrashim.
+
 ## 2026-12-25: CrispFolio unvocalized Greek and Hebrew test
 
 Tested the `dist/` fonts at commit `4ac5d9a` against two newly mirrored corpora in

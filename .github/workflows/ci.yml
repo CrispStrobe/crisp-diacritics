@@ -3,12 +3,15 @@ name: Verify Fonts & Site
 on:
   push:
     branches: [main]
+    paths-ignore: ['**.md']
   pull_request:
 
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Runners are shared by all repositories of the account and often have to be waited for. So one
+# of them checks everything, and goes on after a failure to show everything that is wrong.
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -26,27 +29,28 @@ jobs:
       - name: Install OpenType verification tools
         run: pip install "fonttools[woff]" uharfbuzz brotli
 
+      - uses: dart-lang/setup-dart@v1
+
       - name: Shape test texts through the compiled fonts with HarfBuzz
         run: python -m unittest discover -s tests -v
 
       - name: Build static playground and check strict CSP
+        if: ${{ !cancelled() }}
         run: npm run build
 
-  dart:
-    runs-on: ubuntu-latest
-    defaults:
-      run:
+      - name: Check the Dart package
+        if: ${{ !cancelled() }}
         working-directory: dart
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dart-lang/setup-dart@v1
-      - run: dart pub get
-      - run: dart format --output=none --set-exit-if-changed .
-      - run: dart analyze --fatal-infos
-      - run: dart test
-      - name: The rules are those of the fonts in dist/
         run: |
-          pip install "fonttools[woff]"
+          dart pub get
+          dart format --output=none --set-exit-if-changed .
+          dart analyze --fatal-infos
+          dart test
+
+      - name: The Dart rules are those of the fonts in dist/
+        if: ${{ !cancelled() }}
+        working-directory: dart
+        run: |
           cp -r lib/assets /tmp/committed
           python3 ../scripts/export_dart_rules.py --no-fixtures
           for name in hebrew greek arabic; do
