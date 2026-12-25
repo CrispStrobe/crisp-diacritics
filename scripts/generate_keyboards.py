@@ -1,0 +1,151 @@
+#!/usr/bin/env python3
+"""Write dart/lib/src/keyboard_data.g.dart from the keyboard layouts of X11 (package xkb-data, xkeyboard-config).
+
+The layouts are compiled by libxkbcommon itself, so includes and overrides are those that every Linux desktop uses.
+Each layout becomes four levels: the key alone, with Shift, with AltGr, with both.
+"""
+import argparse
+import ctypes
+import ctypes.util
+from pathlib import Path
+
+# W3C key code, X11 key name. In the order of the rows.
+ROWS = [
+    ["Backquote:TLDE", *(f"Digit{(i + 1) % 10}:AE{i + 1:02d}" for i in range(10)), "Minus:AE11", "Equal:AE12"],
+    [*(f"Key{c}:AD{i + 1:02d}" for i, c in enumerate("QWERTYUIOP")), "BracketLeft:AD11", "BracketRight:AD12", "Backslash:BKSL"],
+    [*(f"Key{c}:AC{i + 1:02d}" for i, c in enumerate("ASDFGHJKL")), "Semicolon:AC10", "Quote:AC11"],
+    ["IntlBackslash:LSGT", *(f"Key{c}:AB{i + 1:02d}" for i, c in enumerate("ZXCVBNM")), "Comma:AB08", "Period:AB09", "Slash:AB10"],
+    ["Space:SPCE"],
+]
+
+# id, language, English name, X11 layout, variant
+LAYOUTS = [
+    ("arabic", "ar", "Arabic", "ara", ""),
+    ("persian", "fa", "Persian (ISIRI 9147)", "ir", "pes"),
+    ("urdu", "ur", "Urdu", "pk", "urd-crulp"),
+    ("ottoman", "ota", "Ottoman Turkish (Q)", "tr", "ot"),
+    ("hebrew", "he", "Hebrew (SI 1452)", "il", "si2"),
+    ("hebrew-phonetic", "he", "Hebrew, phonetic", "il", "phonetic"),
+    ("hebrew-biblical", "hbo", "Biblical Hebrew (Tiro)", "il", "biblical"),
+    ("hebrew-biblical-sil", "hbo", "Biblical Hebrew (SIL phonetic)", "il", "biblicalSIL"),
+    ("greek-polytonic", "grc", "Greek, polytonic", "gr", "polytonic"),
+    ("syriac", "syc", "Syriac", "sy", "syc"),
+    ("syriac-phonetic", "syc", "Syriac, phonetic", "sy", "syc_phonetic"),
+    ("coptic", "cop", "Coptic", "eg", "cop"),
+]
+
+# Dead keys, as the combining marks they put on the next letter
+DEAD = {
+    "dead_grave": "\u0300", "dead_acute": "\u0301", "dead_circumflex": "\u0302", "dead_tilde": "\u0342",
+    "dead_macron": "\u0304", "dead_breve": "\u0306", "dead_diaeresis": "\u0308", "dead_psili": "\u0313",
+    "dead_dasia": "\u0314", "dead_iota": "\u0345", "dead_perispomeni": "\u0342", "dead_abovedot": "\u0307",
+    "dead_abovecomma": "\u0313", "dead_abovereversedcomma": "\u0314", "dead_belowdot": "\u0323", "dead_horn": "\u0314", "dead_ogonek": "\u0345",
+}
+
+
+class Names(ctypes.Structure):
+    _fields_ = [(n, ctypes.c_char_p) for n in ("rules", "model", "layout", "variant", "options")]
+
+
+def load():
+    x = ctypes.CDLL(ctypes.util.find_library("xkbcommon"))
+    for name, res, args in [
+        ("xkb_context_new", ctypes.c_void_p, [ctypes.c_int]),
+        ("xkb_keymap_new_from_names", ctypes.c_void_p, [ctypes.c_void_p, ctypes.POINTER(Names), ctypes.c_int]),
+        ("xkb_keymap_key_by_name", ctypes.c_uint32, [ctypes.c_void_p, ctypes.c_char_p]),
+        ("xkb_keymap_num_levels_for_key", ctypes.c_uint32, [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32]),
+        ("xkb_keymap_key_get_syms_by_level", ctypes.c_int,
+         [ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_uint32, ctypes.POINTER(ctypes.POINTER(ctypes.c_uint32))]),
+        ("xkb_keysym_to_utf32", ctypes.c_uint32, [ctypes.c_uint32]),
+        ("xkb_keysym_get_name", ctypes.c_int, [ctypes.c_uint32, ctypes.c_char_p, ctypes.c_size_t]),
+        ("xkb_keymap_layout_get_name", ctypes.c_char_p, [ctypes.c_void_p, ctypes.c_uint32]),
+    ]:
+        f = getattr(x, name)
+        f.restype, f.argtypes = res, args
+    return x
+
+
+def value(x, sym: int) -> tuple[str, bool]:
+    """What a key symbol writes, and whether it is a dead key."""
+    buf = ctypes.create_string_buffer(64)
+    x.xkb_keysym_get_name(sym, buf, 64)
+    name = buf.value.decode()
+    if name in ("NoSymbol", "VoidSymbol"):
+        return "", False
+    if name.startswith("dead_"):
+        if name not in DEAD:
+            print("  unknown dead key", name)
+            return "", False
+        return DEAD[name], True
+    if name == "Arabic_heh_doachashmee":
+        return "\u06be", False
+    # X11 writes these ligatures with a symbol of their own
+    if 0x1000000 <= sym <= 0x110FFFF:
+        return chr(sym - 0x1000000), False
+    cp = x.xkb_keysym_to_utf32(sym)
+    if not cp or cp < 0x20 or cp == 0x7F:
+        print("  no character for", name)
+        return "", False
+    return chr(cp), False
+
+
+LIGATURES = {"\ufefb": "\u0644\u0627", "\ufef7": "\u0644\u0623", "\ufef9": "\u0644\u0625", "\ufef5": "\u0644\u0622"}
+
+
+def dart(text: str) -> str:
+    out = []
+    for c in text:
+        if c in "'\\$":
+            out.append("\\" + c)
+        elif 0x20 < ord(c) < 0x7F:
+            out.append(c)
+        else:
+            out.append(f"\\u{{{ord(c):x}}}")
+    return "'" + "".join(out) + "'"
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--out", type=Path, default=Path("dart/lib/src/keyboard_data.g.dart"))
+    args = ap.parse_args()
+    x = load()
+    ctx = x.xkb_context_new(0)
+    out = [
+        "// GENERATED by scripts/generate_keyboards.py. Do not edit.",
+        "// Data: xkeyboard-config, see LICENSE-XKB.txt.",
+        "// dart format off",
+        "",
+        "/// id, language, name, and for each key its code and what it writes alone, with",
+        "/// Shift, with AltGr and with both. A dead key is written with a dotted circle",
+        "/// (U+25CC) before its mark.",
+        "const List<(String, String, String, Map<String, List<String>>)> keyboardData = [",
+    ]
+    for kid, language, title, layout, variant in LAYOUTS:
+        print(kid)
+        names = Names(b"evdev", b"pc105", layout.encode(), variant.encode(), b"lv3:ralt_switch")
+        keymap = x.xkb_keymap_new_from_names(ctx, ctypes.byref(names), 0)
+        if not keymap:
+            raise SystemExit(f"{layout}({variant}) does not compile")
+        out.append(f"  ('{kid}', '{language}', '{title}', {{")
+        for row in ROWS:
+            for key in row:
+                code, xname = key.split(":")
+                kc = x.xkb_keymap_key_by_name(keymap, xname.encode())
+                levels = []
+                for level in range(min(4, x.xkb_keymap_num_levels_for_key(keymap, kc, 0))):
+                    syms = ctypes.POINTER(ctypes.c_uint32)()
+                    n = x.xkb_keymap_key_get_syms_by_level(keymap, kc, 0, level, ctypes.byref(syms))
+                    text, dead = value(x, syms[0]) if n else ("", False)
+                    text = LIGATURES.get(text, text)
+                    levels.append("\u25cc" + text if dead else text)
+                while levels and not levels[-1]:
+                    levels.pop()
+                if levels:
+                    out.append(f"    '{code}': [{', '.join(dart(t) for t in levels)}],")
+        out.append("  }),")
+    out += ["];", ""]
+    args.out.write_text("\n".join(out), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

@@ -7,6 +7,7 @@ Inspired by [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab). Type
 - **Live playground:** [crispstrobe.github.io/crisp-diacritics](https://crispstrobe.github.io/crisp-diacritics/)
 - **Biblical Hebrew — Niqqud Noto:** [`dist/NiqqudNoto.woff2`](dist/NiqqudNoto.woff2) (`1.79 MB`) · [`dist/NiqqudNoto.ttf`](dist/NiqqudNoto.ttf) (`9.29 MB`)
 - **Ancient Greek — Polytonic Gentium:** [`dist/PolytonicGentium.woff2`](dist/PolytonicGentium.woff2) (`1.12 MB`) · [`dist/PolytonicGentium.ttf`](dist/PolytonicGentium.ttf) (`6.71 MB`)
+- **For editors:** [`dart/`](dart/README.md) runs the same rules in pure Dart and writes the marks into the text. It also has keyboard layouts for Arabic, Persian, Hebrew, Greek, Syriac and Coptic.
 
 ---
 
@@ -139,6 +140,9 @@ uv pip install --python .venv/bin/python "fonttools[woff]" uharfbuzz brotli
 
 # Regression tests for the fonts in dist/ (no corpora needed)
 .venv/bin/python -m unittest discover -s tests
+
+# Rules for the Dart package in dart/
+.venv/bin/python scripts/export_dart_rules.py
 
 # Build static playground into build/
 npm run build

@@ -6,3 +6,5 @@ build/
 node_modules/
 .DS_Store
 base/NotoSerifHebrew-Regular.ttf
+dart/.dart_tool/
+dart/pubspec.lock

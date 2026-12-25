@@ -27,3 +27,23 @@ jobs:
 
       - name: Build static playground and check strict CSP
         run: npm run build
+
+  dart:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dart
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dart-lang/setup-dart@v1
+      - run: dart pub get
+      - run: dart analyze --fatal-infos
+      - run: dart test
+      - name: The rules are those of the fonts in dist/
+        run: |
+          pip install "fonttools[woff]"
+          cp -r lib/assets /tmp/committed
+          python3 ../scripts/export_dart_rules.py --no-fixtures
+          for name in hebrew greek; do
+            cmp <(xz -dc -F xz < /tmp/committed/$name.cdr) <(xz -dc -F xz < lib/assets/$name.cdr)
+          done
