@@ -23,6 +23,33 @@ const countMarks = (s, lang) => {
 
 let activeLang = "hebrew";
 
+// Page-wide Light/Dark theme toggle (honors saved preference or OS prefers-color-scheme)
+const themeBtn = document.getElementById("theme-toggle");
+const applyTheme = (theme, persist = false) => {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  if (themeBtn) {
+    themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
+    themeBtn.setAttribute("aria-pressed", String(isDark));
+  }
+  if (persist) {
+    try { localStorage.setItem("crisp-theme", isDark ? "dark" : "light"); } catch { /* ignore */ }
+  }
+};
+let initialTheme = "light";
+try {
+  const saved = localStorage.getItem("crisp-theme");
+  if (saved === "dark" || saved === "light") initialTheme = saved;
+  else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) initialTheme = "dark";
+} catch { /* ignore */ }
+applyTheme(initialTheme, false);
+if (themeBtn) {
+  themeBtn.addEventListener("click", () => {
+    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+    applyTheme(next, true);
+  });
+}
+
 // Language panel switching (with #hebrew / #greek URL hash support)
 const panels = {
   hebrew: document.getElementById("panel-hebrew"),

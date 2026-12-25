@@ -142,4 +142,11 @@ void main() {
     const text = 'el walad';
     expect(applyChanges(text, reader.changes(text, start: 0, end: 5)), 'ال walad');
   });
+
+  test('URLs, emails, dotted names and snake_case stay untouched while sentence-final words convert', () {
+    expect(reader.convert('mar7aba, https://example.com/test'), 'مرحبا، https://example.com/test');
+    expect(reader.convert('salam user@example.com'), 'سلام user@example.com');
+    expect(reader.convert('w https://example.com'), 'و https://example.com');
+    expect(reader.convert('file_name foo.bar mar7aba.'), 'file_name foo.bar مرحبا.');
+  });
 }

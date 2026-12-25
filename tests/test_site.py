@@ -176,6 +176,20 @@ class PlaygroundSiteTest(unittest.TestCase):
         finally:
             page.close()
 
+    def test_dark_mode_toggle(self):
+        page, console_msgs, net_errs = self.open_page()
+        try:
+            self.assertEqual(page.evaluate("() => document.documentElement.dataset.theme"), "light")
+            page.click("#theme-toggle")
+            self.assertEqual(page.evaluate("() => document.documentElement.dataset.theme"), "dark")
+            self.assertEqual(page.locator("#theme-toggle").get_attribute("aria-pressed"), "true")
+            page.click("#theme-toggle")
+            self.assertEqual(page.evaluate("() => document.documentElement.dataset.theme"), "light")
+            self.assertEqual(console_msgs, [])
+            self.assertEqual(net_errs, [])
+        finally:
+            page.close()
+
 
 if __name__ == "__main__":
     unittest.main()
