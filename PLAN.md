@@ -228,10 +228,31 @@ are no conflicts to count. It counts the words that the lexicon knows instead, a
   the better in the list of the commonest. Known words in the Tosefta: 93.3 % → 94.6 %. Held-out sets: classical
   82.93 → 83.00 % of words, Dicta 76.03 → 76.06 %, modern 83.65 % as before, Tanakh exact as before.
 
+### Five other editions of the Greek New Testament (2026-12-25, later)
+
+`eval_corpora.py greek-editions` aligns Antoniades, Elzevir, Scrivener, Stephens and Westcott-Hort verse by verse with
+the accented Robinson-Pierpont and SBLGNT. Both are in the training, so this shows how the font copes with other
+readings and missing punctuation, not how it does on unseen text. It found two faults:
+
+- **`δι` → `δἰ`, `παρ` → `παῤ`.** Some Perseus texts and all of UD Perseus write the apostrophe of an elision as a smooth
+  breathing. `prepare_greek_data.py` writes an apostrophe now, in the test sets too (531 lines of UD Perseus, 97 of
+  Perseus). The numbers for these two sets are therefore not quite comparable with older ones.
+- **`δι’ ου` → `δι’ οὐ`, `μεθ’ ων` → `μεθ’ ὢν`.** For the font an apostrophe ended the clause, so the relative after an
+  elided preposition was read without it. A new pass (2E, 1,510 rules) knows the word before the apostrophe.
+
+| Words right (old and new font on the same tests) | before | after |
+|---|---:|---:|
+| Antoniades, `ss06`, grave as acute | 99.91 % | 99.96 % |
+| Elzevir / Scrivener / Stephens | 99.83 % | 99.88 % |
+| Westcott-Hort | 99.82 % | 99.87 % |
+| SBLGNT verses exact | 7,924 | 7,927 of 7,927 |
+| Perseus, held-out works | 94.25 % | 94.34 % |
+| UD Perseus (Athenaeus) | 93.44 % | 93.48 % |
+| UD PROIEL (Herodotus) | 96.38 % | 96.39 % |
+
 ### Still open
 
 - [ ] Greek church fathers (Migne, Calfa): not measured. The Perseus texts in the training hold few of them.
-- [ ] Re-evaluate `greek-nt-editions` (Westcott–Hort, Elzevir, Stephanus, Scrivener, Antoniades) with the updated Byzantine rules and `ss06`.
 - [ ] Rabbinic Hebrew: about 5 % of the words of the Tosefta and the Midrashim are unknown to the lexicon, mostly full spellings (`יתחייב`) and Aramaic. There is no pointed text of this kind to measure with, other than the 194 pointed words in the 77 works.
 - [ ] `לעזר` in `רבי לעזר` is read as the verb (`לַעֲזֹר`). Editions point the name in different ways, so somebody has to choose.
 - [ ] Hebrew homographs that depend on the sentence (`את`, `אל`, `עם`, `דבר`). This needs a model, not a font.

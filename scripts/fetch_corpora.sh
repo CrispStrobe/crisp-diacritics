@@ -41,25 +41,33 @@ clone_if_missing "elazarg/hebrew_diacritized" "data/hebrew_diacritized"
 clone_at "projectbenyehuda/public_domain_dump" "data/pby" 5e4277fead7b565f32cc4b352abd3565023a77d8 \
   /pseudocatalogue.csv /README.md /txt/
 
-# Rabbinic Hebrew without points, from Sefaria: Tosefta, Midrashim, minor tractates, codes and philosophy
-SEFARIA=8e8c39816eb9d2313b17e2af9f448aaf472d17e8
-if [ -d data/sefaria ]; then
-  echo "Already present: data/sefaria"
-else
-  hub="https://huggingface.co"
-  echo "Downloading cstr/crispfolio-sources at $SEFARIA -> data/sefaria"
-  mkdir -p data/sefaria.part
-  curl -sSfL "$hub/api/datasets/cstr/crispfolio-sources/revision/$SEFARIA" \
+# Texts of CrispFolio at a pinned commit: those whose path matches a pattern, named "<author or book>_<edition or work>"
+SOURCES=8e8c39816eb9d2313b17e2af9f448aaf472d17e8
+fetch_sources() {
+  local dir="$1" pattern="$2" rename="$3" hub="https://huggingface.co"
+  if [ -d "$dir" ]; then
+    echo "Already present: $dir"
+    return
+  fi
+  echo "Downloading $pattern of cstr/crispfolio-sources at $SOURCES -> $dir"
+  mkdir -p "$dir.part"
+  curl -sSfL "$hub/api/datasets/cstr/crispfolio-sources/revision/$SOURCES" \
     | python3 -c 'import json, sys
-for f in json.load(sys.stdin)["siblings"]:
-    if "/sefaria-" in f["rfilename"]: print(f["rfilename"])' \
+for f in json.load(sys.stdin)["siblings"]: print(f["rfilename"])' \
+    | grep -E "$pattern" \
     | while read -r file; do
-        curl -sSfL --retry 4 "$hub/datasets/cstr/crispfolio-sources/resolve/$SEFARIA/$file" \
-          -o "data/sefaria.part/$(echo "$file" | cut -d/ -f2,4 | tr / _).json"
+        curl -sSfL --retry 4 "$hub/datasets/cstr/crispfolio-sources/resolve/$SOURCES/$file" \
+          -o "$dir.part/$(echo "$file" | sed -E "$rename")"
       done
-  echo "$SEFARIA" > data/sefaria.part/REVISION
-  mv data/sefaria.part data/sefaria
-fi
+  echo "$SOURCES" > "$dir.part/REVISION"
+  mv "$dir.part" "$dir"
+}
+
+# Rabbinic Hebrew without points, from Sefaria: Tosefta, Midrashim, minor tractates, codes and philosophy
+fetch_sources data/sefaria '/sefaria-' 's#^authors/([^/]+)/works/([^/]+)/.*#\1_\2.json#'
+# Five editions of the Greek New Testament without accents
+fetch_sources data/greek-nt-editions '^authors/new-testament/.*/grc-unaccented-text\.txt$' \
+  's#^authors/new-testament/works/([^/]+)/byztxt-([^/]+)/.*#\2_\1.txt#'
 
 # Biblical & Classical Ancient Greek
 clone_if_missing "LogosBible/SBLGNT" "data/SBLGNT"

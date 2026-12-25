@@ -3,11 +3,17 @@
 
     fetch_corpora.sh                               # once: the corpora, at the commits pinned here
     eval_corpora.py greek  [--font F] [--top N]    # Byzantine New Testament (Robinson-Pierpont 2018, 2023)
+    eval_corpora.py greek-editions --features ss06 # five other editions of the New Testament, by byztxt
     eval_corpora.py hebrew [--font F] [--top N]    # Project Ben-Yehuda, modern and literary Hebrew
     eval_corpora.py rabbinic [--font F] [--top N]  # Sefaria: Tosefta, Midrashim, minor tractates, codes, philosophy
 
 Greek is shaped twice: with the case and punctuation of the accented edition, and as bare lowercase words the way the
 unaccented edition has it.
+
+Greek editions: Antoniades, Elzevir, Scrivener, Stephens (1550) and Westcott-Hort are there without accents only. Each
+verse is aligned with the accented Robinson-Pierpont and SBLGNT, and a word that has a counterpart in one of them must be
+accented like it. Both are in the training, so this shows how the font copes with other readings around a word and with
+missing punctuation, not how it does on unseen text. "words_without_counterpart" cannot be checked.
 
 Hebrew: "pointed" are works that are pointed throughout, by authors of whom nothing was used in training. "partial" are
 the 715 works of CrispFolio's test, in which only some letters are pointed. A font can only disagree with those marks:
@@ -18,10 +24,11 @@ pointed by the endings and letters around, which often goes wrong. Numbers in He
 """
 import argparse
 import csv
+import difflib
 import json
 import re
 import subprocess
-from collections import Counter
+from collections import Counter, defaultdict
 from multiprocessing import Pool
 from pathlib import Path
 
@@ -32,7 +39,8 @@ import eval_greek_font as G
 import eval_hebrew_font as H
 import pby
 
-SEFARIA = ("sefaria", "8e8c39816eb9d2313b17e2af9f448aaf472d17e8")
+SOURCES = "8e8c39816eb9d2313b17e2af9f448aaf472d17e8"  # commit of cstr/crispfolio-sources
+SEFARIA, EDITIONS = "sefaria", "greek-nt-editions"
 BYZTXT = ("byztxt", "ec71074459e13b7ef9c3831fcc804d5e364f2dfc")
 _state = {}
 
@@ -45,6 +53,11 @@ def check_pin(directory: Path, commit: str):
     ).stdout.strip()
     if head != commit:
         raise SystemExit(f"{directory} is at {head}, expected {commit}")
+
+
+def check_sources(directory: Path):
+    if not directory.exists() or (directory / "REVISION").read_text().strip() != SOURCES:
+        raise SystemExit(f"{directory} is missing or at another revision: run scripts/fetch_corpora.sh")
 
 
 def open_font(path: str, features: dict):
@@ -113,6 +126,72 @@ def greek(args):
                 "verse_grave_as_acute": round(100 * v_acute / len(verses), 2),
             }
             show(name, out[name], wrong, args.top)
+    return out
+
+
+# Name of the book in the editions: in Robinson-Pierpont (some stand in two files), in SBLGNT
+BOOKS = {
+    "matthew": ("MAT", "Matt"), "mark": ("MAR", "Mark"), "luke": ("LUK", "Luke"), "john": ("JOH PA", "John"),
+    "acts": ("ACT ACT24", "Acts"), "romans": ("ROM", "Rom"), "1-corinthians": ("1CO", "1Cor"),
+    "2-corinthians": ("2CO", "2Cor"), "galatians": ("GAL", "Gal"), "ephesians": ("EPH", "Eph"),
+    "philippians": ("PHP", "Phil"), "colossians": ("COL", "Col"), "1-thessalonians": ("1TH", "1Thess"),
+    "2-thessalonians": ("2TH", "2Thess"), "1-timothy": ("1TI", "1Tim"), "2-timothy": ("2TI", "2Tim"),
+    "titus": ("TIT", "Titus"), "philemon": ("PHM", "Phlm"), "hebrews": ("HEB", "Heb"), "james": ("JAM", "Jas"),
+    "1-peter": ("1PE", "1Pet"), "2-peter": ("2PE", "2Pet"), "1-john": ("1JO", "1John"), "2-john": ("2JO", "2John"),
+    "3-john": ("3JO", "3John"), "jude": ("JUD", "Jude"), "revelation": ("REV", "Rev"),
+}
+
+
+def edition_verse(job):
+    """[(word, accents given, accents of the counterparts)] of a verse."""
+    text, accented = job
+    shaped = G.shape_to_polytonic(_state["font"], _state["order"], _state["g2c"], text, _state["features"])
+    got = G.extract_greek_words(shaped)
+    letters, wanted = [u for u, _ in got], [set() for _ in got]
+    for verse in accented:
+        gold = G.extract_greek_words(verse)
+        for a, b, size in difflib.SequenceMatcher(None, letters, [u for u, _ in gold], False).get_matching_blocks():
+            for i in range(size):
+                wanted[a + i].add(gold[b + i][1])
+    return [(u, d, w) for (u, d), w in zip(got, wanted)]
+
+
+def greek_editions(args):
+    root = args.data / EDITIONS
+    check_sources(root)
+    accented = defaultdict(list)
+    for name in ("greek_byzantine_nt.tsv", "sblgnt_verses.tsv"):
+        for line in (args.data / name).read_text(encoding="utf-8").splitlines():
+            ref, _, text = line.partition("\t")
+            accented[ref].append(text)
+    out = {}
+    with Pool(args.jobs, open_font, (str(args.font), args.features)) as pool:
+        for edition in sorted({p.name.split("_")[0] for p in root.glob("*.txt")}):
+            verses = []
+            for book, names in BOOKS.items():
+                parts = re.split(r"(\d+:\d+)", (root / f"{edition}_{book}.txt").read_text(encoding="utf-8"))
+                for ref, text in zip(parts[1::2], parts[2::2]):
+                    gold = [t for name in " ".join(names).split() for t in accented.get(f"{name} {ref}", ())]
+                    verses.append((" ".join(text.split()), gold))
+            n = alone = exact = acute = 0
+            wrong = Counter()
+            for words in pool.imap(edition_verse, verses, chunksize=50):
+                for u, d, wanted in words:
+                    n += 1
+                    if not wanted:
+                        alone += 1
+                        continue
+                    exact += d in wanted
+                    if G.normalize_grave_to_acute(d) in map(G.normalize_grave_to_acute, wanted):
+                        acute += 1
+                    else:
+                        wrong[(spell(u, min(wanted)), spell(u, d))] += 1
+            out[edition] = {
+                "verses": len(verses), "words": n, "words_without_counterpart": alone,
+                "word_exact": round(100 * exact / (n - alone), 3),
+                "word_grave_as_acute": round(100 * acute / (n - alone), 3),
+            }
+            show(edition, out[edition], wrong, args.top)
     return out
 
 
@@ -215,9 +294,8 @@ def known_words(line):
 
 
 def rabbinic(args):
-    root = args.data / SEFARIA[0]
-    if not root.exists() or (root / "REVISION").read_text().strip() != SEFARIA[1]:
-        raise SystemExit(f"{root} is missing or at another revision: run scripts/fetch_corpora.sh")
+    root = args.data / SEFARIA
+    check_sources(root)
     groups = {"tosefta": [], "midrash": [], "other": []}
     for path in sorted(root.glob("*.json")):
         name = next((g for g in ("tosefta", "midrash") if path.name.startswith(g)), "other")
@@ -248,7 +326,7 @@ def show(name, result, wrong, top):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("language", choices=["greek", "hebrew", "rabbinic"])
+    ap.add_argument("language", choices=["greek", "greek-editions", "hebrew", "rabbinic"])
     ap.add_argument("--data", type=Path, default=Path("data"))
     ap.add_argument("--font", type=Path)
     ap.add_argument("--features", nargs="*", default=[], help="OpenType features to turn on, such as ss04")
@@ -259,8 +337,8 @@ def main():
     ap.add_argument("--json", type=Path)
     args = ap.parse_args()
     args.features = {f: True for f in args.features}
-    args.font = args.font or Path("dist") / ("PolytonicGentium.ttf" if args.language == "greek" else "NiqqudNoto.ttf")
-    out = {"greek": greek, "hebrew": hebrew, "rabbinic": rabbinic}[args.language](args)
+    args.font = args.font or Path("dist") / ("PolytonicGentium.ttf" if args.language.startswith("greek") else "NiqqudNoto.ttf")
+    out = {"greek": greek, "greek-editions": greek_editions, "hebrew": hebrew, "rabbinic": rabbinic}[args.language](args)
     if args.json:
         args.json.write_text(json.dumps(out, indent=2) + "\n", encoding="utf-8")
 

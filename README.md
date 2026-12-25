@@ -6,7 +6,7 @@ Inspired by [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab).
 
 - **Live playground:** [crispstrobe.github.io/crisp-diacritics](https://crispstrobe.github.io/crisp-diacritics/) ([Hebrew](https://crispstrobe.github.io/crisp-diacritics/#hebrew) · [Greek](https://crispstrobe.github.io/crisp-diacritics/#greek))
 - **Biblical & Classical Hebrew (`Niqqud Noto`):** [`dist/NiqqudNoto.woff2`](dist/NiqqudNoto.woff2) (`2.63 MB`) · [`dist/NiqqudNoto.ttf`](dist/NiqqudNoto.ttf) (`14.7 MB`)
-- **Ancient Greek (`Polytonic Gentium`):** [`dist/PolytonicGentium.woff2`](dist/PolytonicGentium.woff2) (`1.18 MB`) · [`dist/PolytonicGentium.ttf`](dist/PolytonicGentium.ttf) (`7.19 MB`)
+- **Ancient Greek (`Polytonic Gentium`):** [`dist/PolytonicGentium.woff2`](dist/PolytonicGentium.woff2) (`1.19 MB`) · [`dist/PolytonicGentium.ttf`](dist/PolytonicGentium.ttf) (`7.28 MB`)
 - **Pure-Dart package (for editors, Flutter & CLI):** [`dart/`](dart/README.md) runs the exact same `GSUB` rules in Dart to write marks into Unicode text (Hebrew, Greek, and Arabic via Tashkeel Kitab), converts Latin-script Arabizi (`mar7aba` → `مرحبا`) and Greek Beta Code (`mh=nin` → `μῆνιν`) word by word, and includes keyboard layouts for Arabic, Persian, Hebrew, Greek, Syriac, and Coptic.
 
 ---
@@ -174,18 +174,18 @@ Built on [Noto Serif Hebrew](base/OFL-notoserifhebrew.txt) (SIL OFL 1.1) with **
 
 ### 2. Ancient Greek — `Polytonic Gentium` (`dist/PolytonicGentium.ttf`)
 
-Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with **155,553 compiled OpenType `GSUB` rules** (`154` lookups, `5,802` glyphs, `232` composite-split `COLR`/`CPAL` glyphs; `1.18 MB` WOFF2 / `7.19 MB` TTF), trained on **10M+ words** of SBLGNT, Byzantine New Testament (Robinson–Pierpont), Swete Septuagint, Perseus `canonical-greekLit`, and Universal Dependencies Ancient Greek (with Athenaeus `tlg0008.tlg001`, Herodotus `tlg0016`, and 5% of Perseus works strictly held out).
+Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with **157,317 compiled OpenType `GSUB` rules** (`155` lookups, `5,802` glyphs, `232` composite-split `COLR`/`CPAL` glyphs; `1.19 MB` WOFF2 / `7.28 MB` TTF), trained on **10M+ words** of SBLGNT, Byzantine New Testament (Robinson–Pierpont), Swete Septuagint, Perseus `canonical-greekLit`, and Universal Dependencies Ancient Greek (with Athenaeus `tlg0008.tlg001`, Herodotus `tlg0016`, and 5% of Perseus works strictly held out).
 
 | Benchmark | Full Polytonic Char Acc | Breathings+Sub Char Acc | Word / Verse Exact | Speed |
 |---|---:|---:|---:|---:|
-| **All 7,927 SBLGNT Verses** (`137,554` words) | **99.9994%** | **99.9999%** | **99.9622%** *(7,924/7,927 verses; 137,551/137,554 words)* | `3.24 ms/verse` (`5,357 w/s`) |
+| **All 7,927 SBLGNT Verses** (`137,554` words) | **100.00%** | **100.00%** | **100.00%** *(7,927/7,927 verses; 137,554 words)* | `3.26 ms/verse` (`5,326 w/s`) |
 | **Byzantine New Testament** (`140,366` words, in training) | — | — | `97.05%` verses; `99.80%` full / `99.95%` breath+sub word | — |
-| **UD PROIEL Held-Out (Herodotus)** (`13,314` words) | **99.13%** | **99.83%** | `96.38%` full / `99.18%` breath+sub word | `2.53 ms/sent` (`5,024 w/s`) |
-| **Perseus 5% Work-Split Held-Out** (`62,555` words) | **98.66%** | **99.73%** | `94.25%` full / `98.56%` breath+sub word | `2.65 ms/sent` (`4,715 w/s`) |
-| **UD Perseus Held-Out (Athenaeus)** (`18,599` words) | **98.35%** | **99.63%** | `93.19%` full / `98.03%` breath+sub word | `3.04 ms/sent` (`4,686 w/s`) |
+| **UD PROIEL Held-Out (Herodotus)** (`13,314` words) | **99.13%** | **99.83%** | `96.39%` full / `99.19%` breath+sub word | `2.62 ms/sent` (`4,858 w/s`) |
+| **Perseus 5% Work-Split Held-Out** (`62,555` words) | **98.68%** | **99.74%** | `94.34%` full / `98.61%` breath+sub word | `2.69 ms/sent` (`4,652 w/s`) |
+| **UD Perseus Held-Out (Athenaeus)** (`18,599` words) | **98.41%** | **99.68%** | `93.48%` full / `98.30%` breath+sub word | `3.68 ms/sent` (`3,872 w/s`) |
 
-- On the unpunctuated, lowercase Byzantine edition, `67.25%` of verses are exact by default, rising to `93.35%` with `ss06` (comparing graves as acutes).
-- **Longest NT verse (Rev 20:4 — 58 words):** `8.9 ms`, zero HarfBuzz ops cutoffs.
+- On the unpunctuated, lowercase Byzantine edition, `67.76%` of verses are exact by default, rising to `94.13%` with `ss06` (comparing graves as acutes). In five other editions without punctuation or accents (Antoniades, Elzevir, Scrivener, Stephens, Westcott–Hort), `99.87–99.96%` of the words that have a counterpart in the accented texts are right with `ss06`.
+- **Longest NT verse (Rev 20:4 — 58 words):** `9.2 ms`, zero HarfBuzz ops cutoffs.
 
 ---
 
@@ -220,6 +220,7 @@ uv pip install --python .venv/bin/python "fonttools[woff]" uharfbuzz brotli
 
 # Corpus evaluations at pinned commits (Byzantine NT, Project Ben-Yehuda, Rabbinic works from Sefaria)
 .venv/bin/python scripts/eval_corpora.py greek
+.venv/bin/python scripts/eval_corpora.py greek-editions --features ss06
 .venv/bin/python scripts/eval_corpora.py hebrew
 .venv/bin/python scripts/eval_corpora.py rabbinic
 

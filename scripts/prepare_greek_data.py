@@ -46,9 +46,23 @@ def compose_greek_char(base: str, diac: str) -> str:
 APPARATUS_RE = re.compile(r"[\u2e00-\u2e0d]+")
 
 
+# Some editions have the apostrophe of an elision as a smooth breathing: δ̓, ἀλλ̓, παῤ, δἰ.
+_CONSONANT = "[βγδζθκλμνπρστφχψ]"
+_IN_WORD = "[\u0370-\u03ff\u1f00-\u1fbc\u1fc2-\u1ffc\u0300-\u0345]"
+ELISION_RE = re.compile(f"(?:(?<={_CONSONANT})\u0313|(?<=(?<!{_IN_WORD})[δΔ]ι)\u0313)(?!{_IN_WORD})")
+SMOOTH_RHO_RE = re.compile(f"(?<!{_IN_WORD})([ρΡ])\u0313(?={_IN_WORD})")
+
+
+def restore_apostrophes(text: str) -> str:
+    """Write the apostrophe where it stands as a breathing, and give a rho at the start of a word its rough one."""
+    text = text.replace("ῤ", "ρ\u0313").replace("ἰ", "ι\u0313")
+    text = SMOOTH_RHO_RE.sub("\\1\u0314", ELISION_RE.sub("’", text))
+    return unicodedata.normalize("NFC", text)
+
+
 def clean_greek_text(text: str) -> str:
     """Normalize NFC, strip SBLGNT apparatus markers, collapse whitespace, normalize oxia to acute."""
-    text = APPARATUS_RE.sub("", text)
+    text = restore_apostrophes(APPARATUS_RE.sub("", text))
     out = []
     for ch in text:
         b, d = decompose_greek_char(ch)

@@ -9,6 +9,7 @@ Pipeline compiled into GSUB (prepended to ccmp, before GentiumPlus's native ccmp
   Pass 2G-1: SBLGNT Long & Exception overrides (4+ words & shared-phrase disambiguators) [IgnoreMarks]
   Pass 2G-2: SBLGNT 3-word exact differential overrides (all 7,927 NT verses) [IgnoreMarks]
   Pass 2G-3: SBLGNT 2-word exact overrides [IgnoreMarks]
+  Pass 2E:   Words after an elided one (δι’ οὗ, μεθ’ ὧν); for the other passes the apostrophe ends a clause [IgnoreMarks]
   Pass 2A:   Classical + Koine + Biblical prev-word bigrams [IgnoreMarks]
   Pass 2B:   Classical + Koine + Biblical next-word bigrams [IgnoreMarks]
   Pass 2G-4: Standalone 1-word SBLGNT overrides (after bigrams) [IgnoreMarks]
@@ -80,7 +81,12 @@ ENCLITICS = sorted({
 ENCLITICS_SET = set(ENCLITICS)
 
 # Clause-splitting punctuation (blocks both cross-word bigrams and grave accent conversion)
-PUNCT_BREAK_RE = re.compile(r"[,.;·:!?—–\-\(\)\[\]\"'«»“”ʼ’]+")
+PUNCT_BREAK_RE = re.compile(r"[,.;·:!?—–\-\(\)\[\]\"'«»“”ʼ’᾽᾿]+")
+
+# An elided word, its apostrophe and the word after it
+APOSTROPHES = "'’ʼ᾽᾿"
+_WORD = "[\u0370-\u0373\u0376-\u037d\u0386\u0388-\u03ff\u1f00-\u1fbc\u1fc2-\u1fcc\u1fd0-\u1fdb\u1fe0-\u1fec\u1ff2-\u1ffc\u0300-\u0345]+"
+ELIDED_RE = re.compile(f"(?<!{_WORD[:-1]})({_WORD})[{APOSTROPHES}] +(?=({_WORD}))")
 
 
 _DECOMP_CACHE: dict[str, tuple] = {}
@@ -184,6 +190,17 @@ def parse_clauses(line: str):
         if ws:
             clauses.append(ws)
     return clauses
+
+
+def elided_pairs(line: str):
+    """[(elided word, next word, diacritics of the latter)]"""
+    out = []
+    for elided, word in ELIDED_RE.findall(line):
+        before, _, caps_before = parse_greek_word(elided)
+        u, d, caps = parse_greek_word(word)
+        if before and u and not caps and not caps_before:
+            out.append((before, u, to_citation_form(d)))
+    return out
 
 
 def iter_clauses(path: Path):
@@ -529,6 +546,7 @@ def train_model(
     lex_top_k: int = 200000,
     max_prev_bi: int = 35000,
     max_next_bi: int = 25000,
+    max_elided_bi: int = 10000,
     char_min_gain: int = 4,
     max_word_len: int = 14,
     include_exact_sblgnt: bool = True,
@@ -544,6 +562,14 @@ def train_model(
     word_diac = defaultdict(Counter)
     bi_prev = defaultdict(Counter)
     bi_next = defaultdict(Counter)
+    after_elided = defaultdict(Counter)
+
+    def feed_elided(path: Path, weight: float):
+        with path.open(encoding="utf-8") as f:
+            for line in f:
+                for before, u, d in elided_pairs(line):
+                    after_elided[(before, u)][d] += weight
+                    bi_prev[(before, u)][d] += weight  # for texts that leave out the apostrophe
 
     def feed_clause(cl, weight: float = 1.0):
         n = len(cl)
@@ -561,6 +587,11 @@ def train_model(
         feed_clause(cl, weight=2.0)
     for _, cl in byzantine_clauses:
         feed_clause(cl, weight=1.0)
+    feed_elided(sblgnt_tsv, 2.0)
+    if byzantine_clauses:
+        feed_elided(byzantine_tsv, 1.0)
+    # What the New Testament has after an elided word: no rule may contradict it, as the exact rules do not see it.
+    exact_after_elided = {k: set(v) for k, v in after_elided.items()}
 
     for label, path, weight in train_paths:
         if path and path.exists():
@@ -569,6 +600,7 @@ def train_model(
             for cl in iter_clauses(path):
                 feed_clause(cl, weight=weight)
                 cnt += 1
+            feed_elided(path, weight)
             print(f"Fed {cnt:,} {label} clauses (w={weight}) in {time.time() - t1:.1f}s")
 
     # Aggregate character n-grams over unique (word, cit_d) types weighted by frequency (exact & 30x faster!)
@@ -665,6 +697,12 @@ def train_model(
     prev_bigrams = rank_bigrams(bi_prev, True, max_prev_bi, min_tot=3.0, min_mg=2.5, min_ratio=0.62)
     next_bigrams = rank_bigrams(bi_next, False, max_next_bi, min_tot=3.0, min_mg=2.5, min_ratio=0.62)
 
+    elided_bigrams = [
+        (a, b, d)
+        for a, b, d in rank_bigrams(after_elided, True, max_elided_bi, min_tot=3.0, min_mg=2.5, min_ratio=0.62)
+        if exact_after_elided.get((a, b), {d}) == {d}
+    ]
+
     pbi_map = {(a, b): d for a, b, d in prev_bigrams}
     nbi_map = {(a, b): d for a, b, d in next_bigrams}
 
@@ -683,6 +721,23 @@ def train_model(
     if include_exact_sblgnt:
         sblgnt_model = build_exact_rules(sbl_clauses, pred_base, byzantine_clauses)
 
+    # Two more kinds of rules after an elided word: what the New Testament has there and the clause rules cannot know
+    # (ἐφʼ ἑλπίδι beside ἐπʼ ἐλπίδι), and words that would else take the form they have as a clause by themselves.
+    alone = sblgnt_model["g_1w"] if sblgnt_model else {}
+    known = {(a, b) for a, b, _ in elided_bigrams}
+    for (a, b), cnt in after_elided.items():
+        if (a, b) in known or len(a) > 10 or len(b) > max_word_len:
+            continue
+        want, count = cnt.most_common(1)[0]
+        exact = exact_after_elided.get((a, b), ())
+        if len(exact) == 1:
+            (want,) = exact
+        elif exact or count < 0.62 * cnt.total():
+            continue
+        by_itself = to_citation_form(alone[b]) if b in alone else want
+        if by_itself != want or exact and want != (raw_lex.get(b) or predict_char(b)):
+            elided_bigrams.append((a, b, want))
+
     # Collect every unique diacritic class (normal + locked)
     used_diacs = {""}
     for tbl in char_tables.values():
@@ -692,7 +747,7 @@ def train_model(
             used_diacs.add(d)
     for _, _, d_tup in prev_bigrams:
         used_diacs.update(d_tup)
-    for _, _, d_tup in next_bigrams:
+    for _, _, d_tup in next_bigrams + elided_bigrams:
         used_diacs.update(d_tup)
     if sblgnt_model:
         for tier in ("g_long", "g_3w", "g_2w"):
@@ -711,7 +766,7 @@ def train_model(
     diac_classes = sorted(used_diacs)
     print(
         f"Trained Ancient Greek model in {time.time() - t0:.1f}s: "
-        f"prev_bi={len(prev_bigrams):,}, next_bi={len(next_bigrams):,}, "
+        f"elided={len(elided_bigrams):,}, prev_bi={len(prev_bigrams):,}, next_bi={len(next_bigrams):,}, "
         f"pruned_lex={len(pruned_lex):,}, "
         f"char_ng={sum(len(v) for v in char_tables.values()):,}, "
         f"diac_classes={len(diac_classes)}"
@@ -720,6 +775,7 @@ def train_model(
         "diac_classes": diac_classes,
         "char_tables": char_tables,
         "pruned_lex": pruned_lex,
+        "elided_bigrams": elided_bigrams,
         "prev_bigrams": prev_bigrams,
         "next_bigrams": next_bigrams,
         "sblgnt": sblgnt_model,
@@ -1403,6 +1459,23 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         emit_sbl_tier("Pass 2G-3 (SBLGNT 2-word)", sblgnt["g_2w"])
 
     # ------------------------------------------------------------------
+    # PASS 2E: Words after an elided word and its apostrophe
+    # ------------------------------------------------------------------
+    apostrophe_cls = 2 + 2 * N
+    elided_bt_cls = {**prev_bt_cls, **{cmap[ord(ch)]: apostrophe_cls for ch in APOSTROPHES if ord(ch) in cmap}}
+    p2e_buckets = defaultdict(list)
+    for pw, w, d in model["elided_bigrams"]:
+        c0, tail = word_input_classes(w)
+        space, *letters = prev_word_bt_classes(pw)
+        acts = [(pos, diac_lk_idx[d[pos]]) for pos in range(len(w))]
+        p2e_buckets[c0].append(([space, apostrophe_cls, *letters], tail, [], acts))
+    st_p2e = build_chunked_chain_subtables(gmap, word_inp_cls, elided_bt_cls, {}, p2e_buckets)
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(wrap_extension_lookup(st_p2e, flags=IGNORE_MARKS))
+    total_rules += len(model["elided_bigrams"])
+    print(f"  {'Pass 2E (After Elision)':26s}: {len(model['elided_bigrams']):6,} rules -> {len(st_p2e):3d} subtables")
+
+    # ------------------------------------------------------------------
     # PASS 2A & 2B: Contextual Word Bigrams
     # ------------------------------------------------------------------
     p2a_buckets = defaultdict(list)
@@ -2001,7 +2074,7 @@ def main():
         ("UD PROIEL train", args.ud_proiel, 1.0),
     ]
     cache_key = (
-        "grk_v4", str(args.sblgnt), str(args.byzantine), [(l, str(p), w) for l, p, w in train_paths],
+        "grk_v6", str(args.sblgnt), str(args.byzantine), [(l, str(p), w) for l, p, w in train_paths],
         args.lex_k, args.prev_bi, args.next_bi, args.char_min_gain, not args.no_exact_sblgnt,
     )
     model = None

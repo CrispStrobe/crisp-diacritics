@@ -140,6 +140,20 @@ class GreekTest(unittest.TestCase):
     def test_no_grave_without_punctuation(self):
         self.check(("αυτον και θεον ειδεν", "αὐτόν καί θεόν εἶδεν"), ("καλος ανθρωπος", "καλός ἄνθρωπος"), ss06=True)
 
+    def test_relatives_after_an_elided_preposition(self):
+        self.check(
+            ("δι’ ου εσωθην", "δι’ οὗ ἐσώθην"),
+            ("μεθ’ ων", "μεθ’ ὧν"),
+            ("αφ᾽ ου", "ἀφ᾽ οὗ"),
+            ("καθʼ ην ημεραν", "καθʼ ἣν ἡμέραν"),
+            ("αλλ’ ουκ", "ἀλλ’ οὐκ"),
+            ("εφʼ ελπιδι", "ἐφʼ ἑλπίδι"),
+            ("επʼ ελπιδι", "ἐπʼ ἐλπίδι"),
+        )
+
+    def test_elided_words_without_apostrophe(self):
+        self.check(("δι ου", "δι οὗ"), ("παρ αυτου", "παρ αὐτοῦ"), ("αλλ ουκ", "ἀλλ οὐκ"))
+
     def test_byzantine_text(self):
         # Verses that differ from the SBL edition in words or accents: Acts 21:15, 4:27 (end), 1 Cor 9:6
         for verse in (

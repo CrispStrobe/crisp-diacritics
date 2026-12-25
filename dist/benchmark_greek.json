@@ -1,33 +1,33 @@
 {
   "sblgnt": {
     "verses_total": 7927,
-    "verses_exact": 7924,
-    "verse_exact_pct": 99.9622,
+    "verses_exact": 7927,
+    "verse_exact_pct": 100.0,
     "words_total": 137554,
-    "words_exact": 137551,
-    "word_acc_pct": 99.9978,
+    "words_exact": 137554,
+    "word_acc_pct": 100.0,
     "chars_total": 678956,
-    "chars_exact": 678952,
-    "char_acc_pct": 99.9994,
-    "elapsed_s": 25.677,
-    "ms_per_verse": 3.239,
-    "words_per_sec": 5357.2,
+    "chars_exact": 678956,
+    "char_acc_pct": 100.0,
+    "elapsed_s": 25.827,
+    "ms_per_verse": 3.258,
+    "words_per_sec": 5325.9,
     "longest_verse": "Rev 20:4",
-    "longest_verse_ms": 8.93,
-    "mismatched_count": 3
+    "longest_verse_ms": 9.16,
+    "mismatched_count": 0
   },
   "ud_perseus_test": {
     "sentences": 1306,
     "words": 18599,
     "chars": 99431,
-    "full_char_acc": 98.35,
-    "citation_char_acc": 98.44,
-    "breathing_char_acc": 99.63,
-    "full_word_acc": 93.19,
-    "citation_word_acc": 93.62,
-    "breathing_word_acc": 98.03,
-    "elapsed_s": 3.969,
-    "words_per_sec": 4686.1
+    "full_char_acc": 98.41,
+    "citation_char_acc": 98.49,
+    "breathing_char_acc": 99.68,
+    "full_word_acc": 93.48,
+    "citation_word_acc": 93.91,
+    "breathing_word_acc": 98.3,
+    "elapsed_s": 4.803,
+    "words_per_sec": 3872.0
   },
   "ud_proiel_test": {
     "sentences": 1047,
@@ -36,23 +36,23 @@
     "full_char_acc": 99.13,
     "citation_char_acc": 99.31,
     "breathing_char_acc": 99.83,
-    "full_word_acc": 96.38,
+    "full_word_acc": 96.39,
     "citation_word_acc": 97.29,
-    "breathing_word_acc": 99.18,
-    "elapsed_s": 2.65,
-    "words_per_sec": 5023.8
+    "breathing_word_acc": 99.19,
+    "elapsed_s": 2.741,
+    "words_per_sec": 4858.2
   },
   "perseus_work_held_out": {
     "sentences": 5000,
     "words": 62555,
     "chars": 335165,
-    "full_char_acc": 98.66,
-    "citation_char_acc": 98.86,
-    "breathing_char_acc": 99.73,
-    "full_word_acc": 94.25,
-    "citation_word_acc": 95.29,
-    "breathing_word_acc": 98.56,
-    "elapsed_s": 13.266,
-    "words_per_sec": 4715.3
+    "full_char_acc": 98.68,
+    "citation_char_acc": 98.88,
+    "breathing_char_acc": 99.74,
+    "full_word_acc": 94.34,
+    "citation_word_acc": 95.38,
+    "breathing_word_acc": 98.61,
+    "elapsed_s": 13.448,
+    "words_per_sec": 4651.6
   }
 }
