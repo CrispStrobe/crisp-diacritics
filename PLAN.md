@@ -3,6 +3,20 @@
 Open problems and planned work. Font README benchmark claims stay in `README.md`;
 this file records what fails outside the benchmark sets.
 
+## Arabic Unicode and edited e-texts
+
+The [research results](https://github.com/CrispStrobe/crisp-diacritics/blob/8a0208bfdb16dbbaa413d4a5b3bfb23e2f9d57c2/experiments/arabic-context/publisher-evaluation.md) cover six publisher editions. [HarfBuzz reproduced all nine reports](https://github.com/CrispStrobe/crisp-diacritics/actions/runs/52013937453). Keeping the font's final reading when the model would remove it recovered 36 more supplied positions than ending-only correction, with 51 more substitutions. Treat these six books as regression controls.
+
+| Priority | Work | Acceptance check |
+|---|---|---|
+| AR-HQ-3b | Bring the compact model and Unicode command to main. Protect partially pointed words, BOM, punctuation, joiners, spacing and mixed scripts. Reject conflicting paths and existing outputs. | Exercise actual Kitab and Prose fonts on scripture, poetry, modern prose and mixed passages. Verify a second pass and untouched originals. |
+| AR-HQ-1 | Score further high-quality e-texts after fitting, starting with the two Maqāmāt collections and Mālik's Muwaṭṭaʾ. Coordinate acquisition with CrispFolio COR-03 and DIA-01. Prefer edited 11th–19th century fiqh, philosophy and theology. | Pin provenance, licence, byte count and hash per edition. Separate supplied marks, endings and internal vowels. Keep partial, mixed-genre and uncertain editions labeled. Exclude OCR and generated reference marks. Keep Tier B evaluation outside training. |
+| AR-HQ-2 | Test a dedicated ending predictor and mask missing internal labels on partial sources. | Compare with frozen Prose, ending-only and non-deleting controls. Report per-work gains and regressions before considering default changes. |
+| HE-HQ-1 | Test commentary-specific rules on unseen authors, including Ibn Tibbon and related philosophical prose. | Preserve Scripture, Mishnah and modern controls. Check the two ענין זה contexts separately. |
+| GR-HQ-1 | Study pitch-only errors on independent editions. | Track supplied accents, punctuation, enclitics and bare-text accuracy separately. |
+
+Keep training and downloads out of ordinary CI. Use one consolidated verification when possible. Keep the existing web and Dart defaults until independent evidence supports promotion.
+
 ## Priorities after the classical Arabic prose trial
 
 1. **Use the improved rules in the reader.** The opt-in prose preview and its Unicode export share GSUB data. Test the final vowel of أبان in عن أبان بن, draft switching and lazy loading. Keep the two prose modes distinct from metre.
