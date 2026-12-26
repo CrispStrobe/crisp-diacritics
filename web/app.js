@@ -1,477 +1,461 @@
-// UI controls only — zero diacritization logic in JavaScript.
-// Every vowel point, dagesh, shin/sin dot, breathing, accent, grave flip,
-// and iota subscript is computed strictly inside the OpenType GSUB font tables.
+// The editor always contains the original text. Only an explicit export starts
+// the optional Dart worker. The preview itself uses the two OpenType fonts.
+import { fonts, initial, readLink, shareLink, palettes, features, embedCSS } from "./playground.js";
+import { inspectText, stats, stripMarks } from "./unicode.js";
+import { reports } from "./reports.js";
+import { exportUnicode } from "./export.js";
 
-const HEB_MARK_RE = /[\u0591-\u05BD\u05BF\u05C1\u05C2\u05C4\u05C5\u05C7]/g;
-const GRK_MARK_RE = /[\u0300-\u036F]/g;
-
-const stripMarks = (s, lang) => {
-  if (lang === "hebrew") return s.normalize("NFD").replace(HEB_MARK_RE, "").normalize("NFC");
-  return s.normalize("NFD").replace(GRK_MARK_RE, "").normalize("NFC");
+const $ = id => document.getElementById(id);
+const all = selector => [...document.querySelectorAll(selector)];
+const root = document.documentElement;
+const editor = $("editor"), original = $("original"), result = $("result"), modal = $("modal");
+const tabs = all("[data-lang-tab]");
+const drafts = { hebrew: initial("hebrew"), greek: initial("greek") };
+let s, font, timer, request = 0;
+const el = (tag, text, cls = "") => {
+  const node = document.createElement(tag);
+  node.className = cls;
+  node.textContent = text;
+  return node;
 };
-
-const countMarks = (s, lang) => {
-  if (lang === "hebrew") return (s.match(HEB_MARK_RE) || []).length;
-  // Count any Greek combining mark OR precomposed polytonic/monotonic accented char
-  let n = 0;
-  for (const ch of s) {
-    const nfd = ch.normalize("NFD");
-    if (nfd.length > 1) n += nfd.length - 1;
-  }
-  return n;
+const button = (text, click, cls) => {
+  const b = el("button", text, cls);
+  b.addEventListener("click", click);
+  return b;
 };
+const pressed = (b, yes) => b.setAttribute("aria-pressed", String(yes));
+const plural = (n, key) => n.toLocaleString("en-US") + " " + key + (n === 1 ? "" : "s");
+const setScript = node => { node.dir = font.dir; node.lang = font.lang; };
+const featureCSS = tags => tags.map(tag => '"' + tag + '" 1').join(", ") || "normal";
 
-let activeLang = "hebrew";
-
-// Page-wide Light/Dark theme toggle (honors saved preference or OS prefers-color-scheme)
-const themeBtn = document.getElementById("theme-toggle");
-const applyTheme = (theme, persist = false) => {
-  const isDark = theme === "dark";
-  document.documentElement.dataset.theme = isDark ? "dark" : "light";
-  if (themeBtn) {
-    themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
-    themeBtn.setAttribute("aria-pressed", String(isDark));
-  }
-  if (persist) {
-    try { localStorage.setItem("crisp-theme", isDark ? "dark" : "light"); } catch { /* ignore */ }
-  }
-};
-let initialTheme = "light";
-try {
-  const saved = localStorage.getItem("crisp-theme");
-  if (saved === "dark" || saved === "light") initialTheme = saved;
-  else if (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches) initialTheme = "dark";
-} catch { /* ignore */ }
-applyTheme(initialTheme, false);
-if (themeBtn) {
-  themeBtn.addEventListener("click", () => {
-    const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    applyTheme(next, true);
-  });
+function notify(message) {
+  $("notice").textContent = message;
+  clearTimeout(timer);
+  timer = setTimeout(() => { $("notice").textContent = ""; }, 2400);
 }
 
-// Language panel switching (with #hebrew / #greek URL hash support)
-const panels = {
-  hebrew: document.getElementById("panel-hebrew"),
-  greek: document.getElementById("panel-greek"),
-};
-
-function setActiveLang(lang, updateHash = false) {
-  if (!panels[lang]) return;
-  activeLang = lang;
-  document.querySelectorAll("[data-lang-tab]").forEach((b) => {
-    const isActive = b.dataset.langTab === lang;
-    b.classList.toggle("active", isActive);
-    b.setAttribute("aria-selected", String(isActive));
-  });
-  Object.entries(panels).forEach(([k, el]) => el.classList.toggle("hidden", k !== lang));
-  if (updateHash && history.replaceState) {
-    history.replaceState(null, "", `#${lang}`);
-  }
+if (matchMedia("(max-width: 650px)").matches) {
+  for (const draft of Object.values(drafts)) draft.sz = 30;
+}
+const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+function defaults(language) {
+  const state = initial(language);
+  if (root.dataset.theme === "dark") state.pal = "sky";
+  if (matchMedia("(max-width: 650px)").matches) state.sz = 30;
+  return state;
 }
 
-const langTabButtons = [...document.querySelectorAll("[data-lang-tab]")];
-langTabButtons.forEach((btn, idx) => {
-  btn.addEventListener("click", () => setActiveLang(btn.dataset.langTab, true));
-  btn.addEventListener("keydown", (e) => {
-    let next = -1;
-    if (e.key === "ArrowRight") next = (idx + 1) % langTabButtons.length;
-    else if (e.key === "ArrowLeft") next = (idx - 1 + langTabButtons.length) % langTabButtons.length;
-    else if (e.key === "Home") next = 0;
-    else if (e.key === "End") next = langTabButtons.length - 1;
-    if (next >= 0) {
-      e.preventDefault();
-      langTabButtons[next].focus();
-      setActiveLang(langTabButtons[next].dataset.langTab, true);
+function theme(dark) {
+  // Follow the page theme until the reader selects a palette or opens a shared link.
+  const following = Object.values(drafts).filter(draft => !draft.fixedPalette);
+  root.dataset.theme = dark ? "dark" : "light";
+  for (const draft of following) draft.pal = dark ? "sky" : "blue";
+  if (s) display();
+  const toggle = $("theme-toggle");
+  pressed(toggle, dark);
+  toggle.querySelector("use").setAttribute("href", dark ? "#icon-sun" : "#icon-moon");
+  toggle.title = dark ? "Switch to light mode" : "Switch to dark mode";
+}
+let preference;
+try { preference = localStorage.getItem("crisp-theme"); } catch { /* private browsing */ }
+theme(preference ? preference === "dark" : systemTheme.matches);
+systemTheme.addEventListener("change", () => { if (!preference) theme(systemTheme.matches); });
+$("theme-toggle").onclick = () => {
+  theme(root.dataset.theme !== "dark");
+  preference = root.dataset.theme;
+  try { localStorage.setItem("crisp-theme", preference); } catch { /* still works for the session */ }
+};
+
+function renderText() {
+  // Avoid assigning a value back to the focused control while composing text.
+  if (editor.value !== s.text) editor.value = s.text;
+  if (s.scene === "compare" && original.value !== s.text) original.value = s.text;
+  if (s.scene === "book") $("reader").textContent = s.text;
+  const { words, marks } = stats(s.text, s.language);
+  $("counts").textContent = plural(words, "word") + " · " + plural(marks, "typed mark");
+  $("strip").disabled = $("remove-some").disabled = !marks;
+  $("undo").hidden = s.before === undefined;
+  for (const id of ["clear-text", "copy", "export"]) $(id).disabled = !s.text;
+  $("sample").value = String(font.samples.findIndex(([, text]) => s.text === text));
+}
+
+function replaceText(text, scrollToTop = true) {
+  if (s.text === text) return;
+  s.before = s.text;
+  s.text = text;
+  renderText();
+  if (scrollToTop) editor.scrollTop = original.scrollTop = 0;
+}
+$("undo").onclick = () => {
+  s.text = s.before;
+  delete s.before;
+  renderText();
+};
+$("sample").onchange = e => {
+  const index = Number(e.target.value);
+  replaceText(index === -2 ? "" : font.samples[index][1]);
+  if (index === -2) { chooseScene("editor"); editor.focus(); }
+};
+$("clear-text").onclick = () => { replaceText(""); chooseScene("editor"); editor.focus(); };
+$("strip").onclick = () => replaceText(stripMarks(s.text, s.language));
+
+$("remove-some").onchange = e => {
+  const clean = stripMarks(s.text, s.language, e.target.value);
+  e.target.value = "";
+  if (s.text === clean) notify("No matching marks in the original.");
+  else replaceText(clean);
+};
+
+for (const [src, dst] of [[editor, original], [original, editor]]) {
+  src.oninput = () => {
+    s.text = src.value;
+    delete s.before;
+    renderText();
+  };
+  src.onscroll = () => {
+    if (s.scene !== "compare") return;
+    const target = src.scrollTop * (dst.scrollHeight - dst.clientHeight) / (src.scrollHeight - src.clientHeight || 1);
+    if (Math.abs(dst.scrollTop - target) > 1) dst.scrollTop = target;
+  };
+}
+
+function keyboard(open) {
+  $("keys").hidden = !open;
+  $("keyboard-toggle").setAttribute("aria-expanded", String(open));
+}
+$("keyboard-toggle").onclick = () => keyboard($("keys").hidden);
+
+let lastInput = editor;
+for (const node of [editor, original]) node.onfocus = () => { lastInput = node; };
+function buildKeys() {
+  const keys = $("keys");
+  keys.replaceChildren();
+  function add(text, display, title, row) {
+    const key = button(display, () => {
+      const target = s.scene === "compare" ? lastInput : editor;
+      target.setRangeText(text, target.selectionStart, target.selectionEnd, "end");
+      replaceText(target.value, false);
+      target.focus({ preventScroll: true });
+    }, "plain");
+    key.title = title;
+    key.setAttribute("aria-label", title);
+    key.onmousedown = e => e.preventDefault();
+    row.append(key);
+  }
+  let caps = false;
+  function paint() {
+    keys.replaceChildren();
+    const letters = el("div", "", "key-row"), marks = el("div", "", "key-row");
+    setScript(letters);
+    setScript(marks);
+    if (s.language === "greek") {
+      const shift = button("⇧", () => { caps = !caps; paint(); });
+      shift.setAttribute("aria-label", "Uppercase");
+      pressed(shift, caps);
+      letters.append(shift);
     }
-  });
+    for (const c of new Set(caps ? font.letters.toUpperCase() : font.letters)) add(c, c, c, letters);
+    for (const c of font.marks) {
+      const base = s.language === "greek" ? "α" : "ב";
+      const [, entry] = inspectText(base + c, s.language);
+      add(c, entry.isMark ? "◌" + c : c, entry.name || c, marks);
+    }
+    add(" ", "␣", "Space", marks);
+    keys.append(letters, marks);
+  }
+  paint();
+}
+
+function chooseScene(scene) {
+  s.scene = scene;
+  const compare = scene === "compare", read = scene === "book";
+  for (const b of all("[data-scene]")) pressed(b, b.dataset.scene === scene);
+  $("surface").classList.toggle("compare", compare);
+  $("preview-label").hidden = $("comparison").hidden = !compare;
+  editor.parentElement.hidden = read;
+  $("reader").hidden = !read;
+  $("keyboard-toggle").hidden = read;
+  if (read) keyboard(false);
+  renderText();
+}
+for (const b of all("[data-scene]")) b.onclick = () => chooseScene(b.dataset.scene);
+
+function display() {
+  $("mode").value = s.mode;
+  $("size").value = s.sz;
+  $("size-label").value = s.sz + " px";
+  $("size").setAttribute("aria-valuetext", s.sz + " pixels");
+  $("surface").style.setProperty("--size", s.sz + "px");
+  $("surface").dataset.pal = s.pal;
+  for (const b of all("[data-color]")) pressed(b, s.pal === b.dataset.color);
+  for (const input of all("[data-flag]")) input.checked = s.flags.includes(input.dataset.flag);
+  for (const item of [editor, $("reader")]) {
+    item.style.fontPalette = "--" + s.pal;
+    item.style.fontFeatureSettings = featureCSS(features(s));
+  }
+  $("export").querySelector("span").textContent = s.mode === "raw" ? "Save original" : "Export with marks";
+}
+for (const [key, title] of Object.entries(palettes)) {
+  const b = button("", () => { s.pal = key; s.fixedPalette = true; display(); });
+  b.dataset.color = key;
+  b.title = title;
+  b.setAttribute("aria-label", title);
+  $("palettes").append(b);
+}
+$("size").oninput = e => { s.sz = Number(e.target.value); display(); };
+$("mode").onchange = e => { s.mode = e.target.value; display(); };
+$("reset-view").onclick = () => {
+  const { sz, mode, pal, flags } = defaults(s.language);
+  Object.assign(s, { sz, mode, pal, flags, fixedPalette: false });
+  display();
+};
+
+function renderOptions() {
+  $("sample").replaceChildren(new Option("Custom text", "-1"), new Option("New blank text", "-2"),
+    ...font.samples.map(([title], i) => new Option(title, i)));
+  $("sample").options[0].disabled = true;
+  const groups = s.language === "greek"
+    ? { pitch: "Pitch accents only", breathings: "Breathings only" }
+    : { points: "Niqqud only", cantillation: "Cantillation only" };
+  $("remove-some").replaceChildren(new Option("Strip selectively", ""),
+    ...Object.entries(groups).map(([key, title]) => new Option(title, key)));
+  $("remove-some").options[0].disabled = true;
+  $("mode").replaceChildren(...Object.entries(font.modes).map(([key, [title]]) => new Option(title, key)));
+  $("options").replaceChildren();
+  for (const [key, [title, tag, help]] of Object.entries(font.flags)) {
+    const label = el("label", title, "row");
+    const flag = document.createElement("input");
+    flag.dataset.flag = key;
+    flag.type = "checkbox";
+    flag.setAttribute("role", "switch");
+    flag.onchange = () => {
+      s.flags = all("[data-flag]:checked").map(item => item.dataset.flag);
+      display();
+    };
+    label.title = tag + " · " + help;
+    label.append(flag);
+    $("options").append(label);
+  }
+}
+
+function renderReference() {
+  $("examples").replaceChildren();
+  for (const [title, body, examples] of font.examples) {
+    const card = el("div", "", "example panel");
+    const stage = el("div", "", "live");
+    stage.setAttribute("aria-live", "polite");
+    setScript(stage);
+    const group = el("div", "", "buttons");
+    for (const [label, text, option] of examples) {
+      const b = button(label, () => {
+        for (const other of group.children) pressed(other, other === b);
+        stage.textContent = text;
+        const tag = (font.modes[option] || font.flags[option])?.[1];
+        stage.style.fontFeatureSettings = featureCSS(tag ? [tag] : []);
+      });
+      group.append(b);
+    }
+    group.firstChild.click();
+    card.append(el("h3", title), el("p", body), stage, group);
+    $("examples").append(card);
+  }
+  const report = reports[s.language];
+  for (const ext of ["woff2", "ttf"]) {
+    $(ext).href = "./" + font.file + "." + ext;
+    $(ext).querySelector("small").textContent = report[ext];
+  }
+  $("use-font").textContent = "Use " + font.family;
+  $("license").textContent = "Based on " + font.base + " · SIL Open Font License 1.1";
+  $("report").href = "./" + report.source;
+  $("notes").textContent = report.note;
+  const table = $("benchmarks");
+  table.replaceChildren();
+  const header = table.createTHead().insertRow();
+  for (const title of ["Corpus", "Words", "Letters", "Exact words", "Letters*", "Words*", "Time", "Words/s"]) {
+    header.append(el("th", title));
+  }
+  const body = table.createTBody();
+  for (const row of report.rows) {
+    const tr = body.insertRow();
+    tr.append(el("th", row.label));
+    for (const value of [row.words, row.char, row.word, row.reducedChar, row.reducedWord, row.speed, row.rate]) {
+      tr.insertCell().textContent = value;
+    }
+  }
+  $("notes").append(" * " + report.reducedLabel + ".");
+}
+
+async function checkFont(active) {
+  const status = $("font-status");
+  status.classList.remove("ready");
+  status.textContent = "Loading " + active.family + "…";
+  try {
+    const faces = await document.fonts.load('38px "' + active.family + '"', active.specimen);
+    if (active !== font) return;
+    if (!faces.length) throw Error();
+    status.classList.add("ready");
+    status.textContent = "Live OpenType · Local preview";
+  } catch {
+    if (active === font) status.textContent = "Font unavailable. Reload to restore the preview.";
+  }
+}
+
+function activate(state) {
+  if (modal.open) modal.close();
+  s = drafts[state.language] = state;
+  font = fonts[s.language];
+  root.dataset.language = s.language;
+  $("workspace").setAttribute("aria-labelledby", s.language + "-tab");
+  for (const tab of tabs) {
+    const active = s.language === tab.dataset.langTab;
+    tab.tabIndex = active ? 0 : -1;
+    tab.setAttribute("aria-selected", String(active));
+  }
+  for (const node of [editor, original, $("reader"), $("specimen")]) setScript(node);
+  $("family").textContent = font.family;
+  $("caption").textContent = font.caption;
+  $("specimen").textContent = font.specimen;
+  $("preview-label").textContent = font.family;
+  $("plain-label").textContent = "Original · " + font.base;
+  editor.placeholder = original.placeholder = font.placeholder;
+  keyboard(false);
+  lastInput = editor;
+  buildKeys();
+  renderOptions();
+  display();
+  chooseScene(s.scene);
+  renderReference();
+  checkFont(font);
+}
+
+function route() {
+  const parsed = readLink(location.hash);
+  if (parsed && "text" in parsed) activate({ ...parsed, fixedPalette: true });
+  else activate(drafts[parsed?.language || "hebrew"]);
+}
+window.addEventListener("hashchange", route);
+tabs.forEach((tab, i) => {
+  tab.onclick = () => {
+    if (tab.dataset.langTab === s.language) return;
+    history.replaceState(null, "", "#" + tab.dataset.langTab);
+    route();
+  };
+  tab.onkeydown = e => {
+    const j = { ArrowRight: (i + 1) % tabs.length, ArrowLeft: (i + tabs.length - 1) % tabs.length,
+      Home: 0, End: tabs.length - 1 }[e.key];
+    if (j === undefined) return;
+    e.preventDefault();
+    tabs[j].focus();
+    tabs[j].click();
+  };
 });
 
-const controllers = {};
+function show(kind, title, hint, value = "") {
+  const code = kind === "css", inspect = kind === "inspect", pending = kind === "loading";
+  $("dialog-title").textContent = title;
+  $("hint").textContent = hint;
+  $("snippet").hidden = !code;
+  $("snippet").textContent = code ? value : "";
+  $("inspection").hidden = !inspect;
+  $("save").hidden = inspect || code || pending || kind === "url";
+  $("copy-result").hidden = pending;
+  $("copy-result").querySelector("span").textContent = code ? "Copy CSS" : kind === "url" ? "Copy link" : "Copy text";
+  result.hidden = code || pending;
+  result.classList.toggle("url", kind === "url");
+  result.readOnly = kind !== "inspect";
+  setScript(result);
+  if (kind === "url") result.dir = "ltr";
+  result.value = value;
+  if (inspect) inspectSource();
+  if (!modal.open) modal.showModal();
+  if (kind === "url") result.select();
+}
+$("dismiss").onclick = () => modal.close();
+modal.onclose = () => {
+  ++request;
+  result.value = "";
+  $("codes").replaceChildren();
+};
 
-const syncHash = () => {
-  const raw = location.hash.replace(/^#/, "");
-  const qIdx = raw.indexOf("?");
-  const lang = qIdx >= 0 ? raw.slice(0, qIdx) : raw;
-  const query = qIdx >= 0 ? raw.slice(qIdx + 1) : "";
-  if (lang === "greek" || lang === "hebrew") {
-    setActiveLang(lang, false);
-    if (query && controllers[lang]) {
-      controllers[lang].applyParams(new URLSearchParams(query));
-    }
+function inspectSource() {
+  const { characters, marks } = stats(result.value, s.language);
+  $("summary").textContent = plural(characters, "code point") + " · " + plural(marks, "typed mark")
+    + (characters > 80 ? " · First 80 shown" : "");
+  const codes = $("codes");
+  codes.replaceChildren();
+  for (const { char, isMark, code, name } of inspectText(result.value, s.language)) {
+    const item = el("span", "", isMark ? "marked" : "");
+    const display = ({ " ": "SP", "\n": "LF", "\t": "TAB" })[char] || (/\p{M}/u.test(char) ? "◌" + char : char);
+    const glyph = el("bdi", display);
+    item.append(glyph, code + (name ? " · " + name : ""));
+    codes.append(item);
+  }
+}
+result.oninput = inspectSource;
+$("inspect").onclick = () => show("inspect", "Unicode inspector",
+  "Your original text appears below. Paste another sample here to inspect it without changing your draft.", s.text);
+$("css").onclick = () => show("css", "Embed " + font.family,
+  "Place the WOFF2 file next to your stylesheet. This CSS uses the current palette and display options.", embedCSS(s));
+
+async function copy(value, message, fallback) {
+  try {
+    await navigator.clipboard.writeText(value);
+    if (modal.open) $("hint").textContent = message;
+    else notify(message);
+  } catch {
+    fallback();
+  }
+}
+$("copy").onclick = () => copy(s.text, "Original copied", () => {
+  show("source", "Original text", "Clipboard access is unavailable. Copy the selected text manually.", s.text);
+  result.select();
+});
+$("copy-result").onclick = () => {
+  const css = !$("snippet").hidden;
+  copy(css ? $("snippet").textContent : result.value, css ? "CSS copied" : "Copied", () => {
+    $("hint").textContent = "Clipboard access is unavailable. Copy the selection manually.";
+    if (css) {
+      const range = document.createRange();
+      range.selectNodeContents($("snippet"));
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+    } else result.select();
+  });
+};
+$("share").onclick = () => {
+  const url = new URL(location.href);
+  url.hash = shareLink(s);
+  if (url.href.length > 32_000) {
+    notify("Too long for a link. Share a shorter passage or save as text.");
+    return;
+  }
+  history.replaceState(null, "", url);
+  copy(url.href, "Link copied with text and settings", () => show("url", "Share link",
+    "Copy the selected link. Anyone with this link can read the included text.", url.href));
+};
+$("export").onclick = async () => {
+  if (s.mode === "raw") {
+    show("source", "Original text", "No automatic marks are added in this mode.", s.text);
+    return;
+  }
+  const id = ++request;
+  show("loading", "Export with marks", "Preparing the text on this device…");
+  try {
+    const value = await exportUnicode(s.language, s.text, features(s));
+    if (id !== request || !modal.open) return;
+    show("export", "Export with marks",
+      "These are real Unicode characters. Typed marks are kept, even when hidden in the preview. Check the reading before use.", value);
+  } catch (error) {
+    if (id === request && modal.open) $("hint").textContent = error.message;
   }
 };
-window.addEventListener("hashchange", syncHash);
+$("save").onclick = () => {
+  const url = URL.createObjectURL(new Blob([result.value], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = font.file + ".txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+};
 
-// Wire up an independent language showcase controller (reused for both Hebrew & Greek!)
-function initLanguageSection(lang, prefix) {
-  const heroInput = document.getElementById(`${prefix}-hero-input`);
-  const heroBadge = document.getElementById(`${prefix}-hero-badge`);
-  const heroCard = document.getElementById(`${prefix}-hero-surface`);
-  const heroStrip = document.getElementById(`${prefix}-hero-strip`);
-
-  const syncHeroBadge = () => {
-    const n = countMarks(heroInput.value, lang);
-    heroBadge.textContent = `${n} marks in DOM`;
-    heroBadge.classList.toggle("has-marks", n > 0);
-  };
-  heroInput.addEventListener("input", syncHeroBadge);
-  if (heroStrip) {
-    heroStrip.addEventListener("click", () => {
-      heroInput.value = stripMarks(heroInput.value, lang);
-      syncHeroBadge();
-    });
-  }
-  syncHeroBadge();
-
-  document.querySelectorAll(`[data-${prefix}-font]`).forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(`[data-${prefix}-font]`).forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      heroInput.classList.toggle("plain", btn.dataset[`${prefix}Font`] === "plain");
-    });
-  });
-
-  document.querySelectorAll(`[data-${prefix}-pal]`).forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(`[data-${prefix}-pal]`).forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const pal = btn.dataset[`${prefix}Pal`];
-      heroInput.classList.remove("pal-blue", "pal-ink", "pal-white", "pal-amber", "pal-emerald");
-      heroInput.classList.add(pal);
-      heroCard.classList.toggle("dark-surface", pal === "pal-white");
-    });
-  });
-
-  // Context-flip specimen cards
-  document.querySelectorAll(`[data-flip-target^="${prefix}-"]`).forEach((group) => {
-    const target = document.getElementById(group.dataset.flipTarget);
-    group.querySelectorAll(".chip").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        group.querySelectorAll(".chip").forEach((c) => c.classList.remove("active"));
-        chip.classList.add("active");
-        target.textContent = chip.dataset.val;
-        target.classList.remove("mode-minimal", "mode-raw", "mode-known", "mode-name", "mode-dots", "mode-acute");
-        if (chip.dataset.mode) target.classList.add(chip.dataset.mode);
-      });
-    });
-  });
-
-  // Multi-scene playground
-  const pgText = document.getElementById(`${prefix}-pg-text`);
-  const cmpAuto = document.getElementById(`${prefix}-cmp-auto`);
-  const cmpPlain = document.getElementById(`${prefix}-cmp-plain`);
-  const bookBody = document.getElementById(`${prefix}-book-body`);
-  const sceneSurface = document.getElementById(`${prefix}-pg-surface`);
-  const pgStrip = document.getElementById(`${prefix}-pg-strip`);
-  const pgBadge = document.getElementById(`${prefix}-pg-badge`);
-
-  const syncPg = (val) => {
-    if (pgText.value !== val) pgText.value = val;
-    if (cmpAuto.value !== val) cmpAuto.value = val;
-    if (cmpPlain.value !== val) cmpPlain.value = val;
-    bookBody.textContent = val;
-    if (pgBadge) {
-      const trimmed = val.trim();
-      const words = trimmed ? trimmed.split(/\s+/).length : 0;
-      const marks = countMarks(val, lang);
-      pgBadge.textContent = `${words} ${words === 1 ? "word" : "words"} · ${marks} ${marks === 1 ? "mark" : "marks"}`;
-      pgBadge.classList.toggle("has-marks", marks > 0);
-    }
-  };
-  [pgText, cmpAuto, cmpPlain].forEach((el) => el.addEventListener("input", () => syncPg(el.value)));
-
-  // Keep side-by-side comparison panes scrolled together
-  let syncingScroll = false;
-  const linkScroll = (src, dst) => {
-    src.addEventListener("scroll", () => {
-      if (syncingScroll) return;
-      syncingScroll = true;
-      dst.scrollTop = src.scrollTop;
-      syncingScroll = false;
-    });
-  };
-  linkScroll(cmpAuto, cmpPlain);
-  linkScroll(cmpPlain, cmpAuto);
-
-  if (pgStrip) {
-    pgStrip.addEventListener("click", () => syncPg(stripMarks(pgText.value, lang)));
-  }
-  syncPg(pgText.value);
-
-  const scenes = ["editor", "compare", "book"];
-  document.querySelectorAll(`[data-${prefix}-scene]`).forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(`[data-${prefix}-scene]`).forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const target = btn.dataset[`${prefix}Scene`];
-      scenes.forEach((s) => {
-        document.getElementById(`${prefix}-scene-${s}`).classList.toggle("hidden", s !== target);
-      });
-    });
-  });
-
-  const autoNodes = document.querySelectorAll(`#${prefix}-pg-surface .auto-node`);
-  const sizeNodes = document.querySelectorAll(`#${prefix}-pg-surface .size-node`);
-  const cssCodeEl = document.getElementById(`${prefix}-css-code`);
-  const cssCopyBtn = document.getElementById(`${prefix}-css-copy`);
-
-  const PALETTES = {
-    "pal-blue": { idx: 0, name: "blue", label: "Writing-Aid Blue" },
-    "pal-ink": { idx: 1, name: "ink", label: "Classic Black Ink" },
-    "pal-white": { idx: 2, name: "white", label: "Dark-Mode White" },
-    "pal-amber": { idx: 3, name: "amber", label: "Warm Amber" },
-    "pal-emerald": { idx: 4, name: "emerald", label: "Emerald Green" },
-  };
-  let curPal = "pal-blue";
-  let curMode = "mode-full";
-  const curFlags = new Set();
-
-  const updateCssSnippet = () => {
-    if (!cssCodeEl) return;
-    const p = PALETTES[curPal] || PALETTES["pal-blue"];
-    const isHeb = lang === "hebrew";
-    const family = isHeb ? "Niqqud Noto" : "Polytonic Gentium";
-    const file = isHeb ? "./NiqqudNoto.woff2" : "./PolytonicGentium.woff2";
-    const palId = isHeb ? `--niqqud-${p.name}` : `--polytonic-${p.name}`;
-    const clsName = isHeb ? ".hebrew-text" : ".greek-text";
-    const tags = [];
-    if (isHeb) {
-      if (curMode === "mode-minimal") tags.push('"ss01" 1');
-      if (curMode === "mode-raw") tags.push('"ss02" 1');
-      if (curMode === "mode-dots") tags.push('"ss05" 1');
-      if (curFlags.has("mode-known")) tags.push('"ss03" 1');
-      if (curFlags.has("mode-name")) tags.push('"ss04" 1');
-    } else {
-      if (curMode === "mode-minimal") tags.push('"ss02" 1');
-      if (curMode === "mode-raw") tags.push('"ss03" 1');
-      if (curFlags.has("mode-acute")) tags.push('"ss06" 1');
-    }
-    const ffsLine = tags.length ? `\n  font-feature-settings: ${tags.join(", ")};` : "";
-    const comment = isHeb
-      ? `  /* Combinable stylistic sets:
-     "ss01" 1  vowels + shin/sin only (keeps vav shuruq וּ)
-     "ss02" 1  hide all niqqud
-     "ss03" 1  known lexicon words only (foreign names stay bare)
-     "ss04" 1  Tetragrammaton bare
-     "ss05" 1  dagesh/mappiq and shin/sin dots only */`
-      : `  /* Stylistic sets:
-     "ss02" 1  breathings & iota subscript only (no pitch accents)
-     "ss03" 1  hide all polytonic diacritics
-     "ss06" 1  acute in place of every grave (for texts without punctuation) */`;
-    cssCodeEl.textContent = `@font-face {
-  font-family: "${family}";
-  src: url("${file}") format("woff2");
-  font-display: swap;
-}
-
-@font-palette-values ${palId} {
-  font-family: "${family}";
-  base-palette: ${p.idx}; /* ${p.label} (0: Blue, 1: Black, 2: White, 3: Amber, 4: Emerald) */
-}
-
-${clsName} {
-  font-family: "${family}", serif;
-  font-palette: ${palId};${ffsLine}
-${comment}
-}`;
-  };
-
-  if (cssCopyBtn && cssCodeEl) {
-    cssCopyBtn.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(cssCodeEl.textContent);
-        cssCopyBtn.textContent = "Copied!";
-        setTimeout(() => { cssCopyBtn.textContent = "Copy CSS"; }, 1400);
-      } catch {
-        cssCopyBtn.textContent = "Select & copy below";
-        setTimeout(() => { cssCopyBtn.textContent = "Copy CSS"; }, 1400);
-      }
-    });
-  }
-
-  document.querySelectorAll(`[data-${prefix}-mode]`).forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(`[data-${prefix}-mode]`).forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const mode = btn.dataset[`${prefix}Mode`];
-      curMode = mode;
-      autoNodes.forEach((n) => {
-        n.classList.remove("mode-full", "mode-minimal", "mode-raw", "mode-dots");
-        n.classList.add(mode);
-      });
-      updateCssSnippet();
-    });
-  });
-
-  document.querySelectorAll(`[data-${prefix}-flag]`).forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const on = btn.classList.toggle("active");
-      btn.setAttribute("aria-pressed", String(on));
-      const flag = btn.dataset[`${prefix}Flag`];
-      if (on) curFlags.add(flag);
-      else curFlags.delete(flag);
-      autoNodes.forEach((n) => n.classList.toggle(flag, on));
-      updateCssSnippet();
-    });
-  });
-
-  document.querySelectorAll(`[data-${prefix}-pgpal]`).forEach((btn) => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(`[data-${prefix}-pgpal]`).forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const pal = btn.dataset[`${prefix}Pgpal`];
-      curPal = pal;
-      autoNodes.forEach((n) => {
-        n.classList.remove("pal-blue", "pal-ink", "pal-white", "pal-amber", "pal-emerald");
-        n.classList.add(pal);
-      });
-      sceneSurface.classList.toggle("dark-surface", pal === "pal-white");
-      updateCssSnippet();
-    });
-  });
-
-  updateCssSnippet();
-
-  const sizeSelect = document.getElementById(`${prefix}-size`);
-  const shareBtn = document.getElementById(`${prefix}-pg-share`);
-
-  const setScene = (target) => {
-    if (!scenes.includes(target)) return;
-    document.querySelectorAll(`[data-${prefix}-scene]`).forEach((b) => {
-      b.classList.toggle("active", b.dataset[`${prefix}Scene`] === target);
-    });
-    scenes.forEach((s) => {
-      document.getElementById(`${prefix}-scene-${s}`).classList.toggle("hidden", s !== target);
-    });
-  };
-
-  const setSize = (sz) => {
-    if (!["sz-24", "sz-30", "sz-36", "sz-44"].includes(sz)) return;
-    sizeSelect.value = sz;
-    sizeNodes.forEach((n) => {
-      n.classList.remove("sz-24", "sz-30", "sz-36", "sz-44");
-      n.classList.add(sz);
-    });
-  };
-
-  sizeSelect.addEventListener("change", (e) => setSize(e.target.value));
-
-  document.querySelectorAll(`[data-${prefix}-sample]`).forEach((btn) => {
-    btn.addEventListener("click", () => syncPg(btn.dataset[`${prefix}Sample`]));
-  });
-
-  if (shareBtn) {
-    shareBtn.addEventListener("click", async () => {
-      const params = new URLSearchParams();
-      const activeScene = document.querySelector(`[data-${prefix}-scene].active`)?.dataset[`${prefix}Scene`];
-      if (activeScene && activeScene !== "editor") params.set("scene", activeScene);
-      if (curMode !== "mode-full") params.set("mode", curMode.replace(/^mode-/, ""));
-      if (curFlags.size > 0) params.set("flags", [...curFlags].map((f) => f.replace(/^mode-/, "")).join(","));
-      if (curPal !== "pal-blue") params.set("pal", curPal.replace(/^pal-/, ""));
-      if (sizeSelect.value !== "sz-30") params.set("sz", sizeSelect.value.replace(/^sz-/, ""));
-      if (pgText.value.trim()) params.set("text", pgText.value);
-      const q = params.toString();
-      const hash = q ? `#${lang}?${q}` : `#${lang}`;
-      if (history.replaceState) history.replaceState(null, "", hash);
-      else location.hash = hash;
-      try {
-        await navigator.clipboard.writeText(location.href);
-        shareBtn.textContent = "Link Copied!";
-        setTimeout(() => { shareBtn.textContent = "Share Link"; }, 1400);
-      } catch {
-        shareBtn.textContent = "URL Updated";
-        setTimeout(() => { shareBtn.textContent = "Share Link"; }, 1400);
-      }
-    });
-  }
-
-  // Copy & paste proof
-  const cpSrc = document.getElementById(`${prefix}-cp-source`);
-  const cpBtn = document.getElementById(`${prefix}-cp-btn`);
-  const cpPaste = document.getElementById(`${prefix}-cp-paste`);
-  const cpReport = document.getElementById(`${prefix}-cp-report`);
-  const cpCodes = document.getElementById(`${prefix}-cp-codes`);
-
-  const renderCodepoints = (v) => {
-    if (!cpCodes) return;
-    cpCodes.textContent = "";
-    if (!v) return;
-    const chars = [...v];
-    const limit = 24;
-    for (const ch of chars.slice(0, limit)) {
-      const cp = ch.codePointAt(0);
-      const hex = `U+${cp.toString(16).toUpperCase().padStart(4, "0")}`;
-      const isExplicitMark =
-        lang === "hebrew"
-          ? HEB_MARK_RE.test(ch)
-          : ch.normalize("NFD").length > 1 || GRK_MARK_RE.test(ch);
-      HEB_MARK_RE.lastIndex = 0;
-      GRK_MARK_RE.lastIndex = 0;
-      const span = document.createElement("span");
-      span.className = isExplicitMark ? "cp-code is-mark" : "cp-code";
-      const display = ch === " " ? "SP" : ch === "\n" ? "NL" : isExplicitMark && ch.normalize("NFD").length === 1 ? `\u25CC${ch}` : ch;
-      span.textContent = `${display} ${hex}`;
-      cpCodes.appendChild(span);
-    }
-    if (chars.length > limit) {
-      const more = document.createElement("span");
-      more.className = "cp-code";
-      more.textContent = `+${chars.length - limit} more`;
-      cpCodes.appendChild(more);
-    }
-  };
-
-  cpBtn.addEventListener("click", async () => {
-    const raw = cpSrc.textContent.trim();
-    try {
-      await navigator.clipboard.writeText(raw);
-      cpBtn.textContent = "Copied!";
-      setTimeout(() => { cpBtn.textContent = "Copy Plain Text"; }, 1400);
-    } catch {
-      cpPaste.value = raw;
-      cpPaste.dispatchEvent(new Event("input"));
-    }
-  });
-
-  cpPaste.addEventListener("input", () => {
-    const v = cpPaste.value;
-    renderCodepoints(v);
-    if (!v) {
-      cpReport.textContent = "Paste copied text above to inspect underlying Unicode codepoints.";
-      return;
-    }
-    const m = countMarks(v, lang);
-    cpReport.textContent = m === 0
-      ? `0 diacritic marks across ${v.length} characters — all vocalization lives purely in the OpenType font!`
-      : `${m} explicit diacritic mark(s) found in ${v.length} characters (user-typed marks are preserved untouched).`;
-  });
-
-  return {
-    applyParams(params) {
-      if (params.has("scene")) setScene(params.get("scene"));
-      if (params.has("mode")) {
-        const btn = document.querySelector(`[data-${prefix}-mode="mode-${params.get("mode")}"]`);
-        if (btn) btn.click();
-      }
-      if (params.has("flags")) {
-        const want = new Set(params.get("flags").split(",").filter(Boolean).map((f) => `mode-${f}`));
-        document.querySelectorAll(`[data-${prefix}-flag]`).forEach((btn) => {
-          const flag = btn.dataset[`${prefix}Flag`];
-          const isOn = btn.classList.contains("active");
-          if (want.has(flag) !== isOn) btn.click();
-        });
-      }
-      if (params.has("pal")) {
-        const btn = document.querySelector(`[data-${prefix}-pgpal="pal-${params.get("pal")}"]`);
-        if (btn) btn.click();
-      }
-      if (params.has("sz")) setSize(`sz-${params.get("sz")}`);
-      if (params.has("text")) syncPg(params.get("text"));
-    },
-  };
-}
-
-controllers.hebrew = initLanguageSection("hebrew", "heb");
-controllers.greek = initLanguageSection("greek", "grk");
-syncHash();
+route();

@@ -1,0 +1,104 @@
+"""Greek contextual matching across editorial variants and partial user input."""
+
+import json
+import sys
+import unicodedata
+import unittest
+from pathlib import Path
+
+import uharfbuzz as hb
+from fontTools.ttLib import TTFont
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from scripts.eval_greek_font import build_glyph_to_char, shape_to_polytonic  # noqa: E402
+
+
+class GreekContextTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = ROOT / "dist" / "PolytonicGentium.ttf"
+        tt = TTFont(path)
+        cls.order, cls.chars = tt.getGlyphOrder(), build_glyph_to_char(tt)
+        cls.widths = {chr(cp): tt["hmtx"][g][0] for cp, g in tt.getBestCmap().items()}
+        cls.font = hb.Font(hb.Face(hb.Blob(path.read_bytes())))
+
+    def shape(self, text, **features):
+        result = shape_to_polytonic(self.font, self.order, self.chars, text, features)
+        return unicodedata.normalize("NFC", result)
+
+    def test_elision_with_and_without_space(self):
+        for apostrophe in "'’ʼ᾽᾿":
+            for gap in ("", " ", "  ", "\u2009", "\u202f"):
+                sep = apostrophe + gap
+                with self.subTest(sep=sep):
+                    self.assertEqual(self.shape("δι" + sep + "ου"), "δι" + sep + "οὗ")
+                    self.assertEqual(self.shape("μεθ" + sep + "ων"), "μεθ" + sep + "ὧν")
+        self.assertEqual(self.shape("αλλ’ουκ"), "ἀλλ’οὐκ")
+        # A medial σ before an elision sign still belongs to the elided word.
+        self.assertEqual(self.shape("ειπουσ’"), "εἰποῦσ’")
+
+    def test_spaces_keep_their_width_and_context(self):
+        for gap in ("\u00a0", "\u2009", "\u200a", "\u202f", "  ", "   ", " \u2009 "):
+            with self.subTest(gap=gap):
+                for bare, accented in (
+                    ("καλος ανθρωπος", "καλὸς ἄνθρωπος"),
+                    ("καλος, ανθρωπος", "καλός, ἄνθρωπος"),
+                    ("ανθρωπος τις", "ἄνθρωπός τις"),
+                    ("καλος εστιν", "καλός ἐστιν"),
+                ):
+                    self.assertEqual(self.shape(bare.replace(" ", gap)), accented.replace(" ", gap))
+                buf = hb.Buffer()
+                buf.add_str("καλος" + gap + "εστιν")
+                buf.guess_segment_properties()
+                hb.shape(self.font, buf)
+                widths = [p.x_advance for g, p in zip(buf.glyph_infos, buf.glyph_positions)
+                          if 5 <= g.cluster < 5 + len(gap)]
+                self.assertEqual(widths, [self.widths[c] for c in gap])
+
+    def test_complete_partial_words_and_keep_user_choices(self):
+        for source, wanted in (
+            ("ἀνθρωπος", "ἄνθρωπος"),
+            ("Ἀνθρωπος", "Ἄνθρωπος"),
+            ("ἁνθρωπος", "ἅνθρωπος"),  # The explicitly chosen rough breathing wins.
+            ("ἀνθρωπος τις", "ἄνθρωπός τις"),
+            ("αἰωνιος", "αἰώνιος"),
+            ("ἀγαθος ἀνθρωπος", "ἀγαθὸς ἄνθρωπος"),
+            ("ἐν ἀρχῃ", "ἐν ἀρχῇ"),
+            ("εν ἀρχη ην ο λογος", "ἐν ἀρχῇ ἦν ὁ λόγος"),
+            ("ᾡ", "ᾧ"),
+            ("Μωϋσεως", "Μωϋσέως"),
+            ("ἠσαϊας", "ἠσαΐας"),
+            ("Ἰησους Χριστος", "Ἰησοῦς Χριστός"),
+            ("ἄνθρωπός τις", "ἄνθρωπός τις"),
+            ("ἀνθρώπου", "ἀνθρώπου"),
+        ):
+            for form in ("NFC", "NFD"):
+                with self.subTest(source=source, form=form):
+                    self.assertEqual(self.shape(unicodedata.normalize(form, source)), wanted)
+        self.assertEqual(self.shape("ἀνθρωπος", ss02=True), "ἀνθρωπος")
+        self.assertEqual(self.shape("ἀνθρωπος", ss03=True), "ανθρωπος")
+        self.assertEqual(self.shape("ἀγαθος ἀνθρωπος", ss06=True), "ἀγαθός ἄνθρωπος")
+
+    def test_explicit_proclitics_and_enclitics_remain_unaccented(self):
+        for word in ("ἐν", "Εἰς", "εἰς", "οὐκ", "οὐχ", "ὡς", "εἰμι", "ἐστε", "ἐστιν", "εἰσιν"):
+            with self.subTest(word=word):
+                self.assertEqual(self.shape(word), word)
+        self.assertEqual(self.shape("ἐν γραφη"), "ἐν γραφῇ")
+
+    def test_sigma_spelling_is_retained(self):
+        self.assertEqual(self.shape("καλοσ ανθρωποσ"), "καλὸσ ἄνθρωποσ")
+        self.assertEqual(self.shape("ανθρωποσ τισ"), "ἄνθρωπόσ τισ")
+
+    def test_stored_readings_survive_spacing_changes(self):
+        # A consistency test against published readings, not a held-out corpus.
+        fixtures = json.loads((ROOT / "dart/test/fixtures/shaped.json").read_text(encoding="utf-8"))
+        for index, (text, expected) in enumerate(fixtures["greek"]):
+            with self.subTest(row=index):
+                self.assertEqual(self.shape(text), expected)
+                self.assertEqual(self.shape(text.replace(" ", "  ")), expected.replace(" ", "  "))
+
+
+if __name__ == "__main__":
+    unittest.main()

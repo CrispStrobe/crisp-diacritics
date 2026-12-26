@@ -52,6 +52,28 @@ void main() {
     expect(compose(hebrew.convert('בראשית שוב', amount: Amount.reduced)), compose('בְרֵאשִׁית שׁוּב'));
   });
 
+  test('a consonantal vav loses its dagesh in reduced mode, a shuruq stays', () {
+    expect(compose(hebrew.convert('תצוה', amount: Amount.reduced)), compose('תְצַוֶה'));
+    expect(compose(hebrew.convert('תצוה', options: {MarkOption.dageshAndShinOnly})), compose('תּצוּה'));
+    expect(compose(hebrew.convert('שוב', amount: Amount.reduced)), compose('שׁוּב'));
+  });
+
+  test('hyphen variants retain the same Hebrew context, doubled apostrophes protect abbreviations', () {
+    for (final separator in ['־', '-', '‐', '‑', '\u00A0']) {
+      final text = 'על פני תהום'.replaceAll(' ', separator);
+      expect(compose(hebrew.convert(text)), compose('עַל פְּנֵי תְהוֹם'.replaceAll(' ', separator)));
+    }
+    for (final abbr in ["רש''י", 'רמב’’ם', 'חז׳׳ל']) {
+      expect(hebrew.convert(abbr), abbr);
+    }
+  });
+
+  test('a typed point on the last letter does not make an unknown word known', () {
+    const known = {MarkOption.knownWordsOnly};
+    expect(hebrew.convert('קליאטשקאָ', options: known), 'קליאטשקאָ');
+    expect(compose(hebrew.convert('מלךְ', options: known)), compose('מֶלֶךְ'));
+  });
+
   test('Arabic without the endings that tell the case', () {
     expect(compose(arabic.convert('ذهب الرجل إلى المدرسة')), compose('ذَهَبَ الرَّجُلُ إِلَى الْمَدْرَسَةِ'));
     expect(

@@ -1,0 +1,83 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { inspectText, stats, stripMarks } from "../web/unicode.js";
+
+test("the same marks count in composed and decomposed Greek or Hebrew", () => {
+  for (const [language, text, bare, words, marks] of [
+    ["greek", "Ἐν ἀρχῇ ἦν ὁ λόγος", "Εν αρχη ην ο λογος", 5, 8],
+    ["hebrew", "בְּרֵאשִׁית בָּרָא אֱלֹהִים", "בראשית ברא אלהים", 3, 11],
+    ["hebrew", "\uFB2D\uFB31", "שב", 1, 3],
+    ["greek", "ι\u0344 ῡ ῐ ὴ", "ι υ ι η", 4, 5],
+  ]) {
+    for (const form of [text, text.normalize("NFD"), text.normalize("NFC")]) {
+      assert.deepEqual(stats(form, language), { words, marks, characters: [...form].length });
+      assert.equal(stripMarks(form, language), bare);
+      assert.equal(stats(bare, language).marks, 0);
+    }
+  }
+});
+
+test("mark removal leaves other scripts, punctuation and normalization untouched", () => {
+  const unchanged = "café cafe\u0301 ſ مَرْحَبًا \r\n 한 🌈\uFE0F \u037E\u0387 ι Ω \u1FCD ﬡ";
+  const mixed = unchanged + " ἄλφα\u0323 👋 שָׁלוֹם׃";
+  assert.equal(stripMarks(mixed, "hebrew"), unchanged + " ἄλφα\u0323 👋 שלום׃");
+  assert.equal(stripMarks(mixed, "greek"), unchanged + " αλφα\u0323 👋 שָׁלוֹם׃");
+  assert.equal(stats(mixed, "hebrew").marks, 3);
+  assert.equal(stats(mixed, "greek").marks, 2);
+  assert.equal(inspectText(unchanged, "greek").some(x => x.isMark), false);
+});
+
+test("only recognized marks on letters of their own script are removed", () => {
+  const greek = "\u0301·\u0313 a\u0301 α\u0323\u0301 β\u034F\u0314 α\u05B0 !\u0300";
+  assert.equal(stripMarks(greek, "greek"), "\u0301·\u0313 a\u0301 α\u0323 β\u034F α\u05B0 !\u0300");
+  assert.equal(stripMarks(greek, "hebrew"), greek);
+  assert.equal(stripMarks("בְּ ׀ אָ֑ב־בֵּן׃ ׆ שֽׂ", "hebrew"), "ב ׀ אב־בן׃ ׆ ש");
+  assert.equal(stripMarks("ב\uFB1E", "hebrew"), "ב");
+  assert.throws(() => stripMarks("ἄ", "unknown"), RangeError);
+});
+
+test("inspection reports actual scalars, including supplementary characters and composite mark names", () => {
+  assert.deepEqual(inspectText("ᾧ𝄞ε\u0301", "greek"), [
+    { char: "ᾧ", code: "U+1FA7", name: "Rough breathing, Circumflex, Iota subscript", isMark: true },
+    { char: "𝄞", code: "U+1D11E", name: "", isMark: false },
+    { char: "ε", code: "U+03B5", name: "", isMark: false },
+    { char: "\u0301", code: "U+0301", name: "Acute", isMark: true },
+  ]);
+  assert.deepEqual(inspectText("\uFB2Dבָ", "hebrew").map(row => row.name), [
+    "Dagesh or mappiq, Sin dot", "", "Qamats",
+  ]);
+  assert.equal(inspectText("😃".repeat(90), "greek").length, 80);
+  assert.equal(inspectText("😃β", "greek", 1)[0].char, "😃");
+  assert.deepEqual(inspectText("א", "hebrew", 0), []);
+});
+
+test("word count keeps abbreviations and ignores punctuation, isolated marks and emoji", () => {
+  assert.deepEqual(stats("אַ֑ב־בְּ ג״ד ד׳ ! 😊", "hebrew"), { words: 4, marks: 4, characters: 19 });
+  assert.equal(stats("καὶ,μόνον\nδ’ ἄνθρωπος. 12", "greek").words, 4);
+  assert.deepEqual(stats("  ׀\n\u0301🕮", "greek"), { words: 0, marks: 0, characters: 6 });
+  assert.deepEqual(stats("", "hebrew"), { words: 0, marks: 0, characters: 0 });
+});
+
+test("all canonically pointed letters in the supported Unicode blocks are handled", () => {
+  for (const [language, start, end] of [
+    ["hebrew", 0xFB1D, 0xFB4F], ["greek", 0x0370, 0x03FF], ["greek", 0x1F00, 0x1FFF],
+  ]) {
+    for (let cp = start; cp <= end; cp++) {
+      const char = String.fromCodePoint(cp);
+      const nfd = char.normalize("NFD");
+      if (!/\p{L}/u.test(char) || nfd.length <= 1) continue;
+      assert.equal(stripMarks(char, language), nfd[0], char);
+      assert.equal(stats(char, language).marks, nfd.length - 1, char);
+      assert.ok(inspectText(char, language)[0].name, char);
+    }
+  }
+});
+
+test("strip one kind of mark and keep unrelated marks, spelling and line breaks", () => {
+  const text = "ᾧ ἄνθρωπος λόγος\nα\u0313\u0301 café\nשָׁ֣לוֹם";
+  assert.equal(stripMarks(text, "greek", "pitch"), "ᾡ ἀνθρωπος λογος\nα\u0313 café\nשָׁ֣לוֹם");
+  assert.equal(stripMarks("ἄ ν ἂ ὦ ᾧ", "greek", "breathings"), "ά ν ὰ ῶ ῷ");
+  assert.equal(stripMarks(text, "hebrew", "cantillation"), text.replace("\u05a3", ""));
+  assert.equal(stripMarks("שָׁ֣לוֹם", "hebrew", "points"), "ש֣לום");
+  assert.throws(() => stripMarks("ἄ", "greek", "points"), RangeError);
+});

@@ -214,7 +214,7 @@ class PackageTest(unittest.TestCase):
                 layers = tt["COLR"].ColorLayers
                 for punct in ("uni05BD", "uni05BE", "uni05BF"):
                     self.assertNotIn(punct, layers)
-                self.assertEqual(len(tt["CPAL"].palettes), 5)
+                self.assertEqual(len(tt["CPAL"].palettes), 6)
 
     def test_greek_colr_composite_layers_align_lsb_to_xmin(self):
         for ext in ("ttf", "woff2"):

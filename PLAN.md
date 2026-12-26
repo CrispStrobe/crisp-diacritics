@@ -3,6 +3,14 @@
 Open problems and planned work. Font README benchmark claims stay in `README.md`;
 this file records what fails outside the benchmark sets.
 
+## 2026-12-26 — Input variants and Unicode export
+
+- Rebuilt both fonts from the learned rules at `6e77804`. See [the reproduction commands and full measurements](README.md#rebuild-test--export-locally). No new training corpora are bundled.
+- Hebrew context now survives both Unicode hyphens on all 287 applicable fixtures. Paired apostrophes in abbreviations, the distinction between dagesh and shuruq, and the behavior of long unknown words in known-only mode have dedicated tests. General word accuracy is essentially flat. Relative to the pre-#1 main branch, modern Hebrew gained 0.05 percentage points, classical Hebrew lost 0.01 and Dicta lost 0.02.
+- Polytonic Gentium completes words with retained breathings, diaereses or subscripts. All 7,927 SBLGNT verses still reproduce from bare input, including a spelling test replacing ς with σ on both sides. Additional tests cover thin spaces, elisions and manual overrides.
+- The [Clement comparison](dist/benchmark_greek.json) records gains and regressions. Next, examine the 322 newly incorrect readings after removing pitch accents. Keep the 45,656 supplied-mark words conflict-free and check that fixes also work on unseen prose. Audit additions to already accented text separately.
+- The playground uses the fonts directly and loads the Dart rules only for explicit Unicode export. CI exercises the browser, compares 603 recorded shaping fixtures and checks the shipped rules against the fonts.
+
 ## Next
 
 Taken on 25 December 2026 by `claude/zen-faraday-sl211x`:

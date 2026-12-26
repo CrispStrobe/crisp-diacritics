@@ -2,7 +2,8 @@
 """Train and compile Polytonic Gentium: pure-OpenType Ancient Greek auto-polytonic font.
 
 Pipeline compiled into GSUB (prepended to ccmp, before GentiumPlus's native ccmp/GPOS):
-  Pass 0:    Tag word starts (@L1..@L9 lowercase + @UL1..@UL9 Title Case, skipping ALL-CAPS) & word ends (@E) [IgnoreMarks]
+  Pass 0:    Preserve repeated spaces and partial breathings, diaereses and subscripts in temporary glyphs.
+             Tag word starts (@L1..@L9 lowercase + @UL1..@UL9 Title Case, skipping ALL-CAPS) & word ends (@E) [IgnoreMarks]
   Pass 0C:   Leave numerals (ιβʹ) and words that already bear an accent as typed; only a missing breathing on the
              first syllable is still added (αρχή -> ἀρχή, but ἄνθρωπος stays ἄνθρωπος) [IgnoreMarks]
   Pass 1:    Protect any letter followed by a user-typed Greek combining mark (@D_*); precomposed user input is natively untouched [flags=0]
@@ -42,6 +43,11 @@ from fontTools.otlLib.builder import buildCoverage, buildLookup
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
 from fontTools.ttLib.tables._g_l_y_f import Glyph
+
+if __package__:
+    from .font_metadata import finalize_font
+else:
+    from font_metadata import finalize_font
 
 GREEK_LOW = "αβγδεζηθικλμνξοπρσςτυφχψω"
 GREEK_UP = "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"
@@ -1095,7 +1101,7 @@ def set_font_metadata(font: TTFont, family: str = "Polytonic Gentium"):
 
 def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Path, family: str = "Polytonic Gentium"):
     t0 = time.time()
-    font = TTFont(base_font_path)
+    font = TTFont(base_font_path, recalcTimestamp=False)
     font.flavor = None
 
     N = len(GREEK_LOW)  # 25
@@ -1127,8 +1133,22 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     UDL = {k: [f"{g}.UDL{k}" for g in U] for k in range(2, 10)}
     UDSE = [f"{g}.UDSE" for g in U]
 
-    SP_ENCL = "grk.sp.encl"
-    SP_ASKS = "grk.sp.asks"  # before an interrogative that is spelled like an enclitic
+    # Gentium treats even the spacing psili as a combining mark, skipping
+    # it in the word passes and giving it no advance. It is also an elision
+    # sign in editions (δι᾿οὗ). The combining psili U+0313 remains a mark.
+    if 0x1FBF in cmap:
+        font["GDEF"].table.GlyphClassDef.classDefs[cmap[0x1FBF]] = 1
+    apostrophes = [cmap[ord(c)] for c in APOSTROPHES if ord(c) in cmap]
+    elided_sigma, done_elided_sigma = "sigma.elision", "sigma.elision.done"
+
+    # Keep each supported horizontal space at its own width after the contextual passes.
+    space_glyphs = [cmap[cp] for cp in (0x20, 0xA0, 0x2009, 0x200A, 0x202F) if cp in cmap]
+    enclitic_space = {s: f"grk.sp.encl.{s}" for s in space_glyphs}
+    question_space = {s: f"grk.sp.asks.{s}" for s in space_glyphs}
+    extra_space = {s: f"grk.sp.more.{s}" for s in space_glyphs}
+    # A breathing, diaeresis or subscript can share a vowel with an inferred accent.
+    manual_marks = sorted({d for _, d, _ in precomp_to_base_info.values() if d and without_accent(d) == d})
+    typed = {d: f"grk.typed.{i}" for i, d in enumerate(manual_marks)}
     BLANK_MARK = "grk.blank"
 
     # One invisible GDEF-class-3 marker glyph per non-empty diacritic class
@@ -1154,12 +1174,13 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     # Letters of a word that already bears an accent
     LM = [f"{g}.LM" for g in A]
     LE = [f"{g}.LE" for g in A]
-    new_base_glyphs.extend(E + DM + DE + DSE + UDSE + LM + LE + [SP_ENCL, SP_ASKS])
+    new_base_glyphs.extend(E + DM + DE + DSE + UDSE + LM + LE + [elided_sigma, done_elided_sigma])
+    new_base_glyphs.extend(list(enclitic_space.values()) + list(question_space.values()))
 
     for g in new_base_glyphs:
         order.append(g)
         add_empty_glyph(font, g, gdef_class=1)
-    for mg in marker_glyphs + [BLANK_MARK]:
+    for mg in marker_glyphs + [BLANK_MARK] + list(extra_space.values()) + list(typed.values()):
         order.append(mg)
         add_empty_glyph(font, mg, gdef_class=3)
 
@@ -1167,7 +1188,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     font["glyf"].glyphOrder = order
     gmap = font.getReverseGlyphMap()
 
-    to_done = {}
+    to_done = {elided_sigma: done_elided_sigma}
     for i in range(N):
         to_done[A[i]] = DM[i]
         to_done[E[i]] = DE[i]
@@ -1201,12 +1222,53 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     lookups.append(make_single_lookup({A[i]: E[i] for i in range(N)}, flags=0))
     protect_done_idx = diac_lk_idx[""]
 
-    space_glyphs = [cmap[cp] for cp in (0x0020, 0x00A0) if cp in cmap]
     sp_to_encl_idx = len(lookups)
-    lookups.append(make_single_lookup({s: SP_ENCL for s in space_glyphs}, flags=0))
+    lookups.append(make_single_lookup(enclitic_space))
 
     ccmp_main_indices = []
     total_rules = 0
+
+    # Collapse runs of spaces for the IgnoreMarks passes alone. Each extra space
+    # becomes a temporary mark until cleanup, without dropping a glyph or cluster.
+    extra_idx = len(lookups)
+    lookups.append(make_single_lookup(extra_space))
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, {g: 1 for g in space_glyphs}, {g: 1 for g in space_glyphs + list(extra_space.values())}, {},
+        {1: [([1], [], [], [(0, extra_idx)])]}, space_glyphs,
+    )]))
+
+    # A precomposed ἀ or ῃ in an otherwise bare word used to block the
+    # lexicon entirely. Put the manual mark aside while matching that word.
+    # Keep the temporary mark before the vowel so it does not interrupt the
+    # checks after an inferred accent (the last three syllables, enclitics).
+    split = {g: [typed[d], cmap[ord(b)]] for g, (b, d, _) in precomp_to_base_info.items() if d in typed}
+    split_idx = len(lookups)
+    lookups.append(make_mult_lookup(split))
+    context = {g: 1 for g in A + U}
+    context.update({g: 1 if without_accent(d) == d else 2 for g, (_, d, _) in precomp_to_base_info.items()})
+    skip = [[1] * n + [2] for n in range(20)] + [[1] * 20]
+    split_rules = [(side, [], [], []) for side in skip] + [([], [], side, []) for side in skip]
+    # Leave the articles and two-letter diphthongs alone (ὁ, εἰ).
+    # In a two-letter word do allow a breathing at the start (ἠν), or
+    # a subscript on the last letter (τῳ, τῃ).
+    first = ([], [], [1], [(0, split_idx)])
+    last = ([1], [], [], [(0, split_idx)])
+    middle = ([1, 1], [], [], [(0, split_idx)])
+    split_input = {}
+    for g in split:
+        _, d, _ = precomp_to_base_info[g]
+        # A combined breathing and subscript also occurs alone (ᾧ).
+        split_input[g] = 3 if len(d) > 1 else 2 if d in ("\u0345", "\u0308") else 1
+    split_guards = {
+        1: split_rules + [first, middle],
+        2: split_rules + [last, first],
+        3: split_rules + [([], [], [], [(0, split_idx)])],
+    }
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, split_input, context, context, split_guards, list(split),
+    )], flags=IGNORE_MARKS))
 
     # ------------------------------------------------------------------
     # PASS 0A & 0B: Word-start length tagging (lowercase + Title Case; skips ALL-CAPS!)
@@ -1347,6 +1409,27 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
             word_inp_cls[UL[k][j]] = 1 + (1 + k) * N + li
             word_inp_cls[UDL[k][j]] = 1 + (1 + k) * N + li
 
+    # In εὕδουσ’ or τάσσ’ the last vowel has been elided, so the σ is
+    # medial even though it ends the printed word.
+    sigma_end = E[LOW_TO_IDX["σ"]]
+    sigma_idx = len(lookups)
+    lookups.append(make_single_lookup({sigma_end: elided_sigma}))
+    add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, {sigma_end: 1}, {}, {g: 1 for g in apostrophes},
+        {1: [([], [], [1], [(0, sigma_idx)])]}, [sigma_end],
+    )], flags=IGNORE_MARKS))
+
+    # Some transcriptions use σ throughout. Give a word-final σ the
+    # statistical classes of ς, keeping the original glyph at cleanup.
+    def final_sigma(classes):
+        for forms, elided in ((E, elided_sigma), (DE, done_elided_sigma)):
+            sigma, final = forms[LOW_TO_IDX["σ"]], forms[LOW_TO_IDX["ς"]]
+            if final in classes:
+                classes[elided] = classes[sigma]
+                classes[sigma] = classes[final]
+
+    final_sigma(word_inp_cls)
+
     def word_input_classes(w: str):
         n = len(w)
         lk = min(n, 9)
@@ -1355,6 +1438,26 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
             return cls0, []
         tail = [1 + LOW_TO_IDX[ch] for ch in w[1:-1]] + [1 + N + LOW_TO_IDX[w[-1]]]
         return cls0, tail
+
+    # With a typed breathing these short forms can already be complete.
+    # Preserve the explicit ἐν / εἰς and enclitic ἐστιν even when the bare
+    # word would take an accent. Done letters still inform neighbouring words.
+    typed_guard = defaultdict(list)
+    last_class = max(word_inp_cls.values())
+    guard_input = {**word_inp_cls, typed["\u0313"]: last_class + 1, typed["\u0314"]: last_class + 2}
+    for form in ("ἐν", "ἐκ", "ἐξ", "εἰς", "οὐκ", "οὐχ", "ὡς", "εἰμι", "ἐστι", "ἐστιν",
+                 "ἐσμεν", "ἐστε", "ἐστον", "εἰσι", "εἰσιν"):
+        word, marks, _ = parse_greek_word(form)
+        c0, tail = word_input_classes(word)
+        seq = [c0] + tail
+        pos = next(i for i, d in enumerate(marks) if d)
+        marker = guard_input[typed[marks[pos]]]
+        seq.insert(pos, marker)
+        actions = [(i, protect_done_idx) for i in range(len(seq)) if i != pos]
+        typed_guard[seq[0]].append(([], seq[1:], [], actions))
+    add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, guard_input, {}, {}, typed_guard, [g for g, c in guard_input.items() if c in typed_guard],
+    )]))
 
     prev_bt_cls = {g: 1 for g in space_glyphs}
     for i in range(N):
@@ -1376,6 +1479,8 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     for pg, (b, _, is_up) in precomp_to_base_info.items():
         li = UP_TO_LOW_IDX[b] if is_up else LOW_TO_IDX[b]
         prev_bt_cls[pg] = (2 + li) if is_up else (2 + N + li)
+
+    final_sigma(prev_bt_cls)
 
     def prev_word_bt_classes(pw: str):
         res = [1]
@@ -1413,6 +1518,8 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     for pg, (b, _, is_up) in precomp_to_base_info.items():
         li = UP_TO_LOW_IDX[b] if is_up else LOW_TO_IDX[b]
         next_la_cls[pg] = 2 + N + li
+
+    final_sigma(next_la_cls)
 
     def next_word_la_classes(nw: str):
         res = [1]
@@ -1462,18 +1569,21 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     # PASS 2E: Words after an elided word and its apostrophe
     # ------------------------------------------------------------------
     apostrophe_cls = 2 + 2 * N
-    elided_bt_cls = {**prev_bt_cls, **{cmap[ord(ch)]: apostrophe_cls for ch in APOSTROPHES if ord(ch) in cmap}}
+    elided_bt_cls = {**prev_bt_cls, **{g: apostrophe_cls for g in apostrophes}}
     p2e_buckets = defaultdict(list)
     for pw, w, d in model["elided_bigrams"]:
         c0, tail = word_input_classes(w)
         space, *letters = prev_word_bt_classes(pw)
         acts = [(pos, diac_lk_idx[d[pos]]) for pos in range(len(w))]
-        p2e_buckets[c0].append(([space, apostrophe_cls, *letters], tail, [], acts))
+        # Both δι’ οὗ and δι’οὗ occur in edited and transcribed text.
+        for gap in ([space], []):
+            p2e_buckets[c0].append(([*gap, apostrophe_cls, *letters], tail, [], acts))
     st_p2e = build_chunked_chain_subtables(gmap, word_inp_cls, elided_bt_cls, {}, p2e_buckets)
     ccmp_main_indices.append(len(lookups))
     lookups.append(wrap_extension_lookup(st_p2e, flags=IGNORE_MARKS))
-    total_rules += len(model["elided_bigrams"])
-    print(f"  {'Pass 2E (After Elision)':26s}: {len(model['elided_bigrams']):6,} rules -> {len(st_p2e):3d} subtables")
+    elision_rules = sum(map(len, p2e_buckets.values()))
+    total_rules += elision_rules
+    print(f"  {'Pass 2E (After Elision)':26s}: {elision_rules:6,} rules -> {len(st_p2e):3d} subtables")
 
     # ------------------------------------------------------------------
     # PASS 2A & 2B: Contextual Word Bigrams
@@ -1577,6 +1687,9 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         li = UP_TO_LOW_IDX[b] if is_up else LOW_TO_IDX[b]
         ng_ctx_cls[pg] = (1 + N + li) if is_up else (1 + li)
 
+    final_sigma(ng_inp_cls)
+    final_sigma(ng_ctx_cls)
+
     def tok_to_ng_cls(tok: str) -> int:
         if tok.startswith("^") and tok.endswith("$"):
             return 1 + 3 * N + LOW_TO_IDX[tok[1]]
@@ -1656,7 +1769,8 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     CONS, AO, EPS, LONG, IOTA, UPS, CONS_END, SHORT_END, LONG_END, IOTA_END, UPS_END, ACC, MARK, SPACE_ENCL = range(1, 15)
     middle = {"α": AO, "ο": AO, "ε": EPS, "η": LONG, "ω": LONG, "ι": IOTA, "υ": UPS}
     ending = {"α": SHORT_END, "ο": SHORT_END, "ε": SHORT_END, "η": LONG_END, "ω": LONG_END, "ι": IOTA_END, "υ": UPS_END}
-    syllable_cls = {SP_ENCL: SPACE_ENCL}
+    syllable_cls = {g: SPACE_ENCL for g in enclitic_space.values()}
+    syllable_cls[done_elided_sigma] = CONS_END
     for i, ch in enumerate(GREEK_LOW):
         syllable_cls[DM[i]] = middle.get(ch, CONS)
         syllable_cls[DE[i]] = ending.get(ch, CONS_END)
@@ -1736,16 +1850,21 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
 
     # An enclitic that has an accent although no other enclitic follows is none (τίς, ποῦ, πῶς).
     asks_idx = len(lookups)
-    lookups.append(make_single_lookup({SP_ENCL: SP_ASKS}, flags=0))
+    lookups.append(make_single_lookup({enclitic_space[s]: question_space[s] for s in space_glyphs}))
     asks_la = {g: 1 for g in marker_glyphs}
     asks_la.update({g: 2 for g in accent_markers})
     asks_la.update({g: 3 for g in list(to_done.values()) + settled})
-    asks_la[SP_ENCL] = 4
+    asks_la.update({g: 4 for g in enclitic_space.values()})
+    asks_la.update({g: 5 for g in extra_space.values()})
     asks = [[3] * n + [2] + [3] * m for n in range(1, 4) for m in range(3)]
     asks_rules = {1: [([], [], la + [4], []) for la in asks if len(la) > 1]
                   + [([], [], [3] * n + [2], [(0, asks_idx)]) for n in range(1, 4)]}
     add_main(wrap_extension_lookup(
-        [make_chain_fmt2_subtable(gmap, {SP_ENCL: 1}, {}, asks_la, asks_rules, [SP_ENCL])], flags=0
+        [make_chain_fmt2_subtable(
+            gmap, {g: 1 for g in enclitic_space.values()}, {}, asks_la,
+            {1: [(bt, inp, [5] * n + la, act) for n in range(4) for bt, inp, la, act in asks_rules[1]]},
+            list(enclitic_space.values()),
+        )], flags=0
     ))
 
     # Pass 4B needs the enclitics, so it stands here.
@@ -1788,7 +1907,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     b_open = (b_ao, b_eps, b_long)
     # Input: 1 = α ε η ο ω, 2 = ι υ, which may be the second half of a diphthong
     final_inp = {g: 2 if g in (DM[LOW_TO_IDX["ι"]], DE[LOW_TO_IDX["ι"]], DM[LOW_TO_IDX["υ"]], DE[LOW_TO_IDX["υ"]]) else 1 for g in finals}
-    final_la = {SP_ENCL: 1}
+    final_la = {g: 1 for g in enclitic_space.values()}
     final_la.update({g: 2 for g, c in syllable_cls.items() if c == CONS_END})
     final_la.update({g: 3 for g, c in syllable_cls.items() if c == CONS})
     second_accent = {1: [], 2: []}
@@ -1877,18 +1996,15 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         p5b_la[pg] = 2
 
     p5b_inp = {g: 1 for g in acute_to_grave_map}
-    p5b_rules = {
-        1: [
-            ([1, 2], [], [], []),                                  # τίς / τί: never turns grave!
-            ([], [], [1, 2],       [(0, grave_flip_idx)]),         # oxytone vowel + space + word
-            ([], [], [3, 1, 2],    [(0, grave_flip_idx)]),         # oxytone vowel + 1 final cons + space + word
-            ([], [], [4, 3, 1, 2], [(0, grave_flip_idx)]),         # oxytone vowel + 2 final cons + space + word
-            # The same if the next word stands in brackets or quotation marks
-            ([], [], [1, 5, 2],       [(0, grave_flip_idx)]),
-            ([], [], [3, 1, 5, 2],    [(0, grave_flip_idx)]),
-            ([], [], [4, 3, 1, 5, 2], [(0, grave_flip_idx)]),
-        ]
-    }
+    p5b_la[done_elided_sigma] = 3
+    p5b_la.update({g: 2 for g in typed.values()})
+    p5b_la.update({g: 6 for g in extra_space.values()})
+    # τίς / τί never turn grave. Otherwise allow up to two final consonants,
+    # extra spaces and (optionally) an opening quote or bracket.
+    p5b_rules = {1: [([1, 2], [], [], [])] + [
+        ([], [], tail + [1] + [6] * n + quote + [2], [(0, grave_flip_idx)])
+        for n in range(8) for tail in ([], [3], [4, 3]) for quote in ([], [5])
+    ]}
     st_5b1 = make_chain_fmt2_subtable(gmap, p5b_inp, p5b_bt, p5b_la, p5b_rules, list(acute_to_grave_map.keys()))
     ccmp_main_indices.append(len(lookups))
     lookups.append(wrap_extension_lookup([st_5b1], flags=0))
@@ -1897,7 +2013,21 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     # ------------------------------------------------------------------
     # PASS 5A: Cleanup — revert all temporary glyphs & enclitic spaces
     # ------------------------------------------------------------------
-    cleanup_map = {SP_ENCL: "space", SP_ASKS: "space"}
+    # Keep just the missing pitch accent beside a typed mark. This also lets
+    # the Dart exporter read the accent as a delta without duplicating a breathing.
+    pitch_only = {
+        mg: diac_to_marker["".join(m for m in d if m in PITCH_ACCENTS)] or BLANK_MARK
+        for d, mg in diac_to_marker.items() if mg
+    }
+    keep_pitch_idx = len(lookups)
+    lookups.append(make_single_lookup(pitch_only))
+    add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, {g: 1 for g in marker_glyphs}, {g: 1 for g in typed.values()}, {},
+        {1: [([0, 1], [], [], [(0, keep_pitch_idx)])]}, marker_glyphs,
+    )]))
+
+    cleanup_map = {temp: s for mapping in (enclitic_space, question_space, extra_space) for s, temp in mapping.items()}
+    cleanup_map[elided_sigma] = cleanup_map[done_elided_sigma] = A[LOW_TO_IDX["σ"]]
     for i in range(N):
         for g in (E[i], DM[i], DE[i], DSE[i], LM[i], LE[i]):
             cleanup_map[g] = A[i]
@@ -1942,6 +2072,23 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
                 used_precomp_glyphs.append(target_g)
     ccmp_main_indices.append(len(lookups))
     lookups.append(make_lig_lookup(lig_map, flags=0))
+
+    # Reattach the typed mark to the vowel after ordinary composition.
+    # Putting the manual mark first keeps any dropped automatic mark outside this pair.
+    restore = defaultdict(list)
+    for g, (b, d, _) in precomp_to_base_info.items():
+        if d not in typed:
+            continue
+        base = cmap[ord(b)]
+        restore[typed[d]].append(([base], g))
+        for pitch in PITCH_ACCENTS:
+            accented_base = compose_greek_char(b, pitch)
+            combined = compose_greek_char(b, d + pitch)
+            if len(accented_base) == 1 and ord(accented_base) in cmap:
+                target = cmap.get(ord(combined), g) if len(combined) == 1 else g
+                restore[typed[d]].append(([cmap[ord(accented_base)]], target))
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(make_lig_lookup(restore))
 
     # Strip any unmatched stray marker glyph (e.g. invalid combo on a consonant) -> blank
     stray_map = {mg: BLANK_MARK for mg in marker_glyphs}
@@ -2023,11 +2170,12 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
 
     out_ttf.parent.mkdir(parents=True, exist_ok=True)
     font.flavor = None
+    finalize_font(font, "greek")
     font.save(out_ttf)
     ttf_kb = out_ttf.stat().st_size / 1024
 
     # The compiled tables are taken over as they are; packing GSUB a second time would take a minute more.
-    packed = TTFont(out_ttf, lazy=True)
+    packed = TTFont(out_ttf, lazy=True, recalcTimestamp=False)
     packed.flavor = "woff2"
     packed.save(out_woff2)
     woff2_kb = out_woff2.stat().st_size / 1024

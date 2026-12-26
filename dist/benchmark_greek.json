@@ -9,11 +9,11 @@
     "chars_total": 678956,
     "chars_exact": 678956,
     "char_acc_pct": 100.0,
-    "elapsed_s": 25.827,
-    "ms_per_verse": 3.258,
-    "words_per_sec": 5325.9,
+    "elapsed_s": 42.747,
+    "ms_per_verse": 5.393,
+    "words_per_sec": 3217.9,
     "longest_verse": "Rev 20:4",
-    "longest_verse_ms": 9.16,
+    "longest_verse_ms": 9.41,
     "mismatched_count": 0
   },
   "ud_perseus_test": {
@@ -26,8 +26,8 @@
     "full_word_acc": 93.48,
     "citation_word_acc": 93.91,
     "breathing_word_acc": 98.3,
-    "elapsed_s": 4.803,
-    "words_per_sec": 3872.0
+    "elapsed_s": 10.732,
+    "words_per_sec": 1733.0
   },
   "ud_proiel_test": {
     "sentences": 1047,
@@ -39,8 +39,8 @@
     "full_word_acc": 96.39,
     "citation_word_acc": 97.29,
     "breathing_word_acc": 99.19,
-    "elapsed_s": 2.741,
-    "words_per_sec": 4858.2
+    "elapsed_s": 8.076,
+    "words_per_sec": 1648.7
   },
   "perseus_work_held_out": {
     "sentences": 5000,
@@ -53,6 +53,286 @@
     "citation_word_acc": 95.38,
     "breathing_word_acc": 98.61,
     "elapsed_s": 13.448,
-    "words_per_sec": 4651.6
+    "words_per_sec": 4651.6,
+    "measured_on": "prior release, carried forward from 6e77804"
+  },
+  "clement_pg9": {
+    "source": "https://github.com/clement315/Patrologiae-Graecae-Patris-Migne/tree/7f6462d77cbb67756fee7e4bb5bbf5ea41ce65c5/texts/PG009",
+    "baseline_commit": "6e778043f3fc58363bea0e34aefc519b0546b4dd",
+    "method": "scripts/eval_greek_partial.py",
+    "corpus": "patrologia-graeca/PG009/PG009_Greek_Text.jsonl",
+    "sha256": "fabd33e61ecf5ed8f0b2b9fcb7f355f8d701d8668c4f1b47f20cd496e0d95e3d",
+    "font_sha256": "d5005a3fe6675e1d17013845a0da10af9ccc05eb0f5bd6eb66c01dddeefd230a",
+    "baseline_sha256": "b289a7c8a6d94ce68eeb872bf32dd7fc4fc6153e660f17ae27b2f18dca8ca8aa",
+    "sentences": 8241,
+    "words": 110221,
+    "excluded_unmarked": 4047,
+    "scores": {
+      "marked": {
+        "bare": {
+          "words": 106174,
+          "exact": 97210,
+          "grave_as_acute": 99211,
+          "baseline_exact": 97210,
+          "baseline_grave_as_acute": 99211,
+          "improvements": 0,
+          "regressions": 0,
+          "changed": 2,
+          "exact_pct": 91.557,
+          "grave_as_acute_pct": 93.442,
+          "baseline_exact_pct": 91.557,
+          "baseline_grave_as_acute_pct": 93.442
+        },
+        "partial": {
+          "words": 106174,
+          "exact": 97644,
+          "grave_as_acute": 99642,
+          "baseline_exact": 80327,
+          "baseline_grave_as_acute": 82100,
+          "improvements": 17639,
+          "regressions": 322,
+          "changed": 18995,
+          "exact_pct": 91.966,
+          "grave_as_acute_pct": 93.848,
+          "baseline_exact_pct": 75.656,
+          "baseline_grave_as_acute_pct": 77.326
+        }
+      },
+      "pitch": {
+        "bare": {
+          "words": 96819,
+          "exact": 88325,
+          "grave_as_acute": 90326,
+          "baseline_exact": 88325,
+          "baseline_grave_as_acute": 90326,
+          "improvements": 0,
+          "regressions": 0,
+          "changed": 1,
+          "exact_pct": 91.227,
+          "grave_as_acute_pct": 93.294,
+          "baseline_exact_pct": 91.227,
+          "baseline_grave_as_acute_pct": 93.294
+        },
+        "partial": {
+          "words": 96819,
+          "exact": 88470,
+          "grave_as_acute": 90468,
+          "baseline_exact": 71040,
+          "baseline_grave_as_acute": 72813,
+          "improvements": 17636,
+          "regressions": 206,
+          "changed": 18858,
+          "exact_pct": 91.377,
+          "grave_as_acute_pct": 93.44,
+          "baseline_exact_pct": 73.374,
+          "baseline_grave_as_acute_pct": 75.205
+        }
+      },
+      "both": {
+        "bare": {
+          "words": 36301,
+          "exact": 31662,
+          "grave_as_acute": 32252,
+          "baseline_exact": 31662,
+          "baseline_grave_as_acute": 32252,
+          "improvements": 0,
+          "regressions": 0,
+          "changed": 1,
+          "exact_pct": 87.221,
+          "grave_as_acute_pct": 88.846,
+          "baseline_exact_pct": 87.221,
+          "baseline_grave_as_acute_pct": 88.846
+        },
+        "partial": {
+          "words": 36301,
+          "exact": 31855,
+          "grave_as_acute": 32442,
+          "baseline_exact": 14447,
+          "baseline_grave_as_acute": 14810,
+          "improvements": 17604,
+          "regressions": 196,
+          "changed": 18812,
+          "exact_pct": 87.752,
+          "grave_as_acute_pct": 89.369,
+          "baseline_exact_pct": 39.798,
+          "baseline_grave_as_acute_pct": 40.798
+        }
+      }
+    },
+    "words_with_supplied_marks": 45656,
+    "conflicts": 0,
+    "baseline_conflicts": 0
+  },
+  "input_variants": {
+    "method": "scripts/eval_greek_variants.py",
+    "baseline_commit": "6e778043f3fc58363bea0e34aefc519b0546b4dd",
+    "sblgnt": {
+      "baseline": {
+        "font_sha256": "b289a7c8a6d94ce68eeb872bf32dd7fc4fc6153e660f17ae27b2f18dca8ca8aa",
+        "scores": {
+          "as_printed": {
+            "words": 137554,
+            "words_exact": 137544,
+            "conflicts": 0,
+            "lines": 7927,
+            "lines_exact": 7917
+          },
+          "partial": {
+            "words": 137554,
+            "words_exact": 106944,
+            "conflicts": 0,
+            "lines": 7927,
+            "lines_exact": 325
+          },
+          "medial_sigma": {
+            "words": 137554,
+            "words_exact": 125326,
+            "conflicts": 0,
+            "lines": 7927,
+            "lines_exact": 2314
+          }
+        },
+        "source_sha256": "a642c80e7a440bb08d0c80905aaba0489636ce955697846ff0cf0dd5b319b62d"
+      },
+      "current": {
+        "font_sha256": "d5005a3fe6675e1d17013845a0da10af9ccc05eb0f5bd6eb66c01dddeefd230a",
+        "scores": {
+          "as_printed": {
+            "words": 137554,
+            "words_exact": 137544,
+            "conflicts": 0,
+            "lines": 7927,
+            "lines_exact": 7917
+          },
+          "partial": {
+            "words": 137554,
+            "words_exact": 135722,
+            "conflicts": 0,
+            "lines": 7927,
+            "lines_exact": 6487
+          },
+          "medial_sigma": {
+            "words": 137554,
+            "words_exact": 137554,
+            "conflicts": 0,
+            "lines": 7927,
+            "lines_exact": 7927
+          }
+        },
+        "source_sha256": "a642c80e7a440bb08d0c80905aaba0489636ce955697846ff0cf0dd5b319b62d"
+      }
+    },
+    "ud_perseus_test": {
+      "baseline": {
+        "source_sha256": "19e5c037ec67ff71aba1f2122e9558dc5389722f88fba90ad7dc723421d1ef2d",
+        "font_sha256": "b289a7c8a6d94ce68eeb872bf32dd7fc4fc6153e660f17ae27b2f18dca8ca8aa",
+        "scores": {
+          "as_printed": {
+            "words": 18599,
+            "words_exact": 18517,
+            "lines": 1306,
+            "lines_exact": 1225,
+            "conflicts": 0
+          },
+          "partial": {
+            "words": 18599,
+            "words_exact": 14193,
+            "lines": 1306,
+            "lines_exact": 79,
+            "conflicts": 0
+          },
+          "medial_sigma": {
+            "words": 18599,
+            "words_exact": 15451,
+            "lines": 1306,
+            "lines_exact": 242,
+            "conflicts": 0
+          }
+        }
+      },
+      "current": {
+        "source_sha256": "19e5c037ec67ff71aba1f2122e9558dc5389722f88fba90ad7dc723421d1ef2d",
+        "font_sha256": "d5005a3fe6675e1d17013845a0da10af9ccc05eb0f5bd6eb66c01dddeefd230a",
+        "scores": {
+          "as_printed": {
+            "words": 18599,
+            "words_exact": 18514,
+            "lines": 1306,
+            "lines_exact": 1222,
+            "conflicts": 0
+          },
+          "partial": {
+            "words": 18599,
+            "words_exact": 17326,
+            "lines": 1306,
+            "lines_exact": 556,
+            "conflicts": 0
+          },
+          "medial_sigma": {
+            "words": 18599,
+            "words_exact": 17386,
+            "lines": 1306,
+            "lines_exact": 573,
+            "conflicts": 0
+          }
+        }
+      }
+    },
+    "ud_proiel_test": {
+      "baseline": {
+        "source_sha256": "0b0d0d4e54717af92358b3402b2fcbd56dff9659613ab546a8f3a349d4f7f4ce",
+        "font_sha256": "b289a7c8a6d94ce68eeb872bf32dd7fc4fc6153e660f17ae27b2f18dca8ca8aa",
+        "scores": {
+          "as_printed": {
+            "words": 13314,
+            "words_exact": 13306,
+            "lines": 1047,
+            "lines_exact": 1039,
+            "conflicts": 0
+          },
+          "partial": {
+            "words": 13314,
+            "words_exact": 10156,
+            "lines": 1047,
+            "lines_exact": 114,
+            "conflicts": 0
+          },
+          "medial_sigma": {
+            "words": 13314,
+            "words_exact": 11850,
+            "lines": 1047,
+            "lines_exact": 361,
+            "conflicts": 0
+          }
+        }
+      },
+      "current": {
+        "source_sha256": "0b0d0d4e54717af92358b3402b2fcbd56dff9659613ab546a8f3a349d4f7f4ce",
+        "font_sha256": "d5005a3fe6675e1d17013845a0da10af9ccc05eb0f5bd6eb66c01dddeefd230a",
+        "scores": {
+          "as_printed": {
+            "words": 13314,
+            "words_exact": 13306,
+            "lines": 1047,
+            "lines_exact": 1039,
+            "conflicts": 0
+          },
+          "partial": {
+            "words": 13314,
+            "words_exact": 12738,
+            "lines": 1047,
+            "lines_exact": 682,
+            "conflicts": 0
+          },
+          "medial_sigma": {
+            "words": 13314,
+            "words_exact": 12833,
+            "lines": 1047,
+            "lines_exact": 739,
+            "conflicts": 0
+          }
+        }
+      }
+    }
   }
 }

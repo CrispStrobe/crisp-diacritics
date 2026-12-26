@@ -37,6 +37,11 @@ from fontTools.ttLib.tables import otTables as ot
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 from fontTools.varLib.instancer import instantiateVariableFont
 
+if __package__:
+    from .font_metadata import finalize_font
+else:
+    from font_metadata import finalize_font
+
 HEB_LETTERS = "".join(chr(c) for c in range(0x05D0, 0x05EB))
 assert len(HEB_LETTERS) == 27 and len(set(HEB_LETTERS)) == 27
 HEB_SET = set(HEB_LETTERS)
@@ -900,12 +905,17 @@ def set_font_metadata(font: TTFont, family: str = "Niqqud Noto"):
 
 def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Path, family: str = "Niqqud Noto"):
     t0 = time.time()
-    font = TTFont(base_font_path)
+    font = TTFont(base_font_path, recalcTimestamp=False)
     if "fvar" in font:
         font = instantiateVariableFont(font, {"wght": 400, "wdth": 100})
     font.flavor = None
 
     N = len(HEB_LETTERS)  # 27
+    # The non-breaking hyphen has the same drawing as U+2010. Keeping both
+    # in this font prevents a run break and loss of the neighbouring words.
+    for table in font["cmap"].tables:
+        if table.isUnicode() and 0x2010 in table.cmap:
+            table.cmap.setdefault(0x2011, table.cmap[0x2010])
     cmap = font.getBestCmap()
     A = [cmap[ord(c)] for c in HEB_LETTERS]
     L = {k: [f"{g}.L{k}" for g in A] for k in range(1, 10)}
@@ -914,6 +924,12 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     DL = {k: [f"{g}.DL{k}" for g in A] for k in range(2, 10)}
     DE = [f"{g}.DE" for g in A]
     DSE = [f"{g}.DSE" for g in A]
+    # A user-marked last letter is protected, but the word is not yet
+    # known. A successful lexical rule changes ME to DE without adding
+    # a second vowel. This distinction matters to ss03, even with no vowel
+    # predicted for the final letter.
+    ME = [f"{g}.ME" for g in A]
+    accept_manual_end = dict(zip(ME, DE))
     BLANK_MARK = "niqqud.blank"
 
     order = list(font.getGlyphOrder())
@@ -922,7 +938,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         new_base_glyphs.extend(L[k])
     for k in range(2, 10):
         new_base_glyphs.extend(DL[k])
-    new_base_glyphs.extend(E + DM + DE + DSE)
+    new_base_glyphs.extend(E + DM + DE + DSE + ME)
 
     for g in new_base_glyphs:
         order.append(g)
@@ -951,9 +967,11 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     for d in model["diac_classes"]:
         marks = diac_to_mark_glyphs(d)
         if not marks:
-            lk = make_single_lookup(dict(to_done), flags=0)
+            lk = make_single_lookup({**to_done, **accept_manual_end}, flags=0)
         else:
-            lk = make_mult_lookup({g: [dg] + marks for g, dg in to_done.items()}, flags=0)
+            mapping = {g: [dg] + marks for g, dg in to_done.items()}
+            mapping.update({g: [dg] for g, dg in accept_manual_end.items()})
+            lk = make_mult_lookup(mapping, flags=0)
         diac_lk_idx[d] = len(lookups)
         lookups.append(lk)
 
@@ -965,8 +983,8 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     lookups.append(make_single_lookup({A[i]: E[i] for i in range(N)}, flags=0))
     protect_done_idx = diac_lk_idx[""]
 
-    # Word boundary separators: space, NBSP, maqqef (־ U+05BE), ASCII hyphen
-    sep_glyphs = [cmap[cp] for cp in (0x0020, 0x00A0, 0x05BE, 0x002D) if cp in cmap]
+    # Space, NBSP, maqqef, ASCII hyphen, typographic and non-breaking hyphens.
+    sep_glyphs = [cmap[cp] for cp in (0x0020, 0x00A0, 0x05BE, 0x002D, 0x2010, 0x2011) if cp in cmap]
 
     ccmp_main_indices = []
     total_rules = 0
@@ -1008,7 +1026,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         word_inp_cls[A[i]] = 1 + i
         word_inp_cls[DM[i]] = 1 + i
         word_inp_cls[E[i]] = 1 + N + i
-        word_inp_cls[DE[i]] = 1 + N + i
+        word_inp_cls[DE[i]] = word_inp_cls[ME[i]] = 1 + N + i
         word_inp_cls[L[1][i]] = 1 + 2 * N + i
         for k in range(2, 10):
             word_inp_cls[L[k][i]] = 1 + (1 + k) * N + i
@@ -1040,6 +1058,9 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     abbr_ctx = {g: 2 for g in open_glyphs + list(to_done.values())}
     abbr_ctx.update({g: 1 for g in glyphs_of(0x05F4)})
     abbr_ctx.update({g: 3 for g in glyphs_of(0x0022, 0x201C, 0x201D, 0x201E)})
+    # Two apostrophes also stand for gershayim, e.g. רש''י. As with ASCII
+    # double quotes, a multi-letter word on the right is a quotation.
+    abbr_ctx.update({g: 4 for g in glyphs_of(0x0027, 0x2018, 0x2019, 0x05F3)})
     lock = [(0, protect_done_idx)]
     gershayim_rules = {
         1: [
@@ -1049,6 +1070,10 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
             ([], [], [3, 2], lock),
             ([3, 2], [], [2], []),
             ([3, 2], [], [], lock),
+            ([], [], [4, 4, 2, 2], []),
+            ([], [], [4, 4, 2], lock),
+            ([4, 4, 2], [], [2], []),
+            ([4, 4, 2], [], [], lock),
         ]
     }
     add_main(wrap_extension_lookup(
@@ -1109,9 +1134,11 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     shin_forms = {A[shin], E[shin], *(L[k][shin] for k in range(1, 10))}
     p1_inp = {g: 2 if g in shin_forms else 1 for g in open_glyphs}
     p1_la = {m: 2 if m in dot_glyphs else 1 for m in USER_MARK_GLYPHS if m in gmap}
+    manual = [(0, len(lookups))]
+    lookups.append(make_single_lookup({**to_done, **dict(zip(E, ME))}))
     p1_rules = {
-        1: [([], [], [1], lock), ([], [], [2], lock)],
-        2: [([], [], [1], lock), ([], [], [2, 1], lock), ([], [], [2, 2], lock)],
+        1: [([], [], [1], manual), ([], [], [2], manual)],
+        2: [([], [], [1], manual), ([], [], [2, 1], manual), ([], [], [2, 2], manual)],
     }
     add_main(wrap_extension_lookup(
         [make_chain_fmt2_subtable(gmap, p1_inp, {}, p1_la, p1_rules, open_glyphs)], flags=0
@@ -1124,7 +1151,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         for k in range(2, 10):
             prev_bt_cls[DL[k][i]] = 2 + i
         prev_bt_cls[DSE[i]] = 2 + i
-        for g in (A[i], E[i], DM[i], DE[i]):
+        for g in (A[i], E[i], DM[i], DE[i], ME[i]):
             prev_bt_cls[g] = 2 + N + i
 
     def prev_word_bt_classes(pw: str):
@@ -1145,7 +1172,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
 
     next_la_cls = {g: 1 for g in sep_glyphs}
     for i in range(N):
-        for g in (E[i], L[1][i], DE[i], DSE[i]):
+        for g in (E[i], L[1][i], DE[i], DSE[i], ME[i]):
             next_la_cls[g] = 2 + i
         for k in range(2, 10):
             next_la_cls[L[k][i]] = 2 + N + i
@@ -1254,11 +1281,13 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     print(f"  {'Pass 3  (Lexicon)   ':26s}: {len(model['pruned_lex']):6,} rules -> {len(st_p3):3d} subtables")
 
     # Only with ss03: a word whose last letter is still open is unknown and stays bare. Each letter looks for it.
-    ends = {g: 2 for g in E}
+    ends = {g: 2 for g in E + ME}
     middles = {g: 1 for g in A + DM}
     single = [L[1][i] for i in range(N)]
     unknown_rules = {
-        1: [([], [], [1] * k + [2], lock) for k in range(24)],
+        # No lexicon entry has more than 12 letters. If even the next 24
+        # are medial letters, the word is unknown regardless of its end.
+        1: [([], [], [1] * k + [2], lock) for k in range(24)] + [([], [], [1] * 24, lock)],
         2: [([], [], [], lock)],
     }
     unknown_inp = {**{g: 1 for g in open_glyphs}, **{g: 2 for g in E + single}}
@@ -1283,7 +1312,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
             ng_ctx_cls[DL[k][i]] = 1 + N + i
         ng_inp_cls[E[i]] = 1 + 2 * N + i
         ng_ctx_cls[E[i]] = 1 + 2 * N + i
-        ng_ctx_cls[DE[i]] = 1 + 2 * N + i
+        ng_ctx_cls[DE[i]] = ng_ctx_cls[ME[i]] = 1 + 2 * N + i
         ng_inp_cls[L[1][i]] = 1 + 3 * N + i
         ng_ctx_cls[L[1][i]] = 1 + 3 * N + i
         ng_ctx_cls[DSE[i]] = 1 + 3 * N + i
@@ -1342,7 +1371,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     # ------------------------------------------------------------------
     cleanup_map = {}
     for i in range(N):
-        for g in (E[i], DM[i], DE[i], DSE[i]):
+        for g in (E[i], DM[i], DE[i], DSE[i], ME[i]):
             cleanup_map[g] = A[i]
         for k in range(1, 10):
             cleanup_map[L[k][i]] = A[i]
@@ -1386,16 +1415,19 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     ss01_strip_idx = len(gsub.LookupList.Lookup)
     gsub.LookupList.Lookup.append(make_single_lookup({dagesh_glyph: BLANK_MARK}, flags=0))
 
-    # Keep dagesh after vav (shuruq וּ), strip dagesh after any other consonant (or shin + shin/sin dot)
+    # A vav with a vowel and a dot is consonantal, e.g. תְּצַוֶּה. In
+    # shaping order the dot precedes the vowel. Only a lone dot is shuruq.
+    vowel_context = {cmap[ord(v)]: 1 for v in VOWELS if ord(v) in cmap}
     ss01_bt = {vav_glyph: 1}
     ss01_inp = {dagesh_glyph: 1}
     ss01_rules = {
         1: [
-            ([1], [], [], []),                      # vav + dagesh = shuruq: keep!
+            ([1], [], [1], [(0, ss01_strip_idx)]),
+            ([1], [], [], []),                      # shuruq: keep!
             ([], [], [], [(0, ss01_strip_idx)]),    # any other dagesh/mappiq: hide!
         ]
     }
-    st_ss01 = make_chain_fmt2_subtable(gmap, ss01_inp, ss01_bt, {}, ss01_rules, [dagesh_glyph])
+    st_ss01 = make_chain_fmt2_subtable(gmap, ss01_inp, ss01_bt, vowel_context, ss01_rules, [dagesh_glyph])
     ss01_main_idx = len(gsub.LookupList.Lookup)
     gsub.LookupList.Lookup.append(wrap_extension_lookup([st_ss01], flags=0))
 
@@ -1453,11 +1485,13 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
 
     out_ttf.parent.mkdir(parents=True, exist_ok=True)
     font.flavor = None
+    font.recalcTimestamp = False
+    finalize_font(font, "hebrew")
     font.save(out_ttf)
     ttf_kb = out_ttf.stat().st_size / 1024
 
     # The compiled tables are taken over as they are; packing GSUB a second time would take a minute more.
-    packed = TTFont(out_ttf, lazy=True)
+    packed = TTFont(out_ttf, lazy=True, recalcTimestamp=False)
     packed.flavor = "woff2"
     packed.save(out_woff2)
     woff2_kb = out_woff2.stat().st_size / 1024
