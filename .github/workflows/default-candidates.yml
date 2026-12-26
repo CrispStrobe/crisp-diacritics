@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   candidates:
@@ -28,8 +28,9 @@ jobs:
       - uses: dart-lang/setup-dart@v1
       - name: Build from the release and validate desktop and web fonts
         run: |
-          pip install "fonttools[woff]" uharfbuzz brotli
+          pip install fonttools==4.69.1 uharfbuzz==0.57.0 brotli==1.2.1
           python scripts/refresh_hebrew_context.py dist/NiqqudNoto.ttf candidates/NiqqudNoto.ttf
+          echo "086cb0bbad10a0026d1d8eccfbf6a90a3e9c5bd3a83d3d87b9f47204c69ba926  candidates/NiqqudNoto.ttf" | sha256sum --check
           python scripts/build_arabic_font.py
           mv dist/CrispArud.{ttf,woff2} candidates/
           python scripts/check_candidates.py
@@ -41,3 +42,11 @@ jobs:
           cd dart
           dart pub get
           dart test -j 1
+      - name: Save the checksum-verified desktop file on the candidate branch
+        run: |
+          git add -f candidates/NiqqudNoto.ttf
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Record the verified Niqqud Noto 2.007 desktop candidate'
+          git push origin HEAD:refs/heads/fonts/default-readings-6106
