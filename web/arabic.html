@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; worker-src 'self'">
+  <title>Arabic vowels and metre · Crisp Diacritics</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./arabic.css">
+  <script type="module" src="./arabic.js"></script>
+</head>
+<body>
+<main>
+  <a href="./">← Greek and Hebrew</a>
+  <h1>Arabic vowels and metre</h1>
+  <div class="tools" role="group" aria-label="Reading mode">
+    <button id="prose" aria-pressed="true">Tashkeel Kitab · Vowels</button>
+    <button id="verse" aria-pressed="false">Poetry Kitab · Metre</button>
+  </div>
+  <p id="guide"></p>
+  <label for="draft">Your text</label>
+  <textarea id="draft" dir="rtl" lang="ar" rows="3" spellcheck="false" aria-describedby="guide"></textarea>
+  <div class="tools">
+    <button id="sample">Restore example</button>
+    <label id="endings"><input type="checkbox" id="reduced"> Hide final vowels</label>
+  </div>
+  <h2>Font preview</h2>
+  <div id="reading" dir="rtl" lang="ar" tabindex="0"></div>
+  <p id="status" role="status"></p>
+  <button id="convert">Prepare editable Unicode</button>
+  <section id="result" hidden>
+    <label for="marked">Check these predictions before scanning verse or quoting them.</label>
+    <textarea id="marked" dir="rtl" lang="ar" rows="3"></textarea>
+    <button id="scan">Use as verse draft</button>
+  </section>
+  <p>Processing stays in your browser. The preview leaves the source unchanged.</p>
+  <div class="tools"><a download href="./TashkeelKitab.woff2">Tashkeel Kitab WOFF2</a>
+    <a download href="./PoetryKitab.woff2">Poetry Kitab WOFF2</a>
+    <a href="./export-licenses.txt">Licences</a></div>
+  <p>Fonts by <a href="https://github.com/ieasybooks">ieasybooks</a>.</p>
+</main>
+</body></html>

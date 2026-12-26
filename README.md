@@ -2,7 +2,7 @@
 
 **Niqqud Noto 2.006** adds Hebrew vowel points as you type. **Polytonic Gentium 6.105** supplies Ancient Greek breathings, accents and iota subscripts. Both work through OpenType alone, so the source text stays searchable and ordinary copy preserves what you typed. Use **Export with marks** in the playground or the Dart package when you want Unicode diacritics in the text itself.
 
-Inspired by [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab).
+The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) pairs Tashkeel Kitab for prose with Poetry Kitab for vowelled classical verse. [Fonts and licences](third_party/README.md).
 
 - **Live playground:** [crispstrobe.github.io/crisp-diacritics](https://crispstrobe.github.io/crisp-diacritics/) ([Hebrew](https://crispstrobe.github.io/crisp-diacritics/#hebrew) · [Greek](https://crispstrobe.github.io/crisp-diacritics/#greek))
 - **Biblical & Classical Hebrew (`Niqqud Noto`):** [`dist/NiqqudNoto.woff2`](dist/NiqqudNoto.woff2) (`2.46 MiB`) · [`dist/NiqqudNoto.ttf`](dist/NiqqudNoto.ttf) (`14.65 MiB`)
@@ -167,6 +167,34 @@ python3 -m http.server 8000 --directory build
 ```
 
 ---
+
+## New default-reading benchmarks · 26 December 2026
+
+These are **candidate measurements**. The download links above still point to the released Greek and Hebrew fonts. We used HarfBuzz with default features on bare input and counted exact word matches. A single wrong mark loses the word.
+
+| Sample | Scored words | Released | Candidate | Net correct |
+|---|---:|---:|---:|---:|
+| Greek, ten additional works | 151,369 | 145,807 (96.326%) | 145,915 (96.397%) | +108 |
+| Hebrew, five commentary samples | 34,423 | 29,670 (86.192%) | 29,708 (86.303%) | +38 |
+
+**Greek 6.105 → 6.106.** We tested punctuation after οὐ, elision in ἆρ’ and conditional ᾖ. Of 122 corrections, 14 were offset by newly wrong readings. The ten [CrispFolio Vetera Novis texts](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/5548ba48f4e478774f2b653d4da217c8554c94e6) are Aristotle’s *De mundo*, *Politics* and *Rhetoric* and the Platonic *Alcibiades I*, *Hippias Major*, *Hipparchus*, *Hippias Minor*, *Menexenus*, *Minos* and *Theages*. We excluded sentences with unresolved combining marks after NFC or pitch removal. UD Perseus scored 93.52% and PROIEL 96.38%.
+
+**Hebrew 2.006 → 2.007.** We tested construct forms such as לְשׁוֹן הַכָּתוּב and fixed phrases including עַל מְנָת. We counted up to the first 10,000 pointed words of at least two letters per [CC0 edition](https://github.com/CrispStrobe/CrispFolio/blob/77818f2e52dd98487ae7d7a0cc88a9ce0a0b8331/tool/sefaria_vocalized_works.json). Sforno on Deuteronomy gained 32, Ramban on Genesis 3, Rashi on Job 2, Jonah 1 and Amos 0. No previously correct word was lost in those samples. These are the five completed samples available from an interrupted run. An earlier, broader rule set lost a net 57 words on Kli Yakar on Exodus and was discarded.
+
+These works were separate from rule development. Quotation and earlier training overlap remain possible. The candidates also retained 7,927/7,927 SBLGNT and 23,213/23,213 canonical WLC verses. Both scripture checks include training material.
+
+### Arabic prose and verse
+
+| Tashkeel Kitab · first 150 records each | Pointed words | Bare source | Cleaned spacing |
+|---|---:|---:|---:|
+| al-Dārimī | 11,943 | 8,228 | 8,360 |
+| al-Nasāʾī | 8,287 | 5,881 | 6,016 |
+| Ibn Mājah | 9,315 | 6,295 | 6,513 |
+| **Total** | **29,545** | **69.06%** | **70.70%** |
+
+Removing U+200F and collapsing horizontal spaces before shaping gained 485 exact matches on the [vocalized Open Hadith CSVs](https://github.com/mhashim6/Open-Hadith-Data/tree/1515f6cba21efed20d8916bf55acef1dffa0d2d5). Ignoring the last letter, matches rose from 24,954 to 25,103. The font binary was identical in both passes. The preview leaves the editor text intact.
+
+**Poetry Kitab** scans already vowelled lines. On 754 complete lines from 20 [Shawared poems](https://github.com/ieasybooks/shawared/tree/2cd5c301df55b454d77713cd0a56a3fe32820b39), upstream gave a single correct metre badge and no error wave on 657 lines with three spaces, but zero with a spaced `#`. Our experimental **Crisp Arud** fork obtained 657 with either separator. This measures separator handling. The corpus overlaps upstream development and carries noncommercial terms. Neither Arabic evaluation collection is redistributed here. The demo converts a spaced `#` to three spaces for compatibility with the bundled upstream font.
 
 ## Verified End-to-End HarfBuzz Benchmarks
 

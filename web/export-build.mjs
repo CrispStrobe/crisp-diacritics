@@ -15,7 +15,7 @@ export function buildUnicode(root, outDir) {
   for (const name of ["export.js", "export-worker.js"]) {
     copyFileSync(join(root, "web", name), join(outDir, name));
   }
-  for (const name of ["hebrew.cdr", "greek.cdr"]) {
+  for (const name of ["hebrew.cdr", "greek.cdr", "arabic.cdr"]) {
     copyFileSync(join(cwd, "lib/assets", name), join(outDir, name));
   }
 
@@ -28,6 +28,9 @@ export function buildUnicode(root, outDir) {
   if (!sdk) throw new Error("Cannot locate the Dart SDK license");
   const notices = [
     read(join(root, "LICENSE")),
+    read(join(root, "third_party/OFL-scheherazadenew.txt")),
+    read(join(root, "third_party/tashkeel-kitab/LICENSE")),
+    read(join(root, "third_party/poetry-kitab/LICENSE")),
     read(join(root, "base/OFL-gentiumplus.txt")),
     read(join(root, "base/OFL-notoserifhebrew.txt")),
     read(join(root, "web/export-unicode-license.txt")),

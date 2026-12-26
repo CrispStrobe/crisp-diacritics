@@ -1,0 +1,23 @@
+@font-face { font-family: Tashkeel; src: url("./TashkeelKitab.woff2") }
+@font-face { font-family: Poetry; src: url("./PoetryKitab.woff2") }
+* { box-sizing: border-box }
+body { font: 1rem/1.5 system-ui, sans-serif; color: #17213a; background: #f6f8fc }
+main { max-width: 62rem; width: 92%; margin: 3rem auto }
+h1 { margin: 1.4rem 0; font: bold clamp(2rem,5vw,3rem)/1.15 Georgia,serif }
+h2 { margin: 1.4rem 0 .4rem; font-size: 1.1rem }
+p { color: #45516a; margin: 1rem 0 }
+.tools { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center }
+a { color: #214fce }
+button { font: inherit; padding: .55rem .95rem; border: 1px solid #bdccee; background: white; border-radius: .6rem; cursor: pointer }
+button[aria-pressed=true], #convert { color: white; background: #214fce }
+button:disabled { opacity: .6 }
+textarea, #reading {
+  display: block; width: 100%; background: white; color: inherit;
+  border: 1px solid #dce1ea; padding: 1rem; border-radius: 12px; margin: .5rem 0 1rem;
+  font: 1.5rem/1.8 serif; resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere;
+}
+#reading { font: clamp(1.7rem, 4vw, 2.45rem)/2 Tashkeel, serif; min-height: 7rem; border-color: #bdccee }
+#reading.verse { font-family: Poetry, serif; white-space: pre; overflow-x: auto }
+#reading.reduced { font-feature-settings: "ss01" }
+section { margin-top: 1rem }
+:focus-visible { outline: 3px solid #214fce; outline-offset: 3px }

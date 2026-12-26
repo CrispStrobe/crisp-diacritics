@@ -10,18 +10,20 @@ JSFunction _read(JSUint8Array data) {
   final rules = Diacritizer.read(data.toDart);
   final hebrew = rules.script == MarkedScript.hebrew;
 
+  final greek = rules.script == MarkedScript.greek;
+
   String convert(String text, JSArray<JSString> features) {
     final active = features.toDart.map((f) => f.toDart).toSet();
     return rules.convert(
       text,
-      amount: active.contains(hebrew ? 'ss01' : 'ss02') ? Amount.reduced : Amount.full,
+      amount: active.contains(greek ? 'ss02' : 'ss01') ? Amount.reduced : Amount.full,
       options: {
         if (hebrew && active.contains('ss03')) MarkOption.knownWordsOnly,
         if (hebrew && active.contains('ss04')) MarkOption.divineNameBare,
         if (hebrew && active.contains('ss05')) MarkOption.dageshAndShinOnly,
         if (hebrew && active.contains('ss06')) MarkOption.mishnah,
-        if (!hebrew && active.contains('ss08')) MarkOption.bareWordsOnly,
-        if (!hebrew && active.contains('ss06')) MarkOption.acuteForGrave,
+        if (greek && active.contains('ss08')) MarkOption.bareWordsOnly,
+        if (greek && active.contains('ss06')) MarkOption.acuteForGrave,
       },
     );
   }

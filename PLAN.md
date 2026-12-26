@@ -3,6 +3,14 @@
 Open problems and planned work. Font README benchmark claims stay in `README.md`;
 this file records what fails outside the benchmark sets.
 
+## 2026-12-26 — Default readings and Arabic
+
+- [x] Measure paired Greek and Hebrew corrections and losses, including whole-scripture checks. See README for the candidate results.
+- [x] Add eight verified Sefaria commentaries to CrispFolio. Verify the mirror revision after publication before switching the direct links.
+- [x] Keep Arabic vowel prediction separate from scansion. Test both separator conventions and pasted right-to-left marks.
+- [ ] Rebuild desktop, web and Dart rules together. Finish the commentary comparison including Kli Yakar, Radak and Or HaChaim, repeat the older preservation audits, then promote verified artifacts.
+- [ ] Evaluate metre on an independently licensed, unseen collection and inspect the 97 remaining misses. Keep noncommercial editions out of the dataset.
+
 ## 2026-12-26 — Polytonic Gentium 6.105
 
 - [x] Preserve label sequences after marked articles and distinguish double-accent hosts before του. Compare 6.104 with 6.105 on [40 editions](README.md#2-ancient-greek--polytonic-gentium-6105). Add negative controls for ordinary articles, word prefixes and isolated capitals.

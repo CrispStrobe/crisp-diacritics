@@ -13,9 +13,14 @@ const outDir = join(root, "build");
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(join(outDir, "fonts"), { recursive: true });
 
-const site = ["index.html", "style.css", "mark.svg", "app.js", "playground.js", "unicode.js"];
+const site = ["arabic.html", "arabic.js", "arabic.css", "index.html", "style.css", "mark.svg", "app.js", "playground.js", "unicode.js"];
 for (const file of site) {
   cpSync(join(root, "web", file), join(outDir, file));
+}
+
+const arabic = ["TashkeelKitab.woff2", "PoetryKitab.woff2"];
+for (const [i, folder] of ["tashkeel-kitab", "poetry-kitab"].entries()) {
+  cpSync(join(root, "third_party", folder, arabic[i]), join(outDir, arabic[i]));
 }
 
 // Base plain fonts for A/B comparison
@@ -46,7 +51,7 @@ writeFileSync(join(outDir, "reports.js"), "export const reports = " + JSON.strin
 buildUnicode(root, outDir);
 
 const required = [
-  ...site,
+  ...site, ...arabic, "arabic.cdr",
   "reports.js", "export.js", "export-dart.js", "export-worker.js", "export-licenses.txt",
   "hebrew.cdr", "greek.cdr",
   "fonts/NotoSerifHebrew.ttf",

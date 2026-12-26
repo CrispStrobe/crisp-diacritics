@@ -11,7 +11,7 @@ const shaped = JSON.parse(read("dart/test/fixtures/shaped.json"));
 const load = language => self.createDiacritizer(new Uint8Array(read("build/" + language + ".cdr")));
 const hebrew = load("hebrew"), greek = load("greek");
 
-for (const [language, convert] of Object.entries({ hebrew, greek })) {
+for (const [language, convert] of Object.entries({ hebrew, greek, arabic: load("arabic") })) {
   test(language + " export agrees with the HarfBuzz fixtures", () => {
     assert.ok(shaped[language].length);
     for (const [text, expected] of shaped[language]) {
@@ -56,4 +56,8 @@ test("raw selections, empty input and validation never need a worker or network"
 test("ss08 keeps editorial readings and still completes adjacent bare words", () => {
   assert.equal(greek("ἁ ἀγαθος, ανθρωπος", ["ss08"]), "ἁ ἀγαθος, ἄνθρωπος");
   assert.equal(greek("ἀγαθος, καλος ανθρωπος", ["ss08", "ss06"]), "ἀγαθος, καλός ἄνθρωπος");
+});
+
+test("Arabic plain mode leaves the input alone", async () => {
+  assert.equal(await exportUnicode("arabic", "كتاب", ["ss02"]), "كتاب");
 });
