@@ -76,6 +76,15 @@ clone_if_missing "UniversalDependencies/UD_Ancient_Greek-Perseus" "data/ud_grc_p
 clone_if_missing "UniversalDependencies/UD_Ancient_Greek-PROIEL" "data/ud_grc_proiel"
 clone_if_missing "PerseusDL/canonical-greekLit" "data/canonical-greekLit"
 clone_at "byztxt/byzantine-majority-text" "data/byztxt" ec71074459e13b7ef9c3831fcc804d5e364f2dfc
+# Clement of Alexandria in the Patrologia Graeca (CC BY 4.0), of a repository with many gigabytes of scans
+FATHERS=https://raw.githubusercontent.com/clement315/Patrologiae-Graecae-Patris-Migne/7f6462d77cbb67756fee7e4bb5bbf5ea41ce65c5/texts
+if [ ! -d data/patrologia-graeca ]; then
+  echo "Downloading volume 9 of the Patrologia Graeca -> data/patrologia-graeca"
+  mkdir -p data/patrologia-graeca.part
+  curl -sSfL --retry 4 "$FATHERS/PG009/PG009_Greek_Text_CCBY4.zip" -o data/patrologia-graeca.part/PG009.zip
+  python3 -m zipfile -e data/patrologia-graeca.part/PG009.zip data/patrologia-graeca.part/PG009
+  mv data/patrologia-graeca.part data/patrologia-graeca
+fi
 
 echo "All corpora ready in data/. Run:"
 echo "  .venv/bin/python scripts/prepare_hebrew_data.py"

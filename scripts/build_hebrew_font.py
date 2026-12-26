@@ -1505,6 +1505,8 @@ def main():
         ("Phrases", Path(__file__).with_name("hebrew_phrases.txt"), 25.0),
         # Rabbinic words in full spelling, names and Aramaic that the corpora lack, pointed by hand
         ("Rabbinic words", Path(__file__).with_name("hebrew_rabbinic.txt"), 25.0),
+        # Full spellings pointed by the words that the corpora know, see derive_full_spellings.py
+        ("Full spellings", Path(__file__).with_name("hebrew_full_spellings.txt"), 25.0),
     ]
     settings = dict(
         lex_top_k=args.lex_k, max_prev_bi=args.prev_bi, max_next_bi=args.next_bi,

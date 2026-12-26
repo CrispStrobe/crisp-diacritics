@@ -157,18 +157,18 @@ Every number below is measured by shaping raw undiacritized text end-to-end thro
 
 ### 1. Biblical & Classical Hebrew — `Niqqud Noto` (`dist/NiqqudNoto.ttf`)
 
-Built on [Noto Serif Hebrew](base/OFL-notoserifhebrew.txt) (SIL OFL 1.1) with **443,984 compiled OpenType `GSUB` rules** (`66` niqqud classes, `120` lookups, `1,040` glyphs; `2.63 MB` WOFF2 / `14.7 MB` TTF). Tanakh, rabbinic, literary (Project Ben-Yehuda), and modern Hebrew are combined in one lexicon so post-Biblical vocabulary does not lose to rare Biblical readings, while the exact Tanakh tiers sit above it and reproduce every canonical WLC verse verbatim.
+Built on [Noto Serif Hebrew](base/OFL-notoserifhebrew.txt) (SIL OFL 1.1) with **444,429 compiled OpenType `GSUB` rules** (`66` niqqud classes, `120` lookups, `1,040` glyphs; `2.62 MB` WOFF2 / `14.7 MB` TTF). Tanakh, rabbinic, literary (Project Ben-Yehuda), and modern Hebrew are combined in one lexicon so post-Biblical vocabulary does not lose to rare Biblical readings, while the exact Tanakh tiers sit above it and reproduce every canonical WLC verse verbatim.
 
 | Benchmark | Full Niqqud Char Acc | No-Dagesh Char Acc | Word / Verse Exact | Speed |
 |---|---:|---:|---:|---:|
 | **All 23,213 WLC Tanakh Verses** (`305,517` words) | **99.9996%** | **99.9997%** | **100.00%** *(23,213/23,213 canonical; 23,208/23,213 incl. 5 identical-consonant WLC micro-variants)* | `1.23 ms/verse` (`10,702 w/s`) |
-| **Modern Hebrew Held-Out** (`20,694` words) | **93.43%** | **94.52%** | `83.65%` / `84.86%` word | `1.26 ms/seg` (`7,986 w/s`) |
-| **Classical & Rabbinic Held-Out** (`166,292` words) | **93.33%** | **95.13%** | `83.00%` / `87.68%` word | `0.63 ms/seg` (`10,168 w/s`) |
-| **Dicta Test Corpus** (`5,798` words) | **90.60%** | **91.72%** | `76.06%` / `77.39%` word | `1.68 ms/seg` (`5,517 w/s`) |
+| **Modern Hebrew Held-Out** (`20,694` words) | **93.46%** | **94.54%** | `83.70%` / `84.91%` word | `1.26 ms/seg` (`7,986 w/s`) |
+| **Classical & Rabbinic Held-Out** (`166,292` words) | **93.33%** | **95.13%** | `82.99%` / `87.67%` word | `0.63 ms/seg` (`10,168 w/s`) |
+| **Dicta Test Corpus** (`5,798` words) | **90.60%** | **91.73%** | `76.04%` / `77.35%` word | `1.68 ms/seg` (`5,517 w/s`) |
 | **Project Ben-Yehuda, pointed** (`154,925` words, held-out authors) | **92.19%** | — | `81.23%` word (`84.41%` non-conflicting) | — |
 
 - In 715 partly pointed Project Ben-Yehuda works (`160,576` pointed words), `73.67%` of words do not conflict with the human pointing (up from `68.79%` before literary Hebrew training).
-- In 77 unpointed Rabbinic works from Sefaria, the lexicon knows `94.6%` of the words of the Tosefta, `95.3%` of the Midrashim and `94.8%` of codes, minor tractates and philosophy. The rest is pointed by its letters and endings, which often goes wrong.
+- In 77 unpointed Rabbinic works from Sefaria, the lexicon knows `95.6%` of the words of the Tosefta, `95.8%` of the Midrashim and `95.6%` of codes, minor tractates and philosophy. The rest is pointed by its letters and endings, which often goes wrong.
 - Training passages sharing 5 consecutive words with any held-out test passage are removed from training (`19%` of classical, `1.7%` of literary, and `197` modern segments) to prevent cross-collection leakage.
 - **Longest Tanakh verse (Esther 8:9 — 43 words):** `3.6 ms`, zero HarfBuzz ops cutoffs.
 
@@ -184,6 +184,7 @@ Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with **157,317 c
 | **Perseus 5% Work-Split Held-Out** (`62,555` words) | **98.68%** | **99.74%** | `94.34%` full / `98.61%` breath+sub word | `2.69 ms/sent` (`4,652 w/s`) |
 | **UD Perseus Held-Out (Athenaeus)** (`18,599` words) | **98.41%** | **99.68%** | `93.48%` full / `98.30%` breath+sub word | `3.68 ms/sent` (`3,872 w/s`) |
 
+- On a church father, none of whose works are in the training (Clement of Alexandria, *Patrologia Graeca* 9, `106,174` words), `91.56%` of the words are right, `93.44%` with graves as acutes, and `96.8%` in breathings and iota subscripts.
 - On the unpunctuated, lowercase Byzantine edition, `67.76%` of verses are exact by default, rising to `94.13%` with `ss06` (comparing graves as acutes). In five other editions without punctuation or accents (Antoniades, Elzevir, Scrivener, Stephens, Westcott–Hort), `99.87–99.96%` of the words that have a counterpart in the accented texts are right with `ss06`.
 - **Longest NT verse (Rev 20:4 — 58 words):** `9.2 ms`, zero HarfBuzz ops cutoffs.
 
@@ -209,6 +210,7 @@ uv pip install --python .venv/bin/python "fonttools[woff]" uharfbuzz brotli
 
 # Biblical & Classical Hebrew (Niqqud Noto)
 .venv/bin/python scripts/prepare_hebrew_data.py
+.venv/bin/python scripts/derive_full_spellings.py  # points מקודשת by מְקֻדֶּשֶׁת; the result is in the repository
 .venv/bin/python scripts/build_hebrew_font.py
 .venv/bin/python scripts/eval_hebrew_font.py
 
@@ -220,6 +222,7 @@ uv pip install --python .venv/bin/python "fonttools[woff]" uharfbuzz brotli
 # Corpus evaluations at pinned commits (Byzantine NT, Project Ben-Yehuda, Rabbinic works from Sefaria)
 .venv/bin/python scripts/eval_corpora.py greek
 .venv/bin/python scripts/eval_corpora.py greek-editions --features ss06
+.venv/bin/python scripts/eval_corpora.py fathers
 .venv/bin/python scripts/eval_corpora.py hebrew
 .venv/bin/python scripts/eval_corpora.py rabbinic
 
@@ -240,5 +243,5 @@ npm run build
 
 - **Code, build/eval scripts, Dart package, and playground:** MIT (see [`LICENSE`](LICENSE) and [`dart/LICENSE`](dart/LICENSE)).
 - **Font outlines (`NiqqudNoto.*`, `PolytonicGentium.*`, `base/NotoSerifHebrew.ttf`, `base/GentiumPlus-Regular.ttf`):** SIL Open Font License 1.1.
-- **Corpora:** WLC / OSHB (Public Domain / CC BY 4.0), SBLGNT (CC BY 4.0), Swete LXX (MIT), Perseus `canonical-greekLit` (CC BY-SA 4.0), Universal Dependencies Ancient Greek, Byzantine New Testament of Robinson & Pierpont ([byztxt](https://github.com/byztxt/byzantine-majority-text), Public Domain), Project Ben-Yehuda ([public_domain_dump](https://github.com/projectbenyehuda/public_domain_dump)), and `elazarg/hebrew_diacritized`. For the Arabic lexicon see [`dart/README.md`](dart/README.md).
+- **Corpora:** WLC / OSHB (Public Domain / CC BY 4.0), SBLGNT (CC BY 4.0), Swete LXX (MIT), Perseus `canonical-greekLit` (CC BY-SA 4.0), Universal Dependencies Ancient Greek, Byzantine New Testament of Robinson & Pierpont ([byztxt](https://github.com/byztxt/byzantine-majority-text), Public Domain), *Patrologia Graeca* 9 in the transcription of [clement315](https://github.com/clement315/Patrologiae-Graecae-Patris-Migne) (CC BY 4.0, for measuring only), Project Ben-Yehuda ([public_domain_dump](https://github.com/projectbenyehuda/public_domain_dump)), and `elazarg/hebrew_diacritized`. For the Arabic lexicon see [`dart/README.md`](dart/README.md).
 - **Third-party fonts in `third_party/`:** Tashkeel Kitab and Poetry Kitab by ieasybooks (SIL OFL 1.1), see [`third_party/README.md`](third_party/README.md).
