@@ -10,7 +10,9 @@ this file records what fails outside the benchmark sets.
 - [x] Keep Arabic vowel prediction separate from scansion. Test both separator conventions and pasted right-to-left marks.
 - [x] Rebuild desktop, web and Dart rules together. Recheck all eight complete commentaries and the 40-edition preservation audit.
 - [x] Reproduced every work's counts in the [paired report](dist/benchmark_defaults.json) and grouped the 41 losses by old and new reading. The table counts transitions between exact and incorrect only. Changes between two incorrect predictions are excluded.
-- [ ] Test a narrower construct rule for ענין with and without the prefix ב. Review the following words in the 21 losses and four gains before testing new editions. Keep modern Hebrew and Dicta as regression controls.
+- [x] Tested removing only זה from the two ענין context lists, keeping construct readings before nouns. Compared local 2.008 candidate and 2.007 with HarfBuzz on segments containing ענין after mark removal. The original eight commentaries gave 21 gains, two losses and one changed error. Sixteen additional CC0 Sefaria Vocalized Edition books gave 71 gains and three losses. We used the four remaining Torah books each for Kli Yakar, Or HaChaim, Ramban and Sforno. These share authors and editorial practice with the development set. The modern and Dicta controls showed no changes, and classical Hebrew gained two. These are targeted checks only.
+- [ ] Before releasing the Hebrew candidate, replace the old ענין זה expectation, retain a noun control, synchronize Dart and rerun full benchmarks.
+- [ ] Evaluate actual Tashkeel Kitab rule changes on identical normalized inputs. Separate final-letter errors from internal vowels and preserve the Quran controls.
 - [ ] Check whether articles and conjunctions are predictable in the eight Greek losses before ᾖ is selected. Evaluate on new works before changing defaults again.
 - [ ] Evaluate metre on an independently licensed, unseen collection and inspect the 97 remaining misses. Keep noncommercial editions out of the dataset.
 

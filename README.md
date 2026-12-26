@@ -197,6 +197,8 @@ The other seven Hebrew works and all ten Greek works were separate from rule dev
 
 ### Arabic prose and verse
 
+Our prose TTF and WOFF2 are byte-for-byte identical to [Tashkeel Kitab at 813fc31](https://github.com/ieasybooks/tashkeel-kitab/tree/813fc31dd3132eabd23ce709f4faeb1aaab9ff11/dist). The two columns below compare input preparation with that same font. They measure the playground’s contribution on hadith. Upstream’s MSA, Tashkeela and Quran scores use other texts and cannot establish a relative gain here.
+
 | Tashkeel Kitab · first 150 records each | Pointed words | Bare source | Cleaned spacing |
 |---|---:|---:|---:|
 | al-Dārimī | 11,943 | 8,228 | 8,360 |
