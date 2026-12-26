@@ -213,6 +213,54 @@ Earlier Byzantine NT measurements (140,366 words in training) gave 97.05% exact 
 
 ---
 
+## Results by work
+
+The playground has [37 Greek readings](https://crispstrobe.github.io/crisp-diacritics/#greek?works=overview) and [79 Hebrew texts](https://crispstrobe.github.io/crisp-diacritics/#hebrew?works=overview). Choose a collection to drill down to an individual work. All scores use the released fonts. No new evaluation material was added to their rules.
+
+### Greek
+
+| Author or edition | Readings | Words | Bare | Pitch removed | Partial subset, previous → 6.102 |
+|---|---:|---:|---:|---:|---:|
+| Plato | 8 | 209,618 | 95.77% | 93.54% | 29.82% → 87.52% |
+| Aristotle | 7 | 238,415 | 95.52% | 93.41% | 29.26% → 86.13% |
+| Pseudo-Dionysius | 3 | 36,437 | 90.36% | 90.33% | 42.67% → 83.41% |
+| Proclus | 3 | 216,873 | 92.49% | 92.37% | 38.06% → 87.80% |
+| Swete, apocrypha and related texts | 16 | 104,324 | 94.84% | 95.00% | 50.02% → 93.24% |
+
+Exact word agreement is pooled across words. The previous font is from `6e77804`. Bare input yielded 760,919 matches in 805,667 words, six more than before. Removing only pitch yielded 751,125 matches, up from 597,854. The partial subset consists of 289,809 words with both a retained mark and a missing pitch accent. Of those, 254,269 matched, up from 100,983. No counted marks were lost on 355,321 words retaining marks.
+
+The evaluation counts breathings, diaeresis, subscript and pitch, including words with no marks. Multi-letter capitals and vowel quantity are outside the comparison. Eleven Proclus sentences with residual combining characters after NFC were excluded. The Vetera Novis comparison reads Greek edition paragraphs and omits headings and notes.
+
+- The Plato and Aristotle Readers supply the Greek texts via CrispFolio. Several works also occur in the reconstructed Perseus training list. Four Aristotle works without a listed training counterpart scored 95.20% from bare input across 92,633 words. Plato’s *Laches* falls in the reconstructed work split and scored 94.79%. The original training revisions are unknown.
+- The [Dionysius and Proclus report](dist/benchmark_greek_tei.json) covers the Vetera Novis texts of *Mystical Theology*, *Divine Names*, *Celestial Hierarchy*, *Elements of Theology* and the *Cratylus* commentary. The [other Greek readings](dist/benchmark_greek_works.json) include Proclus on the *Republic* (Kroll, University of Leipzig via First1KGreek). No corresponding training works were identified for these authors. Quotations can overlap.
+- Swete was used in training. The 16 readings include two versions each of Susanna and Bel and the Dragon. Rights labels and upstream URLs are in the reports. No First1K or Swete source text is redistributed.
+
+### Hebrew
+
+| Edition group | Marked words | Exact words | After five-word overlap screening |
+|---|---:|---:|---:|
+| Kaufmann Mishnah, 61 tractates | 180,705 | 77.92% | 76.56% |
+| Pirkei DeRabbi Eliezer and Sifrei Devarim | 113,914 | 89.60% | 88.71% |
+| Duties of the Heart, Sefer HaChinukh and Sha’arei Teshuvah | 343,857 | 86.90% | 86.04% |
+| Mesillat Yesharim | 30,234 | 87.56% | 86.93% |
+
+Scores compare all normalized niqqud on eligible reference words with at least one mark. Single letters and recognized abbreviations are excluded. The [Hebrew report](dist/benchmark_hebrew_works.json) records the version, licence, hash and counts for each edition. The two Kaufmann files for Ta’anit and Pirkei Avot reported an unknown licence and were excluded. The screen removes words in matching five-word runs against the WLC and non-literary training candidates. It cannot catch shorter phrases, literary overlap or hand-built rules. Editorial pointing conventions also affect scores.
+
+Judah ibn Tibbon’s translation of *Duties of the Heart* scored 85.20% on 80,713 marked words. Samuel ibn Tibbon’s *Guide for the Perplexed* is almost entirely unpointed. In known-words-only mode the font supplied some pointing to 123,886 of 130,072 eligible words (95.24%). The [six medieval texts](https://crispstrobe.github.io/crisp-diacritics/#hebrew?works=medieval_unpointed) and [six Midrash works](https://crispstrobe.github.io/crisp-diacritics/#hebrew?works=midrash_unpointed) measure coverage only. These texts previously informed spelling improvements.
+
+### Reproduce the comparisons
+
+Use the Python dependencies below. Greek references are downloaded individually. The Hebrew overlap screen also uses the prepared WLC TSV and the pinned `hebrew_diacritized` checkout. The evaluators verify cached file hashes and fail on changed source data. Keep the published report in place when rerunning Hebrew, since its source records are the download manifest.
+
+```sh
+mkdir -p data
+git show 6e77804:dist/PolytonicGentium.ttf > data/old-grc.ttf
+python scripts/eval_greek_works.py --download --jobs 3 --baseline data/old-grc.ttf > data/greek-works.json
+python scripts/eval_greek_tei.py --download --baseline data/old-grc.ttf > data/greek-tei.json
+python scripts/eval_hebrew_works.py --download --out data/hebrew-works.json
+python scripts/eval_hebrew_works.py --only mishnah-kelim --top 8 --out data/kelim.json
+```
+
 ## Known Limits
 
 - **Narrow context:** The fonts resolve homographs using neighboring words (not full-sentence syntax). In rabbinic or modern Hebrew roughly 1 word in 4–6 still has at least one wrong or missing mark; in unseen Classical Greek roughly 1 word in 20. Proofread before publishing, or override ambiguous letters inline by typing a mark directly.

@@ -224,6 +224,25 @@ class PlaygroundSiteTest(unittest.TestCase):
                     overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
                     self.assertFalse(overflow, f"Horizontal overflow at {width}px ({tab}, {scene})")
 
+    def test_corpus_links_and_coverage(self):
+        page = self.open_page("/#greek?works=dionysius", viewport={"width": 375, "height": 812})
+        self.assertTrue(page.is_visible("#work-results"))
+        self.assertEqual(page.locator("#work-results tbody tr").count(), 3)
+        self.assertIn("Mystical Theology", page.inner_text("#work-results"))
+        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
+        page.select_option("#corpus", "swete")
+        self.assertIn("Training source", page.inner_text("#work-results"))
+        self.assertEqual(page.get_attribute("#corpus-link", "href"), "#greek?works=swete")
+        page.click("#hebrew-tab")
+        page.fill("#editor", "שלום")
+        page.select_option("#corpus", "medieval_unpointed")
+        self.assertIn("Coverage", page.inner_text("#work-results"))
+        self.assertNotIn("Exact", page.inner_text("#work-results"))
+        page.click("#corpus-link")
+        self.assertEqual(page.input_value("#editor"), "שלום")
+        page.select_option("#corpus", "mishnah")
+        self.assertEqual(page.locator("#work-results tbody tr").count(), 61)
+
     def test_dark_mode_and_preferences(self):
         page = self.open_page()
         self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "light")

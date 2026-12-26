@@ -11,6 +11,14 @@ this file records what fails outside the benchmark sets.
 - The [Clement comparison](dist/benchmark_greek.json) records gains and regressions. Next, examine the 322 newly incorrect readings after removing pitch accents. Keep the 45,656 supplied-mark words conflict-free and check that fixes also work on unseen prose. Audit additions to already accented text separately.
 - The playground uses the fonts directly and loads the Dart rules only for explicit Unicode export. CI exercises the browser, compares 603 recorded shaping fixtures and checks the shipped rules against the fonts.
 
+## 2026-12-26 — Corpus checks beyond scripture
+
+[Measurements by work](README.md#results-by-work) cover 805,667 Greek words and 79 Hebrew editions. Keep these reports tied to their specific font hashes. Separate future development examples from fresh evaluation witnesses.
+
+- For the Mishnah, test a reading-tradition option before adding global spellings. In Kelim the Kaufmann edition’s רְבִּי often differs from the predicted רַבִּי. Ambiguous forms such as טְמֵאָה and טֻמְאָה need surrounding words. Investigate the lower accuracy of Kelim and Oktzin separately.
+- For Greek, target ἡ versus ἢ in Pseudo-Dionysius and ἕν versus ἐν in Proclus. Audit short-word protection on pitch-stripped Plato and Aristotle. Added accents can be inappropriate on fully marked input, so retest both conditions.
+- Unpointed Samuel ibn Tibbon and Midrash works measure coverage. To measure correctness, use independently checked samples with explicit edition conventions.
+
 ## Next
 
 Taken on 25 December 2026 by `claude/zen-faraday-sl211x`:

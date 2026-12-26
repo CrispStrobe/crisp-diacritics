@@ -1,0 +1,355 @@
+{
+  "font_sha256": "d5005a3fe6675e1d17013845a0da10af9ccc05eb0f5bd6eb66c01dddeefd230a",
+  "source": "Vetera Novis contributors, via cstr/crispfolio-sources",
+  "revision": "4c501792dc9a6e490cbaadece3b3f7f933774e95",
+  "scope": "Greek edition paragraphs, excluding headings and notes",
+  "training": "These TEIs were not training sources. Shared passages and quotations are possible.",
+  "works": [
+    {
+      "author": "dionysius-the-areopagite",
+      "work": "mystical-theology",
+      "path": "authors/dionysius-the-areopagite/works/mystical-theology/vetera-novis/grc-tei.xml",
+      "sha256": "399cb16c9bcad668567bff4b1fd7c22f828fee04037d8a9d6f7ab4ffa802ac8a",
+      "sentences": 67,
+      "words": 1323,
+      "marked_words": 1306,
+      "bare_exact": 1168,
+      "partial_exact": 1165,
+      "both_words": 570,
+      "both_exact": 472,
+      "supplied_words": 662,
+      "conflicts": 0,
+      "excluded_sentences": 0,
+      "excluded_tokens": 0,
+      "bare_pct": 88.284,
+      "partial_pct": 88.057,
+      "both_pct": 82.807,
+      "grave_acute_only": 27,
+      "common_bare_errors": [
+        {
+          "reference": "τίνες",
+          "prediction": "τινες",
+          "count": 10
+        },
+        {
+          "reference": "δὲ",
+          "prediction": "δέ",
+          "count": 4
+        },
+        {
+          "reference": "ἐστὶν",
+          "prediction": "ἐστιν",
+          "count": 4
+        },
+        {
+          "reference": "ὑπερούσιον",
+          "prediction": "ὑπερουσιον",
+          "count": 3
+        },
+        {
+          "reference": "ἐστὶν",
+          "prediction": "ἐστίν",
+          "count": 3
+        },
+        {
+          "reference": "ὑπέρφωτον",
+          "prediction": "ὑπερφωτον",
+          "count": 2
+        }
+      ],
+      "baseline": {
+        "sentences": 67,
+        "words": 1323,
+        "marked_words": 1306,
+        "bare_exact": 1168,
+        "partial_exact": 931,
+        "both_words": 570,
+        "both_exact": 239,
+        "supplied_words": 662,
+        "conflicts": 0,
+        "excluded_sentences": 0,
+        "excluded_tokens": 0,
+        "bare_pct": 88.284,
+        "partial_pct": 70.37,
+        "both_pct": 41.93
+      }
+    },
+    {
+      "author": "dionysius-the-areopagite",
+      "work": "on-the-divine-names",
+      "path": "authors/dionysius-the-areopagite/works/on-the-divine-names/vetera-novis/grc-tei.xml",
+      "sha256": "4c6681b651c66e0aa162167b6efff94a36c3ecc012127d1f27c7d868fa9faa4e",
+      "sentences": 1072,
+      "words": 23899,
+      "marked_words": 23430,
+      "bare_exact": 21503,
+      "partial_exact": 21494,
+      "both_words": 8770,
+      "both_exact": 7244,
+      "supplied_words": 10768,
+      "conflicts": 0,
+      "excluded_sentences": 0,
+      "excluded_tokens": 0,
+      "bare_pct": 89.974,
+      "partial_pct": 89.937,
+      "both_pct": 82.6,
+      "grave_acute_only": 613,
+      "common_bare_errors": [
+        {
+          "reference": "ἡ",
+          "prediction": "ἢ",
+          "count": 52
+        },
+        {
+          "reference": "καὶ",
+          "prediction": "καί",
+          "count": 44
+        },
+        {
+          "reference": "κακὸν",
+          "prediction": "κακόν",
+          "count": 36
+        },
+        {
+          "reference": "δὲ",
+          "prediction": "δέ",
+          "count": 35
+        },
+        {
+          "reference": "ἓν",
+          "prediction": "ἐν",
+          "count": 26
+        },
+        {
+          "reference": "ὑπερούσιον",
+          "prediction": "ὑπερουσιον",
+          "count": 25
+        }
+      ],
+      "baseline": {
+        "sentences": 1072,
+        "words": 23899,
+        "marked_words": 23430,
+        "bare_exact": 21502,
+        "partial_exact": 17598,
+        "both_words": 8770,
+        "both_exact": 3354,
+        "supplied_words": 10768,
+        "conflicts": 0,
+        "excluded_sentences": 0,
+        "excluded_tokens": 0,
+        "bare_pct": 89.97,
+        "partial_pct": 73.635,
+        "both_pct": 38.244
+      }
+    },
+    {
+      "author": "dionysius-the-areopagite",
+      "work": "the-celestial-hierarchy",
+      "path": "authors/dionysius-the-areopagite/works/the-celestial-hierarchy/vetera-novis/grc-tei.xml",
+      "sha256": "977a14172976fcb5b37feebb8a95ef50e7b578e25db1f934820ada8ceaf35a18",
+      "sentences": 324,
+      "words": 11215,
+      "marked_words": 10965,
+      "bare_exact": 10252,
+      "partial_exact": 10253,
+      "both_words": 4219,
+      "both_exact": 3593,
+      "supplied_words": 4968,
+      "conflicts": 0,
+      "excluded_sentences": 0,
+      "excluded_tokens": 0,
+      "bare_pct": 91.413,
+      "partial_pct": 91.422,
+      "both_pct": 85.162,
+      "grave_acute_only": 22,
+      "common_bare_errors": [
+        {
+          "reference": "ἡ",
+          "prediction": "ἢ",
+          "count": 36
+        },
+        {
+          "reference": "ἀμέσως",
+          "prediction": "ἀμεσως",
+          "count": 11
+        },
+        {
+          "reference": "ἐλλάμψεως",
+          "prediction": "ἑλλαμψεως",
+          "count": 11
+        },
+        {
+          "reference": "διακοσμήσεις",
+          "prediction": "διακοσμησεις",
+          "count": 10
+        },
+        {
+          "reference": "μετουσίᾳ",
+          "prediction": "μετουσία",
+          "count": 10
+        },
+        {
+          "reference": "ἐλλάμψεων",
+          "prediction": "ἑλλαμψεων",
+          "count": 10
+        }
+      ],
+      "baseline": {
+        "sentences": 324,
+        "words": 11215,
+        "marked_words": 10965,
+        "bare_exact": 10252,
+        "partial_exact": 8851,
+        "both_words": 4219,
+        "both_exact": 2193,
+        "supplied_words": 4968,
+        "conflicts": 0,
+        "excluded_sentences": 0,
+        "excluded_tokens": 0,
+        "bare_pct": 91.413,
+        "partial_pct": 78.921,
+        "both_pct": 51.979
+      }
+    },
+    {
+      "author": "proclus",
+      "work": "elementatio-theologica-proclus",
+      "path": "authors/proclus/works/elementatio-theologica-proclus/vetera-novis/grc-tei.xml",
+      "sha256": "e5557ba3ed23191a2ef12b68ba4b96987f0ccf990cceaaa46caed298a4dbf297",
+      "sentences": 1490,
+      "words": 24003,
+      "marked_words": 23579,
+      "bare_exact": 22452,
+      "partial_exact": 22322,
+      "both_words": 8657,
+      "both_exact": 7376,
+      "supplied_words": 11017,
+      "conflicts": 0,
+      "excluded_sentences": 0,
+      "excluded_tokens": 0,
+      "bare_pct": 93.538,
+      "partial_pct": 92.997,
+      "both_pct": 85.203,
+      "grave_acute_only": 96,
+      "common_bare_errors": [
+        {
+          "reference": "ἡ",
+          "prediction": "ἢ",
+          "count": 50
+        },
+        {
+          "reference": "ἕν",
+          "prediction": "ἐν",
+          "count": 46
+        },
+        {
+          "reference": "ἓν",
+          "prediction": "ἐν",
+          "count": 38
+        },
+        {
+          "reference": "ὂν",
+          "prediction": "ὃν",
+          "count": 35
+        },
+        {
+          "reference": "ὄν",
+          "prediction": "ὅν",
+          "count": 34
+        },
+        {
+          "reference": "ἢ",
+          "prediction": "ἡ",
+          "count": 33
+        }
+      ],
+      "baseline": {
+        "sentences": 1490,
+        "words": 24003,
+        "marked_words": 23579,
+        "bare_exact": 22452,
+        "partial_exact": 17732,
+        "both_words": 8657,
+        "both_exact": 2789,
+        "supplied_words": 11017,
+        "conflicts": 0,
+        "excluded_sentences": 0,
+        "excluded_tokens": 0,
+        "bare_pct": 93.538,
+        "partial_pct": 73.874,
+        "both_pct": 32.217
+      }
+    },
+    {
+      "author": "proclus",
+      "work": "proclus-in-platonis-cratylum",
+      "path": "authors/proclus/works/proclus-in-platonis-cratylum/vetera-novis/grc-tei.xml",
+      "sha256": "8ef852cc806e8300f3918e536e75e0f2b165a7b55faff65b1c241b747976c1aa",
+      "sentences": 1315,
+      "words": 27142,
+      "marked_words": 26489,
+      "bare_exact": 25847,
+      "partial_exact": 25715,
+      "both_words": 8050,
+      "both_exact": 7240,
+      "supplied_words": 10140,
+      "conflicts": 0,
+      "excluded_sentences": 4,
+      "excluded_tokens": 126,
+      "bare_pct": 95.229,
+      "partial_pct": 94.742,
+      "both_pct": 89.938,
+      "grave_acute_only": 81,
+      "common_bare_errors": [
+        {
+          "reference": "καὶ",
+          "prediction": "καί",
+          "count": 38
+        },
+        {
+          "reference": "ἡ",
+          "prediction": "ἢ",
+          "count": 37
+        },
+        {
+          "reference": "ἦ",
+          "prediction": "ἢ",
+          "count": 13
+        },
+        {
+          "reference": "αἰτίων",
+          "prediction": "αἰτιῶν",
+          "count": 12
+        },
+        {
+          "reference": "ὢν",
+          "prediction": "ὧν",
+          "count": 11
+        },
+        {
+          "reference": "διῒ",
+          "prediction": "διὶ",
+          "count": 11
+        }
+      ],
+      "baseline": {
+        "sentences": 1315,
+        "words": 27142,
+        "marked_words": 26489,
+        "bare_exact": 25847,
+        "partial_exact": 21776,
+        "both_words": 8050,
+        "both_exact": 3327,
+        "supplied_words": 10140,
+        "conflicts": 0,
+        "excluded_sentences": 4,
+        "excluded_tokens": 126,
+        "bare_pct": 95.229,
+        "partial_pct": 80.23,
+        "both_pct": 41.329
+      }
+    }
+  ],
+  "baseline_sha256": "b289a7c8a6d94ce68eeb872bf32dd7fc4fc6153e660f17ae27b2f18dca8ca8aa"
+}

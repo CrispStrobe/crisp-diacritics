@@ -3,6 +3,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
+import { readCorpora } from "./corpora.mjs";
 import { readBenchmarks } from "./benchmarks.mjs";
 import { buildUnicode } from "../web/export-build.mjs";
 
@@ -29,12 +30,16 @@ const distAssets = [
   "PolytonicGentium.woff2",
   "benchmark_hebrew.json",
   "benchmark_greek.json",
+  "benchmark_greek_works.json",
+  "benchmark_greek_tei.json",
+  "benchmark_hebrew_works.json",
 ];
 for (const file of distAssets) {
   cpSync(join(root, "dist", file), join(outDir, file));
 }
 
-writeFileSync(join(outDir, "reports.js"), "export const reports = " + JSON.stringify(readBenchmarks()) + ";\n");
+writeFileSync(join(outDir, "reports.js"), "export const reports = " + JSON.stringify(readBenchmarks()) +
+  ";\nexport const corpora = " + JSON.stringify(readCorpora()) + ";\n");
 buildUnicode(root, outDir);
 
 const required = [
