@@ -208,24 +208,17 @@ class Diacritizer {
     }
     // A shin has one dot: that which was typed.
     if (there.contains(0x5C1) || there.contains(0x5C2)) added.removeWhere((r) => r == 0x5C1 || r == 0x5C2);
-    if (script == MarkedScript.hebrew && options.contains(MarkOption.dageshAndShinOnly)) {
+    if (script == MarkedScript.hebrew && (amount == Amount.reduced || options.contains(MarkOption.dageshAndShinOnly))) {
+      // Only a vav with no other vowel bears a shuruq. In תְּצַוֶּה the dot
+      // is a consonantal dagesh, so ss01 hides it and ss05 keeps it.
       bool isVowel(int r) => (r >= 0x5B0 && r <= 0x5BB) || r == 0x5C7;
-      final hasVowel = there.any(isVowel) || added.any(isVowel);
-      added.removeWhere((r) {
-        if (r == 0x5C1 || r == 0x5C2) return false;
-        if (r == 0x5BC) return there.first == 0x5D5 && !hasVowel; // omit vav shuruq
-        return true;
-      });
+      final shuruq = there.first == 0x5D5 && !there.any(isVowel) && !added.any(isVowel);
+      if (options.contains(MarkOption.dageshAndShinOnly)) {
+        added.removeWhere((r) => r != 0x5C1 && r != 0x5C2 && (r != 0x5BC || shuruq));
+      }
+      if (amount == Amount.reduced && !shuruq) added.removeWhere((r) => r == 0x5BC);
     }
-    if (amount == Amount.reduced) {
-      added.removeWhere(
-        (r) => switch (script) {
-          MarkedScript.greek => isPitchAccent(r),
-          MarkedScript.hebrew => r == 0x5BC && there.first != 0x5D5,
-          MarkedScript.arabic => false,
-        },
-      );
-    }
+    if (script == MarkedScript.greek && amount == Amount.reduced) added.removeWhere(isPitchAccent);
     return added;
   }
 
