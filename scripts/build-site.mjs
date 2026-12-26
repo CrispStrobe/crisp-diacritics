@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 /** Assemble static site directory (`build/`) from `web/`, `dist/`, and `base/`. */
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
+
+import { readBenchmarks } from "./benchmarks.mjs";
+import { buildUnicode } from "../web/export-build.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const outDir = join(root, "build");
@@ -9,7 +12,8 @@ const outDir = join(root, "build");
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(join(outDir, "fonts"), { recursive: true });
 
-for (const file of ["index.html", "style.css", "app.js"]) {
+const site = ["index.html", "style.css", "mark.svg", "app.js", "playground.js", "unicode.js"];
+for (const file of site) {
   cpSync(join(root, "web", file), join(outDir, file));
 }
 
@@ -30,10 +34,13 @@ for (const file of distAssets) {
   cpSync(join(root, "dist", file), join(outDir, file));
 }
 
+writeFileSync(join(outDir, "reports.js"), "export const reports = " + JSON.stringify(readBenchmarks()) + ";\n");
+buildUnicode(root, outDir);
+
 const required = [
-  "index.html",
-  "style.css",
-  "app.js",
+  ...site,
+  "reports.js", "export.js", "export-dart.js", "export-worker.js", "export-licenses.txt",
+  "hebrew.cdr", "greek.cdr",
   "fonts/NotoSerifHebrew.ttf",
   "fonts/GentiumPlus-Regular.ttf",
   ...distAssets,

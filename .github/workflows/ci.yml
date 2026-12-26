@@ -27,16 +27,21 @@ jobs:
           python-version: "3.12"
 
       - name: Install OpenType verification tools
-        run: pip install "fonttools[woff]" uharfbuzz brotli
+        run: pip install "fonttools[woff]" uharfbuzz brotli playwright
 
       - uses: dart-lang/setup-dart@v1
 
-      - name: Shape test texts through the compiled fonts with HarfBuzz
-        run: python -m unittest discover -s tests -v
-
       - name: Build static playground and check strict CSP
-        if: ${{ !cancelled() }}
         run: npm run build
+
+      - name: Test Unicode handling, links, reports and the browser export engine
+        run: node --test tests/*.test.mjs
+
+      - name: Verify the published fonts, browser and export workflow
+        if: ${{ !cancelled() }}
+        run: |
+          command -v google-chrome || command -v chromium
+          python -m unittest discover -s tests -v
 
       - name: Check the Dart package
         if: ${{ !cancelled() }}
