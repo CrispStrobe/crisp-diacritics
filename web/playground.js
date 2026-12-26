@@ -51,7 +51,7 @@ export const fonts = {
       full: ["Full polytonic"], minimal: ["Without pitch accents", "ss02"], raw: ["Hide all marks", "ss03"],
     },
     flags: {
-      bare: ["Complete bare words only", "ss08", "Keep words with a polytonic vowel or marked rho as supplied. Enclitics following a marked word can also stay bare."],
+      bare: ["Complete bare words only", "ss08", "Keep words with a polytonic vowel or marked rho as supplied. Some enclitics and diagram labels can also stay bare."],
       acute: ["Use acute instead of grave", "ss06", "Useful for editions with little or no punctuation."],
     },
     samples: [
@@ -71,6 +71,9 @@ export const fonts = {
     examples: [
       ["One or in?", "Without breathings, εν can mean “one” or “in”. Compare the article before it with the article after it. Try supplying just the breathing.",
         [["One", "το εν"], ["In", "εν τω κοσμω"], ["Rough breathing", "ἑν και"], ["Smooth breathing", "ἐν τω"]]],
+      ["Labels and readings", "Complete bare words only can keep a diagram label after an article or leave του after a double accent. Compare the same letters in ordinary words.",
+        [["Labels", "τῷ Ζ Η Θ Ι", "bare"], ["A word", "τὸ Ηθος", "bare"],
+         ["Enclitic", "ἕνεκά του", "bare"], ["Article", "περὶ του", "bare"]]],
       ["The accent in context", "A final acute can become a grave before another word. Compare what happens before an enclitic or a comma.",
         [["Alone", "καλος"], ["Next word", "καλος ανθρωπος"], ["Enclitic", "καλος εστιν"],
          ["Second accent", "ανθρωπος τις"], ["Comma", "καλος, και αγαθος"], ["Question", "τις εστιν ουτος;"]]],

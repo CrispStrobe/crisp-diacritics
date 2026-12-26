@@ -1101,8 +1101,7 @@ def set_font_metadata(font: TTFont, family: str = "Polytonic Gentium"):
         name_tbl.setName(val, nid, 1, 0, 0)
 
 
-def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Path, family: str = "Polytonic Gentium"):
-    t0 = time.time()
+def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     font = TTFont(base_font_path, recalcTimestamp=False)
     font.flavor = None
 
@@ -1274,6 +1273,51 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         keep_rules[head].append(([1, 2], rest, [], [(i, freeze_idx) for i in range(len(word))]))
     add_keep(wrap_extension_lookup([make_chain_fmt2_subtable(
         gmap, encl_inputs, encl_bt, encl_la, keep_rules, [g for g, i in encl_inputs.items() if i in keep_rules],
+    )], flags=IGNORE_MARKS))
+
+    # An additional acute on the host is evidence for an enclitic reading
+    # of του. Do not add του to ENCLITICS: it is often the article τοῦ.
+    # Work backwards to another pitch within this same protected word.
+    letters = {g: 1 for g in [*neighbors, *frozen.values()]}
+    host = {g: 1 for g in space_glyphs}
+    for glyph, protected in frozen.items():
+        marks = precomp_to_base_info.get(glyph, ("", ""))[1]
+        host[protected] = 3 if "\u0301" in marks else 4 if "\u0342" in marks else 2
+    tau, omicron, upsilon = [encl_inputs[cmap[ord(c)]] for c in "του"]
+    tail = [omicron, upsilon]
+    rules = [([], tail, [1], [])]
+    for distance in range(1, 8):
+        for pitch in (3, 4):
+            rules.append(([1, 3] + [2] * distance + [pitch], tail, [],
+                          [(i, freeze_idx) for i in range(3)]))
+    add_keep(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, encl_inputs, host, letters, {tau: rules}, [cmap[ord("τ")]],
+    )], flags=IGNORE_MARKS))
+
+    # In diagrams and syllogisms an isolated capital after a marked
+    # article often names a point or term. Never freeze a title-case word.
+    labels = ["τὸ", "τὰ", "τῷ", "τοῦ", "τὴν", "τῆς", "τῇ", "τῶν", "τὸν"]
+    forms = sorted({word for label in labels for word in (label, label.capitalize())})
+    back = {**letters, **{g: 2 for g in space_glyphs}}
+    for index, c in enumerate(sorted(set("".join(forms))), 3):
+        back[frozen[cmap[ord(c)]]] = index
+    # Once Ζ is protected, ordinary all-caps detection can no longer see
+    # it in τῶν Ζ Η. Carry protection across a run of isolated labels.
+    capital = max(back.values()) + 1
+    back.update({frozen[g]: capital for g in U if back[frozen[g]] == 1})
+    label_rules = [([1], [], [], []), ([], [], [1], [])]
+    for initial in sorted({back[frozen[g]] for g in U}):
+        for preceding in sorted(set(back.values()) - {2}):
+            label_rules.append(([2, initial, preceding], [], [], []))
+        label_rules.append(([2, initial], [], [], [(0, freeze_idx)]))
+    for word in forms:
+        seq = [2] + [back[frozen[cmap[ord(c)]]] for c in reversed(word)]
+        # A suffix of αὐτοῦ or αὐτὸν is not a separate article.
+        for preceding in sorted(set(back.values()) - {2}):
+            label_rules.append((seq + [preceding], [], [], []))
+        label_rules.append((seq, [], [], [(0, freeze_idx)]))
+    add_keep(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, {g: 1 for g in U}, back, letters, {1: label_rules}, U,
     )], flags=IGNORE_MARKS))
 
     # A precomposed ἀ or ῃ in an otherwise bare word used to block the
@@ -2279,6 +2323,15 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     font.save(out_ttf)
     ttf_kb = out_ttf.stat().st_size / 1024
 
+    return len(font.getGlyphOrder()), len(gsub.LookupList.Lookup), total_rules, ttf_kb
+
+
+def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Path, family: str = "Polytonic Gentium"):
+    # Release the compiler's contextual rules before allocating Brotli buffers.
+    import gc
+    t0 = time.time()
+    glyph_count, lookup_count, total_rules, ttf_kb = _compile_ttf(base_font_path, model, out_ttf, family)
+    gc.collect()
     # The compiled tables are taken over as they are; packing GSUB a second time would take a minute more.
     packed = TTFont(out_ttf, lazy=True, recalcTimestamp=False)
     packed.flavor = "woff2"
@@ -2287,14 +2340,14 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
 
     print(
         f"Built {out_ttf.name} ({ttf_kb:,.1f} KB) and {out_woff2.name} ({woff2_kb:,.1f} KB) "
-        f"with {len(font.getGlyphOrder()):,} glyphs, {len(gsub.LookupList.Lookup)} GSUB lookups, "
+        f"with {glyph_count:,} glyphs, {lookup_count} GSUB lookups, "
         f"{total_rules:,} compiled rules in {time.time() - t0:.1f}s!"
     )
     return {
         "ttf_kb": round(ttf_kb, 1),
         "woff2_kb": round(woff2_kb, 1),
-        "glyphs": len(font.getGlyphOrder()),
-        "lookups": len(gsub.LookupList.Lookup),
+        "glyphs": glyph_count,
+        "lookups": lookup_count,
         "rules": total_rules,
         "diac_classes": len(model["diac_classes"]),
     }

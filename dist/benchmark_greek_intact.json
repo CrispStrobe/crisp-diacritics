@@ -1,5 +1,5 @@
 {
-  "font_sha256": "2cf8cd7b62ad714ecd0ef6ea0b7f98d03ca43e4203d20041028641d34e2e4be7",
+  "font_sha256": "d42c7810a69d16e2ce864db5c904254339b91df78c4155d6b9a9f1ecdd0dff51",
   "sources": "benchmark_greek_readers.json",
   "revision": "5548ba48f4e478774f2b653d4da217c8554c94e6",
   "features": [
@@ -13,7 +13,10 @@
       "guarded_changes": 0,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 0,
+      "improved": 0,
+      "regressed": 0
     },
     "alcinous-didaskalikos": {
       "words": 13206,
@@ -22,34 +25,46 @@
       "guarded_changes": 1,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 1,
+      "improved": 0,
+      "regressed": 0
     },
     "ammonius-in-categorias": {
       "words": 27896,
       "marked": 27220,
       "default_changes": 53,
-      "guarded_changes": 6,
+      "guarded_changes": 4,
       "marked_changes": 0,
       "bare_enclitic_changes": 1,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 6,
+      "improved": 2,
+      "regressed": 0
     },
     "apo": {
       "words": 22670,
       "marked": 21119,
       "default_changes": 34,
-      "guarded_changes": 11,
+      "guarded_changes": 1,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 11,
+      "improved": 10,
+      "regressed": 0
     },
     "cael": {
       "words": 29705,
       "marked": 28591,
       "default_changes": 24,
-      "guarded_changes": 7,
+      "guarded_changes": 4,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 7,
+      "improved": 3,
+      "regressed": 0
     },
     "gc": {
       "words": 16506,
@@ -58,16 +73,22 @@
       "guarded_changes": 1,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 1,
+      "improved": 0,
+      "regressed": 0
     },
     "mem": {
       "words": 2496,
       "marked": 2356,
       "default_changes": 7,
-      "guarded_changes": 1,
+      "guarded_changes": 0,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 1,
+      "improved": 1,
+      "regressed": 0
     },
     "se": {
       "words": 14151,
@@ -76,7 +97,10 @@
       "guarded_changes": 2,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 2,
+      "improved": 0,
+      "regressed": 0
     },
     "sens": {
       "words": 7894,
@@ -85,7 +109,10 @@
       "guarded_changes": 0,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 0,
+      "improved": 0,
+      "regressed": 0
     },
     "dexippus-in-categorias": {
       "words": 22291,
@@ -94,7 +121,10 @@
       "guarded_changes": 28,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 28,
+      "improved": 0,
+      "regressed": 0
     },
     "the-great-letter": {
       "words": 13624,
@@ -103,16 +133,22 @@
       "guarded_changes": 0,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 0,
+      "improved": 0,
+      "regressed": 0
     },
     "cratylus": {
       "words": 18255,
       "marked": 17399,
       "default_changes": 47,
-      "guarded_changes": 16,
+      "guarded_changes": 13,
       "marked_changes": 0,
       "bare_enclitic_changes": 6,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 16,
+      "improved": 3,
+      "regressed": 0
     },
     "crito": {
       "words": 4175,
@@ -121,7 +157,10 @@
       "guarded_changes": 0,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 0,
+      "improved": 0,
+      "regressed": 0
     },
     "euthyphro": {
       "words": 5170,
@@ -130,7 +169,10 @@
       "guarded_changes": 1,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 1,
+      "improved": 0,
+      "regressed": 0
     },
     "ion": {
       "words": 3851,
@@ -139,7 +181,10 @@
       "guarded_changes": 2,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 2,
+      "improved": 0,
+      "regressed": 0
     },
     "meno": {
       "words": 9703,
@@ -148,7 +193,10 @@
       "guarded_changes": 1,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 1,
+      "improved": 0,
+      "regressed": 0
     },
     "phaedrus": {
       "words": 16622,
@@ -157,16 +205,22 @@
       "guarded_changes": 5,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 5,
+      "improved": 0,
+      "regressed": 0
     },
     "sophist": {
       "words": 16035,
       "marked": 15131,
       "default_changes": 24,
-      "guarded_changes": 2,
+      "guarded_changes": 1,
       "marked_changes": 0,
       "bare_enclitic_changes": 1,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 2,
+      "improved": 1,
+      "regressed": 0
     },
     "plutarch-platonic-questions": {
       "words": 2350,
@@ -175,7 +229,10 @@
       "guarded_changes": 1,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 1,
+      "improved": 0,
+      "regressed": 0
     },
     "porphyry-isagoge": {
       "words": 5595,
@@ -184,7 +241,10 @@
       "guarded_changes": 0,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 0,
+      "improved": 0,
+      "regressed": 0
     }
   },
   "evaluation_sources": {
@@ -267,7 +327,10 @@
       "guarded_changes": 2,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 2,
+      "improved": 0,
+      "regressed": 0
     },
     "aristotelis-de-insomniis": {
       "words": 2433,
@@ -276,16 +339,22 @@
       "guarded_changes": 0,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 0,
+      "improved": 0,
+      "regressed": 0
     },
     "aristotelis-mechanica": {
       "words": 8341,
       "marked": 7985,
       "default_changes": 25,
-      "guarded_changes": 18,
+      "guarded_changes": 5,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 18,
+      "improved": 13,
+      "regressed": 0
     },
     "plato-charmides": {
       "words": 8322,
@@ -294,7 +363,10 @@
       "guarded_changes": 3,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 3,
+      "improved": 0,
+      "regressed": 0
     },
     "plato-critias": {
       "words": 4953,
@@ -303,25 +375,34 @@
       "guarded_changes": 0,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 0,
+      "improved": 0,
+      "regressed": 0
     },
     "plato-lysis": {
       "words": 6955,
       "marked": 6542,
       "default_changes": 36,
-      "guarded_changes": 9,
+      "guarded_changes": 5,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 9,
+      "improved": 4,
+      "regressed": 0
     },
     "plato-theaetetus": {
       "words": 22520,
       "marked": 21301,
       "default_changes": 43,
-      "guarded_changes": 11,
+      "guarded_changes": 10,
       "marked_changes": 0,
       "bare_enclitic_changes": 1,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 11,
+      "improved": 1,
+      "regressed": 0
     },
     "plutarch-de-animae-procreatione": {
       "words": 9429,
@@ -330,7 +411,10 @@
       "guarded_changes": 3,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 3,
+      "improved": 0,
+      "regressed": 0
     },
     "porphyry-in-categorias": {
       "words": 30631,
@@ -339,16 +423,259 @@
       "guarded_changes": 17,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 17,
+      "improved": 0,
+      "regressed": 0
     },
     "syrianus-in-metaphysica": {
       "words": 74920,
       "marked": 73012,
       "default_changes": 70,
-      "guarded_changes": 4,
+      "guarded_changes": 3,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
-      "lost_marks": 0
+      "lost_marks": 0,
+      "previous_changes": 4,
+      "improved": 1,
+      "regressed": 0
+    }
+  },
+  "baseline_sha256": "2cf8cd7b62ad714ecd0ef6ea0b7f98d03ca43e4203d20041028641d34e2e4be7",
+  "fresh_sources": {
+    "ammonius-de-interpretatione": {
+      "author": "Ammonius Hermiae",
+      "title": "In Aristotelis De interpretatione commentarius",
+      "file": "authors/ammonius-hermiae/works/ammonius-de-interpretatione/vetera-novis/grc-tei.xml",
+      "sha256": "6a6ea09eca820e77ac58982186e00922c6d7e29a0c3cbaa620fecc107fe29b5d",
+      "license": "CC-BY-SA-4.0"
+    },
+    "aristotelis-analytica-priora": {
+      "author": "Aristotle",
+      "title": "Analytica priora",
+      "file": "authors/aristotle/works/aristotelis-analytica-priora/vetera-novis/grc-tei.xml",
+      "sha256": "06074dc84831ec193c035c6885726afd91c804e91fe6ea5df2b1858aa8ff0096",
+      "license": "CC-BY-SA-4.0"
+    },
+    "aristotelis-de-lineis-insecabilibus": {
+      "author": "Aristotle",
+      "title": "De lineis insecabilibus",
+      "file": "authors/aristotle/works/aristotelis-de-lineis-insecabilibus/vetera-novis/grc-tei.xml",
+      "sha256": "1780d1adb2df592d9df51e2a78962b238d9a076dbb394b4a84c687f0be487b33",
+      "license": "CC-BY-SA-4.0"
+    },
+    "aristotelis-meteorologica": {
+      "author": "Aristotle",
+      "title": "Meteorologica",
+      "file": "authors/aristotle/works/aristotelis-meteorologica/vetera-novis/grc-tei.xml",
+      "sha256": "9d524b9692eebcd91793265930fe4d092f3569c00725b564d7fb33586e4fd602",
+      "license": "CC-BY-SA-4.0"
+    },
+    "plato-epinomis": {
+      "author": "Plato",
+      "title": "Epinomis",
+      "file": "authors/plato/works/plato-epinomis/vetera-novis/grc-tei.xml",
+      "sha256": "9946447cc3d53a225f09d3253ac0520e8a46476bb6a7689cc4005f7695588be7",
+      "license": "CC-BY-SA-4.0"
+    },
+    "plato-euthydemus": {
+      "author": "Plato",
+      "title": "Euthydemus",
+      "file": "authors/plato/works/plato-euthydemus/vetera-novis/grc-tei.xml",
+      "sha256": "1f1e7e39b90d3bcf9e09fe9b83eb11be2f200c304b093146fbc49368d491a29f",
+      "license": "CC-BY-SA-4.0"
+    },
+    "plato-lovers": {
+      "author": "Plato",
+      "title": "Lovers",
+      "file": "authors/plato/works/plato-lovers/vetera-novis/grc-tei.xml",
+      "sha256": "230cf06bf51bb73aed105d8320a5345b6eaf9e7d70d40621fb55947e1f25f2fb",
+      "license": "CC-BY-SA-4.0"
+    },
+    "plato-philebus": {
+      "author": "Plato",
+      "title": "Philebus",
+      "file": "authors/plato/works/plato-philebus/vetera-novis/grc-tei.xml",
+      "sha256": "1d9c9ec14d3927e61960c7dad4d2a9ae08ec354fa623a6f8546c8c5f2bf7410b",
+      "license": "CC-BY-SA-4.0"
+    },
+    "plato-protagoras": {
+      "author": "Plato",
+      "title": "Protagoras",
+      "file": "authors/plato/works/plato-protagoras/vetera-novis/grc-tei.xml",
+      "sha256": "145ce8b2d5d5ab0f438caa5de89c25cfa3f436bb782f020a103e65ff170bb3c9",
+      "license": "CC-BY-SA-4.0"
+    },
+    "plato-statesman": {
+      "author": "Plato",
+      "title": "Statesman",
+      "file": "authors/plato/works/plato-statesman/vetera-novis/grc-tei.xml",
+      "sha256": "3c81d98b537dcf59e09665d5869f3de2fd707d00e169fb8d8aa32dcbc4088587",
+      "license": "CC-BY-SA-4.0"
+    }
+  },
+  "fresh": {
+    "ammonius-de-interpretatione": {
+      "words": 94413,
+      "marked": 92168,
+      "default_changes": 94,
+      "guarded_changes": 7,
+      "marked_changes": 0,
+      "bare_enclitic_changes": 0,
+      "lost_marks": 0,
+      "previous_changes": 7,
+      "improved": 0,
+      "regressed": 0,
+      "article": 1727,
+      "article_before": 1727,
+      "article_after": 1727,
+      "capital": 10,
+      "capital_before": 4,
+      "capital_after": 4
+    },
+    "aristotelis-analytica-priora": {
+      "words": 37569,
+      "marked": 33515,
+      "default_changes": 45,
+      "guarded_changes": 10,
+      "marked_changes": 0,
+      "bare_enclitic_changes": 0,
+      "lost_marks": 0,
+      "previous_changes": 24,
+      "improved": 14,
+      "regressed": 0,
+      "article": 544,
+      "article_before": 544,
+      "article_after": 544,
+      "capital": 28,
+      "capital_before": 9,
+      "capital_after": 9
+    },
+    "aristotelis-de-lineis-insecabilibus": {
+      "words": 2957,
+      "marked": 2849,
+      "default_changes": 2,
+      "guarded_changes": 0,
+      "marked_changes": 0,
+      "bare_enclitic_changes": 0,
+      "lost_marks": 0,
+      "previous_changes": 0,
+      "improved": 0,
+      "regressed": 0,
+      "article": 25,
+      "article_before": 25,
+      "article_after": 25,
+      "capital": 9,
+      "capital_before": 4,
+      "capital_after": 4
+    },
+    "aristotelis-meteorologica": {
+      "words": 33500,
+      "marked": 32400,
+      "default_changes": 31,
+      "guarded_changes": 3,
+      "marked_changes": 0,
+      "bare_enclitic_changes": 0,
+      "lost_marks": 0,
+      "previous_changes": 18,
+      "improved": 15,
+      "regressed": 0,
+      "article": 487,
+      "article_before": 487,
+      "article_after": 487,
+      "capital": 13,
+      "capital_before": 7,
+      "capital_after": 7
+    },
+    "plato-epinomis": {
+      "words": 6316,
+      "marked": 5954,
+      "default_changes": 10,
+      "guarded_changes": 1,
+      "marked_changes": 0,
+      "bare_enclitic_changes": 0,
+      "lost_marks": 0,
+      "previous_changes": 1,
+      "improved": 0,
+      "regressed": 0,
+      "article": 33,
+      "article_before": 33,
+      "article_after": 33
+    },
+    "plato-euthydemus": {
+      "words": 12481,
+      "marked": 11789,
+      "default_changes": 26,
+      "guarded_changes": 3,
+      "marked_changes": 0,
+      "bare_enclitic_changes": 0,
+      "lost_marks": 0,
+      "previous_changes": 3,
+      "improved": 0,
+      "regressed": 0,
+      "article": 68,
+      "article_before": 68,
+      "article_after": 68
+    },
+    "plato-lovers": {
+      "words": 2393,
+      "marked": 2269,
+      "default_changes": 4,
+      "guarded_changes": 1,
+      "marked_changes": 0,
+      "bare_enclitic_changes": 0,
+      "lost_marks": 0,
+      "previous_changes": 1,
+      "improved": 0,
+      "regressed": 0,
+      "article": 6,
+      "article_before": 6,
+      "article_after": 6
+    },
+    "plato-philebus": {
+      "words": 17719,
+      "marked": 16724,
+      "default_changes": 26,
+      "guarded_changes": 2,
+      "marked_changes": 0,
+      "bare_enclitic_changes": 1,
+      "lost_marks": 0,
+      "previous_changes": 4,
+      "improved": 2,
+      "regressed": 0,
+      "article": 130,
+      "article_before": 130,
+      "article_after": 130
+    },
+    "plato-protagoras": {
+      "words": 17546,
+      "marked": 16721,
+      "default_changes": 31,
+      "guarded_changes": 2,
+      "marked_changes": 0,
+      "bare_enclitic_changes": 0,
+      "lost_marks": 0,
+      "previous_changes": 2,
+      "improved": 0,
+      "regressed": 0,
+      "article": 109,
+      "article_before": 109,
+      "article_after": 109
+    },
+    "plato-statesman": {
+      "words": 16977,
+      "marked": 16202,
+      "default_changes": 21,
+      "guarded_changes": 2,
+      "marked_changes": 0,
+      "bare_enclitic_changes": 0,
+      "lost_marks": 0,
+      "previous_changes": 2,
+      "improved": 0,
+      "regressed": 0,
+      "article": 120,
+      "article_before": 120,
+      "article_after": 120
     }
   }
 }

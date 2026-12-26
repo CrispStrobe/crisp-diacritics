@@ -33,6 +33,17 @@ class GreekContextTest(unittest.TestCase):
         result = shape_to_polytonic(self.font, self.order, self.chars, text, features)
         return unicodedata.normalize("NFC", result)
 
+    def test_editorial_context_is_local(self):
+        for text in ("τὸ Η", "τῷ Ζ Η Θ Ι", "τῶν Ζ Η", "τὴν Η Γ", "Τὸ Ο", "ἕνεκά του", "δήλωμά του"):
+            for form in ("NFC", "NFD"):
+                self.assertEqual(self.shape(unicodedata.normalize(form, text), ss08=True), text)
+        for text, expected in [
+            ("περὶ του", "περὶ τοῦ"), ("ἕνεκά τουτου", "ἕνεκά τούτου"),
+            ("τὸ Ηθος", "τὸ Ἦθος"), ("Η γυνη", "Ἡ γυνή"),
+            ("αὐτοῦ Η", "αὐτοῦ Ἤ"), ("ἕνεκά, του", "ἕνεκά, τοῦ"),
+        ]:
+            self.assertEqual(self.shape(text, ss08=True), expected)
+
     def test_complete_bare_words_only(self):
         for word in ("ἁ", "ἀγαθος", "Ανθρωπῳ", "τιμῃ", "ῥημα", "ἀ" + "β" * 50, "βα" * 24 + "ᾳ"):
             with self.subTest(word=word):

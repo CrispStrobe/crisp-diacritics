@@ -136,6 +136,14 @@ void main() {
     expect(greek.convert('Ανθρωπῳ τιμῃ', options: opts), 'Ανθρωπῳ τιμῃ');
   });
 
+  test('distinguish labels, initials and ambiguous tou after a marked word', () {
+    const opts = {MarkOption.bareWordsOnly};
+    expect(greek.convert('τῷ Ζ Η Θ Ι', options: opts), 'τῷ Ζ Η Θ Ι');
+    expect(greek.convert('τὸ Ηθος', options: opts), 'τὸ Ἦθος');
+    expect(greek.convert('ἕνεκά του', options: opts), 'ἕνεκά του');
+    expect(greek.convert('περὶ του', options: opts), 'περὶ τοῦ');
+  });
+
   test('texts without punctuation get no grave', () {
     expect(greek.convert('αυτον και θεον ειδεν'), contains('ὸ'));
     expect(greek.convert('αυτον και θεον ειδεν', options: {MarkOption.acuteForGrave}), 'αὐτόν καί θεόν εἶδεν');

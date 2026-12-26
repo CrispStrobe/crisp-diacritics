@@ -3,6 +3,13 @@
 Open problems and planned work. Font README benchmark claims stay in `README.md`;
 this file records what fails outside the benchmark sets.
 
+## 2026-12-26 — Polytonic Gentium 6.105
+
+- [x] Preserve label sequences after marked articles and distinguish double-accent hosts before του. Compare 6.104 with 6.105 on [40 editions](README.md#2-ancient-greek--polytonic-gentium-6105). Add negative controls for ordinary articles, word prefixes and isolated capitals.
+- [x] Carry protection through consecutive labels. Protecting only the first capital made four following letters acquire accents in the first candidate.
+- [ ] Next, separate sentence-initial articles, disjunctions and vocatives on new passages. The masked capital control recovered only 24/60. Keep a separate false-positive count for labels.
+- [ ] Distinguish numeral-only headings such as those in Dexippus from words ending a sentence before adding a punctuation rule.
+
 ## 2026-12-26 — preserve editorial choices and reduce runner demand
 
 - [x] Add an optional Greek mode for mixed transcriptions. Leave words bearing a supplied polytonic vowel intact and complete wholly bare words. Check it against intact editions separately from pitch recovery.
@@ -14,7 +21,7 @@ this file records what fails outside the benchmark sets.
 - [x] Check Greek pitch recovery separately in the playground. Cancel queued verification when a PR closes.
 - [x] Inspect the 152 residual edits in source context. In development and additional texts respectively, 21 and 25 were literal lowercase του, and 16 and 19 were isolated capitals (18 in the *Mechanica* alone). All 28 Dexippus changes were followed by a full stop. These counts describe the source, without deciding whether a reading is correct.
 - [x] Show adjacent words in review. Flag του separately from the font list because it can also stand for the article τοῦ. Flag single capitals as possible labels. The 30 works are now diagnostic material for these hints.
-- [ ] Before extending ss08, check a fresh sample of articles versus enclitic του and diagram labels versus sentence initials. Keep the default font unchanged until both sides are measured.
+- [x] Check article and isolated-capital recovery on ten further readings before extending ss08. See the 6.105 results above.
 - [ ] Compare independent pointed witnesses before extending the Hebrew lexicon.
 
 ### Hebrew cross-check on Rashi

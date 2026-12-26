@@ -68,6 +68,24 @@ class WorkScoringTest(unittest.TestCase):
             for x in (row, row["baseline"]):
                 self.assertEqual(x["both_pct"], round(100 * x["both_exact"] / row["both_words"], 3))
 
+    def test_preservation_and_masked_controls(self):
+        report = json.loads((ROOT / "dist/benchmark_greek_intact.json").read_bytes())
+        self.assertEqual(report["font_sha256"], json.loads(readers.REPORT.read_bytes())["font_sha256"])
+        self.assertEqual(report["fresh_sources"].keys(), report["fresh"].keys())
+        self.assertEqual(len({r["sha256"] for group in (report["fresh_sources"], report["evaluation_sources"],
+                              json.loads(readers.REPORT.read_bytes())["sources"]) for r in group.values()}), 40)
+        for key in ("works", "evaluation", "fresh"):
+            for row in report[key].values():
+                self.assertEqual(row["marked_changes"] + row["lost_marks"] + row["regressed"], 0)
+                self.assertEqual(row["guarded_changes"] + row["improved"], row["previous_changes"])
+        rows = list(report["fresh"].values())
+        self.assertEqual(sum(r["words"] for r in rows), 241871)
+        self.assertEqual(sum(r["guarded_changes"] for r in rows), 31)
+        for key, n in (("article", 3249), ("capital", 60)):
+            self.assertEqual(sum(r.get(key, 0) for r in rows), n)
+            for row in rows:
+                self.assertGreaterEqual(row.get(key + "_after", 0), row.get(key + "_before", 0))
+
     def test_release_report_sources_and_denominators(self):
         report = json.loads((ROOT / "dist/benchmark_greek_works.json").read_text(encoding="utf-8"))
         self.assertEqual(report["font_sha256"], hashlib.sha256((ROOT / "dist/PolytonicGentium.ttf").read_bytes()).hexdigest())
