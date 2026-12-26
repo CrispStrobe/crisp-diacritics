@@ -9,8 +9,28 @@ this file records what fails outside the benchmark sets.
 - [x] Add eight verified Sefaria commentaries to CrispFolio. Matched the size and SHA-256 of all 21 published files. CrispFolio now pins the mirror at 2e6d641.
 - [x] Keep Arabic vowel prediction separate from scansion. Test both separator conventions and pasted right-to-left marks.
 - [x] Rebuild desktop, web and Dart rules together. Recheck all eight complete commentaries and the 40-edition preservation audit.
-- [ ] Investigate the 27 newly wrong Hebrew readings and 14 Greek losses. Measure on new editions before changing defaults again. Keep modern Hebrew and Dicta as regression controls.
+- [x] Reproduced every work's counts in the [paired report](dist/benchmark_defaults.json) and grouped the 41 losses by old and new reading. The table counts transitions between exact and incorrect only. Changes between two incorrect predictions are excluded.
+- [ ] Test a narrower construct rule for ענין with and without the prefix ב. Review the following words in the 21 losses and four gains before testing new editions. Keep modern Hebrew and Dicta as regression controls.
+- [ ] Check whether articles and conjunctions are predictable in the eight Greek losses before ᾖ is selected. Evaluate on new works before changing defaults again.
 - [ ] Evaluate metre on an independently licensed, unseen collection and inspect the 97 remaining misses. Keep noncommercial editions out of the dataset.
+
+### Paired reading changes, grouped by prediction
+
+| Previous | Current | Gains | Losses |
+|---|---|---:|---:|
+| οὐ | οὔ | 64 | 0 |
+| ἄρ | ἆρ | 42 | 6 |
+| ἢ | ᾖ | 12 | 4 |
+| ἤ | ᾖ | 2 | 0 |
+| ἡ | ᾖ | 2 | 4 |
+| לָשׁוֹן | לְשׁוֹן | 109 | 6 |
+| יִתְבָּרֵךְ | יִתְבָּרַךְ | 72 | 0 |
+| מְנַת | מְנָת | 7 | 0 |
+| פָּרַס | פְּרָס | 3 | 0 |
+| עִנְיָן | עִנְיַן | 2 | 9 |
+| בְּעִנְיָן | בְּעִנְיַן | 2 | 12 |
+
+These are edition matches for the same ten Greek and eight Hebrew works in the README. The two עניין forms together cost 17 net matches on these editions. This is diagnostic evidence for a new experiment, not an independent estimate of its benefit.
 
 ## 2026-12-26 — Polytonic Gentium 6.105
 

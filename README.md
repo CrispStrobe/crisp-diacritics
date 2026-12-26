@@ -170,7 +170,7 @@ python3 -m http.server 8000 --directory build
 
 ## New default-reading benchmarks · 26 December 2026
 
-The [paired report](dist/benchmark_defaults.json) lists the exact font hashes, edition hashes, sources, gains and losses for each work. We used HarfBuzz with default features on bare input and counted exact word matches. A single wrong mark loses the word.
+The [paired report](dist/benchmark_defaults.json) lists the exact font hashes, edition hashes, sources, gains and losses for each work. We used HarfBuzz with default features on bare input and counted exact word matches. A single wrong mark loses the word. See the [breakdown by reading](PLAN.md#paired-reading-changes-grouped-by-prediction) for all 14 Greek and 27 Hebrew losses.
 
 | Sample | Scored words | Previous | Current | Net correct |
 |---|---:|---:|---:|---:|
