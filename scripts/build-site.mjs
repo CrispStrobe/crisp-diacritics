@@ -29,6 +29,7 @@ cpSync(join(root, "base", "GentiumPlus-Regular.ttf"), join(outDir, "fonts", "Gen
 
 // Compiled auto-diacritizing fonts & benchmark JSONs
 const distAssets = [
+  "CrispTashkeelProse.woff2", "CrispTashkeelProse.ttf",
   "CrispArud.woff2", "CrispArud.ttf", "benchmark_defaults.json", "benchmark_arabic.json",
   "NiqqudNoto.ttf",
   "NiqqudNoto.woff2",
@@ -52,7 +53,7 @@ writeFileSync(join(outDir, "reports.js"), "export const reports = " + JSON.strin
 buildUnicode(root, outDir);
 
 const required = [
-  ...site, ...arabic, "arabic.cdr",
+  ...site, ...arabic, "arabic.cdr", "prose.cdr",
   "reports.js", "export.js", "export-dart.js", "export-worker.js", "export-licenses.txt",
   "hebrew.cdr", "greek.cdr",
   "fonts/NotoSerifHebrew.ttf",

@@ -1,5 +1,6 @@
 @font-face { font-family: Tashkeel; src: url("./TashkeelKitab.woff2") }
 @font-face { font-family: Poetry; src: url("./CrispArud.woff2") }
+@font-face { font-family: CrispProse; src: url("./CrispTashkeelProse.woff2") format("woff2") }
 * { box-sizing: border-box }
 body { font: 1rem/1.5 system-ui, sans-serif; color: #17213a; background: #f6f8fc }
 main { max-width: 62rem; width: 92%; margin: 3rem auto }
@@ -17,6 +18,9 @@ textarea, #reading {
   font: 1.5rem/1.8 serif; resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere;
 }
 #reading { font: clamp(1.7rem, 4vw, 2.45rem)/2 Tashkeel, serif; min-height: 7rem; border-color: #bdccee }
+#fontChoice { max-width: 100% }
+select { font: inherit; max-width: 100%; padding: .45rem; color: inherit; background: white; border: 1px solid #bdccee; border-radius: .6rem }
+#reading.prose { font-family: CrispProse, serif }
 #reading.verse { font-family: Poetry, serif; white-space: pre; overflow-x: auto }
 #reading.reduced { font-feature-settings: "ss01" }
 section { margin-top: 1rem }

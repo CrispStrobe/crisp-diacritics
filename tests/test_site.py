@@ -102,6 +102,42 @@ class PlaygroundSiteTest(unittest.TestCase):
         page.click("#prose")
         self.assertEqual(page.input_value("#draft"), raw)
 
+    def test_arabic_prose_trial_uses_its_own_rules(self):
+        page = self.open_page("/arabic.html", viewport={"width": 320, "height": 812})
+        source = "عن أبان بن"
+        page.fill("#draft", source)
+        self.assertEqual(page.input_value("#font"), "arabic")
+        self.assertFalse(page.evaluate("""performance.getEntriesByType('resource').some(
+            r => /CrispTashkeelProse|prose[.]cdr/.test(r.name))"""))
+
+        def export():
+            page.click("#convert")
+            page.wait_for_selector("#marked", timeout=30000)
+            return unicodedata.normalize("NFC", page.input_value("#marked"))
+
+        original = export()
+        self.assertIn("أَبَانَ", original)
+        page.fill("#marked", "تَحْرِير")
+        page.select_option("#font", "prose")
+        self.assertTrue(page.is_hidden("#result"))
+        self.assertEqual(page.text_content("#reading"), source)
+        self.assertTrue(page.evaluate("async () => (await document.fonts.load('30px CrispProse')).length > 0"))
+        self.assertIn("CrispProse", page.eval_on_selector("#reading", "e => getComputedStyle(e).fontFamily"))
+        trial = export()
+        self.assertIn("أَبَانِ", trial)
+        self.assertEqual(page.input_value("#draft"), source)
+        page.check("#reduced")
+        self.assertTrue(page.is_hidden("#result"))
+        page.uncheck("#reduced")
+        self.assertEqual(page.input_value("#marked"), trial)
+        page.click("#verse")
+        self.assertTrue(page.is_hidden("#fontChoice"))
+        page.click("#prose")
+        self.assertEqual(page.input_value("#font"), "prose")
+        page.select_option("#font", "arabic")
+        self.assertEqual(page.input_value("#marked"), "تَحْرِير")
+        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
+
     def test_editing_inspector_features_and_tab_navigation(self):
         page = self.open_page()
         self.assertIn("words · 0 typed marks", page.inner_text("#counts"))

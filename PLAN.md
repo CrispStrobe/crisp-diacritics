@@ -3,6 +3,13 @@
 Open problems and planned work. Font README benchmark claims stay in `README.md`;
 this file records what fails outside the benchmark sets.
 
+## Priorities after the classical Arabic prose trial
+
+1. **Use the improved rules in the reader.** The opt-in prose preview and its Unicode export share GSUB data. Test the final vowel of أبان in عن أبان بن, draft switching and lazy loading. Keep the two prose modes distinct from metre.
+2. **Hebrew ענין זה.** The two construct changes lost 17 net exact matches. The narrow candidate below recovered 19 net matches on the original commentary sample. Verify noun controls, independent authors, full scripture and Dart parity before switching defaults.
+3. **Arabic generalization.** The nine Tashkeela samples gained 1,037 exact words. On Nahǧ al-balāġa only 78 more words matched, and four of 123 sparsely marked books declined. Separate internal and final-letter losses on new editions. Keep GPL inputs evaluation-only. Test Canvas and Flutter consumers with the same cross-word probe before recommending visual-only rendering.
+4. **Greek ambiguity.** Test articles before ᾖ and contexts for ἆρ on unseen works. Preserve the observed gains and scripture controls. Avoid broad rule changes on eight errors.
+
 ## 2026-12-26 — Default readings and Arabic
 
 - [x] Measure paired Greek and Hebrew corrections and losses, including whole-scripture checks. See README for the paired results.
@@ -12,7 +19,7 @@ this file records what fails outside the benchmark sets.
 - [x] Reproduced every work's counts in the [paired report](dist/benchmark_defaults.json) and grouped the 41 losses by old and new reading. The table counts transitions between exact and incorrect only. Changes between two incorrect predictions are excluded.
 - [x] Tested removing only זה from the two ענין context lists, keeping construct readings before nouns. Compared local 2.008 candidate and 2.007 with HarfBuzz on segments containing ענין after mark removal. The original eight commentaries gave 21 gains, two losses and one changed error. Sixteen additional CC0 Sefaria Vocalized Edition books gave 71 gains and three losses. We used the four remaining Torah books each for Kli Yakar, Or HaChaim, Ramban and Sforno. These share authors and editorial practice with the development set. The modern and Dicta controls showed no changes, and classical Hebrew gained two. These are targeted checks only.
 - [ ] Before releasing the Hebrew candidate, replace the old ענין זה expectation, retain a noun control, synchronize Dart and rerun full benchmarks.
-- [ ] Evaluate actual Tashkeel Kitab rule changes on identical normalized inputs. Separate final-letter errors from internal vowels and preserve the Quran controls.
+- [x] [Compare trial substitutions on identical inputs](https://github.com/CrispStrobe/crisp-diacritics/blob/e0d98ed82d86bca8c9dfa2fb383b8293364ebc03/experiments/arabic-context/prose-report.json), score internal forms separately and verify zero changed Quran control segments.
 - [ ] Check whether articles and conjunctions are predictable in the eight Greek losses before ᾖ is selected. Evaluate on new works before changing defaults again.
 - [ ] Evaluate metre on an independently licensed, unseen collection and inspect the 97 remaining misses. Keep noncommercial editions out of the dataset.
 

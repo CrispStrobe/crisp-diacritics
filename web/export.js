@@ -31,7 +31,7 @@ function start() {
 
 /** Return a new string, matching the selected font features (e.g. ["ss01", "ss04"]). */
 export async function exportUnicode(language, text, features = []) {
-  if (language !== "hebrew" && language !== "greek" && language !== "arabic") throw new TypeError("Unknown language");
+  if (language !== "hebrew" && language !== "greek" && language !== "arabic" && language !== "prose") throw new TypeError("Unknown language");
   const tags = [...features];
   if (!text || tags.includes(language === "greek" ? "ss03" : "ss02")) return text;
   if (text.length > 50_000) throw new RangeError("Export up to 50,000 characters at a time.");
