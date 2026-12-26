@@ -1,0 +1,10 @@
+import { readFileSync } from "node:fs";
+const report=JSON.parse(readFileSync(process.argv[2],"utf8"));
+for(const [id,work] of Object.entries(report.holdouts)){
+  console.log("HOLDOUT",JSON.stringify([id,work.counts,work.metrics.retained.all.prose,
+    work.metrics.retained.all.model,work.metrics.final.all.model,work.metrics.split.all.model,
+    work.metrics.retained.dense.model]));
+}
+for(const [id,w] of Object.entries(report.works)){
+  console.log("CONTROL",JSON.stringify([id,w.retained.all.model,w.final.all.model,w.split.all.model]));
+}

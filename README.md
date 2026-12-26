@@ -199,6 +199,8 @@ The other seven Hebrew works and all ten Greek works were separate from rule dev
 
 ### Arabic prose and verse
 
+For offline use, the [Arabic contextual CLI](experiments/arabic-context/README.md) fits a compact final-vowel model once, then restores new UTF-8 copies with the local Prose font. The playground continues to use the font rules. Both protect partially pointed words. The CLI preserves original line endings and refuses to replace existing output files.
+
 Choose **Crisp Tashkeel Prose · trial** in the [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) to try the [desktop font](dist/CrispTashkeelProse.ttf) or [webfont](dist/CrispTashkeelProse.woff2). The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes

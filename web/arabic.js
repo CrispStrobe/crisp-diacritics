@@ -12,6 +12,26 @@ let revision = 0;
 const copies = new Map();
 const copyKey = () => el("font").value + (el("reduced").checked ? "-short" : "-full");
 
+// Keep every original separator and every word with an editorial mark.
+// Reject a misaligned response instead of inserting vowels into the wrong word.
+function preserveSource(source, converted) {
+  const tokens = /[\p{L}\p{N}\p{M}\p{Pc}\u200c\u200d]+/gu;
+  const output = converted.match(tokens) || [];
+  const bare = /^[ابتثجحخدذرزسشصضطظعغفقكلمنهوىيءآأؤإئة]+$/u;
+  let index = 0;
+  const copy = source.replace(tokens, word => {
+    const next = output[index++];
+    if (next === undefined) throw Error("Unicode word alignment failed.");
+    if (!bare.test(word)) return word;
+    if (next.replace(/[\u064b-\u0652\u0670]/gu, "") !== word) {
+      throw Error("Unicode export changed a source letter.");
+    }
+    return next;
+  });
+  if (index !== output.length) throw Error("Unicode word alignment failed.");
+  return copy;
+}
+
 function render() {
   revision++;
   const verse = mode === "verse";
@@ -35,7 +55,7 @@ function render() {
   el("status").textContent = verse ?
     (/[\u064b-\u0652]/.test(source) ? "The badge names the metre. A wave marks a possible break." :
       "Supply vowels first. Bare verse cannot be scanned reliably.") :
-    (source !== preview.textContent ? "Spacing and right-to-left marks were normalised for preview and export." : "");
+    (source !== preview.textContent ? "Spacing is normalized in the preview. Export keeps your original spacing." : "");
 }
 
 function select(next) {
@@ -54,6 +74,9 @@ for (const id of ["prose", "verse"]) el(id).onclick = () => select(id);
 el("sample").onclick = () => { el("draft").value = examples[mode]; render(); };
 el("font").onchange = el("reduced").onchange = el("draft").oninput = render;
 el("marked").oninput = () => {
+  revision++;
+  el("convert").disabled = false;
+  el("status").textContent = "Edited copy saved in this tab.";
   copies.set(copyKey(), { source: drafts.prose, text: el("marked").value, edited: true });
 };
 el("convert").onclick = async () => {
@@ -63,9 +86,11 @@ el("convert").onclick = async () => {
   el("convert").disabled = true;
   el("status").textContent = "Preparing Unicode locally…";
   try {
-    const text = await exportUnicode(el("font").value, el("reading").textContent, el("reduced").checked ? ["ss01"] : []);
+    const source = drafts.prose;
+    const converted = await exportUnicode(el("font").value, source, el("reduced").checked ? ["ss01"] : []);
     if (revision !== request) return;
-    copies.set(copyKey(), { source: drafts.prose, text });
+    const text = preserveSource(source, converted);
+    copies.set(copyKey(), { source, text });
     el("marked").value = text;
     el("result").hidden = false;
     el("status").textContent = "Editable copy ready · " + el("heading").textContent;

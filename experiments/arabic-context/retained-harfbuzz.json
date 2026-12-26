@@ -1,0 +1,223 @@
+{
+  "run": "https://github.com/CrispStrobe/crisp-diacritics/actions/runs/52013937453",
+  "commit": "80ee1b8d55fcc7887519651f41fb39d442618ec6",
+  "method": "HarfBuzz",
+  "works": {
+    "nahj-al-balagha.csv": {
+      "endings": {
+        "words": 65836,
+        "exact": 34373,
+        "normalized": 34545,
+        "internal": 43721,
+        "positions": 219069,
+        "recovered": 179762,
+        "wrong": 32944,
+        "missing": 7802,
+        "extra": 2083
+      },
+      "retained": {
+        "words": 65836,
+        "exact": 34422,
+        "normalized": 34594,
+        "internal": 43721,
+        "positions": 219069,
+        "recovered": 179841,
+        "wrong": 32987,
+        "missing": 7676,
+        "extra": 2085
+      }
+    },
+    "sifat-al-shia.csv": {
+      "endings": {
+        "words": 7361,
+        "exact": 4372,
+        "normalized": 4419,
+        "internal": 5002,
+        "positions": 22441,
+        "recovered": 18527,
+        "wrong": 2345,
+        "missing": 1636,
+        "extra": 107
+      },
+      "retained": {
+        "words": 7361,
+        "exact": 4372,
+        "normalized": 4419,
+        "internal": 5002,
+        "positions": 22441,
+        "recovered": 18527,
+        "wrong": 2345,
+        "missing": 1636,
+        "extra": 107
+      }
+    },
+    "test.csv": {
+      "endings": {
+        "words": 1693,
+        "exact": 1141,
+        "normalized": 1171,
+        "internal": 1438,
+        "positions": 5492,
+        "recovered": 4843,
+        "wrong": 621,
+        "missing": 49,
+        "extra": 25
+      },
+      "retained": {
+        "words": 1693,
+        "exact": 1138,
+        "normalized": 1168,
+        "internal": 1438,
+        "positions": 5492,
+        "recovered": 4843,
+        "wrong": 622,
+        "missing": 48,
+        "extra": 25
+      }
+    },
+    "نوادر الخلفاء": {
+      "endings": {
+        "words": 5125,
+        "exact": 3655,
+        "normalized": 3721,
+        "internal": 4435,
+        "positions": 16770,
+        "recovered": 15020,
+        "wrong": 1667,
+        "missing": 135,
+        "extra": 56
+      },
+      "retained": {
+        "words": 5125,
+        "exact": 3658,
+        "normalized": 3724,
+        "internal": 4435,
+        "positions": 16770,
+        "recovered": 15027,
+        "wrong": 1672,
+        "missing": 123,
+        "extra": 57
+      }
+    },
+    "فاكهة الندماء في مراسلات الأدباء": {
+      "endings": {
+        "words": 16474,
+        "exact": 3023,
+        "normalized": 3052,
+        "internal": 5074,
+        "positions": 41212,
+        "recovered": 31943,
+        "wrong": 8874,
+        "missing": 627,
+        "extra": 474
+      },
+      "retained": {
+        "words": 16474,
+        "exact": 3025,
+        "normalized": 3054,
+        "internal": 5074,
+        "positions": 41212,
+        "recovered": 31947,
+        "wrong": 8886,
+        "missing": 609,
+        "extra": 477
+      }
+    },
+    "Ṭawq al-ḥamāma": {
+      "endings": {
+        "words": 13795,
+        "exact": 4644,
+        "normalized": 4692,
+        "internal": 6150,
+        "positions": 32026,
+        "recovered": 25409,
+        "wrong": 6111,
+        "missing": 900,
+        "extra": 292
+      },
+      "retained": {
+        "words": 13795,
+        "exact": 4644,
+        "normalized": 4692,
+        "internal": 6150,
+        "positions": 32026,
+        "recovered": 25416,
+        "wrong": 6126,
+        "missing": 878,
+        "extra": 293
+      }
+    },
+    "مختصر في علم النفس الإنسانية": {
+      "endings": {
+        "words": 3424,
+        "exact": 43,
+        "normalized": 43,
+        "internal": 183,
+        "positions": 4608,
+        "recovered": 3832,
+        "wrong": 707,
+        "missing": 125,
+        "extra": 26
+      },
+      "retained": {
+        "words": 3424,
+        "exact": 43,
+        "normalized": 43,
+        "internal": 183,
+        "positions": 4608,
+        "recovered": 3832,
+        "wrong": 708,
+        "missing": 124,
+        "extra": 26
+      }
+    },
+    "رسائل البلغاء": {
+      "endings": {
+        "words": 22996,
+        "exact": 4756,
+        "normalized": 4810,
+        "internal": 7127,
+        "positions": 51510,
+        "recovered": 38547,
+        "wrong": 12255,
+        "missing": 1283,
+        "extra": 638
+      },
+      "retained": {
+        "words": 22996,
+        "exact": 4763,
+        "normalized": 4817,
+        "internal": 7127,
+        "positions": 51510,
+        "recovered": 38565,
+        "wrong": 12269,
+        "missing": 1251,
+        "extra": 640
+      }
+    },
+    "Risālat al-malāʾika": {
+      "endings": {
+        "words": 734,
+        "exact": 62,
+        "normalized": 65,
+        "internal": 94,
+        "positions": 1263,
+        "recovered": 731,
+        "wrong": 467,
+        "missing": 106,
+        "extra": 20
+      },
+      "retained": {
+        "words": 734,
+        "exact": 62,
+        "normalized": 65,
+        "internal": 94,
+        "positions": 1263,
+        "recovered": 731,
+        "wrong": 471,
+        "missing": 101,
+        "extra": 21
+      }
+    }
+  }
+}

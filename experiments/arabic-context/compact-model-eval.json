@@ -1,0 +1,1192 @@
+{
+  "method": "in-memory packed GSUB normalized-stream comparison",
+  "settings": {
+    "epochs": 2,
+    "bits": 16,
+    "seed": 127,
+    "internalMargin": 40,
+    "endingMargin": 20
+  },
+  "trainRows": 9647,
+  "trainWords": 126183,
+  "works": {
+    "nahj-al-balagha.csv": {
+      "perceptron": {
+        "all": {
+          "kitab": {
+            "words": 65836,
+            "exact": 33791,
+            "normalized": 33993,
+            "internal": 43675,
+            "positions": 219069,
+            "recovered": 178550,
+            "wrong": 34200,
+            "missing": 7783,
+            "extra": 2116
+          },
+          "prose": {
+            "words": 65836,
+            "exact": 33869,
+            "normalized": 34038,
+            "internal": 43721,
+            "positions": 219069,
+            "recovered": 178623,
+            "wrong": 34127,
+            "missing": 7783,
+            "extra": 2109
+          },
+          "model": {
+            "words": 65836,
+            "exact": 34362,
+            "normalized": 34563,
+            "internal": 43766,
+            "positions": 219069,
+            "recovered": 179823,
+            "wrong": 32845,
+            "missing": 7836,
+            "extra": 2049
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 61549,
+            "exact": 31625,
+            "normalized": 31809,
+            "internal": 40867,
+            "positions": 205934,
+            "recovered": 167738,
+            "wrong": 32214,
+            "missing": 7384,
+            "extra": 1860
+          },
+          "prose": {
+            "words": 61549,
+            "exact": 31699,
+            "normalized": 31856,
+            "internal": 40913,
+            "positions": 205934,
+            "recovered": 167809,
+            "wrong": 32143,
+            "missing": 7384,
+            "extra": 1853
+          },
+          "model": {
+            "words": 61549,
+            "exact": 32156,
+            "normalized": 32345,
+            "internal": 40953,
+            "positions": 205934,
+            "recovered": 168918,
+            "wrong": 30952,
+            "missing": 7439,
+            "extra": 1790
+          }
+        }
+      },
+      "endings": {
+        "all": {
+          "kitab": {
+            "words": 65836,
+            "exact": 33791,
+            "normalized": 33993,
+            "internal": 43675,
+            "positions": 219069,
+            "recovered": 178550,
+            "wrong": 34200,
+            "missing": 7783,
+            "extra": 2116
+          },
+          "prose": {
+            "words": 65836,
+            "exact": 33869,
+            "normalized": 34038,
+            "internal": 43721,
+            "positions": 219069,
+            "recovered": 178623,
+            "wrong": 34127,
+            "missing": 7783,
+            "extra": 2109
+          },
+          "model": {
+            "words": 65836,
+            "exact": 34373,
+            "normalized": 34545,
+            "internal": 43721,
+            "positions": 219069,
+            "recovered": 179762,
+            "wrong": 32944,
+            "missing": 7802,
+            "extra": 2083
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 61549,
+            "exact": 31625,
+            "normalized": 31809,
+            "internal": 40867,
+            "positions": 205934,
+            "recovered": 167738,
+            "wrong": 32214,
+            "missing": 7384,
+            "extra": 1860
+          },
+          "prose": {
+            "words": 61549,
+            "exact": 31699,
+            "normalized": 31856,
+            "internal": 40913,
+            "positions": 205934,
+            "recovered": 167809,
+            "wrong": 32143,
+            "missing": 7384,
+            "extra": 1853
+          },
+          "model": {
+            "words": 61549,
+            "exact": 32167,
+            "normalized": 32327,
+            "internal": 40913,
+            "positions": 205934,
+            "recovered": 168865,
+            "wrong": 31041,
+            "missing": 7407,
+            "extra": 1824
+          }
+        }
+      }
+    },
+    "sifat-al-shia.csv": {
+      "perceptron": {
+        "all": {
+          "kitab": {
+            "words": 7361,
+            "exact": 4225,
+            "normalized": 4297,
+            "internal": 4969,
+            "positions": 22441,
+            "recovered": 18239,
+            "wrong": 2592,
+            "missing": 1680,
+            "extra": 110
+          },
+          "prose": {
+            "words": 7361,
+            "exact": 4308,
+            "normalized": 4355,
+            "internal": 5002,
+            "positions": 22441,
+            "recovered": 18368,
+            "wrong": 2479,
+            "missing": 1664,
+            "extra": 105
+          },
+          "model": {
+            "words": 7361,
+            "exact": 4376,
+            "normalized": 4422,
+            "internal": 5007,
+            "positions": 22441,
+            "recovered": 18553,
+            "wrong": 2318,
+            "missing": 1637,
+            "extra": 107
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 7361,
+            "exact": 4225,
+            "normalized": 4297,
+            "internal": 4969,
+            "positions": 22441,
+            "recovered": 18239,
+            "wrong": 2592,
+            "missing": 1680,
+            "extra": 110
+          },
+          "prose": {
+            "words": 7361,
+            "exact": 4308,
+            "normalized": 4355,
+            "internal": 5002,
+            "positions": 22441,
+            "recovered": 18368,
+            "wrong": 2479,
+            "missing": 1664,
+            "extra": 105
+          },
+          "model": {
+            "words": 7361,
+            "exact": 4376,
+            "normalized": 4422,
+            "internal": 5007,
+            "positions": 22441,
+            "recovered": 18553,
+            "wrong": 2318,
+            "missing": 1637,
+            "extra": 107
+          }
+        }
+      },
+      "endings": {
+        "all": {
+          "kitab": {
+            "words": 7361,
+            "exact": 4225,
+            "normalized": 4297,
+            "internal": 4969,
+            "positions": 22441,
+            "recovered": 18239,
+            "wrong": 2592,
+            "missing": 1680,
+            "extra": 110
+          },
+          "prose": {
+            "words": 7361,
+            "exact": 4308,
+            "normalized": 4355,
+            "internal": 5002,
+            "positions": 22441,
+            "recovered": 18368,
+            "wrong": 2479,
+            "missing": 1664,
+            "extra": 105
+          },
+          "model": {
+            "words": 7361,
+            "exact": 4372,
+            "normalized": 4419,
+            "internal": 5002,
+            "positions": 22441,
+            "recovered": 18527,
+            "wrong": 2345,
+            "missing": 1636,
+            "extra": 107
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 7361,
+            "exact": 4225,
+            "normalized": 4297,
+            "internal": 4969,
+            "positions": 22441,
+            "recovered": 18239,
+            "wrong": 2592,
+            "missing": 1680,
+            "extra": 110
+          },
+          "prose": {
+            "words": 7361,
+            "exact": 4308,
+            "normalized": 4355,
+            "internal": 5002,
+            "positions": 22441,
+            "recovered": 18368,
+            "wrong": 2479,
+            "missing": 1664,
+            "extra": 105
+          },
+          "model": {
+            "words": 7361,
+            "exact": 4372,
+            "normalized": 4419,
+            "internal": 5002,
+            "positions": 22441,
+            "recovered": 18527,
+            "wrong": 2345,
+            "missing": 1636,
+            "extra": 107
+          }
+        }
+      }
+    },
+    "test.csv": {
+      "perceptron": {
+        "all": {
+          "kitab": {
+            "words": 1693,
+            "exact": 1073,
+            "normalized": 1128,
+            "internal": 1430,
+            "positions": 5492,
+            "recovered": 4789,
+            "wrong": 676,
+            "missing": 52,
+            "extra": 26
+          },
+          "prose": {
+            "words": 1693,
+            "exact": 1123,
+            "normalized": 1153,
+            "internal": 1438,
+            "positions": 5492,
+            "recovered": 4815,
+            "wrong": 651,
+            "missing": 50,
+            "extra": 25
+          },
+          "model": {
+            "words": 1693,
+            "exact": 1142,
+            "normalized": 1172,
+            "internal": 1439,
+            "positions": 5492,
+            "recovered": 4844,
+            "wrong": 620,
+            "missing": 49,
+            "extra": 25
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 1658,
+            "exact": 1057,
+            "normalized": 1111,
+            "internal": 1406,
+            "positions": 5340,
+            "recovered": 4658,
+            "wrong": 656,
+            "missing": 51,
+            "extra": 26
+          },
+          "prose": {
+            "words": 1658,
+            "exact": 1107,
+            "normalized": 1136,
+            "internal": 1414,
+            "positions": 5340,
+            "recovered": 4684,
+            "wrong": 631,
+            "missing": 49,
+            "extra": 25
+          },
+          "model": {
+            "words": 1658,
+            "exact": 1127,
+            "normalized": 1156,
+            "internal": 1416,
+            "positions": 5340,
+            "recovered": 4714,
+            "wrong": 599,
+            "missing": 48,
+            "extra": 25
+          }
+        }
+      },
+      "endings": {
+        "all": {
+          "kitab": {
+            "words": 1693,
+            "exact": 1073,
+            "normalized": 1128,
+            "internal": 1430,
+            "positions": 5492,
+            "recovered": 4789,
+            "wrong": 676,
+            "missing": 52,
+            "extra": 26
+          },
+          "prose": {
+            "words": 1693,
+            "exact": 1123,
+            "normalized": 1153,
+            "internal": 1438,
+            "positions": 5492,
+            "recovered": 4815,
+            "wrong": 651,
+            "missing": 50,
+            "extra": 25
+          },
+          "model": {
+            "words": 1693,
+            "exact": 1141,
+            "normalized": 1171,
+            "internal": 1438,
+            "positions": 5492,
+            "recovered": 4843,
+            "wrong": 621,
+            "missing": 49,
+            "extra": 25
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 1658,
+            "exact": 1057,
+            "normalized": 1111,
+            "internal": 1406,
+            "positions": 5340,
+            "recovered": 4658,
+            "wrong": 656,
+            "missing": 51,
+            "extra": 26
+          },
+          "prose": {
+            "words": 1658,
+            "exact": 1107,
+            "normalized": 1136,
+            "internal": 1414,
+            "positions": 5340,
+            "recovered": 4684,
+            "wrong": 631,
+            "missing": 49,
+            "extra": 25
+          },
+          "model": {
+            "words": 1658,
+            "exact": 1125,
+            "normalized": 1154,
+            "internal": 1414,
+            "positions": 5340,
+            "recovered": 4712,
+            "wrong": 601,
+            "missing": 48,
+            "extra": 25
+          }
+        }
+      }
+    },
+    "نوادر الخلفاء": {
+      "perceptron": {
+        "all": {
+          "kitab": {
+            "words": 5125,
+            "exact": 3565,
+            "normalized": 3649,
+            "internal": 4430,
+            "positions": 16770,
+            "recovered": 14931,
+            "wrong": 1765,
+            "missing": 126,
+            "extra": 62
+          },
+          "prose": {
+            "words": 5125,
+            "exact": 3593,
+            "normalized": 3658,
+            "internal": 4435,
+            "positions": 16770,
+            "recovered": 14944,
+            "wrong": 1754,
+            "missing": 124,
+            "extra": 61
+          },
+          "model": {
+            "words": 5125,
+            "exact": 3653,
+            "normalized": 3719,
+            "internal": 4433,
+            "positions": 16770,
+            "recovered": 15014,
+            "wrong": 1667,
+            "missing": 141,
+            "extra": 55
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 4917,
+            "exact": 3468,
+            "normalized": 3550,
+            "internal": 4269,
+            "positions": 16026,
+            "recovered": 14314,
+            "wrong": 1643,
+            "missing": 116,
+            "extra": 58
+          },
+          "prose": {
+            "words": 4917,
+            "exact": 3496,
+            "normalized": 3559,
+            "internal": 4273,
+            "positions": 16026,
+            "recovered": 14327,
+            "wrong": 1632,
+            "missing": 114,
+            "extra": 57
+          },
+          "model": {
+            "words": 4917,
+            "exact": 3554,
+            "normalized": 3618,
+            "internal": 4271,
+            "positions": 16026,
+            "recovered": 14394,
+            "wrong": 1548,
+            "missing": 131,
+            "extra": 51
+          }
+        }
+      },
+      "endings": {
+        "all": {
+          "kitab": {
+            "words": 5125,
+            "exact": 3565,
+            "normalized": 3649,
+            "internal": 4430,
+            "positions": 16770,
+            "recovered": 14931,
+            "wrong": 1765,
+            "missing": 126,
+            "extra": 62
+          },
+          "prose": {
+            "words": 5125,
+            "exact": 3593,
+            "normalized": 3658,
+            "internal": 4435,
+            "positions": 16770,
+            "recovered": 14944,
+            "wrong": 1754,
+            "missing": 124,
+            "extra": 61
+          },
+          "model": {
+            "words": 5125,
+            "exact": 3655,
+            "normalized": 3721,
+            "internal": 4435,
+            "positions": 16770,
+            "recovered": 15020,
+            "wrong": 1667,
+            "missing": 135,
+            "extra": 56
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 4917,
+            "exact": 3468,
+            "normalized": 3550,
+            "internal": 4269,
+            "positions": 16026,
+            "recovered": 14314,
+            "wrong": 1643,
+            "missing": 116,
+            "extra": 58
+          },
+          "prose": {
+            "words": 4917,
+            "exact": 3496,
+            "normalized": 3559,
+            "internal": 4273,
+            "positions": 16026,
+            "recovered": 14327,
+            "wrong": 1632,
+            "missing": 114,
+            "extra": 57
+          },
+          "model": {
+            "words": 4917,
+            "exact": 3556,
+            "normalized": 3620,
+            "internal": 4273,
+            "positions": 16026,
+            "recovered": 14400,
+            "wrong": 1548,
+            "missing": 125,
+            "extra": 52
+          }
+        }
+      }
+    },
+    "فاكهة الندماء في مراسلات الأدباء": {
+      "perceptron": {
+        "all": {
+          "kitab": {
+            "words": 16474,
+            "exact": 2927,
+            "normalized": 2954,
+            "internal": 5073,
+            "positions": 41212,
+            "recovered": 31635,
+            "wrong": 9202,
+            "missing": 611,
+            "extra": 475
+          },
+          "prose": {
+            "words": 16474,
+            "exact": 2934,
+            "normalized": 2960,
+            "internal": 5074,
+            "positions": 41212,
+            "recovered": 31640,
+            "wrong": 9196,
+            "missing": 612,
+            "extra": 475
+          },
+          "model": {
+            "words": 16474,
+            "exact": 3026,
+            "normalized": 3055,
+            "internal": 5077,
+            "positions": 41212,
+            "recovered": 31939,
+            "wrong": 8869,
+            "missing": 636,
+            "extra": 473
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 8132,
+            "exact": 1650,
+            "normalized": 1667,
+            "internal": 2952,
+            "positions": 19921,
+            "recovered": 15479,
+            "wrong": 4285,
+            "missing": 263,
+            "extra": 225
+          },
+          "prose": {
+            "words": 8132,
+            "exact": 1654,
+            "normalized": 1670,
+            "internal": 2953,
+            "positions": 19921,
+            "recovered": 15480,
+            "wrong": 4283,
+            "missing": 264,
+            "extra": 225
+          },
+          "model": {
+            "words": 8132,
+            "exact": 1703,
+            "normalized": 1719,
+            "internal": 2951,
+            "positions": 19921,
+            "recovered": 15606,
+            "wrong": 4141,
+            "missing": 280,
+            "extra": 225
+          }
+        }
+      },
+      "endings": {
+        "all": {
+          "kitab": {
+            "words": 16474,
+            "exact": 2927,
+            "normalized": 2954,
+            "internal": 5073,
+            "positions": 41212,
+            "recovered": 31635,
+            "wrong": 9202,
+            "missing": 611,
+            "extra": 475
+          },
+          "prose": {
+            "words": 16474,
+            "exact": 2934,
+            "normalized": 2960,
+            "internal": 5074,
+            "positions": 41212,
+            "recovered": 31640,
+            "wrong": 9196,
+            "missing": 612,
+            "extra": 475
+          },
+          "model": {
+            "words": 16474,
+            "exact": 3023,
+            "normalized": 3052,
+            "internal": 5074,
+            "positions": 41212,
+            "recovered": 31943,
+            "wrong": 8874,
+            "missing": 627,
+            "extra": 474
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 8132,
+            "exact": 1650,
+            "normalized": 1667,
+            "internal": 2952,
+            "positions": 19921,
+            "recovered": 15479,
+            "wrong": 4285,
+            "missing": 263,
+            "extra": 225
+          },
+          "prose": {
+            "words": 8132,
+            "exact": 1654,
+            "normalized": 1670,
+            "internal": 2953,
+            "positions": 19921,
+            "recovered": 15480,
+            "wrong": 4283,
+            "missing": 264,
+            "extra": 225
+          },
+          "model": {
+            "words": 8132,
+            "exact": 1704,
+            "normalized": 1720,
+            "internal": 2953,
+            "positions": 19921,
+            "recovered": 15612,
+            "wrong": 4142,
+            "missing": 273,
+            "extra": 225
+          }
+        }
+      }
+    },
+    "Ṭawq al-ḥamāma": {
+      "perceptron": {
+        "all": {
+          "kitab": {
+            "words": 13795,
+            "exact": 4575,
+            "normalized": 4628,
+            "internal": 6148,
+            "positions": 32026,
+            "recovered": 25234,
+            "wrong": 6305,
+            "missing": 885,
+            "extra": 302
+          },
+          "prose": {
+            "words": 13795,
+            "exact": 4580,
+            "normalized": 4627,
+            "internal": 6150,
+            "positions": 32026,
+            "recovered": 25241,
+            "wrong": 6298,
+            "missing": 885,
+            "extra": 302
+          },
+          "model": {
+            "words": 13795,
+            "exact": 4632,
+            "normalized": 4680,
+            "internal": 6138,
+            "positions": 32026,
+            "recovered": 25411,
+            "wrong": 6099,
+            "missing": 911,
+            "extra": 292
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 6006,
+            "exact": 3285,
+            "normalized": 3309,
+            "internal": 4282,
+            "positions": 17193,
+            "recovered": 14180,
+            "wrong": 2862,
+            "missing": 263,
+            "extra": 159
+          },
+          "prose": {
+            "words": 6006,
+            "exact": 3290,
+            "normalized": 3308,
+            "internal": 4281,
+            "positions": 17193,
+            "recovered": 14179,
+            "wrong": 2862,
+            "missing": 264,
+            "extra": 159
+          },
+          "model": {
+            "words": 6006,
+            "exact": 3341,
+            "normalized": 3360,
+            "internal": 4273,
+            "positions": 17193,
+            "recovered": 14275,
+            "wrong": 2752,
+            "missing": 279,
+            "extra": 151
+          }
+        }
+      },
+      "endings": {
+        "all": {
+          "kitab": {
+            "words": 13795,
+            "exact": 4575,
+            "normalized": 4628,
+            "internal": 6148,
+            "positions": 32026,
+            "recovered": 25234,
+            "wrong": 6305,
+            "missing": 885,
+            "extra": 302
+          },
+          "prose": {
+            "words": 13795,
+            "exact": 4580,
+            "normalized": 4627,
+            "internal": 6150,
+            "positions": 32026,
+            "recovered": 25241,
+            "wrong": 6298,
+            "missing": 885,
+            "extra": 302
+          },
+          "model": {
+            "words": 13795,
+            "exact": 4644,
+            "normalized": 4692,
+            "internal": 6150,
+            "positions": 32026,
+            "recovered": 25409,
+            "wrong": 6111,
+            "missing": 900,
+            "extra": 292
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 6006,
+            "exact": 3285,
+            "normalized": 3309,
+            "internal": 4282,
+            "positions": 17193,
+            "recovered": 14180,
+            "wrong": 2862,
+            "missing": 263,
+            "extra": 159
+          },
+          "prose": {
+            "words": 6006,
+            "exact": 3290,
+            "normalized": 3308,
+            "internal": 4281,
+            "positions": 17193,
+            "recovered": 14179,
+            "wrong": 2862,
+            "missing": 264,
+            "extra": 159
+          },
+          "model": {
+            "words": 6006,
+            "exact": 3349,
+            "normalized": 3368,
+            "internal": 4281,
+            "positions": 17193,
+            "recovered": 14278,
+            "wrong": 2756,
+            "missing": 271,
+            "extra": 152
+          }
+        }
+      }
+    },
+    "مختصر في علم النفس الإنسانية": {
+      "perceptron": {
+        "all": {
+          "kitab": {
+            "words": 3424,
+            "exact": 42,
+            "normalized": 42,
+            "internal": 183,
+            "positions": 4608,
+            "recovered": 3806,
+            "wrong": 732,
+            "missing": 135,
+            "extra": 25
+          },
+          "prose": {
+            "words": 3424,
+            "exact": 43,
+            "normalized": 43,
+            "internal": 183,
+            "positions": 4608,
+            "recovered": 3808,
+            "wrong": 733,
+            "missing": 132,
+            "extra": 25
+          },
+          "model": {
+            "words": 3424,
+            "exact": 45,
+            "normalized": 45,
+            "internal": 184,
+            "positions": 4608,
+            "recovered": 3827,
+            "wrong": 711,
+            "missing": 126,
+            "extra": 26
+          }
+        },
+        "dense": {}
+      },
+      "endings": {
+        "all": {
+          "kitab": {
+            "words": 3424,
+            "exact": 42,
+            "normalized": 42,
+            "internal": 183,
+            "positions": 4608,
+            "recovered": 3806,
+            "wrong": 732,
+            "missing": 135,
+            "extra": 25
+          },
+          "prose": {
+            "words": 3424,
+            "exact": 43,
+            "normalized": 43,
+            "internal": 183,
+            "positions": 4608,
+            "recovered": 3808,
+            "wrong": 733,
+            "missing": 132,
+            "extra": 25
+          },
+          "model": {
+            "words": 3424,
+            "exact": 43,
+            "normalized": 43,
+            "internal": 183,
+            "positions": 4608,
+            "recovered": 3832,
+            "wrong": 707,
+            "missing": 125,
+            "extra": 26
+          }
+        },
+        "dense": {}
+      }
+    },
+    "رسائل البلغاء": {
+      "perceptron": {
+        "all": {
+          "kitab": {
+            "words": 22996,
+            "exact": 4624,
+            "normalized": 4687,
+            "internal": 7109,
+            "positions": 51510,
+            "recovered": 38098,
+            "wrong": 12736,
+            "missing": 1265,
+            "extra": 666
+          },
+          "prose": {
+            "words": 22996,
+            "exact": 4647,
+            "normalized": 4701,
+            "internal": 7127,
+            "positions": 51510,
+            "recovered": 38133,
+            "wrong": 12701,
+            "missing": 1266,
+            "extra": 663
+          },
+          "model": {
+            "words": 22996,
+            "exact": 4747,
+            "normalized": 4801,
+            "internal": 7119,
+            "positions": 51510,
+            "recovered": 38545,
+            "wrong": 12234,
+            "missing": 1306,
+            "extra": 634
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 3300,
+            "exact": 1831,
+            "normalized": 1845,
+            "internal": 2488,
+            "positions": 9390,
+            "recovered": 7552,
+            "wrong": 1762,
+            "missing": 134,
+            "extra": 118
+          },
+          "prose": {
+            "words": 3300,
+            "exact": 1837,
+            "normalized": 1849,
+            "internal": 2489,
+            "positions": 9390,
+            "recovered": 7558,
+            "wrong": 1755,
+            "missing": 135,
+            "extra": 116
+          },
+          "model": {
+            "words": 3300,
+            "exact": 1862,
+            "normalized": 1874,
+            "internal": 2479,
+            "positions": 9390,
+            "recovered": 7606,
+            "wrong": 1680,
+            "missing": 161,
+            "extra": 110
+          }
+        }
+      },
+      "endings": {
+        "all": {
+          "kitab": {
+            "words": 22996,
+            "exact": 4624,
+            "normalized": 4687,
+            "internal": 7109,
+            "positions": 51510,
+            "recovered": 38098,
+            "wrong": 12736,
+            "missing": 1265,
+            "extra": 666
+          },
+          "prose": {
+            "words": 22996,
+            "exact": 4647,
+            "normalized": 4701,
+            "internal": 7127,
+            "positions": 51510,
+            "recovered": 38133,
+            "wrong": 12701,
+            "missing": 1266,
+            "extra": 663
+          },
+          "model": {
+            "words": 22996,
+            "exact": 4756,
+            "normalized": 4810,
+            "internal": 7127,
+            "positions": 51510,
+            "recovered": 38547,
+            "wrong": 12255,
+            "missing": 1283,
+            "extra": 638
+          }
+        },
+        "dense": {
+          "kitab": {
+            "words": 3300,
+            "exact": 1831,
+            "normalized": 1845,
+            "internal": 2488,
+            "positions": 9390,
+            "recovered": 7552,
+            "wrong": 1762,
+            "missing": 134,
+            "extra": 118
+          },
+          "prose": {
+            "words": 3300,
+            "exact": 1837,
+            "normalized": 1849,
+            "internal": 2489,
+            "positions": 9390,
+            "recovered": 7558,
+            "wrong": 1755,
+            "missing": 135,
+            "extra": 116
+          },
+          "model": {
+            "words": 3300,
+            "exact": 1871,
+            "normalized": 1883,
+            "internal": 2489,
+            "positions": 9390,
+            "recovered": 7615,
+            "wrong": 1686,
+            "missing": 146,
+            "extra": 110
+          }
+        }
+      }
+    },
+    "Risālat al-malāʾika": {
+      "perceptron": {
+        "all": {
+          "kitab": {
+            "words": 734,
+            "exact": 62,
+            "normalized": 65,
+            "internal": 94,
+            "positions": 1263,
+            "recovered": 715,
+            "wrong": 487,
+            "missing": 100,
+            "extra": 21
+          },
+          "prose": {
+            "words": 734,
+            "exact": 62,
+            "normalized": 65,
+            "internal": 94,
+            "positions": 1263,
+            "recovered": 715,
+            "wrong": 487,
+            "missing": 100,
+            "extra": 21
+          },
+          "model": {
+            "words": 734,
+            "exact": 62,
+            "normalized": 65,
+            "internal": 94,
+            "positions": 1263,
+            "recovered": 731,
+            "wrong": 467,
+            "missing": 106,
+            "extra": 20
+          }
+        },
+        "dense": {}
+      },
+      "endings": {
+        "all": {
+          "kitab": {
+            "words": 734,
+            "exact": 62,
+            "normalized": 65,
+            "internal": 94,
+            "positions": 1263,
+            "recovered": 715,
+            "wrong": 487,
+            "missing": 100,
+            "extra": 21
+          },
+          "prose": {
+            "words": 734,
+            "exact": 62,
+            "normalized": 65,
+            "internal": 94,
+            "positions": 1263,
+            "recovered": 715,
+            "wrong": 487,
+            "missing": 100,
+            "extra": 21
+          },
+          "model": {
+            "words": 734,
+            "exact": 62,
+            "normalized": 65,
+            "internal": 94,
+            "positions": 1263,
+            "recovered": 731,
+            "wrong": 467,
+            "missing": 106,
+            "extra": 20
+          }
+        },
+        "dense": {}
+      }
+    }
+  }
+}

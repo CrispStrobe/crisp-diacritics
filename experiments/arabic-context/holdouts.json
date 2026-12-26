@@ -1,0 +1,38 @@
+{
+  "al-hariri": {
+    "file": "authors/al-hariri/works/maqamat/arabic-wikisource/ar-vocalized.csv",
+    "hash": "21744df6e7cce47c148911f3d8a2234c0ae742f3785d5278af2800d0986996d9",
+    "pin": "621cdddc983baab0b75d00c70bf60680f51898ac",
+    "role": "evaluation-only",
+    "licence": "CC-BY-SA-4.0",
+    "credit": "Abū Muḥammad al-Ḥarīrī; Arabic Wikisource contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Attribution per page/revision and contributor history: wiki-source-pages.json. Navigation removed, verse/salutation templates expanded, whitespace segmented; no inferred diacritics. CC BY-SA 4.0 applies to the adaptation.",
+    "notes": "49 of 50 maqāmāt (chapter 45 absent; chapter 31 al-Ramliyya present). Original classical prose with verse; partial source marking, editorial witness unidentified; no independent proof of human vocalization or completeness within individual chapters. Tier B, separately downloadable; unassigned split.",
+    "rows": 1498,
+    "bytes": 603236,
+    "audit": "audit/arabic-vocalized-050cdd579df1f71a.json"
+  },
+  "badi-al-zaman-al-hamadhani": {
+    "file": "authors/badi-al-zaman-al-hamadhani/works/maqamat/arabic-wikisource/ar-vocalized.csv",
+    "hash": "b03aca7bc19e247af34bd2a2a55369b8c43edae53cd44827685d7001efc9f28a",
+    "pin": "621cdddc983baab0b75d00c70bf60680f51898ac",
+    "role": "evaluation-only",
+    "licence": "CC-BY-SA-4.0",
+    "credit": "Badīʿ al-Zamān al-Hamaḏānī; Arabic Wikisource contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Attribution per page/revision and contributor history: wiki-source-pages.json. Navigation removed, verse/salutation templates expanded, whitespace segmented; no inferred diacritics. CC BY-SA 4.0 applies to the adaptation.",
+    "notes": "All 51 maqāmāt listed in the pinned Wikisource table of contents (not a critical edition). Original classical prose with verse; partial source marking, editorial witness unidentified; no independent proof of human vocalization or completeness within individual chapters. Tier B, separately downloadable; unassigned split.",
+    "rows": 622,
+    "bytes": 341060,
+    "audit": "audit/arabic-vocalized-050cdd579df1f71a.json"
+  },
+  "malik-ibn-anas": {
+    "file": "authors/malik-ibn-anas/works/muwatta/hadith-api/ar-vocalized.csv",
+    "hash": "4541d0264bb3bcb96eab4fb5f150acc6b0e7110dbee8d057e5e38b34f342b030",
+    "pin": "621cdddc983baab0b75d00c70bf60680f51898ac",
+    "role": "evaluation-only",
+    "licence": "Unlicense",
+    "credit": "Fawaz Ahmed, Hadith API (Unlicense); CTAN hadith package also declares the data public domain.",
+    "notes": "Upstream Arabic text publicly declared PD/Unlicense by CTAN; edition-level origin of vocalization is not documented. Arabic text only; no translations, grades or commentary fields.",
+    "rows": 1829,
+    "bytes": 1748994,
+    "audit": "audit/arabic-vocalized-af1b835ac406b758.json"
+  }
+}

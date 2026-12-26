@@ -1,0 +1,59 @@
+import assert from "node:assert/strict";
+import { parse, rows, prepare } from "./prepare_model.mjs";
+import { trainModel, correction, endingsOnly, retainEnding } from "./context_model.mjs";
+import { score } from "./score_model.mjs";
+
+assert.deepEqual(rows('"1","قال ""زيد"""\r\n"2","ب"\n',{}),['قال "زيد"','ب']);
+assert.equal(parse("ٱلْعِلْمُ")[0].w,"العلم");
+assert.deepEqual(parse("الشَّمْسُ")[0].m,["","","َّ","ْ","ُ"]);
+const r=parse("كَتَبَ زَيْدٌ"), labels=r.map(x=>x.m.join(":"));
+const m=trainModel([r],labels,{epochs:2,bits:10});
+assert.equal(correction(m,r,0,labels[0],{internal:Infinity,ending:Infinity}),labels[0]);
+assert.equal(score([r],[labels,labels],m).all.kitab.exact,2);
+assert.throws(()=>score([r],[labels,labels.slice(0,1)],m));
+const gold=parse("هٰذَا");
+const a=["ٰ:َ:"],b=["َ:َ:"];
+const x=score([gold],[a,b],(row,i,base)=>({m:base.split(":"),alt:base.split(":"),diff:[0,0,0]}));
+assert.equal(x.all.kitab.exact,1);
+assert.equal(x.all.prose.normalized,0);
+const p=prepare({"train.csv":["قَالَ زَيْدٌ","قَالَ عَمْرٌو"],"al-kafi.csv":[],"holdout":["قَالَ زَيْدٌ"]});
+assert.equal(p.train.length,1);
+assert.equal(p.train[0][1].w,"عمرو");
+const fake=(row,i,base)=>({m:base.split(":"),alt:["ُ","ُ","ُ"],diff:[100,100,100]});
+assert.equal(correction(endingsOnly(fake),r,0,labels[0]),"َ:َ:ُ");
+const erase=()=>({m:["َ","َ","َ"],alt:["ُ","ُ",""],diff:[100,100,100]});
+assert.equal(correction(retainEnding(erase),r,0,labels[0]),labels[0]);
+assert.equal(correction(retainEnding(fake),r,0,labels[0]),"َ:َ:ُ");
+import { restore } from "./restore_model.mjs";
+const seen=[];
+function unmarked(groups) {
+  seen.push(...groups.map(row=>row.map(x=>x.w)));
+  return groups.flat().map(x=>":".repeat(x.w.length-1));
+}
+function forceDamma(row,i,base) {
+  const m=base.split(":");
+  return {m,alt:m.map(()=>"ُ"),diff:m.map(()=>100)};
+}
+const source="📜 قال  زيد، ثم\tخرج.\r\nسَلَمَ كَتب شـرح ع\u200dلي بن2 xعلم ع\u0654لم ٱسم الله";
+const rendered=restore(source,unmarked,forceDamma);
+assert.equal(rendered,"📜 قالُ  زيدُ، ثمُ\tخرجُ.\r\nسَلَمَ كَتب شـرح ع\u200dلي بن2 xعلم ع\u0654لم ٱسم اللهُ");
+assert.deepEqual(seen,[["قال","زيد"],["ثم","خرج"],["الله"]]);
+assert.equal(restore(rendered,()=>{throw Error("already marked")},forceDamma),rendered);
+assert.equal(restore("قال",()=>["َ::َ"],erase),"قَالَ");
+assert.throws(()=>restore("قال",()=>["َ::x"],forceDamma));
+assert.throws(()=>restore("قال",()=>["::","::"],forceDamma));
+assert.throws(()=>restore("قال",()=>[],forceDamma));
+for(const mark of ["َ","ِ","ُ","ً","ٍ","ٌ","ّ","ْ","ٰ","ًّ","\u06d6","\u0654"]){
+  const supplied="ب"+mark+"سم";
+  assert.equal(restore(supplied,()=>{throw Error("marked word")},forceDamma),supplied);
+}
+
+console.log("context and Unicode checks passed");
+
+import { holdout } from "./prepare_model.mjs";
+const control=holdout(["قَالَ زَيْدٌ","سلام","سلام","123"],[parse("قال زيد")]);
+assert.deepEqual(control.counts,{total:4,kept:1,duplicate:1,overlap:1,empty:1});
+assert.throws(()=>score([parse("كتب")],[[""],["::"]],m));
+const masked=trainModel([parse("كَتب")],["::َ"],{bits:10,epochs:1,target:"final"});
+assert.ok(masked.weights().every(x=>x===0));
+assert.deepEqual(trainModel([],[],{bits:10,initial:m.weights()})(r,0,labels[0]),m(r,0,labels[0]));

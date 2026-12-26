@@ -1,0 +1,96 @@
+{
+  "al-kafi.csv": {
+    "file": "authors/al-kulayni/works/al-kafi/thaqalayn/ar-vol-8-vocalized.csv",
+    "hash": "2dc4f5ae2b362af8c93ec03a4302c5b707c20534b5926f84d6c0d2cc82fd4af6",
+    "pin": "76acb123673ed714576ae4ca84b9eb70591af9f9",
+    "role": "train",
+    "licence": "CC-BY-4.0",
+    "credit": "Thaqalayn (Stichting Thaqalayn), https://thaqalayn.com/terms. Arabic text only."
+  },
+  "nahj-al-balagha.csv": {
+    "file": "authors/al-sharif-al-radi/works/nahj-al-balagha/thaqalayn/ar-vocalized.csv",
+    "hash": "5ab6eace4f79fd72a499777b869ccb5273793e0861ceb8e8a1b3d667ccece6b1",
+    "pin": "76acb123673ed714576ae4ca84b9eb70591af9f9",
+    "role": "previous-evaluation",
+    "licence": "CC-BY-4.0",
+    "credit": "Thaqalayn (Stichting Thaqalayn), https://thaqalayn.com/terms. Arabic text only."
+  },
+  "sifat-al-shia.csv": {
+    "file": "authors/al-saduq/works/sifat-al-shia/thaqalayn/ar-vocalized.csv",
+    "hash": "8b5599e8d226ccb9d528bc318ccd81895c0f5336ad79102422ea1e23154c82bb",
+    "pin": "76acb123673ed714576ae4ca84b9eb70591af9f9",
+    "role": "previous-evaluation",
+    "licence": "CC-BY-4.0",
+    "credit": "Thaqalayn (Stichting Thaqalayn), https://thaqalayn.com/terms. Arabic text only."
+  },
+  "test.csv": {
+    "file": "authors/al-mawardi/works/adab-al-dunya-wa-al-din/clartts/ar-test.csv",
+    "hash": "091e880635a4331909ed94a1dede6f65056d6c10aa7e793db318299c02f84fcd",
+    "pin": "76acb123673ed714576ae4ca84b9eb70591af9f9",
+    "role": "previous-evaluation",
+    "licence": "CC-BY-4.0",
+    "credit": "ClArTTS: Ajinkya Kulkarni, Atharva Kulkarni, Sara Abedalmon’em Mohammad Shatnawi and Hanan Aldarmaki (2023), doi:10.21437/Interspeech.2023-2224."
+  },
+  "train.csv": {
+    "file": "authors/al-mawardi/works/adab-al-dunya-wa-al-din/clartts/ar-train.csv",
+    "hash": "6ab79d3719bd7c84793caba93f14beee9626c44969348b15dfc91fe02fcc553f",
+    "pin": "76acb123673ed714576ae4ca84b9eb70591af9f9",
+    "role": "train",
+    "licence": "CC-BY-4.0",
+    "credit": "ClArTTS: Ajinkya Kulkarni, Atharva Kulkarni, Sara Abedalmon’em Mohammad Shatnawi and Hanan Aldarmaki (2023), doi:10.21437/Interspeech.2023-2224."
+  },
+  "نوادر الخلفاء": {
+    "file": "authors/hindawi-author-9c69493d978b/works/hindawi-82863627/hindawi-hallberg-82863627/ar-etext.txt",
+    "hash": "f889a0916df590fa02d491b106b8a169880f0724e1d77e4c24958f015f7cfa8b",
+    "pin": "a6c76d9dbc56c995b509720ee81e93f0ea0850f7",
+    "txt": true,
+    "credit": "Hindawi / Andreas Hallberg (2024), DOI 10.5878/7rbh-gy93, CC BY 4.0; original text PD, إبراهيم زيدان",
+    "role": "new-evaluation",
+    "licence": "CC-BY-4.0"
+  },
+  "فاكهة الندماء في مراسلات الأدباء": {
+    "file": "authors/hindawi-author-dd2d32dac9af/works/hindawi-71924948/hindawi-hallberg-71924948/ar-etext.txt",
+    "hash": "223043e3b211b0156a3cb933e080b9d1552bd4cbfb270d5ef31a64d6d2d029a4",
+    "pin": "a6c76d9dbc56c995b509720ee81e93f0ea0850f7",
+    "txt": true,
+    "credit": "Hindawi / Andreas Hallberg (2024), DOI 10.5878/7rbh-gy93, CC BY 4.0; original text PD, ناصيف اليازجي",
+    "role": "new-evaluation",
+    "licence": "CC-BY-4.0"
+  },
+  "Ṭawq al-ḥamāma": {
+    "file": "authors/ibn-hazm/works/tawq-al-hamama/hindawi-hallberg-97086179/ar-etext.txt",
+    "hash": "fdf3dfb99b7909d595f8ed6d0ba0eb4ea25fe20d8bb06b6518e44d91649d0979",
+    "pin": "a6c76d9dbc56c995b509720ee81e93f0ea0850f7",
+    "txt": true,
+    "credit": "Hindawi / Andreas Hallberg (2024), DOI 10.5878/7rbh-gy93, CC BY 4.0; original text PD, Ibn Ḥazm",
+    "role": "new-evaluation",
+    "licence": "CC-BY-4.0"
+  },
+  "مختصر في علم النفس الإنسانية": {
+    "file": "authors/bar-hebraeus/works/hindawi-73717407/hindawi-hallberg-73717407/ar-etext.txt",
+    "hash": "8dd4b269d984b3bcc57eaab177157c9ed17fc345ee0e2978dbd1f129f6ac825d",
+    "pin": "a6c76d9dbc56c995b509720ee81e93f0ea0850f7",
+    "txt": true,
+    "credit": "Hindawi / Andreas Hallberg (2024), DOI 10.5878/7rbh-gy93, CC BY 4.0; original text PD, Bar Hebraeus",
+    "role": "new-evaluation",
+    "licence": "CC-BY-4.0"
+  },
+  "رسائل البلغاء": {
+    "file": "authors/muhammad-kurd-ali/works/rasail-al-bulagha/hindawi-hallberg-50926304/ar-etext.txt",
+    "hash": "37da1bacd40ab7436cee11271d268acfd91d19c7569670d60f5d8f4e03d87e4c",
+    "pin": "a6c76d9dbc56c995b509720ee81e93f0ea0850f7",
+    "txt": true,
+    "credit": "Hindawi / Andreas Hallberg (2024), DOI 10.5878/7rbh-gy93, CC BY 4.0; original text PD, Muḥammad Kurd ʿAlī",
+    "role": "new-evaluation",
+    "licence": "CC-BY-4.0"
+  },
+  "Risālat al-malāʾika": {
+    "file": "authors/abu-al-ala-al-maarri/works/risalat-al-malaika/hindawi-hallberg-26173092/ar-etext.txt",
+    "hash": "b2541b5c535bb384ace49ea411e6d949fb121e890e214429b16a81625f9c1cdc",
+    "pin": "a6c76d9dbc56c995b509720ee81e93f0ea0850f7",
+    "txt": true,
+    "credit": "Hindawi / Andreas Hallberg (2024), DOI 10.5878/7rbh-gy93, CC BY 4.0; original text PD, Abū l-ʿAlāʾ al-Maʿarrī",
+    "role": "new-evaluation",
+    "licence": "CC-BY-4.0"
+  }
+}

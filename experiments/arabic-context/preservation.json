@@ -1,0 +1,32 @@
+{
+  "نوادر الخلفاء": {
+    "protectedWords": 2219,
+    "correctedWords": 8,
+    "separators": 2253
+  },
+  "فاكهة الندماء في مراسلات الأدباء": {
+    "protectedWords": 2194,
+    "correctedWords": 578,
+    "separators": 2779
+  },
+  "Ṭawq al-ḥamāma": {
+    "protectedWords": 840,
+    "correctedWords": 2420,
+    "separators": 3261
+  },
+  "مختصر في علم النفس الإنسانية": {
+    "protectedWords": 1086,
+    "correctedWords": 1776,
+    "separators": 3110
+  },
+  "رسائل البلغاء": {
+    "protectedWords": 506,
+    "correctedWords": 2977,
+    "separators": 3492
+  },
+  "Risālat al-malāʾika": {
+    "protectedWords": 710,
+    "correctedWords": 2691,
+    "separators": 3401
+  }
+}

@@ -102,6 +102,34 @@ class PlaygroundSiteTest(unittest.TestCase):
         page.click("#prose")
         self.assertEqual(page.input_value("#draft"), raw)
 
+    def test_arabic_preserves_mixed_text_and_pending_edits(self):
+        page = self.open_page("/arabic.html")
+        original = "  كَتب\t\u200f   عن أبان بن، سَلَمَ\n📜  Latin  123"
+        page.fill("#draft", original)
+        page.evaluate("""() => {
+          const send = Worker.prototype.postMessage;
+          Worker.prototype.postMessage = function(message) {
+            if (window.holdExport) {
+              window.releaseExport = () => this.onmessage({
+                data: { id: message.id, result: message.text }
+              });
+            } else send.call(this, message);
+          };
+        }""")
+        page.click("#convert")
+        page.wait_for_selector("#marked", timeout=30000)
+        marked = page.input_value("#marked")
+        self.assertTrue(marked.startswith("  كَتب\t\u200f   "))
+        self.assertTrue(marked.endswith("، سَلَمَ\n📜  Latin  123"))
+        self.assertNotEqual(marked, original)
+        page.evaluate("window.holdExport = true")
+        page.click("#convert")
+        self.assertTrue(page.is_disabled("#convert"))
+        page.fill("#marked", "تَحْرِير")
+        page.evaluate("() => window.releaseExport()")
+        self.assertEqual(page.input_value("#marked"), "تَحْرِير")
+        self.assertTrue(page.is_enabled("#convert"))
+
     def test_arabic_prose_trial_uses_its_own_rules(self):
         page = self.open_page("/arabic.html", viewport={"width": 320, "height": 812})
         source = "عن أبان بن"
