@@ -3,6 +3,14 @@
 Open problems and planned work. Font README benchmark claims stay in `README.md`;
 this file records what fails outside the benchmark sets.
 
+## 2026-12-26 — preserve editorial choices and reduce runner demand
+
+- [x] Add an optional Greek mode for mixed transcriptions. Leave words bearing a supplied polytonic vowel intact and complete wholly bare words. Check it against intact editions separately from pitch recovery.
+- [x] Expose the same option in Dart, the CLI, web export and shared playground links. Compare the default against the 6.103 work tables.
+- [x] Verify and publish a single build on main. Keep pull request tests read-only and preserve the rule byte comparison.
+- The [intact edition audit](dist/benchmark_greek_intact.json) found 321 changes by default and 67 with ss08 over ten additional readings (219,138 words). No marked words changed with ss08. The 20 earlier readings informed the guard and are reported separately.
+- [ ] Next, separate ambiguous unmarked enclitics from genuinely missing accents in the review UI. Compare independent pointed witnesses before extending the Hebrew lexicon.
+
 ## 2026-12-26 — Niqqud Noto 2.006 and Polytonic Gentium 6.103
 
 - The [current work tables](README.md#results-by-work) cover 57 Greek readings and 86 Hebrew editions. Twenty Greek works and seven Hebrew editions were new to this round. Keep these out of further tuning unless a new comparison set replaces them.

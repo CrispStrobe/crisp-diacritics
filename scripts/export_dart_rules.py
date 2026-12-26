@@ -48,7 +48,7 @@ def inner(lookup):
 # The stylistic sets that the Dart package offers as options
 OPTIONS = {
     "hebr": {"knownWordsOnly": "ss03", "divineNameBare": "ss04", "mishnah": "ss06"},
-    "grek": {"acuteForGrave": "ss06"},
+    "grek": {"acuteForGrave": "ss06", "bareWordsOnly": "ss08"},
     "arab": {},
 }
 

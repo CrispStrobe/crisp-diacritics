@@ -130,6 +130,12 @@ void main() {
     expect(compose(hebrew.convert('וצונו', options: opts)), compose('וצוּנו'));
   });
 
+  test('preserve editorial readings beside bare words', () {
+    const opts = {MarkOption.bareWordsOnly};
+    expect(greek.convert('ἁ ἀγαθος, ανθρωπος', options: opts), 'ἁ ἀγαθος, ἄνθρωπος');
+    expect(greek.convert('Ανθρωπῳ τιμῃ', options: opts), 'Ανθρωπῳ τιμῃ');
+  });
+
   test('texts without punctuation get no grave', () {
     expect(greek.convert('αυτον και θεον ειδεν'), contains('ὸ'));
     expect(greek.convert('αυτον και θεον ειδεν', options: {MarkOption.acuteForGrave}), 'αὐτόν καί θεόν εἶδεν');

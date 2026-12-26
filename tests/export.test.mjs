@@ -40,7 +40,8 @@ test("export keeps manual marks and unrelated text, including line endings", () 
   assert.equal(greek("ανθρώπου", []), "ἀνθρώπου");
   for (const form of ["NFC", "NFD"]) {
     assert.equal(greek("ἐν ἀρχῃ".normalize(form), []).normalize(), "ἐν ἀρχῇ");
-    assert.equal(greek("ἁνθρωπος".normalize(form), []).normalize(), "ἅνθρωπος");
+    assert.equal(greek("λόγος τινος, λόγος τιμη", ["ss08"]), "λόγος τινος, λόγος τιμῇ");
+  assert.equal(greek("ἁνθρωπος".normalize(form), []).normalize(), "ἅνθρωπος");
   }
 });
 
@@ -50,4 +51,9 @@ test("raw selections, empty input and validation never need a worker or network"
   assert.equal(await exportUnicode("greek", ""), "");
   await assert.rejects(exportUnicode("hebrew", "א".repeat(50_001)), RangeError);
   await assert.rejects(exportUnicode("unknown", "λόγος"), TypeError);
+});
+
+test("ss08 keeps editorial readings and still completes adjacent bare words", () => {
+  assert.equal(greek("ἁ ἀγαθος, ανθρωπος", ["ss08"]), "ἁ ἀγαθος, ἄνθρωπος");
+  assert.equal(greek("ἀγαθος, καλος ανθρωπος", ["ss08", "ss06"]), "ἀγαθος, καλός ἄνθρωπος");
 });

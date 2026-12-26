@@ -22,6 +22,7 @@ Options:
   --bare-name    Hebrew: leave the Tetragrammaton bare (ss04)
   --dots-only    Hebrew: dagesh/mappiq and shin/sin dots only (ss05)
   --mishnah      Hebrew: prefer Kaufmann Mishnah readings (ss06)
+  --bare-words   Greek: complete bare words only (ss08)
   --no-grave     Greek: keep acute in place of every grave (ss06)
   --strip        Remove diacritics instead of adding them
   --to-beta      Beta: convert Unicode Greek back to Beta Code
@@ -83,6 +84,8 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
           options.add(MarkOption.dageshAndShinOnly);
         case '--mishnah':
           options.add(MarkOption.mishnah);
+        case '--bare-words':
+          options.add(MarkOption.bareWordsOnly);
         case '--no-grave':
           options.add(MarkOption.acuteForGrave);
         case '--strip':

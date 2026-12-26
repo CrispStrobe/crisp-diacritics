@@ -3,16 +3,8 @@ name: Deploy Playground to GitHub Pages
 on:
   push:
     branches: [main]
-    paths:
-      - 'web/**'
-      - 'dist/**'
-      - 'base/**'
-      - 'scripts/*.mjs'
-      - 'dart/lib/**'
-      - 'dart/pubspec.yaml'
-      - 'LICENSE'
-      - 'package.json'
-      - '.github/workflows/pages.yml'
+    # Main verifies once and publishes those exact bytes.
+    paths-ignore: ['**.md']
   workflow_dispatch:
 
 permissions:
@@ -27,17 +19,14 @@ concurrency:
 jobs:
   # One job, so that the deployment does not wait for a second runner.
   deploy:
+    if: github.ref == 'refs/heads/main'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: dart-lang/setup-dart@v1
-      - run: npm run build
+      - uses: ./.github/actions/verify
       - uses: actions/upload-pages-artifact@v3
         with:
           path: build

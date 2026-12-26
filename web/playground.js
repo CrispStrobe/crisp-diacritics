@@ -51,6 +51,7 @@ export const fonts = {
       full: ["Full polytonic"], minimal: ["Without pitch accents", "ss02"], raw: ["Hide all marks", "ss03"],
     },
     flags: {
+      bare: ["Complete bare words only", "ss08", "Keep words with a polytonic vowel or marked rho as supplied. Enclitics following a marked word can also stay bare."],
       acute: ["Use acute instead of grave", "ss06", "Useful for editions with little or no punctuation."],
     },
     samples: [
@@ -76,7 +77,7 @@ export const fonts = {
       ["Breathings and case", "Try an elision with and without a space. Compare title case with capitals, which the font leaves alone.",
         [["Elision", "δι’ ου μεθ’ ων"], ["No space", "δι’ου μεθ’ων"], ["Title case", "Εν αρχη ην ο λογος"], ["Partial", "ἐν ἀρχῃ ἠν ὁ λογος"],
          ["Capitals", "ΚΑΤΑ ΙΩΑΝΝΗΝ"], ["No pitch", "Εν αρχη ην ο λογος", "minimal"],
-         ["No grave", "αυτον και θεον ειδεν", "acute"]]],
+         ["Bare words only", "ἁ ἀγαθος, ανθρωπος", "bare"], ["No grave", "αυτον και θεον ειδεν", "acute"]]],
     ],
   },
 };

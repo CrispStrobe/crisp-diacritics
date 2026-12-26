@@ -80,3 +80,7 @@ After building the fonts, export their rules and the texts that the tests compar
 ## Licence
 
 MIT. `arabic.cdr` holds rules of Tashkeel Kitab, `hebrew.cdr` and `greek.cdr` those of the fonts in `dist/`; all three are under the SIL Open Font License 1.1. The corpora behind them are named in the [README](../README.md) of the fonts.
+
+### Mixed Greek transcriptions
+
+Use `MarkOption.bareWordsOnly` (CLI `--bare-words`, OpenType `ss08`) to leave words containing a precomposed marked vowel or rho intact. A bare enclitic after such a word can stay unaccented. This option can be combined with `MarkOption.acuteForGrave`. For pitch restoration on partly marked words, keep the default.

@@ -25,3 +25,10 @@ test("the Hebrew reading option round-trips independently of Greek ss06", () => 
   assert.deepEqual(features(state), ["ss06", "ss03", "ss04"]);
   assert.deepEqual(readLink("#greek?flags=mishnah&text=τις").flags, []);
 });
+
+test("Greek bare-word mode survives links and CSS export", () => {
+  const state = { ...initial("greek"), flags: ["bare", "acute"] };
+  assert.deepEqual(readLink(shareLink(state)), state);
+  assert.deepEqual(features(state), ["ss08", "ss06"]);
+  assert.match(embedCSS(state), /"ss08" 1/);
+});

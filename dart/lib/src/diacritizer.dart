@@ -70,6 +70,10 @@ enum MarkOption {
   /// Hebrew: prefer readings from the Kaufmann tradition of the Mishnah
   /// (font feature `ss06`). Existing marks retain priority.
   mishnah,
+
+  /// Greek: skip words with a precomposed marked vowel or rho (ss08).
+  /// Use the default instead to restore pitch on partly marked words.
+  bareWordsOnly,
 }
 
 /// Adds Hebrew points or Greek accents to a text by the rules of the Crisp
