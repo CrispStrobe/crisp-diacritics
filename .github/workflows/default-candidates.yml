@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/default-candidates.yml'
       - 'scripts/**'
+      - 'dart/test/fixtures/shaped.json'
       - 'candidates/PolytonicGentium.*'
 
 concurrency:
@@ -12,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   candidates:
@@ -40,11 +41,3 @@ jobs:
           cd dart
           dart pub get
           dart test -j 1
-      - name: Publish candidates to this branch only
-        run: |
-          git add -f candidates/{NiqqudNoto,CrispArud}.{ttf,woff2} candidates/{greek,hebrew}.cdr
-          git diff --cached --quiet && exit 0
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Record checked experimental fonts and matching Dart rules'
-          git push origin HEAD:refs/heads/fonts/default-readings-6106
