@@ -6,9 +6,11 @@ Pipeline compiled into GSUB (prepended to ccmp, before NotoSerifHebrew's native 
   Pass 0C:   Leave abbreviations and numerals bare: רש״י, כ״ג, ר׳ (gershayim, geresh and their ASCII forms) [IgnoreMarks]
   Pass 1:    Protect any letter already followed by a user-typed niqqud/cantillation mark (@D_*) [flags=0]
              (a shin with nothing but its dot still gets its vowel)
+  ss06:      Optional contextual and lexical Mishnah readings [IgnoreMarks]
   Pass 2T-1: Tanakh Long & Exception overrides (4+ words & shared-phrase disambiguators) [IgnoreMarks]
   Pass 2T-2: Tanakh 3-word exact differential overrides (all 23,213 WLC verses) [IgnoreMarks]
   Pass 2T-3: Tanakh 2-word exact overrides [IgnoreMarks]
+  Pass 2R:   Rabbinic collocations [IgnoreMarks]
   Pass 2A:   Biblical + Classical/Rabbinic prev-word bigrams (prev_word + sep + word) [IgnoreMarks]
   Pass 2B:   Biblical + Classical/Rabbinic next-word bigrams (word + sep + next_word) [IgnoreMarks]
   Pass 2T-4: Standalone 1-word Tanakh overrides (after bigrams) [IgnoreMarks]
@@ -20,7 +22,11 @@ Pipeline compiled into GSUB (prepended to ccmp, before NotoSerifHebrew's native 
 Additional OpenType user controls:
   - ss01: Vowels & shin/sin dot only (hides consonant dagesh/mappiq while preserving vav shuruq וּ)
   - ss02: Raw consonantal mode (hides all niqqud marks)
-  - COLR/CPAL: Palette 0 = Writing-Aid Blue, 1 = Black Ink, 2 = White Ink, 3 = Amber, 4 = Emerald
+  - ss03: Known words only
+  - ss04: Leave the divine name bare
+  - ss05: Dagesh, mappiq and shin/sin dots only
+  - ss06: Mishnah readings from Dan Be'eri's edition based on the Kaufmann manuscript
+  - COLR/CPAL: Palette 0 = Writing-Aid Blue, 1 = Black Ink, 2 = White Ink, 3 = Amber, 4 = Emerald, 5 = Sky Blue
 """
 import argparse
 import math
@@ -34,6 +40,7 @@ from fontTools.colorLib.builder import buildCOLR, buildCPAL
 from fontTools.otlLib.builder import buildCoverage, buildLookup
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables import otTables as ot
+from fontTools.ttLib.tables.otBase import OTTableWriter
 from fontTools.ttLib.tables._g_l_y_f import Glyph
 from fontTools.varLib.instancer import instantiateVariableFont
 
@@ -158,6 +165,42 @@ def tok_word(u: str):
 
 # The name of God, bare or behind the prefixes that a point may be asked for
 TETRAGRAMMATON = ["יהוה", *(p + "יהוה" for p in ("ב", "ה", "ו", "כ", "ל", "מ", "ש", "וב", "וכ", "ול", "ומ", "וש", "שב", "של"))]
+
+
+def rabbinic_rules():
+    """Local collocations, leaving the ordinary readings alone in isolation."""
+    # Each tuple specifies a pointed target and possible preceding/following
+    # words. Both lists are alternatives, never a multi-word quotation.
+    for pointed, preceding, following in (
+        ("שַׁמַּי", "בית ובית לבית כבית שבית ושבית", "אומר אומרין אומרים"),
+        ("מִשֵּׁם", "", "רבי רבן כלאים פגול"),
+        ("עֵד", "", "אומר מעיד"),
+        ("חֵרֵשׁ", "יעשה", "שוטה וקטן"),
+        ("חֶרֶשׂ", "שבכלי", ""),
+        ("טְמֵאָה", "שלמתכת", "מפני מגע"),
+        ("מְטַמִּין", "", "במגע במשא באהל באויר"),
+        ("בְּמַגָּע", "מטמא מטמין מטמאים", ""),
+        ("שְׁנַיִם", "מטמא מטמין", "ופוסל ופוסלין"),
+        ("מָנֶה", "נוטל ואלמנה כתבתן", "צורי"),
+        ("מְלֹא", "שעורו שיעורו", "מקדח תרוד אגרוף הסיט"),
+        ("לְמַעְשַׂר", "", "בהמה"),
+    ):
+        word, marks = parse_word(pointed)
+        for left in preceding.split():
+            yield ((left,), word, ()), marks
+        for right in following.split():
+            yield ((), word, (right,)), marks
+
+
+def mishnah_rules():
+    """First match wins. Neighbour-sensitive rules precede lexical defaults."""
+    path = Path(__file__).with_name("mishnah_rules.tsv")
+    for row in path.read_text(encoding="utf-8").splitlines():
+        if row.startswith("#"):
+            continue
+        left, pointed, right = row.split("\t")
+        word, marks = parse_word(pointed)
+        yield (() if left == "-" else (left,), word, () if right == "-" else (right,)), marks
 
 SPECS = [
     ("1",  lambda t, i: (t[i],)),
@@ -729,6 +772,21 @@ def make_class_def(class_map: dict):
     return cd
 
 
+class PackedClassSet(ot.ChainSubClassSet):
+    """Keep the 400k+ rules out of the global GSUB packing graph.
+
+    A ChainSubClassSet only has internal offsets. Its rules contain class
+    and lookup indices, so they can be encoded before the font is saved.
+    """
+    def __init__(self, group):
+        block = OTTableWriter(tableTag="GSUB")
+        group.compile(block, None)
+        self.data = block.getAllData()
+
+    def compile(self, writer, font):
+        writer.writeData(self.data)
+
+
 def make_chain_fmt2_subtable(
     gmap: dict,
     input_class_map: dict,
@@ -763,7 +821,7 @@ def make_chain_fmt2_subtable(
             r.SubstLookupRecord = recs
             cs.ChainSubClassRule.append(r)
         cs.ChainSubClassRuleCount = len(cs.ChainSubClassRule)
-        class_sets[cls_id] = cs
+        class_sets[cls_id] = PackedClassSet(cs)
 
     st.ChainSubClassSet = class_sets
     st.ChainSubClassSetCount = len(class_sets)
@@ -964,7 +1022,9 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     # Atomic helper sub-lookups (one per unique diacritic class)
     lookups = []
     diac_lk_idx = {}
-    for d in model["diac_classes"]:
+    mishnah, rabbinic = list(mishnah_rules()), list(rabbinic_rules())
+    extra_marks = {d for _, marks in mishnah + rabbinic for d in marks} - set(model["diac_classes"])
+    for d in [*model["diac_classes"], *sorted(extra_marks)]:
         marks = diac_to_mark_glyphs(d)
         if not marks:
             lk = make_single_lookup({**to_done, **accept_manual_end}, flags=0)
@@ -1196,33 +1256,44 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
             res.extend(next_word_la_classes(nw))
         return res
 
+    def emit_word_tier(name, items, *, optional=False):
+        nonlocal total_rules
+        buckets = defaultdict(list)
+        for (bt_words, w, la_words), marks in items:
+            c0, tail = word_input_classes(w)
+            bt = prev_words_bt_classes(bt_words)
+            la = next_words_la_classes(la_words)
+            acts = [(pos, diac_lk_idx[d]) for pos, d in enumerate(marks)]
+            buckets[c0].append((bt, tail, la, acts))
+        sts = build_chunked_chain_subtables(gmap, word_inp_cls, prev_bt_cls, next_la_cls, buckets)
+        index = len(lookups)
+        if not optional:
+            ccmp_main_indices.append(index)
+        lookups.append(wrap_extension_lookup(sts, flags=IGNORE_MARKS))
+        total_rules += len(items)
+        print(f"  {name:26s}: {len(items):6,} rules -> {len(sts):3d} subtables")
+        return index
+
+    # Explicitly selected Mishnah readings take priority over scriptural
+    # homographs. Already marked letters and protected names stay locked.
+    mishnah_idx = emit_word_tier("Mishnah (ss06)", mishnah, optional=True)
+
     # ------------------------------------------------------------------
     # PASS 2T-1 / 2T-2 / 2T-3: Exact WLC Tanakh Engine [IgnoreMarks]
     # ------------------------------------------------------------------
     tanakh = model.get("tanakh")
     if tanakh:
         def emit_tanakh_tier(tier_name: str, items: list):
-            nonlocal total_rules
             if not items:
                 return
             sorted_items = sorted(items, key=lambda kv: (-(len(kv[0][0]) + len(kv[0][2])), -len(kv[0][1]), kv[0]))
-            buckets = defaultdict(list)
-            for (bt_words, w, la_words), d in sorted_items:
-                c0, tail = word_input_classes(w)
-                bt = prev_words_bt_classes(bt_words) if bt_words else []
-                la = next_words_la_classes(la_words) if la_words else []
-                acts = [(pos, diac_lk_idx[d[pos]]) for pos in range(len(w))]
-                buckets[c0].append((bt, tail, la, acts))
-            sts = build_chunked_chain_subtables(gmap, word_inp_cls, prev_bt_cls, next_la_cls, buckets)
-            ccmp_main_indices.append(len(lookups))
-            lookups.append(wrap_extension_lookup(sts, flags=IGNORE_MARKS))
-            total_rules += len(items)
-            max_bkt = max((len(v) for v in buckets.values()), default=0)
-            print(f"  {tier_name:26s}: {len(items):6,} rules -> {len(sts):3d} subtables (max bucket={max_bkt})")
+            emit_word_tier(tier_name, sorted_items)
 
         emit_tanakh_tier("Pass 2T-1 (Tanakh Long)", tanakh["t_long"])
         emit_tanakh_tier("Pass 2T-2 (Tanakh 3-word)", tanakh["t_3w"])
         emit_tanakh_tier("Pass 2T-3 (Tanakh 2-word)", tanakh["t_2w"])
+
+    emit_word_tier("Rabbinic collocations", rabbinic)
 
     # ------------------------------------------------------------------
     # PASS 2A & 2B: Contextual Word Bigrams
@@ -1475,6 +1546,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     add_feature_record("ss03", [known_only_idx])
     add_feature_record("ss04", [bare_name_idx])
     add_feature_record("ss05", [ss05_idx, ss05_idx + 1])
+    add_feature_record("ss06", [mishnah_idx])
     gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
 
     add_colr_palettes(font)
@@ -1507,7 +1579,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         "glyphs": len(font.getGlyphOrder()),
         "lookups": len(gsub.LookupList.Lookup),
         "rules": total_rules,
-        "diac_classes": len(model["diac_classes"]),
+        "diac_classes": len(diac_lk_idx),
     }
 
 

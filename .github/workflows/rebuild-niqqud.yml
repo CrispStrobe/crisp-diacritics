@@ -1,0 +1,32 @@
+name: Verify Niqqud Noto 2.006
+on:
+  push:
+    branches: [build/niqqud-2006]
+    paths: [.github/workflows/rebuild-niqqud.yml]
+permissions:
+  contents: write
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install fonttools==4.61.1 brotli==1.2.1 uharfbuzz==0.57.0
+      - name: Rebuild the desktop font from frozen rules and compare it with the tested build
+        run: |
+          git show 6e77804:dist/NiqqudNoto.ttf > "$RUNNER_TEMP/previous.ttf"
+          python scripts/rebuild_hebrew_font.py "$RUNNER_TEMP/previous.ttf"
+          echo "1220b783a1218aaa3385b902e2c7a81e4fefd7de11e94f7400576d68cdaddb41  dist/NiqqudNoto.ttf" | sha256sum --check
+          python -m unittest discover -s tests -p test_hebrew_features.py -v
+      - name: Store both verified fonts for the release branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dist/NiqqudNoto.ttf dist/NiqqudNoto.woff2
+          git commit -m "Reproduce Niqqud Noto 2.006 from the frozen Hebrew rules"
+          git push origin HEAD:refs/heads/build/niqqud-2006
