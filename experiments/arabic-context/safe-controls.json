@@ -1,0 +1,41 @@
+{
+  "quran": {
+    "segments": 6236,
+    "exact_before": 2302,
+    "exact_after": 2302,
+    "changed_segments": 0,
+    "words": 78218,
+    "before": 68294,
+    "after": 68294,
+    "gains": 0,
+    "losses": 0,
+    "internal_before": 72368,
+    "internal_after": 72368
+  },
+  "nahw": {
+    "segments": 1093,
+    "exact_before": 57,
+    "exact_after": 57,
+    "changed_segments": 7,
+    "words": 4036,
+    "before": 1674,
+    "after": 1674,
+    "gains": 0,
+    "losses": 0,
+    "internal_before": 2229,
+    "internal_after": 2229
+  },
+  "hadith_abudawud_first_400": {
+    "segments": 400,
+    "exact_before": 0,
+    "exact_after": 0,
+    "changed_segments": 30,
+    "words": 24155,
+    "before": 16726,
+    "after": 16758,
+    "gains": 33,
+    "losses": 1,
+    "internal_before": 20485,
+    "internal_after": 20515
+  }
+}

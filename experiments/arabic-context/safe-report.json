@@ -1,0 +1,124 @@
+{
+  "source_sha256": "d4c5f88685286f43d1bbd406883adda836d7ca2a69febe5af7b0d3c2d5841e93",
+  "baseline_sha256": "2968c37f4a56bc026bb657ad56750a98936c0f1ba5459d771e76f4742aaf9a37",
+  "font_sha256": "ec04ed50af84570ff502af09a3ae04a7e258a36465ebfde33a39e4d7b8dd32f3",
+  "counts": {
+    "EXO": {
+      "words": 17073,
+      "before": 10993,
+      "after": 11547,
+      "gains": 568,
+      "losses": 14,
+      "internal_before": 13836,
+      "internal_after": 14082
+    },
+    "dev": {
+      "words": 56146,
+      "before": 35893,
+      "after": 37333,
+      "gains": 1459,
+      "losses": 19,
+      "internal_before": 45741,
+      "internal_after": 46358
+    },
+    "RUT": {
+      "words": 1381,
+      "before": 837,
+      "after": 863,
+      "gains": 26,
+      "losses": 0,
+      "internal_before": 1070,
+      "internal_after": 1078
+    },
+    "test": {
+      "words": 44689,
+      "before": 28013,
+      "after": 29003,
+      "gains": 1007,
+      "losses": 17,
+      "internal_before": 35474,
+      "internal_after": 35926
+    },
+    "2SA": {
+      "words": 11598,
+      "before": 7438,
+      "after": 7825,
+      "gains": 389,
+      "losses": 2,
+      "internal_before": 9577,
+      "internal_after": 9741
+    },
+    "JOB": {
+      "words": 9404,
+      "before": 5789,
+      "after": 5866,
+      "gains": 81,
+      "losses": 4,
+      "internal_before": 7324,
+      "internal_after": 7365
+    },
+    "PRO": {
+      "words": 7823,
+      "before": 4314,
+      "after": 4365,
+      "gains": 52,
+      "losses": 1,
+      "internal_before": 6082,
+      "internal_after": 6091
+    },
+    "ISA": {
+      "words": 18655,
+      "before": 10874,
+      "after": 11445,
+      "gains": 583,
+      "losses": 12,
+      "internal_before": 14375,
+      "internal_after": 14631
+    },
+    "JON": {
+      "words": 741,
+      "before": 500,
+      "after": 517,
+      "gains": 17,
+      "losses": 0,
+      "internal_before": 629,
+      "internal_after": 632
+    },
+    "MAT": {
+      "words": 13766,
+      "before": 9292,
+      "after": 9612,
+      "gains": 320,
+      "losses": 0,
+      "internal_before": 11382,
+      "internal_after": 11511
+    },
+    "MAR": {
+      "words": 8623,
+      "before": 6059,
+      "after": 6211,
+      "gains": 153,
+      "losses": 1,
+      "internal_before": 7279,
+      "internal_after": 7355
+    },
+    "ROM": {
+      "words": 5885,
+      "before": 3954,
+      "after": 4101,
+      "gains": 147,
+      "losses": 0,
+      "internal_before": 4797,
+      "internal_after": 4865
+    },
+    "1CO": {
+      "words": 5886,
+      "before": 3856,
+      "after": 3984,
+      "gains": 130,
+      "losses": 2,
+      "internal_before": 4864,
+      "internal_after": 4933
+    }
+  }
+}

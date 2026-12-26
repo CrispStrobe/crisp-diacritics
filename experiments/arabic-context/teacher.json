@@ -1,0 +1,102 @@
+{
+  "corpus_sha256": "d4c5f88685286f43d1bbd406883adda836d7ca2a69febe5af7b0d3c2d5841e93",
+  "baseline_sha256": "2968c37f4a56bc026bb657ad56750a98936c0f1ba5459d771e76f4742aaf9a37",
+  "train_chars": 199999,
+  "train_books_excluded": [
+    "1CO",
+    "2SA",
+    "EXO",
+    "ISA",
+    "JOB",
+    "JON",
+    "MAR",
+    "MAT",
+    "PRO",
+    "ROM",
+    "RUT"
+  ],
+  "parameters": 99038,
+  "dev": {
+    "0.5": {
+      "words": 56146,
+      "before": 35893,
+      "after": 38091,
+      "gains": 5977,
+      "losses": 3779,
+      "letters": 240903,
+      "letter_before": 211294,
+      "letter_after": 215521
+    },
+    "0.65": {
+      "words": 56146,
+      "before": 35893,
+      "after": 38505,
+      "gains": 4765,
+      "losses": 2153,
+      "letters": 240903,
+      "letter_before": 211294,
+      "letter_after": 215912
+    },
+    "0.8": {
+      "words": 56146,
+      "before": 35893,
+      "after": 38395,
+      "gains": 3515,
+      "losses": 1013,
+      "letters": 240903,
+      "letter_before": 211294,
+      "letter_after": 215507
+    },
+    "0.9": {
+      "words": 56146,
+      "before": 35893,
+      "after": 38070,
+      "gains": 2632,
+      "losses": 455,
+      "letters": 240903,
+      "letter_before": 211294,
+      "letter_after": 214693
+    },
+    "0.95": {
+      "words": 56146,
+      "before": 35893,
+      "after": 37701,
+      "gains": 2029,
+      "losses": 221,
+      "letters": 240903,
+      "letter_before": 211294,
+      "letter_after": 213942
+    },
+    "0.99": {
+      "words": 56146,
+      "before": 35893,
+      "after": 37092,
+      "gains": 1249,
+      "losses": 50,
+      "letters": 240903,
+      "letter_before": 211294,
+      "letter_after": 212853
+    },
+    "1.01": {
+      "words": 56146,
+      "before": 35893,
+      "after": 35893,
+      "gains": 0,
+      "losses": 0,
+      "letters": 240903,
+      "letter_before": 211294,
+      "letter_after": 211294
+    }
+  },
+  "selected_threshold": 0.65,
+  "test": {
+    "words": 44689,
+    "before": 28013,
+    "after": 29708,
+    "gains": 3546,
+    "losses": 1851,
+    "letters": 191948,
+    "letter_before": 167044,
+    "letter_after": 170197
+  }
+}
