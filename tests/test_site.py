@@ -82,6 +82,26 @@ class PlaygroundSiteTest(unittest.TestCase):
         self.addCleanup(self.assertEqual, net_errs, [])
         return page
 
+    def test_arabic_vowels_verse_and_export(self):
+        page = self.open_page("/arabic.html", viewport={"width": 320, "height": 812})
+        raw = "كتاب \u200f  جيد"
+        page.fill("#draft", raw)
+        self.assertEqual(page.text_content("#reading"), "كتاب جيد")
+        self.assertTrue(page.evaluate("document.fonts.check('30px Tashkeel')"))
+        page.click("#convert")
+        page.wait_for_selector("#marked", timeout=30000)
+        marked = page.input_value("#marked")
+        self.assertRegex(marked, "[ً-ْ]")
+        page.click("#scan")
+        self.assertEqual(page.input_value("#draft"), marked)
+        page.click("#sample")
+        page.evaluate("() => document.fonts.ready")
+        self.assertTrue(page.evaluate("document.fonts.check('30px Poetry')"))
+        self.assertIn("   ", page.text_content("#reading"))
+        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
+        page.click("#prose")
+        self.assertEqual(page.input_value("#draft"), raw)
+
     def test_editing_inspector_features_and_tab_navigation(self):
         page = self.open_page()
         self.assertIn("words · 0 typed marks", page.inner_text("#counts"))
@@ -293,7 +313,7 @@ class PlaygroundSiteTest(unittest.TestCase):
         self.assertEqual(page.locator("#work-results tbody tr:visible").count(), 1)
         self.assertIn("huggingface.co", page.get_attribute("#work-results tbody tr:visible a", "href"))
         page.select_option("#corpus", "fresh")
-        self.assertIn("6.105", page.inner_text("#work-results"))
+        self.assertIn("6.106", page.inner_text("#work-results"))
         self.assertEqual(page.locator("#work-results tbody tr").count(), 10)
         page.select_option("#corpus", "swete")
         self.assertEqual(page.input_value("#work-filter"), "")
@@ -309,7 +329,7 @@ class PlaygroundSiteTest(unittest.TestCase):
         page.select_option("#corpus", "mishnah")
         self.assertEqual(page.locator("#work-results tbody tr").count(), 61)
         page.select_option("#corpus", "kaufmann")
-        self.assertIn("78.64% → 85.18%", page.inner_text("#work-total"))
+        self.assertIn("78.67% → 85.18%", page.inner_text("#work-total"))
         page.select_option("#corpus", "overview")
         page.click('#work-results a[href="#hebrew?works=medieval"]')
         self.assertEqual(page.input_value("#corpus"), "medieval")

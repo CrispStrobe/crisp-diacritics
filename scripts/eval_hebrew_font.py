@@ -139,15 +139,20 @@ def evaluate_tanakh(font_path: Path, tsv_path: Path):
     g2m = build_glyph_to_niqqud(tt)
     hb_font = hb.Font(hb.Face(hb.Blob(font_path.read_bytes())))
 
-    rows = [l.rstrip("\n").split("\t", 1) for l in tsv_path.read_text(encoding="utf-8").splitlines() if l.strip()]
+    def verses():
+        with tsv_path.open(encoding="utf-8") as lines:
+            for line in lines:
+                if line.strip():
+                    ref, text = line.rstrip("\n").split("\t", 1)
+                    yield ref, *parse_segment(text)
 
-    # Also track canonical majority for consonantally-identical verses
+    # Only repeated consonantal readings need a majority vote. Retaining
+    # every verse as tuples of individual marks uses hundreds of MB.
+    frequencies = Counter(plain for _, plain, _ in verses())
     by_plain = defaultdict(Counter)
-    parsed_rows = []
-    for ref, gold_txt in rows:
-        plain, gold_words = parse_segment(gold_txt)
-        parsed_rows.append((ref, plain, gold_words))
-        by_plain[plain][tuple(d for _, d in gold_words)] += 1
+    for _, plain, gold_words in verses():
+        if frequencies[plain] > 1:
+            by_plain[plain][tuple(d for _, d in gold_words)] += 1
     canon_map = {p: cnt.most_common(1)[0][0] for p, cnt in by_plain.items()}
 
     tot_v = ok_v = ok_canon_v = tot_w = ok_w = tot_c = ok_c = 0
@@ -156,7 +161,7 @@ def evaluate_tanakh(font_path: Path, tsv_path: Path):
     esth89_ms = 0.0
     t0 = time.perf_counter()
 
-    for ref, plain, gold_words in parsed_rows:
+    for ref, plain, gold_words in verses():
         vt0 = time.perf_counter()
         pred_txt = shape_to_vocalized(hb_font, glyph_order, g2m, plain)
         vt_ms = (time.perf_counter() - vt0) * 1000
@@ -186,7 +191,7 @@ def evaluate_tanakh(font_path: Path, tsv_path: Path):
             bad_verses.append((ref, diffs[:3]))
 
         pred_diacs = tuple(d for _, d in pred_words)
-        if pred_diacs == canon_map[plain]:
+        if (v_ok if plain not in canon_map else pred_diacs == canon_map[plain]):
             ok_canon_v += 1
         else:
             canon_bad.append((ref, diffs[:3]))

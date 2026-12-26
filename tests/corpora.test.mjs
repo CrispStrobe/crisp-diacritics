@@ -5,7 +5,7 @@ import { readCorpora } from "../scripts/corpora.mjs";
 test("the Greek overview weights words equally across different work lengths", () => {
   const { greek } = readCorpora();
   assert.equal(greek.plato.rows.length, 15);
-  assert.deepEqual(greek.overview.rows[0].slice(-2), ["87.06%", "93.15%"]);
+  assert.deepEqual(greek.overview.rows[0].slice(-2), ["87.06%", "93.40%"]);
   assert.equal(greek.aristotle.rows.length, 13);
   assert.equal(greek.dionysius.rows.length, 3);
   assert.equal(greek.proclus.rows.length, 3);
@@ -20,7 +20,7 @@ test("the Greek overview weights words equally across different work lengths", (
 test("known-only output for unpointed Hebrew has a separate denominator", () => {
   const { hebrew } = readCorpora();
   assert.equal(hebrew.mishnah.rows.length, 61);
-  assert.deepEqual(hebrew.overview.rows[0], ["Mishnah · default", "180,705", "78.22%", "91.49%", "76.92%"]);
+  assert.deepEqual(hebrew.overview.rows[0], ["Mishnah · default", "180,705", "78.25%", "91.49%", "76.94%"]);
   assert.equal(hebrew.medieval_unpointed.headers.at(-1), "Coverage");
   assert.doesNotMatch(hebrew.medieval_unpointed.headers.join(" "), /Exact/);
   assert.equal(hebrew.overview.rows.length, 7);

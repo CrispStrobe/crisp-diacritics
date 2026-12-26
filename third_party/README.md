@@ -13,7 +13,7 @@ The fonts are under the SIL Open Font License 1.1 ([text](OFL-scheherazadenew.tx
 
 The Python builders and evaluators in each scripts directory come from the revisions above. The original MIT notices accompany the code. We made the poetry paths relative to this tree, moved data directory creation out of import time and added a number-sign separator. Full upstream training needs the corresponding external inputs, including the base Kitab and IBM Plex font files in the original Tashkeel tree. No training corpus is vendored.
 
-Run `python scripts/build_arabic_font.py` from the repository root to reproduce the **Crisp Arud** derivative directly from the pinned Poetry Kitab binary. It needs fontTools with WOFF support, preserves upstream copyright metadata and runs without a corpus. The new family has its own name. The original Tashkeel font remains unchanged. The demo prepares pasted text before shaping it.
+Run `python scripts/build_arabic_font.py` from the repository root to reproduce the **Crisp Arud** derivative directly from the pinned Poetry Kitab binary. It needs fontTools with WOFF support, preserves upstream copyright metadata and runs without a corpus. The new family has its own name. The original Tashkeel font remains unchanged. The demo uses Crisp Arud for scansion and prepares pasted text before shaping it.
 
 For the prose comparison use `python scripts/compare_arabic.py /path/to/Open-Hadith-Data` at revision `1515f6cba21efed20d8916bf55acef1dffa0d2d5`. For verse pass `--poems` followed by local Shawared poem JSON files. Only evaluate editions you are entitled to use. The verse sample below uses the upstream poem IDs.
 

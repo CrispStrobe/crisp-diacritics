@@ -16,8 +16,8 @@ const names = {
   "elementatio-theologica-proclus": "Elements of Theology",
   "proclus-in-platonis-cratylum": "Commentary on the Cratylus",
 };
-const greekHeaders = ["Work", "Words", "Bare input", "Pitch removed", "Partial words", "6.102 · subset", "6.105 · subset"];
-const greekNote = "Exact words with all marks removed or with only pitch accents removed. The subset kept a mark and needed a pitch accent. The last two columns compare this subset in 6.102 and 6.105. Multi-letter capitals and vowel length are excluded.";
+const greekHeaders = ["Work", "Words", "Bare input", "Pitch removed", "Partial words", "6.102 · subset", "6.106 · subset"];
+const greekNote = "Exact words with all marks removed or with only pitch accents removed. The subset kept a mark and needed a pitch accent. The last two columns compare this subset in 6.102 and 6.106. Multi-letter capitals and vowel length are excluded.";
 const pointedHeaders = ["Work", "Marked words", "Exact words", "Exact letters", "After screening"];
 const pointedNote = "Exact agreement with the edition on words carrying niqqud. Screening excludes words in five-word runs shared with the WLC or possible training texts. It cannot remove all overlap.";
 const coverageHeaders = ["Work", "Words", "Pointed in known-only mode", "Coverage"];
@@ -118,7 +118,7 @@ export function readCorpora(dist = join(import.meta.dirname, "..", "dist")) {
     const ids = Object.keys(rows);
     const total = field => count(ids.reduce((s, id) => s + rows[id][field], 0));
     greek[key] = {
-      label, headers: ["Work", "Words", "Already marked", "Changes · default", "6.104 · bare only", "6.105 · bare only", "Of which possible enclitics", "Marked words changed · bare only"],
+      label, headers: ["Work", "Words", "Already marked", "Changes · default", "6.104 · bare only", "6.106 · bare only", "Of which possible enclitics", "Marked words changed · bare only"],
       summary: total("words") + " words · " + total("previous_changes") + " → " + total("guarded_changes") + " changes in bare-only mode",
       note: "Input retains the edition’s marks. Counts show words changed by the font. Enclitic forms are ambiguous, so an added accent may be unwarranted. Lower means closer to the edition. Earlier training may overlap. The first 30 works informed the new rules. The last ten were reserved for comparison.",
       links: ids.map(id => edition(hub + "blob/" + intact.revision + "/" + sources[id].file)),

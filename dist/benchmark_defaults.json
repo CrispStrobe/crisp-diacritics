@@ -1,0 +1,230 @@
+{
+  "greek": {
+    "baseline_sha256": "d42c7810a69d16e2ce864db5c904254339b91df78c4155d6b9a9f1ecdd0dff51",
+    "font_sha256": "f69157121686d5c2b4bff78313b4c48e426c35a645e7e2078d78c44868534a6b",
+    "works": {
+      "0bf013e31c8c11c1f08492a646a427583367f03ad301a81362c981ff3db97980": {
+        "file": "aristotelis-de-mundo.xml",
+        "counts": {
+          "words": 6441,
+          "before": 6115,
+          "after": 6115,
+          "gains": 0,
+          "losses": 0
+        },
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/aristotle/works/aristotelis-de-mundo/vetera-novis/grc-tei.xml"
+      },
+      "a952b66f280c4eccbe98f0c86a33c82fc3db37e2afdc4bc78ed801babb8c3203": {
+        "file": "aristotelis-politica.xml",
+        "counts": {
+          "words": 65499,
+          "before": 63525,
+          "after": 63531,
+          "gains": 10,
+          "losses": 4
+        },
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/aristotle/works/aristotelis-politica/vetera-novis/grc-tei.xml"
+      },
+      "8e0261ca79ace67b16329d6f4897648493ff699ec626ae291853730c7d76d72f": {
+        "file": "aristotelis-rhetorica.xml",
+        "counts": {
+          "words": 43174,
+          "before": 41440,
+          "after": 41468,
+          "gains": 32,
+          "losses": 4
+        },
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/aristotle/works/aristotelis-rhetorica/vetera-novis/grc-tei.xml"
+      },
+      "a3f04854a329343e1566883a4f78c5c945f1ed01ce6cb363aff8938b55b3d5a2": {
+        "file": "plato-alcibiades-1.xml",
+        "counts": {
+          "words": 10272,
+          "before": 9791,
+          "after": 9829,
+          "gains": 41,
+          "losses": 3
+        },
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-alcibiades-1/vetera-novis/grc-tei.xml"
+      },
+      "08a7e8ffc5460eba1ca9c80554ce87aaea1ac447ba548970c5ecade0f4268061": {
+        "file": "plato-greater-hippias.xml",
+        "counts": {
+          "words": 8454,
+          "before": 8097,
+          "after": 8117,
+          "gains": 22,
+          "losses": 2
+        },
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-greater-hippias/vetera-novis/grc-tei.xml"
+      },
+      "8aa2b74673ce9c37c40ffa9a45d138362f22062875043d4b02c37cbcf0ffd579": {
+        "file": "plato-hipparchus.xml",
+        "counts": {
+          "words": 2241,
+          "before": 2168,
+          "after": 2171,
+          "gains": 3,
+          "losses": 0
+        },
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-hipparchus/vetera-novis/grc-tei.xml"
+      },
+      "4fd94e1a0c678912cb07916a80de201f6696a9b79a0df7f174aef6661c38c8b0": {
+        "file": "plato-lesser-hippias.xml",
+        "counts": {
+          "words": 4186,
+          "before": 4022,
+          "after": 4026,
+          "gains": 5,
+          "losses": 1
+        },
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-lesser-hippias/vetera-novis/grc-tei.xml"
+      },
+      "858981be4940124f6c83ff56318c04810270f959da721285b637d75bb150ee15": {
+        "file": "plato-menexenus.xml",
+        "counts": {
+          "words": 4810,
+          "before": 4642,
+          "after": 4642,
+          "gains": 0,
+          "losses": 0
+        },
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-menexenus/vetera-novis/grc-tei.xml"
+      },
+      "34633c318019c0d27a96abe07bcd7a851df7813b0e9f89f31bca0f25d934108e": {
+        "file": "plato-minos.xml",
+        "counts": {
+          "words": 2827,
+          "before": 2718,
+          "after": 2724,
+          "gains": 6,
+          "losses": 0
+        },
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-minos/vetera-novis/grc-tei.xml"
+      },
+      "d39a1976d2bdfd5a9a78bdc59e99d318a5216f2fce23f080ddaec5a5d1bdad40": {
+        "file": "plato-theages.xml",
+        "counts": {
+          "words": 3465,
+          "before": 3289,
+          "after": 3292,
+          "gains": 3,
+          "losses": 0
+        },
+        "license": "CC-BY-SA-4.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-theages/vetera-novis/grc-tei.xml"
+      }
+    }
+  },
+  "hebrew": {
+    "baseline_sha256": "1220b783a1218aaa3385b902e2c7a81e4fefd7de11e94f7400576d68cdaddb41",
+    "font_sha256": "086cb0bbad10a0026d1d8eccfbf6a90a3e9c5bd3a83d3d87b9f47204c69ba926",
+    "works": {
+      "3f0ab138a1c07e9b372b01a3685cdc137c0c1f048fb9d0d4b16d04c21caa1b46": {
+        "file": "kli-yakar-on-exodus.json",
+        "counts": {
+          "words": 80407,
+          "before": 71427,
+          "after": 71439,
+          "gains": 22,
+          "losses": 10
+        },
+        "license": "CC0-1.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/2e6d641fd030eb4ae9c2b1310571420bce3fb36f/authors/solomon-ephraim-luntschitz/works/kli-yakar-on-exodus/sefaria-vocalized/he-json.json"
+      },
+      "9eb26ea26e84e618c34a7b94ce99f10ce0be021d93b61b2383e2afc996982576": {
+        "file": "or-hachaim-on-leviticus.json",
+        "counts": {
+          "words": 80641,
+          "before": 69577,
+          "after": 69619,
+          "gains": 54,
+          "losses": 12
+        },
+        "license": "CC0-1.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/2e6d641fd030eb4ae9c2b1310571420bce3fb36f/authors/hayyim-ibn-attar/works/or-hachaim-on-leviticus/sefaria-vocalized/he-json.json"
+      },
+      "79c5b96210075c459459e4941bfe15cdc8f3b1d9e109d6de7a0b3fd18e6a5d6b": {
+        "file": "radak-on-genesis.json",
+        "counts": {
+          "words": 85806,
+          "before": 75499,
+          "after": 75538,
+          "gains": 41,
+          "losses": 2
+        },
+        "license": "CC0-1.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/2e6d641fd030eb4ae9c2b1310571420bce3fb36f/authors/david-kimhi/works/radak-on-genesis/sefaria-vocalized/he-json.json"
+      },
+      "fd17ecc30b789bb491f8bcdba769010aca2386b97901672e2b01444199b10aec": {
+        "file": "ramban-on-genesis.json",
+        "counts": {
+          "words": 85857,
+          "before": 76273,
+          "after": 76289,
+          "gains": 16,
+          "losses": 0
+        },
+        "license": "CC0-1.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/2e6d641fd030eb4ae9c2b1310571420bce3fb36f/authors/nahmanides/works/ramban-on-genesis/sefaria-vocalized/he-json.json"
+      },
+      "59b45385983ff4823344ed34ef193a39b10c4cbc6228b0dca6933db2bd24eae5": {
+        "file": "rashi-on-amos.json",
+        "counts": {
+          "words": 3698,
+          "before": 3094,
+          "after": 3094,
+          "gains": 0,
+          "losses": 0
+        },
+        "license": "CC0-1.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/2e6d641fd030eb4ae9c2b1310571420bce3fb36f/authors/rashi/works/rashi-on-amos/sefaria-vocalized/he-json.json"
+      },
+      "d346b252e908154df0fd94c8d29c8502769ca4b31f3810e9eda79405d4af7c60": {
+        "file": "rashi-on-job.json",
+        "counts": {
+          "words": 19075,
+          "before": 16259,
+          "after": 16261,
+          "gains": 5,
+          "losses": 3
+        },
+        "license": "CC0-1.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/2e6d641fd030eb4ae9c2b1310571420bce3fb36f/authors/rashi/works/rashi-on-job/sefaria-vocalized/he-json.json"
+      },
+      "5e9f7f8018a8fe8f7807e54dd9ead240134b599dfd5034388af458975bb76c77": {
+        "file": "rashi-on-jonah.json",
+        "counts": {
+          "words": 725,
+          "before": 623,
+          "after": 624,
+          "gains": 1,
+          "losses": 0
+        },
+        "license": "CC0-1.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/2e6d641fd030eb4ae9c2b1310571420bce3fb36f/authors/rashi/works/rashi-on-jonah/sefaria-vocalized/he-json.json"
+      },
+      "0eef9f5d83d0dcd1b070d2599942d0adff5a3c1a77fb6251965b42fa766b8599": {
+        "file": "sforno-on-deuteronomy.json",
+        "counts": {
+          "words": 16049,
+          "before": 14089,
+          "after": 14145,
+          "gains": 56,
+          "losses": 0
+        },
+        "license": "CC0-1.0",
+        "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/2e6d641fd030eb4ae9c2b1310571420bce3fb36f/authors/obadiah-sforno/works/sforno-on-deuteronomy/sefaria-vocalized/he-json.json"
+      }
+    }
+  }
+}

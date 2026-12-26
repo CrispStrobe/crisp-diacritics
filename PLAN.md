@@ -5,15 +5,16 @@ this file records what fails outside the benchmark sets.
 
 ## 2026-12-26 — Default readings and Arabic
 
-- [x] Measure paired Greek and Hebrew corrections and losses, including whole-scripture checks. See README for the candidate results.
-- [x] Add eight verified Sefaria commentaries to CrispFolio. Verify the mirror revision after publication before switching the direct links.
+- [x] Measure paired Greek and Hebrew corrections and losses, including whole-scripture checks. See README for the paired results.
+- [x] Add eight verified Sefaria commentaries to CrispFolio. Matched the size and SHA-256 of all 21 published files. CrispFolio now pins the mirror at 2e6d641.
 - [x] Keep Arabic vowel prediction separate from scansion. Test both separator conventions and pasted right-to-left marks.
-- [ ] Rebuild desktop, web and Dart rules together. Finish the commentary comparison including Kli Yakar, Radak and Or HaChaim, repeat the older preservation audits, then promote verified artifacts.
+- [x] Rebuild desktop, web and Dart rules together. Recheck all eight complete commentaries and the 40-edition preservation audit.
+- [ ] Investigate the 27 newly wrong Hebrew readings and 14 Greek losses. Measure on new editions before changing defaults again. Keep modern Hebrew and Dicta as regression controls.
 - [ ] Evaluate metre on an independently licensed, unseen collection and inspect the 97 remaining misses. Keep noncommercial editions out of the dataset.
 
 ## 2026-12-26 — Polytonic Gentium 6.105
 
-- [x] Preserve label sequences after marked articles and distinguish double-accent hosts before του. Compare 6.104 with 6.105 on [40 editions](README.md#2-ancient-greek--polytonic-gentium-6105). Add negative controls for ordinary articles, word prefixes and isolated capitals.
+- [x] Preserve label sequences after marked articles and distinguish double-accent hosts before του. Compare 6.104 with 6.105 on [40 editions](README.md#2-ancient-greek--polytonic-gentium-6106). Add negative controls for ordinary articles, word prefixes and isolated capitals.
 - [x] Carry protection through consecutive labels. Protecting only the first capital made four following letters acquire accents in the first candidate.
 - [ ] Next, separate sentence-initial articles, disjunctions and vocatives on new passages. The masked capital control recovered only 24/60. Keep a separate false-positive count for labels.
 - [ ] Distinguish numeral-only headings such as those in Dexippus from words ending a sentence before adding a punctuation rule.

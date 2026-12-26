@@ -1,4 +1,4 @@
-"""Check both desktop and web variants before publishing experimental files."""
+"""Check both desktop and web variants before publishing release files."""
 from pathlib import Path
 import unicodedata
 
@@ -11,7 +11,7 @@ from compare_arabic import load, meter
 
 
 def check(family):
-    path = Path('candidates') / (family + '.ttf')
+    path = Path('dist') / (family + '.ttf')
     tt = TTFont(path, lazy=True)
     web = TTFont(path.with_suffix('.woff2'), lazy=True)
     if tt.reader['GSUB'] != web.reader['GSUB']:

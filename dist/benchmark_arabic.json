@@ -1,0 +1,255 @@
+{
+  "content_poems_uhaddithuhu_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/uhaddithuhu/poem.json",
+    "sha256": "10945cffdfe18976f26c7d3873fb1a0f64ee1a5cd477d22e6136e5c498747c85",
+    "counts": {
+      "lines": 12,
+      "upstream": 0,
+      "fork": 10,
+      "spaces": 10,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_abkiki-law-naqaa_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/abkiki-law-naqaa/poem.json",
+    "sha256": "c3daf0e712af81fb1683715a056075a35464aab33b6e0ea9ff2dd692165917ff",
+    "counts": {
+      "lines": 67,
+      "upstream": 0,
+      "fork": 66,
+      "spaces": 66,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_ya-man-hawahu_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/ya-man-hawahu/poem.json",
+    "sha256": "1f35a741c80b928ff26de2d348da32c6a236f1f1f2ce6fc573528556d108afa3",
+    "counts": {
+      "lines": 7,
+      "upstream": 0,
+      "fork": 7,
+      "spaces": 7,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_uatibu-dahran_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/uatibu-dahran/poem.json",
+    "sha256": "e623635c5df52cf4d1f52ed601d23eb4b2a640cf49e247db4b1033f8d07bf0cd",
+    "counts": {
+      "lines": 11,
+      "upstream": 0,
+      "fork": 10,
+      "spaces": 10,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_al-muqaddima-al-jazariyya_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/al-muqaddima-al-jazariyya/poem.json",
+    "sha256": "b3c5e35cc2a92e57c5695365ac7638a194bf66f64629fcc367b2e948d142914e",
+    "counts": {
+      "lines": 109,
+      "upstream": 0,
+      "fork": 88,
+      "spaces": 88,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_juhd-al-muqill_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/juhd-al-muqill/poem.json",
+    "sha256": "d9f0af52ecd180cd7dcfcb9321d50fc03d00233141922c2db623f3629a046fde",
+    "counts": {
+      "lines": 50,
+      "upstream": 0,
+      "fork": 35,
+      "spaces": 35,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_al-qawaid-al-fiqhiyya_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/al-qawaid-al-fiqhiyya/poem.json",
+    "sha256": "fb2b5f05a96e5ea8d5c0ffc905bf212bd3d8056c687274251819369c459fb5b4",
+    "counts": {
+      "lines": 49,
+      "upstream": 0,
+      "fork": 37,
+      "spaces": 37,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_durubu-al-nasi_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/durubu-al-nasi/poem.json",
+    "sha256": "211bb291a86b5aa10a1f48429e7e5718fe462ddbdd391505568b286276f6d323",
+    "counts": {
+      "lines": 42,
+      "upstream": 0,
+      "fork": 36,
+      "spaces": 36,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_wa-katibatin-labbastuha_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/wa-katibatin-labbastuha/poem.json",
+    "sha256": "19ffbb369d4629f5710cc940f9daba26d7f5c8021c19d2d1c52aaa9d218e26da",
+    "counts": {
+      "lines": 22,
+      "upstream": 0,
+      "fork": 21,
+      "spaces": 21,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_manzumat-al-shabrawi_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/manzumat-al-shabrawi/poem.json",
+    "sha256": "32d4efeaab3f78d34d1dea7ca88117ddaca0abf457945f822d1bcc51e7bce0da",
+    "counts": {
+      "lines": 115,
+      "upstream": 0,
+      "fork": 94,
+      "spaces": 94,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_sanam-al-umr_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/sanam-al-umr/poem.json",
+    "sha256": "74aaac4ff7de53210ad8b5dac3d61946bf5c465ce3cc8d15604152792e966f27",
+    "counts": {
+      "lines": 33,
+      "upstream": 0,
+      "fork": 33,
+      "spaces": 33,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_tafdika-al-nufusu_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/tafdika-al-nufusu/poem.json",
+    "sha256": "a9afbc820aabf817db45624051b007eaf2ea968665b6a73eef928a0266dedf1f",
+    "counts": {
+      "lines": 56,
+      "upstream": 0,
+      "fork": 51,
+      "spaces": 51,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_kullu-hayyin-sayamutu_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/kullu-hayyin-sayamutu/poem.json",
+    "sha256": "79b3be8a63a8ecee212819bbd8c17d3fbd05266e5e8c23b9ef70d069033cc0d3",
+    "counts": {
+      "lines": 15,
+      "upstream": 0,
+      "fork": 14,
+      "spaces": 14,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_hisani-kana-dallala-al-manaya_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/hisani-kana-dallala-al-manaya/poem.json",
+    "sha256": "612911bf71f8cc2f043895460947acf08b7f228b5561764ac6dd6f202b8e8c42",
+    "counts": {
+      "lines": 6,
+      "upstream": 0,
+      "fork": 6,
+      "spaces": 6,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_tayfun-li-alwata_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/tayfun-li-alwata/poem.json",
+    "sha256": "bdb547fde729dc1401b16f4340225b903cafb3f6ae5de201a366b0619bd27193",
+    "counts": {
+      "lines": 26,
+      "upstream": 0,
+      "fork": 26,
+      "spaces": 26,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_khalli-janbayka_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/khalli-janbayka/poem.json",
+    "sha256": "41f724fe4a66284acf06e6fe1cde267c6652fd12a1ea398b26aabbc1386121d7",
+    "counts": {
+      "lines": 9,
+      "upstream": 0,
+      "fork": 7,
+      "spaces": 7,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_umrur-ala-al-jadath_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/umrur-ala-al-jadath/poem.json",
+    "sha256": "dc9233d8c96a0975c614a11a127daf397a3da0dd9e7c41b9226a3c834bc1bfc8",
+    "counts": {
+      "lines": 9,
+      "upstream": 0,
+      "fork": 9,
+      "spaces": 9,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_asma-khayl-al-nabi_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/asma-khayl-al-nabi/poem.json",
+    "sha256": "f79ead190eef0563ae8d7767ee895cc2d08f7ba9130065fc3efb2587882c2e7c",
+    "counts": {
+      "lines": 10,
+      "upstream": 0,
+      "fork": 9,
+      "spaces": 9,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_daawtuka-lil-jafni_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/daawtuka-lil-jafni/poem.json",
+    "sha256": "f9595e8e1cd2426685f735ef883c9d1212ff349f73890cd2f740885bfec92b19",
+    "counts": {
+      "lines": 52,
+      "upstream": 0,
+      "fork": 46,
+      "spaces": 46,
+      "changed_spaces": 0
+    }
+  },
+  "content_poems_khalilayya-murra-bi_poem.json": {
+    "url": "https://raw.githubusercontent.com/ieasybooks/shawared/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems/khalilayya-murra-bi/poem.json",
+    "sha256": "62661fd302a952ec26085214f319068bc444fcd7ddf2cb89488e77a4627c7ac7",
+    "counts": {
+      "lines": 54,
+      "upstream": 0,
+      "fork": 52,
+      "spaces": 52,
+      "changed_spaces": 0
+    }
+  },
+  "Sunan_Al-Darimi_sunan_al-darimi_ahadith_mushakkala_mufassala.utf8.csv": {
+    "url": "https://raw.githubusercontent.com/mhashim6/Open-Hadith-Data/1515f6cba21efed20d8916bf55acef1dffa0d2d5/Sunan_Al-Darimi/sunan_al-darimi_ahadith_mushakkala_mufassala.utf8.csv",
+    "sha256": "bb995abb07a513cf76743e9580787e80c7ce5bd08dd6108c13e01d936a048327",
+    "counts": {
+      "words": 11943,
+      "original": 8228,
+      "prepared": 8360,
+      "internal_original": 9947,
+      "internal_prepared": 9984
+    }
+  },
+  "Sunan_Al-Nasai_sunan_al-nasai_ahadith_mushakkala_mufassala.utf8.csv": {
+    "url": "https://raw.githubusercontent.com/mhashim6/Open-Hadith-Data/1515f6cba21efed20d8916bf55acef1dffa0d2d5/Sunan_Al-Nasai/sunan_al-nasai_ahadith_mushakkala_mufassala.utf8.csv",
+    "sha256": "21d677b02a39722f039f9a79f06706e71a0a09a18cc1aa71df6f90d994bf11c2",
+    "counts": {
+      "words": 8287,
+      "original": 5881,
+      "prepared": 6016,
+      "internal_original": 7077,
+      "internal_prepared": 7115
+    }
+  },
+  "Sunan_Ibn-Maja_sunan_ibn-maja_ahadith_mushakkala_mufassala.utf8.csv": {
+    "url": "https://raw.githubusercontent.com/mhashim6/Open-Hadith-Data/1515f6cba21efed20d8916bf55acef1dffa0d2d5/Sunan_Ibn-Maja/sunan_ibn-maja_ahadith_mushakkala_mufassala.utf8.csv",
+    "sha256": "88b2fec03dbaff0b6d8e36d9b4b3989d1526a0aa8f81a8cdd56e1de95a7d5f68",
+    "counts": {
+      "words": 9315,
+      "original": 6295,
+      "prepared": 6513,
+      "internal_original": 7930,
+      "internal_prepared": 8004
+    }
+  }
+}

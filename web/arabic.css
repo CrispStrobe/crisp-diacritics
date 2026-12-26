@@ -1,5 +1,5 @@
 @font-face { font-family: Tashkeel; src: url("./TashkeelKitab.woff2") }
-@font-face { font-family: Poetry; src: url("./PoetryKitab.woff2") }
+@font-face { font-family: Poetry; src: url("./CrispArud.woff2") }
 * { box-sizing: border-box }
 body { font: 1rem/1.5 system-ui, sans-serif; color: #17213a; background: #f6f8fc }
 main { max-width: 62rem; width: 92%; margin: 3rem auto }
