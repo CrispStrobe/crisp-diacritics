@@ -1,0 +1,50 @@
+name: Build and verify experimental fonts
+on:
+  push:
+    branches: [fonts/default-readings-6106]
+    paths:
+      - '.github/workflows/default-candidates.yml'
+      - 'scripts/**'
+      - 'candidates/PolytonicGentium.*'
+
+concurrency:
+  group: default-readings-6106
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  candidates:
+    if: github.repository == 'CrispStrobe/crisp-diacritics' && github.ref == 'refs/heads/fonts/default-readings-6106'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: dart-lang/setup-dart@v1
+      - name: Build from the release and validate desktop and web fonts
+        run: |
+          pip install "fonttools[woff]" uharfbuzz brotli
+          python scripts/refresh_hebrew_context.py dist/NiqqudNoto.ttf candidates/NiqqudNoto.ttf
+          python scripts/build_arabic_font.py
+          mv dist/CrispArud.{ttf,woff2} candidates/
+          python scripts/check_candidates.py
+      - name: Export matching rules and run Dart tests
+        run: |
+          cp candidates/{NiqqudNoto,PolytonicGentium}.ttf dist/
+          python scripts/export_dart_rules.py --no-fixtures
+          cp dart/lib/assets/{greek,hebrew}.cdr candidates/
+          cd dart
+          dart pub get
+          dart test -j 1
+      - name: Publish candidates to this branch only
+        run: |
+          git add -f candidates/{NiqqudNoto,CrispArud}.{ttf,woff2} candidates/{greek,hebrew}.cdr
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Record checked experimental fonts and matching Dart rules'
+          git push origin HEAD:refs/heads/fonts/default-readings-6106

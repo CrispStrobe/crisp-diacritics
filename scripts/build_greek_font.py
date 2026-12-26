@@ -1683,6 +1683,20 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
         acts = [] if skip else [(i, diac_lk_idx[d]) for i, d in enumerate(marks)]
         short[c0].append((before, tail, after, acts))
 
+    # Explicit punctuation, never a line break inferred from a shaping run.
+    stop = max(next_la_cls.values()) + 1
+    short_la = dict(next_la_cls)
+    for c in ",.;:!?··;":
+        if ord(c) in cmap:
+            short_la[cmap[ord(c)]] = stop
+    short_rule("οὔ", after=[stop])
+    for g in apostrophes:
+        short_la[g] = stop + 1
+    for word in ("ου", "ουκ", "ουχ", "ουν", "αν", "εστι", "εστιν"):
+        short_rule("ἆρ", after=[stop + 1, *next_word_la_classes(word)])
+    for word in ("αν", "εαν"):
+        short_rule("ᾖ", before=prev_word_bt_classes(word))
+
     # ἡ δ᾽ as for ἡ δέ. Carry the model's article evidence across postpositive
     # γάρ, e.g. ἡ γὰρ ψυχή. Do not assume every η γαρ starts a noun phrase.
     short_rule("ἡ", after=next_word_la_classes("δ"))
@@ -1701,7 +1715,7 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     short_rule("ἕν", after=[1], skip=True)
     short_rule("ἕν")
     add_main(wrap_extension_lookup(
-        build_chunked_chain_subtables(gmap, word_inp_cls, prev_bt_cls, next_la_cls, short),
+        build_chunked_chain_subtables(gmap, word_inp_cls, prev_bt_cls, short_la, short),
         flags=IGNORE_MARKS,
     ))
     total_rules += sum(map(len, short.values()))

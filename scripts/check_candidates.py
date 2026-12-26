@@ -1,0 +1,44 @@
+"""Check both desktop and web variants before publishing experimental files."""
+from pathlib import Path
+import unicodedata
+
+from fontTools.ttLib import TTFont
+import uharfbuzz as hb
+
+import eval_hebrew_font as H
+import eval_greek_font as G
+from compare_arabic import load, meter
+
+
+def check(family):
+    path = Path('candidates') / (family + '.ttf')
+    tt = TTFont(path, lazy=True)
+    web = TTFont(path.with_suffix('.woff2'), lazy=True)
+    if tt.reader['GSUB'] != web.reader['GSUB']:
+        raise ValueError(family + ' desktop and web GSUB differ')
+    font = hb.Font(hb.Face(hb.Blob(path.read_bytes())))
+    if family == 'NiqqudNoto':
+        samples = [('לשון', 'לָשׁוֹן'), ('לשון הכתוב', 'לְשׁוֹן הַכָּתוּב'),
+                   ('על מנת', 'עַל מְנָת'), ('ענין זה', 'עִנְיַן זֶה')]
+        shape, mapping = H.shape_to_vocalized, H.build_glyph_to_niqqud(tt)
+    elif family == 'PolytonicGentium':
+        samples = [('ου,', 'οὔ,'), ('αρ’ ου', 'ἆρ’ οὐ'), ('εαν η', 'ἐὰν ᾖ'),
+                   ('ου λογος', 'οὐ λόγος')]
+        shape, mapping = G.shape_to_polytonic, G.build_glyph_to_char(tt)
+    else:
+        new = load(path)
+        old = load(Path('third_party/poetry-kitab/PoetryKitab.ttf'))
+        halves = ['قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ', 'بِسِقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ']
+        standard = '   '.join(halves)
+        if meter(new, ' # '.join(halves)) != meter(old, standard):
+            raise ValueError('Metre changed across equivalent separators')
+        return
+    for text, expected in samples:
+        result = shape(font, tt.getGlyphOrder(), mapping, text, {})
+        if unicodedata.normalize('NFC', result) != unicodedata.normalize('NFC', expected):
+            raise ValueError((text, expected, result))
+
+
+if __name__ == '__main__':
+    for family in ['PolytonicGentium', 'NiqqudNoto', 'CrispArud']:
+        check(family)
