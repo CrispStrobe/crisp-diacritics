@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { compareMarks, inspectText, stats, stripMarks } from "../web/unicode.js";
+import { reviewAdditions, compareMarks, inspectText, stats, stripMarks } from "../web/unicode.js";
 
 test("the same marks count in composed and decomposed Greek or Hebrew", () => {
   for (const [language, text, bare, words, marks] of [
@@ -101,4 +101,27 @@ test("Greek checks normalize the reading but display the source, ignoring quanti
   assert.equal(compareMarks("λό́γος", "λόγος", "greek").matches, 0);
   assert.throws(() => compareMarks("μόνον", "μό νο ν", "greek"), /words changed/);
   assert.throws(() => compareMarks("μόνον", "μόνος", "greek"), /words changed/);
+});
+
+test("review keeps source offsets, partial readings and ambiguous forms", () => {
+  const text = "📜 á  ἀρχη\nτις; λογος, τις";
+  const { changes, render } = reviewAdditions(text, "á ἀρχῇ τίς; λόγος, τίς", "greek");
+  assert.deepEqual(changes.map(c => [c.position, c.ambiguous]), [[3, true], [4, false], [5, true]]);
+  assert.equal(render(new Set()), text);
+  assert.equal(render(new Set([4, 5])), "📜 á  ἀρχη\nτις; λόγος, τίς");
+  assert.throws(() => reviewAdditions("τι", "τίς", "greek"), /words changed/);
+  assert.throws(() => reviewAdditions("א ב", "א", "hebrew"), /words changed/);
+});
+
+test("review never replaces an existing Hebrew mark, including cantillation", () => {
+  const r = reviewAdditions("ב֑א־בא בָא", "בָא־בָּא בָּא", "hebrew");
+  assert.deepEqual(r.changes.map(c => c.position), [2]);
+  assert.equal(r.render(new Set([1, 2, 3])), "ב֑א־בָּא בָא");
+});
+
+test("pitch score excludes breathing-only words and compares the accented letter", () => {
+  const score = compareMarks("ὁ ἀρχῇ ἦν", "ο αρχή ῆν", "greek", 12, true);
+  assert.equal(score.total, 2);
+  assert.equal(score.matches, 1);
+  assert.equal(score.differences[0].position, 2);
 });

@@ -12,6 +12,7 @@
       "default_changes": 0,
       "guarded_changes": 0,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "alcinous-didaskalikos": {
@@ -20,6 +21,7 @@
       "default_changes": 12,
       "guarded_changes": 1,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "ammonius-in-categorias": {
@@ -28,6 +30,7 @@
       "default_changes": 53,
       "guarded_changes": 6,
       "marked_changes": 0,
+      "bare_enclitic_changes": 1,
       "lost_marks": 0
     },
     "apo": {
@@ -36,6 +39,7 @@
       "default_changes": 34,
       "guarded_changes": 11,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "cael": {
@@ -44,6 +48,7 @@
       "default_changes": 24,
       "guarded_changes": 7,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "gc": {
@@ -52,6 +57,7 @@
       "default_changes": 23,
       "guarded_changes": 1,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "mem": {
@@ -60,6 +66,7 @@
       "default_changes": 7,
       "guarded_changes": 1,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "se": {
@@ -68,6 +75,7 @@
       "default_changes": 11,
       "guarded_changes": 2,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "sens": {
@@ -76,6 +84,7 @@
       "default_changes": 8,
       "guarded_changes": 0,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "dexippus-in-categorias": {
@@ -84,6 +93,7 @@
       "default_changes": 46,
       "guarded_changes": 28,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "the-great-letter": {
@@ -92,6 +102,7 @@
       "default_changes": 10,
       "guarded_changes": 0,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "cratylus": {
@@ -100,6 +111,7 @@
       "default_changes": 47,
       "guarded_changes": 16,
       "marked_changes": 0,
+      "bare_enclitic_changes": 6,
       "lost_marks": 0
     },
     "crito": {
@@ -108,6 +120,7 @@
       "default_changes": 10,
       "guarded_changes": 0,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "euthyphro": {
@@ -116,6 +129,7 @@
       "default_changes": 10,
       "guarded_changes": 1,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "ion": {
@@ -124,6 +138,7 @@
       "default_changes": 3,
       "guarded_changes": 2,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "meno": {
@@ -132,6 +147,7 @@
       "default_changes": 17,
       "guarded_changes": 1,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "phaedrus": {
@@ -140,6 +156,7 @@
       "default_changes": 24,
       "guarded_changes": 5,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "sophist": {
@@ -148,6 +165,7 @@
       "default_changes": 24,
       "guarded_changes": 2,
       "marked_changes": 0,
+      "bare_enclitic_changes": 1,
       "lost_marks": 0
     },
     "plutarch-platonic-questions": {
@@ -156,6 +174,7 @@
       "default_changes": 1,
       "guarded_changes": 1,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "porphyry-isagoge": {
@@ -164,6 +183,7 @@
       "default_changes": 6,
       "guarded_changes": 0,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     }
   },
@@ -246,6 +266,7 @@
       "default_changes": 83,
       "guarded_changes": 2,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "aristotelis-de-insomniis": {
@@ -254,6 +275,7 @@
       "default_changes": 2,
       "guarded_changes": 0,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "aristotelis-mechanica": {
@@ -262,6 +284,7 @@
       "default_changes": 25,
       "guarded_changes": 18,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "plato-charmides": {
@@ -270,6 +293,7 @@
       "default_changes": 11,
       "guarded_changes": 3,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "plato-critias": {
@@ -278,6 +302,7 @@
       "default_changes": 0,
       "guarded_changes": 0,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "plato-lysis": {
@@ -286,6 +311,7 @@
       "default_changes": 36,
       "guarded_changes": 9,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "plato-theaetetus": {
@@ -294,6 +320,7 @@
       "default_changes": 43,
       "guarded_changes": 11,
       "marked_changes": 0,
+      "bare_enclitic_changes": 1,
       "lost_marks": 0
     },
     "plutarch-de-animae-procreatione": {
@@ -302,6 +329,7 @@
       "default_changes": 8,
       "guarded_changes": 3,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "porphyry-in-categorias": {
@@ -310,6 +338,7 @@
       "default_changes": 43,
       "guarded_changes": 17,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     },
     "syrianus-in-metaphysica": {
@@ -318,6 +347,7 @@
       "default_changes": 70,
       "guarded_changes": 4,
       "marked_changes": 0,
+      "bare_enclitic_changes": 0,
       "lost_marks": 0
     }
   }

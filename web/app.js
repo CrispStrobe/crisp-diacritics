@@ -1,7 +1,7 @@
 // The editor always contains the original text. Only an export or mark check starts
 // the optional Dart worker. The preview itself uses the two OpenType fonts.
 import { fonts, initial, readLink, shareLink, palettes, features, embedCSS } from "./playground.js";
-import { compareMarks, inspectText, stats, stripMarks } from "./unicode.js";
+import { reviewAdditions, compareMarks, inspectText, stats, stripMarks } from "./unicode.js";
 import { reports, corpora } from "./reports.js";
 import { exportUnicode } from "./export.js";
 
@@ -440,6 +440,7 @@ tabs.forEach((tab, i) => {
 function show(kind, title, hint, value = "") {
   const code = kind === "css", inspect = kind === "inspect", pending = kind === "loading";
   const check = kind === "check";
+  $("suggestions").hidden = kind !== "review";
   $("dialog-title").textContent = title;
   $("hint").textContent = hint;
   $("snippet").hidden = !code;
@@ -463,6 +464,7 @@ $("dismiss").onclick = () => modal.close();
 modal.onclose = () => {
   ++request;
   result.value = "";
+  $("suggestions").replaceChildren();
   $("codes").replaceChildren();
   $("mark-differences").tBodies[0].replaceChildren();
   $("mark-score").textContent = "";
@@ -485,28 +487,39 @@ function inspectSource() {
 result.oninput = inspectSource;
 $("inspect").onclick = () => show("inspect", "Unicode inspector",
   "Your original text appears below. Paste another sample here to inspect it without changing your draft.", s.text);
-$("check-marks").onclick = async () => {
+$("check-marks").onclick = () => checkMarks(false);
+async function checkMarks(pitchOnly) {
   const id = ++request;
   const { text, language } = s;
-  const title = "Check marks";
+  const title = pitchOnly ? "Check pitch accents" : "Check marks";
+  const toggle = $("check-pitch");
+  toggle.hidden = language !== "greek";
+  toggle.textContent = pitchOnly ? "Check all marks" : "Check pitch only";
+  toggle.onclick = () => checkMarks(!pitchOnly);
+  $("mark-score").textContent = "";
   const table = $("mark-differences");
   table.hidden = true;
-  const instructions = language === "hebrew"
+  table.tBodies[0].replaceChildren();
+  const instructions = pitchOnly ? "Include at least one acute, grave or circumflex." : language === "hebrew"
     ? "Choose a pointed sample or paste Hebrew with niqqud, then check again. Cantillation alone does not count."
     : "Choose an accented sample or paste polytonic Greek, then check again. Macrons and breves alone do not count.";
-  const bare = stripMarks(text, language);
+  const bare = stripMarks(text, language, pitchOnly ? "pitch" : "all");
   if (bare === text) return show("check", title, instructions);
   show("loading", title, "Predicting marks from an unmarked copy on this device…");
   try {
-    const prediction = await exportUnicode(language, bare, features({ ...s, mode: "full" }));
+    // ss08 would suppress pitch recovery on words retaining breathings.
+    const flags = pitchOnly ? s.flags.filter(key => key !== "bare") : s.flags;
+    const prediction = await exportUnicode(language, bare, features({ ...s, flags, mode: "full" }));
     if (id !== request || !modal.open) return;
-    const { total, matches, differences } = compareMarks(text, prediction, language);
+    const { total, matches, differences } = compareMarks(text, prediction, language, 12, pitchOnly);
     if (!total) return show("check", title, instructions);
     const ignored = language === "hebrew" ? "Cantillation and meteg" : "Macrons and breves";
-    show("check", title, "A fresh local prediction uses full marks and your reading options. " +
+    show("check", title, pitchOnly
+      ? "Only pitch accents are removed and scored. Other marks stay in the input. Bare-only mode is off for this check."
+      : "A fresh local prediction uses full marks and your reading options. " +
       ignored + " are ignored. Your text stays unchanged.");
     $("mark-score").textContent = "Exact matches · " + matches.toLocaleString("en-US") + " of " +
-      plural(total, "marked word") + " (" + (100 * matches / total).toFixed(1) + "%)";
+      plural(total, pitchOnly ? "accented word" : "marked word") + " (" + (100 * matches / total).toFixed(1) + "%)";
     if (!differences.length) return;
     table.caption.textContent = (differences.length < total - matches ? "First " : "") +
       plural(differences.length, "difference") + " · Word numbers include unmarked words";
@@ -525,7 +538,7 @@ $("check-marks").onclick = async () => {
   } catch (error) {
     if (id === request && modal.open) $("hint").textContent = error.message;
   }
-};
+}
 $("css").onclick = () => show("css", "Embed " + font.family,
   "Place the WOFF2 file next to your stylesheet. This CSS uses the current palette and display options.", embedCSS(s));
 
@@ -591,3 +604,64 @@ $("save").onclick = () => {
 };
 
 route();
+
+$("review").onclick = async () => {
+  const id = ++request;
+  const { text, language } = s;
+  const title = "Review additions";
+  show("loading", title, "Looking for bare words on this device…");
+  try {
+    const prediction = await exportUnicode(language, text, features({ ...s, mode: "full" }));
+    if (id !== request || !modal.open) return;
+    const { changes, render } = reviewAdditions(text, prediction, language);
+    if (!changes.length) return show("source", title, "No additions to bare words were found.", text);
+    show("review", title, "Select readings for the copy below. Your draft and words with typed marks stay intact." +
+      (changes.some(c => c.ambiguous) ? " Possible enclitics may need no accent." : ""), text);
+    const selected = new Set();
+    const summary = el("p", "");
+    summary.role = "status";
+    const list = el("div", "");
+    const controls = el("div", "", "buttons");
+    const previous = el("button", "Previous", "btn"), next = el("button", "Next", "btn");
+    const panel = $("suggestions");
+    controls.append(previous, next);
+    const size = 6;
+    let offset = 0;
+    panel.replaceChildren(summary, list, controls);
+    controls.hidden = changes.length <= size;
+    function update() {
+      summary.textContent = (offset + 1) + "–" + Math.min(changes.length, offset + size) +
+        " of " + plural(changes.length, "suggestion") + " · " + selected.size + " selected";
+      result.value = render(selected);
+    }
+    function page() {
+      list.replaceChildren();
+      for (const { position, word, guess, ambiguous } of changes.slice(offset, offset + size)) {
+        const label = el("label", "");
+        const box = el("input", "");
+        box.type = "checkbox";
+        box.checked = selected.has(position);
+        box.onchange = () => {
+          if (box.checked) selected.add(position);
+          else selected.delete(position);
+          update();
+        };
+        label.append(box, el("small", "Word " + position + (ambiguous ? " · Possible enclitic" : "")));
+        for (const value of [word, guess]) {
+          const reading = el("bdi", value);
+          setScript(reading);
+          label.append(reading);
+        }
+        list.append(label);
+      }
+      previous.disabled = !offset;
+      next.disabled = offset + size >= changes.length;
+      update();
+    }
+    previous.onclick = () => { offset -= size; page(); };
+    next.onclick = () => { offset += size; page(); };
+    page();
+  } catch (error) {
+    if (id === request && modal.open) $("hint").textContent = error.message;
+  }
+};

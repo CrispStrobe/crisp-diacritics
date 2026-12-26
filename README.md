@@ -144,6 +144,10 @@ Choose one Hebrew display mode (default, `ss01`, `ss02` or `ss05`). You can add 
 
 **Compare** shows the source alongside the live font. **Read** hides the editing controls. Use the keyboard to insert individual characters, inspect Unicode code points, or remove just one kind of mark and undo the change. To try the Greek completion rules, choose *Breathings without pitch accents* or strip just the pitch accents from your own passage.
 
+**Review additions** offers full readings for bare Greek and Hebrew words. Select individual suggestions, then copy or save the reviewed text. Nothing is selected initially. Words with existing marks stay as supplied. A possible Greek enclitic may legitimately be unaccented.
+
+In Greek, **Check pitch only** inside **Check marks** removes only acute, grave and circumflex accents. It scores words originally bearing pitch, retains other marks and temporarily ignores the bare-only option.
+
 **Check marks** predicts from an unmarked copy of your passage on your device. It uses full pointing and your current reading options, even in a reduced display mode. Only words with relevant marks in the original count. The first twelve differences appear alongside the original spellings. Partly marked words can disagree simply because a mark was missing. Try the Hebrew *Wisdom of Solomon* (Warsaw 1885), Ibn Gabirol or Ibn Tibbon samples via Sefaria, or Plato’s *Crito* and *Phaedrus* via the Plato Reader.
 
 **Mishnah readings** switches `רבי` from `רַבִּי` to `רְבִּי`. A typed patah overrides that preference. In Greek, compare `το εν` → `τὸ ἕν` with `το εν τω κοσμω` → `τὸ ἐν τῷ κόσμῳ`. A supplied breathing can determine the reading, as in `ἑν και` → `ἓν καί`.

@@ -16,6 +16,11 @@ from scripts.eval_greek_font import build_glyph_to_char, shape_to_polytonic  # n
 
 
 class GreekContextTest(unittest.TestCase):
+    def test_review_vocabulary_matches_font(self):
+        from scripts.build_greek_font import ENCLITICS
+        js = (ROOT / "web/unicode.js").read_text(encoding="utf-8")
+        self.assertIn('const enclitics = new Set("' + " ".join(ENCLITICS) + '"', js)
+
     @classmethod
     def setUpClass(cls):
         path = ROOT / "dist" / "PolytonicGentium.ttf"

@@ -9,7 +9,11 @@ this file records what fails outside the benchmark sets.
 - [x] Expose the same option in Dart, the CLI, web export and shared playground links. Compare the default against the 6.103 work tables.
 - [x] Verify and publish a single build on main. Keep pull request tests read-only and preserve the rule byte comparison.
 - The [intact edition audit](dist/benchmark_greek_intact.json) found 321 changes by default and 67 with ss08 over ten additional readings (219,138 words). No marked words changed with ss08. The 20 earlier readings informed the guard and are reported separately.
-- [ ] Next, separate ambiguous unmarked enclitics from genuinely missing accents in the review UI. Compare independent pointed witnesses before extending the Hebrew lexicon.
+- [x] Review additions to bare words one at a time, flag potential Greek enclitics and count them in both edition sets.
+- [x] The same 30 works yielded 8 possible enclitics in 85 remaining development changes and 1 in 67 additional changes. These are form matches, not judgments of correctness.
+- [x] Check Greek pitch recovery separately in the playground. Cancel queued verification when a PR closes.
+- [ ] Next, classify the remaining bare changes by surrounding punctuation and grammatical context before changing font rules.
+- [ ] Compare independent pointed witnesses before extending the Hebrew lexicon.
 
 ### Hebrew cross-check on Rashi
 

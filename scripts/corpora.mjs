@@ -117,14 +117,14 @@ export function readCorpora(dist = join(import.meta.dirname, "..", "dist")) {
     const ids = Object.keys(rows);
     const total = field => count(ids.reduce((s, id) => s + rows[id][field], 0));
     greek[key] = {
-      label, headers: ["Work", "Words", "Already marked", "Changes · default", "Changes · bare only", "Marked words changed · bare only"],
+      label, headers: ["Work", "Words", "Already marked", "Changes · default", "Changes · bare only", "Of which possible enclitics", "Marked words changed · bare only"],
       summary: total("words") + " words · " + total("default_changes") + " → " + total("guarded_changes") + " changes",
-      note: "Input retains the edition’s marks. Counts show words changed by the font. Lower means closer to the edition. Earlier training may overlap. Only the development set informed the enclitic guard.",
+      note: "Input retains the edition’s marks. Counts show words changed by the font. Enclitic forms are ambiguous, so an added accent may be unwarranted. Lower means closer to the edition. Earlier training may overlap. Only the development set informed the enclitic guard.",
       links: ids.map(id => edition(hub + "blob/" + intact.revision + "/" + sources[id].file)),
       rows: ids.map(id => {
         const r = rows[id];
         return [sources[id].author + " · " + sources[id].title,
-          ...[r.words, r.marked, r.default_changes, r.guarded_changes, r.marked_changes].map(count)];
+          ...[r.words, r.marked, r.default_changes, r.guarded_changes, r.bare_enclitic_changes, r.marked_changes].map(count)];
       }),
     };
   }
