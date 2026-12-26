@@ -125,3 +125,12 @@ test("pitch score excludes breathing-only words and compares the accented letter
   assert.equal(score.matches, 1);
   assert.equal(score.differences[0].position, 2);
 });
+
+test("context distinguishes possible labels and ambiguous του without changing the source", () => {
+  const { changes, render } = reviewAdditions("ἕνεκά του, Η Γ", "ἕνεκά τοῦ, Ἡ Γ", "greek");
+  assert.equal(changes[0].ambiguous, true);
+  assert.equal(changes[0].before, "ἕνεκά ");
+  assert.equal(changes[0].after, ", Η");
+  assert.equal(changes[1].possibleLabel, true);
+  assert.equal(render(new Set([2])), "ἕνεκά τοῦ, Η Γ");
+});

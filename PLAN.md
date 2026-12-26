@@ -12,7 +12,9 @@ this file records what fails outside the benchmark sets.
 - [x] Review additions to bare words one at a time, flag potential Greek enclitics and count them in both edition sets.
 - [x] The same 30 works yielded 8 possible enclitics in 85 remaining development changes and 1 in 67 additional changes. These are form matches, not judgments of correctness.
 - [x] Check Greek pitch recovery separately in the playground. Cancel queued verification when a PR closes.
-- [ ] Next, classify the remaining bare changes by surrounding punctuation and grammatical context before changing font rules.
+- [x] Inspect the 152 residual edits in source context. In development and additional texts respectively, 21 and 25 were literal lowercase του, and 16 and 19 were isolated capitals (18 in the *Mechanica* alone). All 28 Dexippus changes were followed by a full stop. These counts describe the source, without deciding whether a reading is correct.
+- [x] Show adjacent words in review. Flag του separately from the font list because it can also stand for the article τοῦ. Flag single capitals as possible labels. The 30 works are now diagnostic material for these hints.
+- [ ] Before extending ss08, check a fresh sample of articles versus enclitic του and diagram labels versus sentence initials. Keep the default font unchanged until both sides are measured.
 - [ ] Compare independent pointed witnesses before extending the Hebrew lexicon.
 
 ### Hebrew cross-check on Rashi

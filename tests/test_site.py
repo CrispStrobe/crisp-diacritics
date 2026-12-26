@@ -223,6 +223,7 @@ class PlaygroundSiteTest(unittest.TestCase):
             page.click("#review")
             page.wait_for_selector("#suggestions input", timeout=25000)
             self.assertEqual(page.input_value("#result"), text)
+            self.assertEqual(page.locator("#suggestions strong").first.inner_text(), word)
             page.locator("#suggestions input").first.check()
             page.get_by_role("button", name="Next", exact=True).click()
             self.assertEqual(page.locator("#suggestions input").count(), 1)

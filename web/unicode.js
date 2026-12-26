@@ -145,9 +145,19 @@ export function reviewAdditions(source, prediction, language) {
     if (base !== bare(guess)) throw new Error(error);
     if (![...word].every(c => (language === "greek" ? greek : hebrew).script.test(c))) continue;
     if (word.normalize("NFD") !== base || guess.normalize("NFD") === base) continue;
+    // Keep these editorial hints separate from the font rules. Automatically
+    // treating του as enclitic would also suppress the article τοῦ.
+    const greekWord = language === "greek";
+    const left = words[i - 1], right = words[i + 1];
+    const start = left && match.index - left.index <= 48 ? left.index : match.index;
+    const end = match.index + word.length;
+    const nextEnd = right && right.index + right[0].length;
     changes.push({
       position: i + 1, start: match.index, word, guess,
-      ambiguous: language === "greek" && enclitics.has(word.toLowerCase()),
+      ambiguous: greekWord && (enclitics.has(word.toLowerCase()) || word === "του"),
+      possibleLabel: greekWord && /^[Α-Ω]$/u.test(word),
+      before: source.slice(start, match.index),
+      after: source.slice(end, nextEnd && nextEnd - end <= 48 ? nextEnd : end),
     });
   }
   return {

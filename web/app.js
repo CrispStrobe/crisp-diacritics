@@ -636,7 +636,7 @@ $("review").onclick = async () => {
     }
     function page() {
       list.replaceChildren();
-      for (const { position, word, guess, ambiguous } of changes.slice(offset, offset + size)) {
+      for (const { position, word, guess, ambiguous, possibleLabel, before, after } of changes.slice(offset, offset + size)) {
         const label = el("label", "");
         const box = el("input", "");
         box.type = "checkbox";
@@ -646,11 +646,18 @@ $("review").onclick = async () => {
           else selected.delete(position);
           update();
         };
-        label.append(box, el("small", "Word " + position + (ambiguous ? " · Possible enclitic" : "")));
+        const note = possibleLabel ? " · Possible label" : ambiguous ? " · Possible enclitic" : "";
+        label.append(box, el("small", "Word " + position + note));
         for (const value of [word, guess]) {
           const reading = el("bdi", value);
           setScript(reading);
           label.append(reading);
+        }
+        if (before || after) {
+          const context = el("span", before);
+          setScript(context);
+          context.append(el("strong", word), after);
+          label.append(context);
         }
         list.append(label);
       }

@@ -344,4 +344,9 @@ pre, #codes { max-height: 42dvh; overflow: auto }
 #suggestions label:has(:checked) { background: var(--tint) }
 #suggestions input { accent-color: var(--accent); width: 18px; height: 18px }
 #suggestions bdi { text-align: center; font: 1.4rem/1.7 var(--plain), serif }
-#suggestions bdi:last-child { color: var(--accent) }
+#suggestions bdi:last-of-type { color: var(--accent) }
+#suggestions label > span {
+  grid-column: 2 / -1; color: var(--muted); font: 1.1rem/1.6 var(--plain), serif;
+  white-space: pre-wrap; padding-bottom: 6px;
+}
+#suggestions strong { color: var(--ink); text-decoration: underline; text-underline-offset: .2em }
