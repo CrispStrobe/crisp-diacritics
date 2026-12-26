@@ -1,0 +1,324 @@
+{
+  "font_sha256": "2cf8cd7b62ad714ecd0ef6ea0b7f98d03ca43e4203d20041028641d34e2e4be7",
+  "sources": "benchmark_greek_readers.json",
+  "revision": "5548ba48f4e478774f2b653d4da217c8554c94e6",
+  "features": [
+    "ss08"
+  ],
+  "works": {
+    "albinus-introduction-to-plato": {
+      "words": 1381,
+      "marked": 1352,
+      "default_changes": 0,
+      "guarded_changes": 0,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "alcinous-didaskalikos": {
+      "words": 13206,
+      "marked": 12808,
+      "default_changes": 12,
+      "guarded_changes": 1,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "ammonius-in-categorias": {
+      "words": 27896,
+      "marked": 27220,
+      "default_changes": 53,
+      "guarded_changes": 6,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "apo": {
+      "words": 22670,
+      "marked": 21119,
+      "default_changes": 34,
+      "guarded_changes": 11,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "cael": {
+      "words": 29705,
+      "marked": 28591,
+      "default_changes": 24,
+      "guarded_changes": 7,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "gc": {
+      "words": 16506,
+      "marked": 15893,
+      "default_changes": 23,
+      "guarded_changes": 1,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "mem": {
+      "words": 2496,
+      "marked": 2356,
+      "default_changes": 7,
+      "guarded_changes": 1,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "se": {
+      "words": 14151,
+      "marked": 13646,
+      "default_changes": 11,
+      "guarded_changes": 2,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "sens": {
+      "words": 7894,
+      "marked": 7599,
+      "default_changes": 8,
+      "guarded_changes": 0,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "dexippus-in-categorias": {
+      "words": 22291,
+      "marked": 21620,
+      "default_changes": 46,
+      "guarded_changes": 28,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "the-great-letter": {
+      "words": 13624,
+      "marked": 13417,
+      "default_changes": 10,
+      "guarded_changes": 0,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "cratylus": {
+      "words": 18255,
+      "marked": 17399,
+      "default_changes": 47,
+      "guarded_changes": 16,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "crito": {
+      "words": 4175,
+      "marked": 3978,
+      "default_changes": 10,
+      "guarded_changes": 0,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "euthyphro": {
+      "words": 5170,
+      "marked": 4868,
+      "default_changes": 10,
+      "guarded_changes": 1,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "ion": {
+      "words": 3851,
+      "marked": 3663,
+      "default_changes": 3,
+      "guarded_changes": 2,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "meno": {
+      "words": 9703,
+      "marked": 9215,
+      "default_changes": 17,
+      "guarded_changes": 1,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "phaedrus": {
+      "words": 16622,
+      "marked": 15731,
+      "default_changes": 24,
+      "guarded_changes": 5,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "sophist": {
+      "words": 16035,
+      "marked": 15131,
+      "default_changes": 24,
+      "guarded_changes": 2,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "plutarch-platonic-questions": {
+      "words": 2350,
+      "marked": 2300,
+      "default_changes": 1,
+      "guarded_changes": 1,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "porphyry-isagoge": {
+      "words": 5595,
+      "marked": 5473,
+      "default_changes": 6,
+      "guarded_changes": 0,
+      "marked_changes": 0,
+      "lost_marks": 0
+    }
+  },
+  "evaluation_sources": {
+    "alexander-de-sensu": {
+      "author": "Alexander of Aphrodisias",
+      "title": "In librum De sensu commentarium",
+      "file": "authors/alexander-of-aphrodisias/works/alexander-de-sensu/vetera-novis/grc-tei.xml",
+      "sha256": "6bc7eb27a544b7021f32a5ae378cf206299760c52d3e868eff0505cb6cda76c0",
+      "license": "CC-BY-SA-4.0"
+    },
+    "aristotelis-de-insomniis": {
+      "author": "Aristotle",
+      "title": "De insomniis",
+      "file": "authors/aristotle/works/aristotelis-de-insomniis/vetera-novis/grc-tei.xml",
+      "sha256": "061fc688ab2934624e93378bbaa0e0379b8631584cf6612879886948e92d5b48",
+      "license": "CC-BY-SA-4.0"
+    },
+    "aristotelis-mechanica": {
+      "author": "Aristotle",
+      "title": "Mechanica",
+      "file": "authors/aristotle/works/aristotelis-mechanica/vetera-novis/grc-tei.xml",
+      "sha256": "8d1c414a644c933b9c03bda9875f0c510fdcf2f61f5b7a167567b177f6a95dea",
+      "license": "CC-BY-SA-4.0"
+    },
+    "plato-charmides": {
+      "author": "Plato",
+      "title": "Charmides",
+      "file": "authors/plato/works/plato-charmides/vetera-novis/grc-tei.xml",
+      "sha256": "d2648e99c6deaad5b9e15c50fe23f0095904103b62e2878eb75ef988670444b5",
+      "license": "CC-BY-SA-4.0"
+    },
+    "plato-critias": {
+      "author": "Plato",
+      "title": "Critias",
+      "file": "authors/plato/works/plato-critias/vetera-novis/grc-tei.xml",
+      "sha256": "9d69765306ef80a82c19c88525444add75835ba03422f19a054f4d87bc88f99a",
+      "license": "CC-BY-SA-4.0"
+    },
+    "plato-lysis": {
+      "author": "Plato",
+      "title": "Lysis",
+      "file": "authors/plato/works/plato-lysis/vetera-novis/grc-tei.xml",
+      "sha256": "533f0c90ad2d891cfe190705c1c2e73485410c255a2e45e6361802a141c320f0",
+      "license": "CC-BY-SA-4.0"
+    },
+    "plato-theaetetus": {
+      "author": "Plato",
+      "title": "Theaetetus",
+      "file": "authors/plato/works/plato-theaetetus/vetera-novis/grc-tei.xml",
+      "sha256": "473af0b116a792ae32a13435ad82ce1b604dad824930582f6133d7ff771edec9",
+      "license": "CC-BY-SA-4.0"
+    },
+    "plutarch-de-animae-procreatione": {
+      "author": "Plutarch",
+      "title": "On the Procreation of the Soul in the Timaeus",
+      "file": "authors/plutarch/works/plutarch-de-animae-procreatione/vetera-novis/grc-tei.xml",
+      "sha256": "df5383187262d76b5c80fdc84b14fde982b1ffdef44eb54f6b3406eac4430bbd",
+      "license": "CC-BY-SA-4.0"
+    },
+    "porphyry-in-categorias": {
+      "author": "Porphyry",
+      "title": "In Aristotelis Categorias expositio per interrogationem et responsionem",
+      "file": "authors/porphyry/works/porphyry-in-categorias/vetera-novis/grc-tei.xml",
+      "sha256": "cf20e947cf7e45765bdb8b07b46fd5e81b53883ba9d3875b2e1550a16b876be6",
+      "license": "CC-BY-SA-4.0"
+    },
+    "syrianus-in-metaphysica": {
+      "author": "Syrianus",
+      "title": "In Aristotelis Metaphysica commentaria",
+      "file": "authors/syrianus/works/syrianus-in-metaphysica/vetera-novis/grc-tei.xml",
+      "sha256": "49229059ed7a8c5028019cd6440eb2aca2af54aa8d0365459e5805fb3f63436f",
+      "license": "CC-BY-SA-4.0"
+    }
+  },
+  "evaluation": {
+    "alexander-de-sensu": {
+      "words": 50634,
+      "marked": 48890,
+      "default_changes": 83,
+      "guarded_changes": 2,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "aristotelis-de-insomniis": {
+      "words": 2433,
+      "marked": 2349,
+      "default_changes": 2,
+      "guarded_changes": 0,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "aristotelis-mechanica": {
+      "words": 8341,
+      "marked": 7985,
+      "default_changes": 25,
+      "guarded_changes": 18,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "plato-charmides": {
+      "words": 8322,
+      "marked": 7787,
+      "default_changes": 11,
+      "guarded_changes": 3,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "plato-critias": {
+      "words": 4953,
+      "marked": 4781,
+      "default_changes": 0,
+      "guarded_changes": 0,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "plato-lysis": {
+      "words": 6955,
+      "marked": 6542,
+      "default_changes": 36,
+      "guarded_changes": 9,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "plato-theaetetus": {
+      "words": 22520,
+      "marked": 21301,
+      "default_changes": 43,
+      "guarded_changes": 11,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "plutarch-de-animae-procreatione": {
+      "words": 9429,
+      "marked": 9036,
+      "default_changes": 8,
+      "guarded_changes": 3,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "porphyry-in-categorias": {
+      "words": 30631,
+      "marked": 29852,
+      "default_changes": 43,
+      "guarded_changes": 17,
+      "marked_changes": 0,
+      "lost_marks": 0
+    },
+    "syrianus-in-metaphysica": {
+      "words": 74920,
+      "marked": 73012,
+      "default_changes": 70,
+      "guarded_changes": 4,
+      "marked_changes": 0,
+      "lost_marks": 0
+    }
+  }
+}

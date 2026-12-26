@@ -1,6 +1,6 @@
 # Crisp Diacritics
 
-**Niqqud Noto 2.006** adds Hebrew vowel points as you type. **Polytonic Gentium 6.103** supplies Ancient Greek breathings, accents and iota subscripts. Both work through OpenType alone, so the source text stays searchable and ordinary copy preserves what you typed. Use **Export with marks** in the playground or the Dart package when you want Unicode diacritics in the text itself.
+**Niqqud Noto 2.006** adds Hebrew vowel points as you type. **Polytonic Gentium 6.104** supplies Ancient Greek breathings, accents and iota subscripts. Both work through OpenType alone, so the source text stays searchable and ordinary copy preserves what you typed. Use **Export with marks** in the playground or the Dart package when you want Unicode diacritics in the text itself.
 
 Inspired by [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab).
 
@@ -100,6 +100,7 @@ Choose one Hebrew display mode (default, `ss01`, `ss02` or `ss05`). You can add 
 | **Polytonic Gentium** | `ss02` | Breathings & iota subscript only (hides pitch accents) *(uses `ss02`/`ss03` to avoid Gentium Plus's built-in `ss01`)* |
 | **Polytonic Gentium** | `ss03` | Hide all polytonic diacritics (raw unaccented Greek) |
 | **Polytonic Gentium** | `ss06` | Acute in place of every grave — useful for unpunctuated texts where clause ends are unmarked |
+| **Polytonic Gentium** | `ss08` | Complete bare words only. Keep supplied polytonic vowels and rho, and preserve unmarked enclitics following a marked word. |
 
 ---
 
@@ -187,9 +188,19 @@ Earlier evaluations of Project Ben-Yehuda and Sefaria were not repeated for this
 - In 77 unpointed Rabbinic works from Sefaria, the lexicon knows `95.6%` of the words of the Tosefta, `95.8%` of the Midrashim and `95.6%` of codes, minor tractates and philosophy. The rest is pointed by its letters and endings, which often goes wrong.
 - Training passages sharing 5 consecutive words with any held-out test passage are removed from training (`19%` of classical, `1.7%` of literary, and `197` modern segments) to prevent cross-collection leakage.
 
-### 2. Ancient Greek — Polytonic Gentium 6.103
+### 2. Ancient Greek — Polytonic Gentium 6.104
 
-Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with 160,304 rule entries, 166 lookups and 5,823 glyphs. Training includes the SBLGNT, Byzantine New Testament, Swete Septuagint, Perseus and Universal Dependencies. The reduced comparison ignores pitch accents.
+Use [Complete bare words only](https://crispstrobe.github.io/crisp-diacritics/#greek?flags=bare&text=ἁ%20ἀγαθος%2C%20ανθρωπος) when transcribing a mixed edition. For example, `ἁ ἀγαθος, ανθρωπος` becomes `ἁ ἀγαθος, ἄνθρωπος`. The default still restores missing pitch. The guard recognizes precomposed marked vowels and rho after shaping normalization. It does not recognize every standalone combining mark. Context across protected words can change, and unmarked words can still acquire accents.
+
+| [Intact editions](dist/benchmark_greek_intact.json) | Words | Already marked | Words changed by default | Changed with ss08 | Already marked words changed with ss08 |
+|---|---:|---:|---:|---:|---:|
+| [20 development readings](https://crispstrobe.github.io/crisp-diacritics/#greek?works=development) | 253,576 | 243,379 | 370 | 85 | 0 |
+| [10 additional readings](https://crispstrobe.github.io/crisp-diacritics/#greek?works=intact) | 219,138 | 211,535 | 321 | 67 | 0 |
+
+Only the first set informed the enclitic guard. The second includes four Platonic dialogues, two Aristotelian texts and writings by Alexander of Aphrodisias, Plutarch, Porphyry and Syrianus. These counts measure agreement with the supplied text. They do not measure correctness of newly inferred accents. Earlier training may overlap. The [pinned CrispFolio sources](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/5548ba48f4e478774f2b653d4da217c8554c94e6) are used solely for evaluation. Reproduce with `python scripts/audit_greek_editions.py --download --jobs 2` after installing the evaluation dependencies.
+
+
+Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with 160,304 rule entries, 172 lookups and 6,097 glyphs. Training includes the SBLGNT, Byzantine New Testament, Swete Septuagint, Perseus and Universal Dependencies. The reduced comparison ignores pitch accents.
 
 | Bare input | Words | Exact letters | Exact words | Words, reduced |
 |---|---:|---:|---:|---:|
@@ -224,7 +235,7 @@ The playground lists [57 Greek readings](https://crispstrobe.github.io/crisp-dia
 
 ### Greek
 
-| Author or edition | Readings | Words | Bare | Pitch removed | Partial subset, 6.102 → 6.103 |
+| Author or edition | Readings | Words | Bare | Pitch removed | Partial subset, 6.102 → 6.104 |
 |---|---:|---:|---:|---:|---:|
 | Plato | 15 | 283,429 | 95.69% | 95.74% | 87.06% → 93.15% |
 | Aristotle | 13 | 331,837 | 95.70% | 95.69% | 86.21% → 92.29% |

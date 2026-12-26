@@ -1,0 +1,54 @@
+name: Verify fonts and build playground
+description: Check the same build that will be served on Pages
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+
+    - name: Install OpenType verification tools
+      shell: bash
+      run: pip install "fonttools[woff]" uharfbuzz brotli playwright
+
+    - uses: dart-lang/setup-dart@v1
+
+    - name: Build static playground and check strict CSP
+      shell: bash
+      run: npm run build
+
+    - name: Test Unicode handling, links, reports and the browser export engine
+      shell: bash
+      run: node --test tests/*.test.mjs
+
+    - name: Verify the published fonts, browser and export workflow
+      if: ${{ !cancelled() }}
+      shell: bash
+      run: |
+        command -v google-chrome || command -v chromium
+        python -m unittest discover -s tests -v
+
+    - name: Check the Dart package
+      if: ${{ !cancelled() }}
+      working-directory: dart
+      shell: bash
+      run: |
+        dart pub get
+        dart format --output=none --set-exit-if-changed .
+        dart analyze --fatal-infos
+        dart test
+
+    - name: The Dart rules are those of the fonts in dist/
+      if: ${{ !cancelled() }}
+      working-directory: dart
+      shell: bash
+      run: |
+        cp -r lib/assets /tmp/committed
+        python3 ../scripts/export_dart_rules.py --no-fixtures
+        for name in hebrew greek arabic; do
+          cmp <(xz -dc -F xz < /tmp/committed/$name.cdr) <(xz -dc -F xz < lib/assets/$name.cdr)
+        done

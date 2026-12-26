@@ -1,10 +1,11 @@
 name: Verify Fonts & Site
 
 on:
-  push:
-    branches: [main]
-    paths-ignore: ['**.md']
   pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -18,46 +19,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install OpenType verification tools
-        run: pip install "fonttools[woff]" uharfbuzz brotli playwright
-
-      - uses: dart-lang/setup-dart@v1
-
-      - name: Build static playground and check strict CSP
-        run: npm run build
-
-      - name: Test Unicode handling, links, reports and the browser export engine
-        run: node --test tests/*.test.mjs
-
-      - name: Verify the published fonts, browser and export workflow
-        if: ${{ !cancelled() }}
-        run: |
-          command -v google-chrome || command -v chromium
-          python -m unittest discover -s tests -v
-
-      - name: Check the Dart package
-        if: ${{ !cancelled() }}
-        working-directory: dart
-        run: |
-          dart pub get
-          dart format --output=none --set-exit-if-changed .
-          dart analyze --fatal-infos
-          dart test
-
-      - name: The Dart rules are those of the fonts in dist/
-        if: ${{ !cancelled() }}
-        working-directory: dart
-        run: |
-          cp -r lib/assets /tmp/committed
-          python3 ../scripts/export_dart_rules.py --no-fixtures
-          for name in hebrew greek arabic; do
-            cmp <(xz -dc -F xz < /tmp/committed/$name.cdr) <(xz -dc -F xz < lib/assets/$name.cdr)
-          done
+      - uses: ./.github/actions/verify

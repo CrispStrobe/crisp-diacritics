@@ -5,7 +5,7 @@ from fontTools.ttLib.tables.C_P_A_L_ import Color
 from fontTools.ttLib.tables.otTables import FeatureParamsStylisticSet
 
 
-VERSIONS = {"hebrew": "2.006", "greek": "6.103"}
+VERSIONS = {"hebrew": "2.006", "greek": "6.104"}
 FEATURES = {
     "hebrew": {
         "ss01": "Vowels and shin/sin dots",
@@ -19,6 +19,7 @@ FEATURES = {
         "ss02": "Hide pitch accents",
         "ss03": "Hide all polytonic marks",
         "ss06": "Use acute instead of grave",
+        "ss08": "Complete bare words only",
     },
 }
 LIGHT = ColorPaletteType.USABLE_WITH_LIGHT_BACKGROUND

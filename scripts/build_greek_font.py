@@ -1179,6 +1179,10 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     new_base_glyphs.extend(E + DM + DE + DSE + UDSE + LM + LE + [elided_sigma, done_elided_sigma])
     new_base_glyphs.extend(list(enclitic_space.values()) + list(question_space.values()))
 
+    # ss08 keeps marked words out of all inference passes. Use distinct
+    # temporary bases so no lexical rule can see part of a protected word.
+    frozen = {g: f"grk.keep.{i}" for i, g in enumerate([*precomp_to_base_info, *A, *U])}
+    new_base_glyphs.extend(frozen.values())
     for g in new_base_glyphs:
         order.append(g)
         add_empty_glyph(font, g, gdef_class=1)
@@ -1230,6 +1234,23 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     ccmp_main_indices = []
     total_rules = 0
 
+    # Seed with precomposed vowels and rho. Propagate in both directions
+    # without a length cutoff. Spaces, punctuation and other scripts stop it.
+    keep_indices = []
+    def add_keep(lookup):
+        keep_indices.append(len(lookups))
+        lookups.append(lookup)
+
+    add_keep(make_single_lookup({g: frozen[g] for g in precomp_to_base_info}))
+    neighbors = {g: frozen[g] for g in A + U}
+    freeze_idx = len(lookups)
+    lookups.append(make_single_lookup(neighbors))
+    add_keep(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, {g: 1 for g in neighbors}, {g: 1 for g in frozen.values()}, {},
+        {1: [([1], [], [], [(0, freeze_idx)])]}, list(neighbors),
+    )], flags=IGNORE_MARKS))
+    add_keep(make_reverse_lookup([(neighbors, [], [list(frozen.values())])], gmap, flags=IGNORE_MARKS))
+
     # Collapse runs of spaces for the IgnoreMarks passes alone. Each extra space
     # becomes a temporary mark until cleanup, without dropping a glyph or cluster.
     extra_idx = len(lookups)
@@ -1239,6 +1260,21 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         gmap, {g: 1 for g in space_glyphs}, {g: 1 for g in space_glyphs + list(extra_space.values())}, {},
         {1: [([1], [], [], [(0, extra_idx)])]}, space_glyphs,
     )]))
+
+    # An unaccented enclitic following a protected word is itself a
+    # plausible editorial reading. Match whole words, longest first, with a
+    # no-op for a longer non-enclitic sharing a prefix (τι vs τιμη).
+    encl_inputs = {g: i for i, g in enumerate(A, 1)}
+    encl_bt = {**{g: 1 for g in space_glyphs}, **{g: 2 for g in frozen.values()}}
+    encl_la = {g: 1 for g in neighbors}
+    keep_rules = defaultdict(list)
+    for word in sorted(ENCLITICS, key=lambda w: (-len(w), w)):
+        head, *rest = [encl_inputs[cmap[ord(c)]] for c in word]
+        keep_rules[head].append(([1, 2], rest, [1], []))
+        keep_rules[head].append(([1, 2], rest, [], [(i, freeze_idx) for i in range(len(word))]))
+    add_keep(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, encl_inputs, encl_bt, encl_la, keep_rules, [g for g, i in encl_inputs.items() if i in keep_rules],
+    )], flags=IGNORE_MARKS))
 
     # A precomposed ἀ or ῃ in an otherwise bare word used to block the
     # lexicon entirely. Put the manual mark aside while matching that word.
@@ -1709,6 +1745,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         acts = [(pos, diac_lk_idx[diac]) for pos, diac in diffs]
         p3_buckets[c0].append(([], tail, [], acts))
     st_p3 = build_chunked_chain_subtables(gmap, word_inp_cls, {}, {}, p3_buckets)
+    del p3_buckets  # the packed class sets now own the lexicon
     ccmp_main_indices.append(len(lookups))
     lookups.append(wrap_extension_lookup(st_p3, flags=IGNORE_MARKS))
     total_rules += len(model["pruned_lex"])
@@ -2105,6 +2142,8 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     ccmp_main_indices.append(len(lookups))
     lookups.append(make_single_lookup(cleanup_map, flags=0))
 
+    add_keep(make_single_lookup({v: k for k, v in frozen.items()}, flags=0))
+
     # For ss06 only: the acute in place of every added grave
     no_grave_idx = len(lookups)
     lookups.append(make_single_lookup(
@@ -2224,6 +2263,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     add_feature_record("ss02", [ss02_idx])
     add_feature_record("ss03", [ss03_idx])
     add_feature_record("ss06", [no_grave_idx])
+    add_feature_record("ss08", keep_indices)
     gsub.LookupList.LookupCount = len(gsub.LookupList.Lookup)
 
     # Composite-split COLR/CPAL palettes on ALL precomposed Greek glyphs!

@@ -28,6 +28,18 @@ class GreekContextTest(unittest.TestCase):
         result = shape_to_polytonic(self.font, self.order, self.chars, text, features)
         return unicodedata.normalize("NFC", result)
 
+    def test_complete_bare_words_only(self):
+        for word in ("ἁ", "ἀγαθος", "Ανθρωπῳ", "τιμῃ", "ῥημα", "ἀ" + "β" * 50, "βα" * 24 + "ᾳ"):
+            with self.subTest(word=word):
+                for form in ("NFC", "NFD"):
+                    self.assertEqual(self.shape(unicodedata.normalize(form, word) + ", ανθρωπος", ss08=True),
+                                     word + ", ἄνθρωπος")
+        self.assertEqual(self.shape("ἀγαθος, καλος ανθρωπος", ss08=True, ss06=True),
+                         "ἀγαθος, καλός ἄνθρωπος")
+        self.assertEqual(self.shape("λόγος τινος", ss08=True), "λόγος τινος")
+        self.assertEqual(self.shape("λόγος τιμη", ss08=True), "λόγος τιμῇ")
+        self.assertEqual(self.shape("ἀγαθος"), "ἀγαθός")
+
     def test_elision_with_and_without_space(self):
         for apostrophe in "'’ʼ᾽᾿":
             for gap in ("", " ", "  ", "\u2009", "\u202f"):
