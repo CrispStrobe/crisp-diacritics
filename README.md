@@ -1,12 +1,12 @@
 # Crisp Diacritics
 
-**Pure-OpenType fonts that automatically add Biblical Hebrew niqqud and Ancient Greek polytonic diacritics live as you type — zero JavaScript, zero server, zero text mutation — plus a pure-Dart package that writes the same marks (and Arabic via Tashkeel Kitab) directly into text.**
+**Niqqud Noto 2.005** adds Hebrew vowel points as you type. **Polytonic Gentium 6.102** supplies Ancient Greek breathings, accents and iota subscripts. Both work through OpenType alone, so the source text stays searchable and ordinary copy preserves what you typed. Use **Export with marks** in the playground or the Dart package when you want Unicode diacritics in the text itself.
 
 Inspired by [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab).
 
 - **Live playground:** [crispstrobe.github.io/crisp-diacritics](https://crispstrobe.github.io/crisp-diacritics/) ([Hebrew](https://crispstrobe.github.io/crisp-diacritics/#hebrew) · [Greek](https://crispstrobe.github.io/crisp-diacritics/#greek))
-- **Biblical & Classical Hebrew (`Niqqud Noto`):** [`dist/NiqqudNoto.woff2`](dist/NiqqudNoto.woff2) (`2.63 MB`) · [`dist/NiqqudNoto.ttf`](dist/NiqqudNoto.ttf) (`14.7 MB`)
-- **Ancient Greek (`Polytonic Gentium`):** [`dist/PolytonicGentium.woff2`](dist/PolytonicGentium.woff2) (`1.19 MB`) · [`dist/PolytonicGentium.ttf`](dist/PolytonicGentium.ttf) (`7.28 MB`)
+- **Biblical & Classical Hebrew (`Niqqud Noto`):** [`dist/NiqqudNoto.woff2`](dist/NiqqudNoto.woff2) (`2.63 MiB`) · [`dist/NiqqudNoto.ttf`](dist/NiqqudNoto.ttf) (`14.74 MiB`)
+- **Ancient Greek (`Polytonic Gentium`):** [`dist/PolytonicGentium.woff2`](dist/PolytonicGentium.woff2) (`1.19 MiB`) · [`dist/PolytonicGentium.ttf`](dist/PolytonicGentium.ttf) (`7.38 MiB`)
 - **Pure-Dart package (for editors, Flutter & CLI):** [`dart/`](dart/README.md) runs the exact same `GSUB` rules in Dart to write marks into Unicode text (Hebrew, Greek, and Arabic via Tashkeel Kitab), converts Latin-script Arabizi (`mar7aba` → `مرحبا`) and Greek Beta Code (`mh=nin` → `μῆνιν`) word by word, and includes keyboard layouts for Arabic, Persian, Hebrew, Greek, Syriac, and Coptic.
 
 ---
@@ -24,11 +24,11 @@ Reading or typing vocalized Hebrew or polytonic Ancient Greek normally requires 
 | `καλος` → `καλος ανθρωπος` → `καλος εστιν` → `ανθρωπος τις` | `καλός` → `καλὸς ἄνθρωπος` → `καλός ἐστιν` → `ἄνθρωπός τις` | plain unaccented text |
 
 Because the rules live in the **font shaping layer**:
-- **Works anywhere OpenType shaping runs** — browsers, `<textarea>` inputs, desktop editors, Anki cards, Obsidian notes, and XeLaTeX/LuaLaTeX PDFs.
-- **Zero JavaScript & zero server** — works 100% offline with zero network calls.
+- **Works in applications with compatible OpenType shaping** — browsers, `<textarea>` inputs, desktop editors, Anki cards, Obsidian notes, and XeLaTeX/LuaLaTeX PDFs.
+- **Offline use** — installed fonts need neither JavaScript nor a server.
 - **Zero text mutation** — underlying search indices, databases, diffs, and copy/paste remain clean plain text.
-- **Writing-aid color palettes (`COLR`/`CPAL`)** — auto-added marks render in soft blue by default (palette `0`) so nobody mistakes them for an edition's own pointing, while manually typed marks keep the text color. Switch to palette `1` (black) or `2` (white) for classic monochrome print/reading.
-- **Manual marks always win** — typing a mark on a letter (e.g., `בַראשית` or `שׂרה` or `ανθρώπου`) preserves your mark untouched while the font still completes what is missing (`בַרֵאשִׁית`, `שָׂרָה`, `ἀνθρώπου`).
+- **Mark colors** — OpenType color palettes apply to mark glyphs, including typed marks. Compare with the original or use the Unicode inspector to see what the source actually contains. Applications without color support may render in a single color.
+- **Partial input** — try `בַראשית`, `שׂרה`, `ἀνθρωπος` or `ἐν ἀρχῃ`. The default rules respect supplied vowels and breathings while filling gaps. Some stylistic sets hide marks in the display.
 
 ---
 
@@ -52,7 +52,7 @@ Copy `dist/NiqqudNoto.woff2` and/or `dist/PolytonicGentium.woff2` into your stat
 }
 
 /* Built-in COLR/CPAL palettes:
-   0 = Writing-Aid Blue (default), 1 = Black Ink, 2 = Dark-Mode White, 3 = Amber, 4 = Emerald */
+   0 = Writing-Aid Blue (default), 1 = Black Ink, 2 = Dark-Mode White, 3 = Amber, 4 = Emerald, 5 = Sky Blue */
 @font-palette-values --hebrew-ink  { font-family: "Niqqud Noto"; base-palette: 1; }
 @font-palette-values --hebrew-dark { font-family: "Niqqud Noto"; base-palette: 2; }
 @font-palette-values --greek-ink   { font-family: "Polytonic Gentium"; base-palette: 1; }
@@ -85,7 +85,7 @@ Then write plain unvocalized HTML — no JavaScript needed:
 
 #### OpenType Stylistic Sets (`font-feature-settings`)
 
-All Hebrew sets (`ss01`–`ss05`) can be combined (for example `font-feature-settings: "ss03" 1, "ss04" 1;` for known words only + bare Tetragrammaton):
+Choose one Hebrew display mode (default, `ss01`, `ss02` or `ss05`). You can add `ss03` and `ss04` together to point only known words and leave the divine name bare. Both fonts include descriptive names for the stylistic sets and palettes in applications that expose them.
 
 | Font | Feature | Effect |
 |---|---|---|
@@ -113,7 +113,7 @@ All Hebrew sets (`ss01`–`ss05`) can be combined (for example `font-feature-set
 
 **Workflow tips:**
 - **LibreOffice Writer:** Supports `GSUB`, `COLR`, and stylistic sets natively (append `:ss01` or `:ss03&ss04` in the font box, e.g. `Niqqud Noto:ss04`).
-- **Anki (Flashcards):** Copy `NiqqudNoto.woff2` / `PolytonicGentium.woff2` into `collection.media` prefixed with `_` (e.g. `_NiqqudNoto.woff2`), render the front of the card with `font-feature-settings: "ss02" 1;` (plain) and the back with default full pointing!
+- **Anki (Flashcards):** Copy `NiqqudNoto.woff2` / `PolytonicGentium.woff2` into `collection.media` prefixed with `_` (e.g. `_NiqqudNoto.woff2`), then use `"ss02" 1` for Hebrew or `"ss03" 1` for Greek in the front’s `font-feature-settings`. Use the default pointing on the back.
 - **Obsidian / VS Code:** Reference the font family in a CSS snippet or editor font setting.
 - **XeLaTeX / LuaLaTeX:**
   ```tex
@@ -127,17 +127,26 @@ All Hebrew sets (`ss01`–`ss05`) can be combined (for example `font-feature-set
 ### 3. Typing Rules & Manual Overrides
 
 - **Hebrew — Partial vocalization:** Typing any niqqud/cantillation mark on a letter locks that letter untouched while the font vocalizes the rest (`בַראשית` → `בַרֵאשִׁית`); typing only a shin/sin dot still allows the vowel to be added (`שׂרה` → `שָׂרָה`).
-- **Hebrew — Maqqef (`־`) & spaces:** `על פני תהום` and `על־פני תהום` vocalize identically.
+- **Hebrew — Maqqef (`־`) & spaces:** `על פני תהום` and `על־פני תהום` vocalize identically. Context also crosses regular hyphens, Unicode hyphens (U+2010) and nonbreaking hyphens (U+2011). Paired apostrophes inside abbreviations work like gershayim.
 - **Hebrew — Abbreviations & single letters:** Acronyms and letter numerals (`רש״י`, `רמב״ם`, `כ״ג`, `ר׳`) and single letters (`א ב ג`) stay bare; `וכו׳` and `וגו׳` receive their points.
+- **Greek — Partial words and spacing** — `ἀνθρωπος` becomes `ἄνθρωπος`, and `ἐν ἀρχῃ` becomes `ἐν ἀρχῇ`. Elision works in both `δι’ου` and `δι’ ου`. Rules can cross thin, narrow nonbreaking and repeated spaces and recognize word-final σ while preserving its spelling.
 - **Greek — Syntactic grave & enclitics:**
   - `καλος` → `καλός`, `καλος ανθρωπος` → `καλὸς ἄνθρωπος`, `καλος, και αγαθος` → `καλός, καὶ ἀγαθός`
   - `καλος εστιν` → `καλός ἐστιν`, `ανθρωπος τις` → `ἄνθρωπός τις`, `δωρον μου` → `δῶρόν μου`
   - `τις εστιν ουτος;` → `τίς ἐστιν οὗτος;`
-- **Greek — Case, numerals & pasted editions:** Lowercase and Title Case share rules (`Εν αρχη` → `Ἐν ἀρχῇ`, `Ω Τιμοθεε` → `Ὦ Τιμόθεε`), while ALL-CAPS (`ΚΑΤΑ ΙΩΑΝΝΗΝ`), single-capital labels (`Α.`), numerals with keraia (`ιβʹ`), and already-accented words stay untouched (missing breathings on accented words are still completed: `ανθρώπου` → `ἀνθρώπου`).
+- **Greek — Case, numerals & pasted editions:** Lowercase and Title Case share rules (`Εν αρχη` → `Ἐν ἀρχῇ`, `Ω Τιμοθεε` → `Ὦ Τιμόθεε`), while ALL-CAPS (`ΚΑΤΑ ΙΩΑΝΝΗΝ`), single-capital labels (`Α.`), numerals with keraia (`ιβʹ`), and supplied accents are protected. A missing breathing can still be added, as in `ανθρώπου` → `ἀνθρώπου`.
 
 ---
 
-### 4. Running the Playground Locally
+### 4. Using the playground
+
+**Compare** shows the source alongside the live font. **Read** hides the editing controls. Use the keyboard to insert individual characters, inspect Unicode code points, or remove just one kind of mark and undo the change. To try the Greek completion rules, choose *Breathings without pitch accents* or strip just the pitch accents from your own passage.
+
+**Copy original** preserves your source. **Export with marks** runs the Dart rules locally in a worker and lets you copy or save a separate text file. It loads the selected language’s rules on demand and handles up to 50,000 UTF-16 code units per export. Supplied marks remain in the export even if a display mode hides them. **Share link** includes the passage and settings in the URL fragment. Anyone with the link can read it. The page keeps drafts in memory and stores only the theme preference in local storage.
+
+### 5. Running the playground locally
+
+Use Node.js 22, Dart 3.12 or later in the 3.x series, and a static file server. The first build fetches the Dart dependencies. Serve `build/` so that the generated reports, worker, font files and licenses are available.
 
 ```sh
 git clone https://github.com/CrispStrobe/crisp-diacritics.git
@@ -147,46 +156,60 @@ python3 -m http.server 8000 --directory build
 # Open http://localhost:8000 (or http://localhost:8000/#greek)
 ```
 
-*(Serving the repository root and opening `/web/` also works directly — `web/style.css` falls back to `../dist/` and `../base/`.)*
-
 ---
 
 ## Verified End-to-End HarfBuzz Benchmarks
 
-Every number below is measured by shaping raw undiacritized text end-to-end through HarfBuzz (`uharfbuzz`) against the compiled `.ttf` files in `dist/`.
+These evaluations shape the compiled TTFs with HarfBuzz. Scripture results measure reproduction of training editions. The other sets test generalization with the caveats below. The [Hebrew](dist/benchmark_hebrew.json) and [Greek](dist/benchmark_greek.json) reports include timings, which depend on machine and load.
 
-### 1. Biblical & Classical Hebrew — `Niqqud Noto` (`dist/NiqqudNoto.ttf`)
+### 1. Biblical & Classical Hebrew — Niqqud Noto 2.005
 
-Built on [Noto Serif Hebrew](base/OFL-notoserifhebrew.txt) (SIL OFL 1.1) with **444,429 compiled OpenType `GSUB` rules** (`66` niqqud classes, `120` lookups, `1,040` glyphs; `2.62 MB` WOFF2 / `14.7 MB` TTF). Tanakh, rabbinic, literary (Project Ben-Yehuda), and modern Hebrew are combined in one lexicon so post-Biblical vocabulary does not lose to rare Biblical readings, while the exact Tanakh tiers sit above it and reproduce every canonical WLC verse verbatim.
+Built on [Noto Serif Hebrew](base/OFL-notoserifhebrew.txt) (SIL OFL 1.1) with 444,429 compiled rule entries, 121 lookups and 1,067 glyphs. The lexicon combines Tanakh, rabbinic, literary and modern Hebrew. The reduced comparison ignores dagesh except dots on vav.
 
-| Benchmark | Full Niqqud Char Acc | No-Dagesh Char Acc | Word / Verse Exact | Speed |
+| Corpus | Words | Exact letters | Exact words | Words, reduced |
 |---|---:|---:|---:|---:|
-| **All 23,213 WLC Tanakh Verses** (`305,517` words) | **99.9996%** | **99.9997%** | **100.00%** *(23,213/23,213 canonical; 23,208/23,213 incl. 5 identical-consonant WLC micro-variants)* | `1.23 ms/verse` (`10,702 w/s`) |
-| **Modern Hebrew Held-Out** (`20,694` words) | **93.46%** | **94.54%** | `83.70%` / `84.91%` word | `1.26 ms/seg` (`7,986 w/s`) |
-| **Classical & Rabbinic Held-Out** (`166,292` words) | **93.33%** | **95.13%** | `82.99%` / `87.67%` word | `0.63 ms/seg` (`10,168 w/s`) |
-| **Dicta Test Corpus** (`5,798` words) | **90.60%** | **91.73%** | `76.04%` / `77.35%` word | `1.68 ms/seg` (`5,517 w/s`) |
-| **Project Ben-Yehuda, pointed** (`154,925` words, held-out authors) | **92.19%** | — | `81.23%` word (`84.41%` non-conflicting) | — |
+| WLC Tanakh | 305,517 | 99.9996% | 99.9984% | — |
+| Modern Hebrew | 20,694 | 93.46% | 83.70% | 84.91% |
+| Classical and rabbinic Hebrew | 166,292 | 93.33% | 82.99% | 87.67% |
+| Dicta | 5,798 | 90.60% | 76.04% | 77.35% |
 
+The font reproduced all 23,213 canonical WLC verses and 23,208 individual printed instances. Five instances have identical consonants but different readings. In a separate consistency check, replacing eligible spaces with U+2010 or U+2011 preserved the readings of all 287 test passages for each hyphen, up from 106 on `6e77804`.
+
+Earlier evaluations of Project Ben-Yehuda and Sefaria were not repeated for this build.
+
+- Held-out Project Ben-Yehuda authors (154,925 pointed words) scored 81.23% exact and 84.41% non-conflicting.
 - In 715 partly pointed Project Ben-Yehuda works (`160,576` pointed words), `73.67%` of words do not conflict with the human pointing (up from `68.79%` before literary Hebrew training).
 - In 77 unpointed Rabbinic works from Sefaria, the lexicon knows `95.6%` of the words of the Tosefta, `95.8%` of the Midrashim and `95.6%` of codes, minor tractates and philosophy. The rest is pointed by its letters and endings, which often goes wrong.
 - Training passages sharing 5 consecutive words with any held-out test passage are removed from training (`19%` of classical, `1.7%` of literary, and `197` modern segments) to prevent cross-collection leakage.
-- **Longest Tanakh verse (Esther 8:9 — 43 words):** `3.6 ms`, zero HarfBuzz ops cutoffs.
 
-### 2. Ancient Greek — `Polytonic Gentium` (`dist/PolytonicGentium.ttf`)
+### 2. Ancient Greek — Polytonic Gentium 6.102
 
-Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with **157,317 compiled OpenType `GSUB` rules** (`155` lookups, `5,802` glyphs, `232` composite-split `COLR`/`CPAL` glyphs; `1.19 MB` WOFF2 / `7.28 MB` TTF), trained on **10M+ words** of SBLGNT, Byzantine New Testament (Robinson–Pierpont), Swete Septuagint, Perseus `canonical-greekLit`, and Universal Dependencies Ancient Greek (with Athenaeus `tlg0008.tlg001`, Herodotus `tlg0016`, and 5% of Perseus works strictly held out).
+Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with 158,827 rule entries, 165 lookups and 5,823 glyphs. Training includes the SBLGNT, Byzantine New Testament, Swete Septuagint, Perseus and Universal Dependencies. The reduced comparison ignores pitch accents.
 
-| Benchmark | Full Polytonic Char Acc | Breathings+Sub Char Acc | Word / Verse Exact | Speed |
+| Bare input | Words | Exact letters | Exact words | Words, reduced |
 |---|---:|---:|---:|---:|
-| **All 7,927 SBLGNT Verses** (`137,554` words) | **100.00%** | **100.00%** | **100.00%** *(7,927/7,927 verses; 137,554 words)* | `3.26 ms/verse` (`5,326 w/s`) |
-| **Byzantine New Testament** (`140,366` words, in training) | — | — | `97.05%` verses; `99.80%` full / `99.95%` breath+sub word | — |
-| **UD PROIEL Held-Out (Herodotus)** (`13,314` words) | **99.13%** | **99.83%** | `96.39%` full / `99.19%` breath+sub word | `2.62 ms/sent` (`4,858 w/s`) |
-| **Perseus 5% Work-Split Held-Out** (`62,555` words) | **98.68%** | **99.74%** | `94.34%` full / `98.61%` breath+sub word | `2.69 ms/sent` (`4,652 w/s`) |
-| **UD Perseus Held-Out (Athenaeus)** (`18,599` words) | **98.41%** | **99.68%** | `93.48%` full / `98.30%` breath+sub word | `3.68 ms/sent` (`3,872 w/s`) |
+| SBLGNT (all 7,927 verses exact) | 137,554 | 100% | 100% | — |
+| UD PROIEL (Herodotus) | 13,314 | 99.13% | 96.39% | 99.19% |
+| UD Perseus (Athenaeus) | 18,599 | 98.41% | 93.48% | 98.30% |
+| Perseus held-out works, previous build | 62,555 | 98.68% | 94.34% | 98.61% |
 
-- On a church father, none of whose works are in the training (Clement of Alexandria, *Patrologia Graeca* 9, `106,174` words), `91.56%` of the words are right, `93.44%` with graves as acutes, and `96.8%` in breathings and iota subscripts.
+#### Completing partially marked Greek
+
+We removed acute, grave and circumflex accents from the reference, leaving breathings, diaereses and iota subscripts in place. Scores count exact whole words. The comparison uses the previous font from `6e77804`. Clement of Alexandria ([Patrologia Graeca 9](https://github.com/clement315/Patrologiae-Graecae-Patris-Migne/tree/7f6462d77cbb67756fee7e4bb5bbf5ea41ce65c5/texts/PG009), clement315, CC BY 4.0) is outside the training set. Examples were inspected during development.
+
+| Input after removing pitch | Words scored | Previous | 6.102 |
+|---|---:|---:|---:|
+| Clement, all words marked in the reference | 106,174 | 75.656% | 91.966% |
+| Clement, words with both a retained mark and a missing pitch accent | 36,301 | 39.798% | 87.752% |
+| Herodotus, all test words | 13,314 | 76.28% | 95.67% |
+| Athenaeus, all test words | 18,599 | 76.31% | 93.16% |
+| SBLGNT, all words | 137,554 | 77.75% | 98.67% |
+
+Across the 106,174 marked Clement words, 17,639 readings improved and 322 regressed. No supplied marks were lost on the 45,656 words retaining them. With **all** marks removed, both fonts scored 97,210/106,174 (91.557%). With the already accented Athenaeus text, three fewer words matched exactly (18,514 vs 18,517). Inspect proposed completions before adopting them in an edition.
+
+Earlier Byzantine NT measurements (140,366 words in training) gave 97.05% exact verses and 99.80% exact words.
+
 - On the unpunctuated, lowercase Byzantine edition, `67.76%` of verses are exact by default, rising to `94.13%` with `ss06` (comparing graves as acutes). In five other editions without punctuation or accents (Antoniades, Elzevir, Scrivener, Stephens, Westcott–Hort), `99.87–99.96%` of the words that have a counterpart in the accented texts are right with `ss06`.
-- **Longest NT verse (Rev 20:4 — 58 words):** `9.2 ms`, zero HarfBuzz ops cutoffs.
 
 ---
 
@@ -201,9 +224,21 @@ Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with **157,317 c
 
 ## Rebuild, Test & Export Locally
 
+To rebuild these versions from the frozen learned rules without fetching the training corpora, install the Python tools below and run the following in a clone with the history of `6e77804`. The scripts check the input hashes and recompile contextual logic, stylistic sets and palettes from source.
+
+```sh
+git show 6e77804:dist/NiqqudNoto.ttf > /tmp/previous-hebrew.ttf
+git show 6e77804:dist/PolytonicGentium.ttf > /tmp/previous-greek.ttf
+.venv/bin/python scripts/rebuild_hebrew_font.py /tmp/previous-hebrew.ttf
+.venv/bin/python scripts/rebuild_greek_font.py /tmp/previous-greek.ttf
+.venv/bin/python scripts/export_dart_rules.py --no-fixtures
+```
+
+For full training and evaluation, use the commands below. The browser tests need Chrome or Chromium on the path (or set `CHROME_BIN`).
+
 ```sh
 uv venv --python 3.12 .venv
-uv pip install --python .venv/bin/python "fonttools[woff]" uharfbuzz brotli
+uv pip install --python .venv/bin/python "fonttools[woff]" uharfbuzz brotli playwright
 
 # Download open-licensed Hebrew & Greek corpora into data/ (gitignored)
 ./scripts/fetch_corpora.sh
@@ -223,18 +258,23 @@ uv pip install --python .venv/bin/python "fonttools[woff]" uharfbuzz brotli
 .venv/bin/python scripts/eval_corpora.py greek
 .venv/bin/python scripts/eval_corpora.py greek-editions --features ss06
 .venv/bin/python scripts/eval_corpora.py fathers
+git show 6e77804:dist/PolytonicGentium.ttf > data/old-grc.ttf
+.venv/bin/python scripts/eval_greek_partial.py --baseline data/old-grc.ttf
+.venv/bin/python scripts/eval_greek_variants.py
+.venv/bin/python scripts/eval_greek_variants.py --sentences data/greek_ud_proiel_test.txt
+.venv/bin/python scripts/eval_greek_variants.py --sentences data/greek_ud_perseus_test.txt
+# Repeat the variants commands with --font data/old-grc.ttf to compare.
 .venv/bin/python scripts/eval_corpora.py hebrew
 .venv/bin/python scripts/eval_corpora.py rabbinic
-
-# Regression tests for the compiled fonts in dist/ (no corpora needed)
-.venv/bin/python -m unittest discover -s tests -v
 
 # Export rules for the Dart package & run Dart tests
 .venv/bin/python scripts/export_dart_rules.py --no-fixtures
 (cd dart && dart pub get && dart analyze --fatal-infos && dart test)
 
-# Build static playground into build/ and check strict CSP
+# Build and test the site and fonts (no corpora needed)
 npm run build
+node --test tests/*.test.mjs
+.venv/bin/python -m unittest discover -s tests -v
 ```
 
 ---

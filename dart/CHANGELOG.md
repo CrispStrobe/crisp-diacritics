@@ -1,3 +1,9 @@
+## Unreleased
+
+- Updated Hebrew and Greek rule assets to match Niqqud Noto 2.005 and Polytonic Gentium 6.102.
+- Preserved context across Hebrew hyphens and Greek editorial spacing, completed partially marked Greek and corrected shuruq filtering in reduced and dots-only Hebrew.
+- Added regression checks for manual pointing, Unicode punctuation and partial input.
+
 ## 0.2.0
 
 - Hebrew: 1,900 more full spellings of Rabbinic texts, `מקודשת`, `חייבין`, `שיתחייב`.
