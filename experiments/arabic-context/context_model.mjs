@@ -105,3 +105,25 @@ export function splitModel(internal, final) {
     return vote;
   };
 }
+
+// Research arm. The observed-only learner has no evidence for an empty
+// position. It may break a tie between two vowel readings, never fill a
+// blank, remove a mark or override a confident retained-model correction.
+export function selectiveEnding(model, observed) {
+  const prior = retainEnding(model);
+  const supported = /^ّ?[ً-ِْ]$/u;
+  return (row, i, base) => {
+    const vote = prior(row, i, base);
+    const j = vote.m.length - 1;
+    const source = vote.m[j];
+    if (vote.diff[j] > 20 || !supported.test(source)) return vote;
+    const other = observed(row, i, base);
+    const next = other.alt[j];
+    if (other.diff[j] > 30 && supported.test(next) &&
+        next.startsWith("ّ") === source.startsWith("ّ")) {
+      vote.alt[j] = next;
+      vote.diff[j] = other.diff[j];
+    }
+    return vote;
+  };
+}

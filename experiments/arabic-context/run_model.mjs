@@ -1,11 +1,12 @@
 // Explicit local training and offline export. No downloads during restore.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
-import { trainModel, endingsOnly, retainEnding, splitModel } from "./context_model.mjs";
+import { trainModel, endingsOnly, retainEnding, splitModel, selectiveEnding } from "./context_model.mjs";
 import { trainLexicon } from "./lexicon_model.mjs";
 import { rows, prepare, holdout } from "./prepare_model.mjs";
 import { checkPreservation } from "./check_preservation.mjs";
 import { restore } from "./restore_model.mjs";
+import { paired, sample } from "./paired.mjs";
 import { score } from "./score_model.mjs";
 import { kitabPredictions, prosePredictions } from "./font_model.mjs";
 import { sha, settings, pack, unpack, destinations, publish, decode } from "./model_io.mjs";
@@ -57,12 +58,15 @@ async function fit(cache, reportPath, modelPath, extra){
   const final=trainModel(train,base,{...settings,target:"final"});
   const internal=trainModel(train,base,{...settings,target:"internal"});
   const split=splitModel(internal,final);
+  const selective=selectiveEnding(model,final);
   const lexicon=trainLexicon(train);
   const report={method:"HarfBuzz",settings,preservation,trainRows:train.length,
     trainWords:base.length,modelSha256:sha(weights),works:{},holdouts:{}};
-  function evaluate(r){
+  function evaluate(r,extended=false){
     const pred=[kitabPredictions(r),prosePredictions(r)];
-    const results={};
+    const results={paired:paired(r,pred[1],retained,selective)};
+    if(results.paired.addedMarks || results.paired.removedMarks)throw Error("Changed mark count");
+    if(extended)return results;
     for(const [name,fn] of Object.entries({perceptron:model,endings:ending,retained,lexicon,
         final:retainEnding(final),split})){
       results[name]=score(r,pred,fn);
@@ -72,20 +76,25 @@ async function fit(cache, reportPath, modelPath, extra){
   for(const [id,r] of Object.entries(test))report.works[id]=evaluate(r);
   verify(report);
   // No evaluation-only source participates in fitting, even in overlap filtering.
-  if(extra)for(const [id,pin] of Object.entries(manifest("holdouts.json"))){
+  const extended=extra==="--extended"?manifest("extended-inputs.json"):{};
+  if(extra)for(const [id,pin] of Object.entries({...manifest("holdouts.json"),...extended})){
     if(pin.role!=="evaluation-only")throw Error("Holdout role mismatch");
     const source=await download(cache,id,pin);
     const lines=rows(source,pin);
-    if(lines.length!==pin.rows)throw Error(id+" row count");
-    const {kept,counts}=holdout(lines,train);
+    if(pin.rows!==undefined&&lines.length!==pin.rows)throw Error(id+" row count");
+    const {kept,counts}=holdout(sample(lines,pin.limit),train);
     if(!kept.length)throw Error("Empty holdout "+id);
-    report.holdouts[id]={counts,metrics:evaluate(kept)};
+    const marked=kept.filter(row=>row.some(word=>word.marked));
+    if(!marked.length)throw Error("No supplied labels "+id);
+    const metrics=evaluate(marked, Object.hasOwn(extended,id));
+    report.holdouts[id]={counts:{...counts,sourceRows:lines.length,scoredRows:marked.length},metrics};
+    console.log("PAIRED",JSON.stringify([id,report.holdouts[id].counts,metrics.paired]));
   }
   publish(paths,[JSON.stringify(report,null,2)+"\n",weights]);
 }
 
 const [command,...args]=process.argv.slice(2);
-if(command==="fit" && (args.length===3||(args.length===4&&args[3]==="--holdouts"))){
+if(command==="fit" && (args.length===3||(args.length===4&&["--holdouts","--extended"].includes(args[3])))){
   await fit(...args);
 }else if(command==="restore"&&args.length===3){
   const [weights,input,output]=args;
@@ -94,5 +103,5 @@ if(command==="fit" && (args.length===3||(args.length===4&&args[3]==="--holdouts"
   const result=restore(decode(readFileSync(input)),prosePredictions,model);
   publish(paths,[result]);
 }else{
-  throw Error("Expected fit CACHE REPORT MODEL [--holdouts] or restore MODEL INPUT OUTPUT");
+  throw Error("Expected fit CACHE REPORT MODEL [--holdouts|--extended] or restore MODEL INPUT OUTPUT");
 }

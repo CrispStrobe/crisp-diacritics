@@ -57,3 +57,24 @@ assert.throws(()=>score([parse("كتب")],[[""],["::"]],m));
 const masked=trainModel([parse("كَتب")],["::َ"],{bits:10,epochs:1,target:"final"});
 assert.ok(masked.weights().every(x=>x===0));
 assert.deepEqual(trainModel([],[],{bits:10,initial:m.weights()})(r,0,labels[0]),m(r,0,labels[0]));
+
+import { selectiveEnding } from "./context_model.mjs";
+import { paired, sample } from "./paired.mjs";
+const vote=(last,margin)=>(row,i,base)=>{
+  const m=base.split(":"),alt=m.slice(),diff=m.map(()=>0);
+  alt[alt.length-1]=last;
+  diff[diff.length-1]=margin;
+  return {m,alt,diff};
+};
+const weak=vote("َ",5),strong=vote("ُ",31),selective=selectiveEnding(weak,strong);
+assert.equal(correction(selective,r,0,"َ:َ:َ"),"َ:َ:ُ");
+for (const ending of ["","ّ","َّ","ٰ"]) {
+  const base="َ:َ:"+ending;
+  assert.equal(correction(selective,r,0,base),base);
+}
+assert.equal(correction(selectiveEnding(vote("ِ",21),strong),r,0,"َ:َ:َ"),"َ:َ:ِ");
+assert.equal(correction(selectiveEnding(weak,vote("ُ",30)),r,0,"َ:َ:َ"),"َ:َ:َ");
+const audit=paired([parse("كَتَبُ كَتَبَ كَتب")],["َ:َ:َ","َ:َ:َ","َ::َ"],weak,selective);
+assert.deepEqual([audit.wins,audit.losses,audit.added,audit.lost,audit.changesOnEmpty],[1,1,1,1,1]);
+assert.deepEqual(sample([0,1,2,3,4,5],2),[1,4]);
+assert.throws(()=>sample([1],0));
