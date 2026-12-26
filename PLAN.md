@@ -11,6 +11,21 @@ this file records what fails outside the benchmark sets.
 - The [intact edition audit](dist/benchmark_greek_intact.json) found 321 changes by default and 67 with ss08 over ten additional readings (219,138 words). No marked words changed with ss08. The 20 earlier readings informed the guard and are reported separately.
 - [ ] Next, separate ambiguous unmarked enclitics from genuinely missing accents in the review UI. Compare independent pointed witnesses before extending the Hebrew lexicon.
 
+### Hebrew cross-check on Rashi
+
+The five Hebrew commentary files selected by [CrispFolio](https://github.com/CrispStrobe/CrispFolio/blob/0a628d9eb32c7b2de94ffb850e89ccd35151ff0a/packages/folio_import/lib/src/catalogue/biblical.dart) are Rosenbaum and Silbermann, 1929–1934, including the corrected vocalization of Numbers. Sefaria labels each file Public Domain. The corrections in Numbers are unattributed. Use these as edition comparisons. No independence from training is assumed.
+
+| Book | Pointed words | Default exact | ss06 exact | Sefaria JSON SHA-256 |
+|---|---:|---:|---:|---|
+| Genesis | 33,536 | 27,997 | 27,225 | `cbc16a6a2593dc06289853feff799a27aa4c8a4efdf99c279cbf7c4faed5fd02` |
+| Exodus | 33,948 | 28,409 | 27,798 | `87eb80777f73e10157b5d7adcf92cf3b76eb9d8914a3864bf2e77bfed46cbfb2` |
+| Leviticus | 20,069 | 16,652 | 16,427 | `0eb026299faa291b600e51b3a4141ad71002be5561b481bfd12e6678eb666585` |
+| Numbers | 21,380 | 17,960 | 17,602 | `8811df8cec380358fbe20449f6f1be7440ff7fa8f8869f5bd59c0ec64b881271` |
+| Deuteronomy | 19,778 | 16,725 | 16,329 | `2da361007fb1d5da779f1343d35f9083a7d838a8b89668c956f1aee10d169031` |
+| **Total** | **128,711** | **107,743 (83.71%)** | **105,381 (81.87%)** | |
+
+Use `eval_hebrew_works.segments` on each JSON book and `predictions((line, False))` on the stripped reading with Niqqud Noto 2.006, switching `ss06` off and on. Count words with two or more letters and at least one original mark. Compare the entire predicted mark sequence with the edition, before adding any learned library readings. Unpointed quotations are outside this denominator. In each volume, the default reproduced more words. Keep Mishnah readings opt-in.
+
 ## 2026-12-26 — Niqqud Noto 2.006 and Polytonic Gentium 6.103
 
 - The [current work tables](README.md#results-by-work) cover 57 Greek readings and 86 Hebrew editions. Twenty Greek works and seven Hebrew editions were new to this round. Keep these out of further tuning unless a new comparison set replaces them.
