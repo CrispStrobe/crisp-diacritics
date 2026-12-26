@@ -46,8 +46,10 @@ from fontTools.ttLib.tables._g_l_y_f import Glyph
 
 if __package__:
     from .font_metadata import finalize_font
+    from .packed_class_set import PackedClassSet
 else:
     from font_metadata import finalize_font
+    from packed_class_set import PackedClassSet
 
 GREEK_LOW = "αβγδεζηθικλμνξοπρσςτυφχψω"
 GREEK_UP = "ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ"
@@ -927,7 +929,7 @@ def make_chain_fmt2_subtable(
             r.SubstLookupRecord = recs
             cs.ChainSubClassRule.append(r)
         cs.ChainSubClassRuleCount = len(cs.ChainSubClassRule)
-        class_sets[cls_id] = cs
+        class_sets[cls_id] = PackedClassSet(cs)
 
     st.ChainSubClassSet = class_sets
     st.ChainSubClassSetCount = len(class_sets)
@@ -1249,21 +1251,31 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     context.update({g: 1 if without_accent(d) == d else 2 for g, (_, d, _) in precomp_to_base_info.items()})
     skip = [[1] * n + [2] for n in range(20)] + [[1] * 20]
     split_rules = [(side, [], [], []) for side in skip] + [([], [], side, []) for side in skip]
-    # Leave the articles and two-letter diphthongs alone (ὁ, εἰ).
-    # In a two-letter word do allow a breathing at the start (ἠν), or
-    # a subscript on the last letter (τῳ, τῃ).
+    # Leave articles and εἰ alone. In a two-letter word allow a breathing
+    # at the start (ἠν), a breathed upsilon (οὑ) or a final subscript (τῳ).
     first = ([], [], [1], [(0, split_idx)])
     last = ([1], [], [], [(0, split_idx)])
     middle = ([1, 1], [], [], [(0, split_idx)])
     split_input = {}
+    breathed_singletons = {cmap[ord(c)] for c in "ἠἨὠὨἁἉ"}
     for g in split:
-        _, d, _ = precomp_to_base_info[g]
+        b, d, _ = precomp_to_base_info[g]
         # A combined breathing and subscript also occurs alone (ᾧ).
-        split_input[g] = 3 if len(d) > 1 else 2 if d in ("\u0345", "\u0308") else 1
+        if len(d) > 1:
+            split_input[g] = 3
+        elif b.lower() == "υ" or d in ("\u0345", "\u0308"):
+            split_input[g] = 2
+        # A one-letter ἠ or ὠ needs pitch, unlike the articles ἡ and ὁ.
+        # Keep the second letter of a diphthong outside this exception.
+        elif g in breathed_singletons:
+            split_input[g] = 4
+        else:
+            split_input[g] = 1
     split_guards = {
         1: split_rules + [first, middle],
         2: split_rules + [last, first],
         3: split_rules + [([], [], [], [(0, split_idx)])],
+        4: split_rules + [first, middle, ([1], [], [], []), ([], [], [], [(0, split_idx)])],
     }
     ccmp_main_indices.append(len(lookups))
     lookups.append(wrap_extension_lookup([make_chain_fmt2_subtable(
@@ -1443,20 +1455,36 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     # Preserve the explicit ἐν / εἰς and enclitic ἐστιν even when the bare
     # word would take an accent. Done letters still inform neighbouring words.
     typed_guard = defaultdict(list)
-    last_class = max(word_inp_cls.values())
-    guard_input = {**word_inp_cls, typed["\u0313"]: last_class + 1, typed["\u0314"]: last_class + 2}
-    for form in ("ἐν", "ἐκ", "ἐξ", "εἰς", "οὐκ", "οὐχ", "ὡς", "εἰμι", "ἐστι", "ἐστιν",
+    guard_input = dict(word_inp_cls)
+    guard_input.update({g: i for i, g in enumerate(typed.values(), max(guard_input.values()) + 1)})
+    guard_space = max(guard_input.values()) + 1
+    guard_bt = {**guard_input, **{g: guard_space for g in space_glyphs}}
+    guard_bt.update({g: guard_space + 1 for g in extra_space.values()})
+    # A supplied breathing can disambiguate e.g. ἑν (one) from ἐν (in).
+    # Write only the missing pitch. The grave and enclitic passes still apply.
+    for form in ("ὦ", "ἤ", "ἅ", "ἕν", "ᾖ", "ᾗ", "ᾧ", "ἦν", "ἥν", "αὖ", "εὖ", "οὗ",
+                 "ἐν", "ἐκ", "ἐξ", "εἰς", "οὐ", "οὐκ", "οὐχ", "ὡς", "εἰμι", "ἐστι", "ἐστιν",
                  "ἐσμεν", "ἐστε", "ἐστον", "εἰσι", "εἰσιν"):
         word, marks, _ = parse_greek_word(form)
         c0, tail = word_input_classes(word)
         seq = [c0] + tail
         pos = next(i for i, d in enumerate(marks) if d)
-        marker = guard_input[typed[marks[pos]]]
+        marker = guard_input[typed[without_accent(marks[pos])]]
         seq.insert(pos, marker)
-        actions = [(i, protect_done_idx) for i in range(len(seq)) if i != pos]
+        pitch = ["".join(m for m in d if m in PITCH_ACCENTS) for d in marks]
+        actions = [(i + (i >= pos), diac_lk_idx[d]) for i, d in enumerate(pitch)]
+        if form in ("ἐστι", "ἐστιν"):
+            # The copula is orthotone after negation, even with an explicit
+            # breathing on either word. Here a typed marker is a real input.
+            o, uk = word_input_classes("ουκ")
+            initial = [(1, diac_lk_idx["\u0301"]), *actions[1:]]
+            for breathing in ([], [guard_input[typed["\u0313"]]]):
+                for extra in range(3):
+                    bt = [guard_space + 1] * extra + [guard_space, uk[1], uk[0], *breathing, o]
+                    typed_guard[seq[0]].append((bt, seq[1:], [], initial))
         typed_guard[seq[0]].append(([], seq[1:], [], actions))
     add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
-        gmap, guard_input, {}, {}, typed_guard, [g for g, c in guard_input.items() if c in typed_guard],
+        gmap, guard_input, guard_bt, {}, typed_guard, [g for g, c in guard_input.items() if c in typed_guard],
     )]))
 
     prev_bt_cls = {g: 1 for g in space_glyphs}
@@ -1564,6 +1592,39 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
         emit_sbl_tier("Pass 2G-1 (SBLGNT Long)", sblgnt["g_long"])
         emit_sbl_tier("Pass 2G-2 (SBLGNT 3-word)", sblgnt["g_3w"])
         emit_sbl_tier("Pass 2G-3 (SBLGNT 2-word)", sblgnt["g_2w"])
+
+    # Before choosing either adjacent bigram, distinguish a few grammatical
+    # contexts where the two sides compete. Typed readings have priority.
+    short = defaultdict(list)
+
+    def short_rule(form, *, before=(), after=(), skip=False):
+        word, marks, _ = parse_greek_word(form)
+        c0, tail = word_input_classes(word)
+        acts = [] if skip else [(i, diac_lk_idx[d]) for i, d in enumerate(marks)]
+        short[c0].append((before, tail, after, acts))
+
+    # ἡ δ᾽ as for ἡ δέ. Carry the model's article evidence across postpositive
+    # γάρ, e.g. ἡ γὰρ ψυχή. Do not assume every η γαρ starts a noun phrase.
+    short_rule("ἡ", after=next_word_la_classes("δ"))
+    for w, noun, marks in model["next_bigrams"]:
+        if w == "η" and marks == ("\u0314",) and len(noun) >= 3:
+            short_rule("ἡ", after=next_words_la_classes(("γαρ", noun)))
+    # A contrasting alternative after a copula: ἐστιν ἢ οὐκ, ἦν ἢ μή.
+    for copula in ("εστι", "εστιν", "ην", "εσται", "ειναι", "ον"):
+        for word in ("ου", "ουκ", "ουχ", "μη", "το", "τα", "ο"):
+            short_rule("ἤ", before=prev_word_bt_classes(copula), after=next_word_la_classes(word))
+
+    # ἐν needs a complement. At a stop, or before a second genitive
+    # article, prefer the numeral. Leave e.g. τὸ ἐν τῷ ... to the model.
+    for word in ("του", "ουκ", "ουχ", "ου", "ουδε", "ηδη"):
+        short_rule("ἕν", after=next_word_la_classes(word))
+    short_rule("ἕν", after=[1], skip=True)
+    short_rule("ἕν")
+    add_main(wrap_extension_lookup(
+        build_chunked_chain_subtables(gmap, word_inp_cls, prev_bt_cls, next_la_cls, short),
+        flags=IGNORE_MARKS,
+    ))
+    total_rules += sum(map(len, short.values()))
 
     # ------------------------------------------------------------------
     # PASS 2E: Words after an elided word and its apostrophe
@@ -2087,6 +2148,10 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
             if len(accented_base) == 1 and ord(accented_base) in cmap:
                 target = cmap.get(ord(combined), g) if len(combined) == 1 else g
                 restore[typed[d]].append(([cmap[ord(accented_base)]], target))
+            elif len(combined) == 1 and ord(combined) in cmap:
+                # Capital Ω + circumflex has no precomposed intermediate,
+                # but the complete Ω + smooth + circumflex (Ὦ) does.
+                restore[typed[d]].append(([base, diac_to_marker[pitch]], cmap[ord(combined)]))
     ccmp_main_indices.append(len(lookups))
     lookups.append(make_lig_lookup(restore))
 

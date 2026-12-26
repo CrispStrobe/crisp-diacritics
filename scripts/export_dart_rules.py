@@ -47,14 +47,15 @@ def inner(lookup):
 
 # The stylistic sets that the Dart package offers as options
 OPTIONS = {
-    "hebr": {"knownWordsOnly": "ss03", "divineNameBare": "ss04"},
+    "hebr": {"knownWordsOnly": "ss03", "divineNameBare": "ss04", "mishnah": "ss06"},
     "grek": {"acuteForGrave": "ss06"},
     "arab": {},
 }
 
 
 def export(font_path: Path, script: str, out: Path):
-    font = TTFont(font_path)
+    # Copy GSUB as bytes. Leave the large context rule sets packed.
+    font = TTFont(font_path, lazy=True)
     raw = font.reader["GSUB"]
     gsub = font["GSUB"].table
     gmap = font.getReverseGlyphMap()
@@ -67,7 +68,9 @@ def export(font_path: Path, script: str, out: Path):
     temporary = next(g for g in gmap if g.endswith(".DM"))
     end = next(
         n for n, i in enumerate(ccmp)
-        if inner(lookups[i])[0].LookupType == 1 and temporary in inner(lookups[i])[0].mapping
+        if lookups[i].LookupType in (1, 7)
+        and (lookups[i].LookupType == 1 or lookups[i].SubTable[0].ExtensionLookupType == 1)
+        and temporary in inner(lookups[i])[0].mapping
     )
     marker_text = {}
     if script == "grek":

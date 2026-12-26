@@ -119,7 +119,7 @@ def predictions(job):
     src = pby.words(line)
     bare = pby.strip_marks(line)
     state = C._state
-    got = H.shape_to_vocalized(state["font"], state["order"], state["g2m"], bare, {"ss03": unpointed})
+    got = H.shape_to_vocalized(state["font"], state["order"], state["g2m"], bare, {**state["features"], "ss03": unpointed})
     pred = pby.words(got)
     if [u for u, _ in src] != [u for u, _ in pred]:
         raise ValueError(f"Shaping changed word boundaries in {bare!r}")
@@ -166,11 +166,11 @@ def summary(counts):
     return result
 
 
-def evaluate(args, sources):
+def evaluate(args, sources, features=None):
     index, ref_hash = reference_index(args.data)
     groups = defaultdict(Counter)
     results = {}
-    with Pool(args.jobs, C.open_font, (str(args.font), {})) as pool:
+    with Pool(args.jobs, C.open_font, (str(args.font), features or {})) as pool:
         for slug, item in sorted(sources.items()):
             book = verify((args.cache / (slug + ".json")).read_bytes(), item)
             unpointed = item["group"].endswith("_unpointed")
@@ -213,6 +213,15 @@ def evaluate(args, sources):
     }
 
 
+def describe_mishnah(report):
+    """Distinguish evaluation of ss06 from the 61-tractate default report."""
+    report["features"] = ["ss06"]
+    report["method_notes"][4:] = [
+        "Only tractates reserved in derive_mishnah. No ss06 rules were derived from these files.",
+        "The original font may have seen related passages. Chunks contain up to 96 whitespace tokens.",
+    ]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data", type=Path, default=Path("data"))
@@ -220,12 +229,17 @@ if __name__ == "__main__":
     parser.add_argument("--font", type=Path, default=Path("dist/NiqqudNoto.ttf"))
     parser.add_argument("--jobs", type=int, default=3)
     parser.add_argument("--download", action="store_true")
+    parser.add_argument("--mishnah", action="store_true",
+                        help="score only the 18 reserved Kaufmann tractates with ss06 enabled")
     parser.add_argument("--only", nargs="+", help="source keys to evaluate instead of all works")
     parser.add_argument("--top", type=int, default=0, help="print frequent errors or uncovered words to stderr")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
     saved = json.loads(REPORT.read_text(encoding="utf-8"))
     sources = saved["sources"]
+    if args.mishnah:
+        from derive_mishnah import HELD_OUT
+        sources = {"mishnah-" + key: sources["mishnah-" + key] for key in HELD_OUT}
     if args.only:
         if set(args.only) - set(sources):
             parser.error("Unknown source key")
@@ -234,7 +248,9 @@ if __name__ == "__main__":
         args.cache.mkdir(parents=True, exist_ok=True)
         with ThreadPoolExecutor(4) as threads:
             list(threads.map(lambda pair: fetch(args.cache, *pair), sources.items()))
-    report = evaluate(args, sources)
+    report = evaluate(args, sources, {"ss06": True} if args.mishnah else {})
+    if args.mishnah:
+        describe_mishnah(report)
     expected = saved.get("screen", {}).get("candidate_paths_and_hashes_sha256")
     if expected and report["screen"]["candidate_paths_and_hashes_sha256"] != expected:
         raise SystemExit("Training candidates changed. Check out the pinned hebrew_diacritized revision.")

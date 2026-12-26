@@ -144,6 +144,9 @@ textarea.typeset:focus { outline: 2px solid var(--accent); outline-offset: -2px 
 .strip-actions:has(:disabled) .select svg { opacity: .44 }
 #counts { font-variant-numeric: tabular-nums }
 #inspect { gap: 9px }
+.statusline .text-tools { flex-wrap: wrap; column-gap: 12px; row-gap: 0 }
+#check-marks { color: var(--accent); font-weight: 550 }
+#check-marks:hover { text-decoration: underline }
 #keys { border-block: 1px solid var(--line); padding: 14px; background: var(--soft) }
 .key-row { display: flex; gap: 5px; justify-content: center; flex-wrap: wrap }
 .key-row + .key-row { margin-top: 7px }
@@ -190,7 +193,7 @@ input[role=switch]:checked::after { transform: translateX(14px) }
 small { color: var(--muted); font-size: .78rem; font-weight: 400 }
 .learn, .metrics { border-top: 1px solid var(--line); padding: 28px 0 36px }
 .learn h2, summary, dialog h2 { font: 400 2rem/1.2 var(--serif); letter-spacing: -.02em }
-#examples { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 23px }
+#examples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 23px }
 .example { padding: 22px 24px; min-width: 0; box-shadow: none }
 .example h3 { font-size: 1.05rem }
 .example p { margin-top: 5px; font-size: .9rem }
@@ -202,8 +205,16 @@ small { color: var(--muted); font-size: .78rem; font-weight: 400 }
 .corpora-nav { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 20px; font-size: .9rem }
 .corpora-nav .select { width: min(100%, 300px) }
 #corpora { scroll-margin-top: 18px }
+#work-filter { min-width: 0; width: min(100%, 255px); padding: 10px 12px; cursor: text; border: 1px solid var(--line); background: var(--paper); border-radius: 8px }
+#work-total { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums }
+#filtered-count { font-size: .85rem }
 #corpora .scroll { max-height: 28rem }
 #work-results thead th { position: sticky; top: 0; background: var(--paper); z-index: 1 }
+#work-results th:first-child { position: sticky; left: 0; background-color: var(--paper); max-width: min(22rem, 42vw); white-space: normal }
+#work-results thead th:first-child { z-index: 2 }
+#work-results th a { font-size: inherit; color: var(--secondary); text-decoration-color: var(--guide); text-underline-offset: 3px }
+#work-results th a:hover { color: var(--accent) }
+#work-results td.gain { color: var(--success); font-weight: 600 }
 #work-results tbody tr:hover { background: var(--line) }
 .metrics p { margin-top: 15px; font-size: .95rem }
 .metrics a, noscript a { display: inline; color: var(--accent); text-decoration: underline }
@@ -221,6 +232,13 @@ dialog {
 dialog::backdrop { background: #0d183c73 }
 dialog p { margin: 12px 0 }
 dialog .buttons { justify-content: flex-end; margin-top: 16px }
+#mark-score { font-size: 1.15rem; font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums }
+#mark-differences { table-layout: fixed }
+#mark-differences caption { text-align: left; color: var(--muted); padding-bottom: 8px }
+#mark-differences :is(th, td) { text-align: center; padding: 6px 4px; white-space: normal; overflow-wrap: anywhere }
+#mark-differences th:first-child { width: 4em; color: var(--secondary) }
+#mark-differences td { font: clamp(1.25rem, 5vw, 1.65rem)/1.7 var(--plain), serif }
+#mark-differences td:last-child { background: var(--tint) }
 #result, pre { border: 1px solid var(--line); background: var(--soft); padding: 16px; border-radius: 8px; width: 100%; display: block }
 #result { min-height: 160px; resize: vertical; font-size: 1.85rem; line-height: 1.75 }
 #result.url { font: .9rem/1.5 monospace; overflow-wrap: anywhere }

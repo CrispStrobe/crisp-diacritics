@@ -30,6 +30,48 @@ class HebrewFeatureTest(unittest.TestCase):
     def shape(self, text, **features):
         return nfc(shape_to_vocalized(self.font, self.order, self.marks, text, features))
 
+    def test_rabbinic_homographs_remain_local(self):
+        for text, expected in (
+            ("שמי", "שְׁמִי"),
+            ("בית שמי", "בֵּית שַׁמַּי"),
+            ("עד אומר", "עֵד אוֹמֵר"),
+            ("עד מתי", "עַד מָתַי"),
+            ("מטמין במגע", "מְטַמִּין בְּמַגָּע"),
+            ("טמאה מפני", "טְמֵאָה מִפְּנֵי"),
+            ("מקבל טמאה", "מְקַבֵּל טֻמְאָה"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(self.shape(text), nfc(expected))
+
+    def test_mishnah_is_optional_and_resolves_context_before_lexicon(self):
+        self.assertEqual(self.shape("רבי אינו הלל"), nfc("רַבִּי אֵינוֹ הִלֵּל"))
+        for text, expected in (
+            ("רבי אינו הלל", "רְבִּי אֵינוּ הֶלֵּל"),
+            ("שנים", "שְׁנַיִם"),
+            ("שנים עשר", "שְׁנֵים עָשָׂר"),
+            ("שבע שנים", "שֶׁבַע שָׁנִים"),
+            ("החבית טמאה", "הֶחָבִית טְמֵאָה"),
+            ("מקבל טמאה", "מְקַבֵּל טֻמְאָה"),
+        ):
+            for gap in (" ", "\u00A0", "־", "-", "\u2010", "\u2011"):
+                with self.subTest(text=text, gap=gap):
+                    self.assertEqual(self.shape(text.replace(" ", gap), ss06=True), nfc(expected.replace(" ", gap)))
+
+    def test_mishnah_respects_supplied_marks_and_other_options(self):
+        for text, want, options in (
+            ("רַבי", "רַבִּי", {}),
+            ("רבִי", "רְבִי", {}),
+            ("שׂמי", "שַׂמַּי", {}),
+            ("רש״י", "רש״י", {}),
+            ("רבי אינו", "רְבִי אֵינוּ", {"ss01": True}),
+            ("רבי אינו", "רבי אינו", {"ss02": True}),
+            ("רבי חוואלסון", "רְבִּי חוואלסון", {"ss03": True}),
+            ("רבי יהוה", "רְבִּי יהוה", {"ss04": True}),
+            ("רבי אינו", "רבּי אינו", {"ss05": True}),
+        ):
+            with self.subTest(text=text, options=options):
+                self.assertEqual(self.shape(text, ss06=True, **options), nfc(want))
+
     def test_unicode_hyphens_retain_word_context(self):
         for ext in ("ttf", "woff2"):
             cmap = TTFont(ROOT / f"dist/NiqqudNoto.{ext}").getBestCmap()

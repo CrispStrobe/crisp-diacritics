@@ -5,7 +5,7 @@
     python scripts/eval_greek_works.py --only plato-apology
 
 Add --baseline data/old-grc.ttf to reproduce the comparison after running
-git show 6e77804:dist/PolytonicGentium.ttf > data/old-grc.ttf
+git show 22dc600:dist/PolytonicGentium.ttf > data/old-grc.ttf
 
 The default cache is data/greek-works/. The command verifies SHA-256 for each
 source before parsing it. Downloads are opt-in. The report contains source metadata and counts.

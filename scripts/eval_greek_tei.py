@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compare the released fonts on five individually pinned CrispFolio TEIs.
 
-    git show 6e77804:dist/PolytonicGentium.ttf > data/old-grc.ttf
+    git show 22dc600:dist/PolytonicGentium.ttf > data/old-grc.ttf
     python scripts/eval_greek_tei.py --download --baseline data/old-grc.ttf
 
 Only Greek edition paragraphs count. Exclude headings, notes and embedded

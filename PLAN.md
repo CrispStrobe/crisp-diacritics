@@ -3,20 +3,27 @@
 Open problems and planned work. Font README benchmark claims stay in `README.md`;
 this file records what fails outside the benchmark sets.
 
-## 2026-12-26 — Input variants and Unicode export
+## 2026-12-26 — Niqqud Noto 2.006 and Polytonic Gentium 6.103
+
+- The [current work tables](README.md#results-by-work) cover 57 Greek readings and 86 Hebrew editions. Twenty Greek works and seven Hebrew editions were new to this round. Keep these out of further tuning unless a new comparison set replaces them.
+- Mishnah readings are optional. The [18 reserved tractates](dist/benchmark_mishnah.json) gained 3,368 exact matches over the current default. Keep the 43 development tractates separate and investigate disagreement with Saadia Gaon on a different edition.
+- Greek short-word and context rules improved partial readings. Bare Herodotus fell from 96.39% to 96.38%. In five development works, already-marked input picked up three extra accents, including one on ἐστιν after οὐκ. Audit already-accented forms before extending the rule set.
+- The playground can check a marked passage against an unpointed copy on the device. It reports exact agreement with a particular reading. Editorial variants still require human judgment.
+
+## Earlier on 2026-12-26 — Input variants and Unicode export
 
 - Rebuilt both fonts from the learned rules at `6e77804`. See [the reproduction commands and full measurements](README.md#rebuild-test--export-locally). No new training corpora are bundled.
 - Hebrew context now survives both Unicode hyphens on all 287 applicable fixtures. Paired apostrophes in abbreviations, the distinction between dagesh and shuruq, and the behavior of long unknown words in known-only mode have dedicated tests. General word accuracy is essentially flat. Relative to the pre-#1 main branch, modern Hebrew gained 0.05 percentage points, classical Hebrew lost 0.01 and Dicta lost 0.02.
 - Polytonic Gentium completes words with retained breathings, diaereses or subscripts. All 7,927 SBLGNT verses still reproduce from bare input, including a spelling test replacing ς with σ on both sides. Additional tests cover thin spaces, elisions and manual overrides.
 - The [Clement comparison](dist/benchmark_greek.json) records gains and regressions. Next, examine the 322 newly incorrect readings after removing pitch accents. Keep the 45,656 supplied-mark words conflict-free and check that fixes also work on unseen prose. Audit additions to already accented text separately.
-- The playground uses the fonts directly and loads the Dart rules only for explicit Unicode export. CI exercises the browser, compares 603 recorded shaping fixtures and checks the shipped rules against the fonts.
+- The initial playground used the fonts directly and loaded the Dart rules only for explicit Unicode export. CI exercises the browser, compares 603 recorded shaping fixtures and checks the shipped rules against the fonts.
 
-## 2026-12-26 — Corpus checks beyond scripture
+## Earlier on 2026-12-26 — Corpus checks beyond scripture
 
 [Measurements by work](README.md#results-by-work) cover 805,667 Greek words and 79 Hebrew editions. Keep these reports tied to their specific font hashes. Separate future development examples from fresh evaluation witnesses.
 
-- For the Mishnah, test a reading-tradition option before adding global spellings. In Kelim the Kaufmann edition’s רְבִּי often differs from the predicted רַבִּי. Ambiguous forms such as טְמֵאָה and טֻמְאָה need surrounding words. Investigate the lower accuracy of Kelim and Oktzin separately.
-- For Greek, target ἡ versus ἢ in Pseudo-Dionysius and ἕν versus ἐν in Proclus. Audit short-word protection on pitch-stripped Plato and Aristotle. Added accents can be inappropriate on fully marked input, so retest both conditions.
+- The first Mishnah tests motivated the reading-tradition option. In Kelim the Kaufmann edition’s רְבִּי often differs from the predicted רַבִּי. Ambiguous forms such as טְמֵאָה and טֻמְאָה need surrounding words. Investigate the lower accuracy of Kelim and Oktzin separately.
+- The Greek tests highlighted ἡ versus ἢ in Pseudo-Dionysius and ἕν versus ἐν in Proclus. Audit short-word protection on pitch-stripped Plato and Aristotle. Added accents can be inappropriate on fully marked input, so retest both conditions.
 - Unpointed Samuel ibn Tibbon and Midrash works measure coverage. To measure correctness, use independently checked samples with explicit edition conventions.
 
 ## Next

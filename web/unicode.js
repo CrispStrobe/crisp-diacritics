@@ -72,10 +72,12 @@ export function stripMarks(text, language, group = "all") {
   return result;
 }
 
+// Keep editor counts and comparison positions aligned, including across
+// scripts. Apostrophes may join words, but a maqqef separates them.
+const wordPattern = /\p{L}[\p{L}\p{M}]*(?:['’"׳״]\p{L}[\p{L}\p{M}]*)*/gu;
+
 export function stats(text, language) {
-  // Count words in all scripts. Allow internal apostrophes, geresh and
-  // gershayim in abbreviations. A maqqef separates two lexical words.
-  const words = text.match(/\p{L}[\p{L}\p{M}]*(?:['’"׳״]\p{L}[\p{L}\p{M}]*)*/gu)?.length ?? 0;
+  const words = text.match(wordPattern)?.length ?? 0;
   let marks = 0;
   let characters = 0;
   scan(text, language, (_, __, found) => {
@@ -83,6 +85,36 @@ export function stats(text, language) {
     marks += found.length; // All recognized combining marks are BMP scalars.
   });
   return { words, marks, characters };
+}
+
+// Compare the marks the engine can supply, attached to their own letters.
+// Retain the supplied forms for display, including e.g. cantillation.
+export function compareMarks(source, prediction, language, limit = 12) {
+  const relevant = language === "hebrew" ? markGroups.hebrew.points : /[\u0300\u0301\u0308\u0313\u0314\u0342\u0345]/u;
+  function reading(word) {
+    let bare = "", marked = "";
+    scan(word.normalize("NFD"), language, (_, letter, marks) => {
+      bare += letter;
+      marked += letter + [...marks].filter(mark => relevant.test(mark)).join("");
+    });
+    return { bare, marked };
+  }
+  const original = source.match(wordPattern) ?? [], predicted = prediction.match(wordPattern) ?? [];
+  const alignmentError = "The words changed during prediction. Try a shorter passage.";
+  if (original.length !== predicted.length) throw new Error(alignmentError);
+  const differences = [];
+  let total = 0, matches = 0;
+  for (const [i, word] of original.entries()) {
+    const ref = reading(word), guess = reading(predicted[i]);
+    if (ref.bare !== guess.bare) throw new Error(alignmentError);
+    if (ref.bare === ref.marked) continue;
+    total++;
+    if (ref.marked === guess.marked) matches++;
+    else if (differences.length < limit) {
+      differences.push({ position: i + 1, source: word, prediction: predicted[i] });
+    }
+  }
+  return { total, matches, differences };
 }
 
 export function inspectText(text, language, limit = 80) {

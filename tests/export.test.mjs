@@ -24,6 +24,10 @@ test("font feature tags select matching Dart options", () => {
   assert.equal(hebrew("בראשית שוב", ["ss01"]), "בְרֵאשִׁית שׁוּב");
   assert.equal(hebrew("תצוה", ["ss01"]), "תְצַוֶה");
   assert.match(hebrew("סעראדאריו יהוה מלך", ["ss03", "ss04"]), /^סעראדאריו יהוה מ/u);
+  assert.equal(hebrew("רבי אינו הלל", ["ss06"]).normalize(), "רְבִּי אֵינוּ הֶלֵּל".normalize());
+  assert.equal(hebrew("רַבי", ["ss06"]).normalize(), "רַבִּי".normalize());
+  assert.equal(greek("το εν τω κοσμω", []), "τὸ ἐν τῷ κόσμῳ");
+  assert.equal(greek("Ὠ ανδρες", []), "Ὦ ἄνδρες");
   assert.equal(hebrew("שמע ישראל", ["ss05"]), "שׁמע ישׂראל");
   assert.equal(greek("εν αρχη ην ο λογος", ["ss02"]), "ἐν ἀρχῃ ἠν ὁ λογος");
   assert.equal(greek("αυτον και θεον ειδεν", ["ss06"]), "αὐτόν καί θεόν εἶδεν");

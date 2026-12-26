@@ -34,6 +34,7 @@ void main() {
 
     expect(compose(await run(['hebrew', 'בראשית ברא אלהים'])), compose('בְּרֵאשִׁית בָּרָא אֱלֹהִים'));
     expect(compose(await run(['hebrew', '--bare-name', '--dots-only', 'יהוה שמע ישראל'])), compose('יהוה שׁמע ישׂראל'));
+    expect(compose(await run(['hebrew', '--mishnah', 'רבי יהודה אומר'])), compose('רְבִּי יְהוּדָה אוֹמֵר'));
     expect(await run(['hebrew', '--strip', 'בְּרֵאשִׁית']), 'בראשית');
 
     expect(await run(['greek', 'Εν αρχη ην ο λογος']), 'Ἐν ἀρχῇ ἦν ὁ λόγος');

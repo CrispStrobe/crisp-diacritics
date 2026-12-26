@@ -18,3 +18,10 @@ test("parse existing links and reject malformed control values", () => {
   assert.equal(readLink("#hebrew?mode=minimal&flags=known").sz, 30);
   assert.match(embedCSS(s), /"ss06" 1/);
 });
+
+test("the Hebrew reading option round-trips independently of Greek ss06", () => {
+  const state = { ...initial("hebrew"), flags: ["mishnah", "known", "name"] };
+  assert.deepEqual(readLink(shareLink(state)), state);
+  assert.deepEqual(features(state), ["ss06", "ss03", "ss04"]);
+  assert.deepEqual(readLink("#greek?flags=mishnah&text=τις").flags, []);
+});
