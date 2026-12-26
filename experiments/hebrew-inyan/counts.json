@@ -1,0 +1,86 @@
+{
+  "duties-of-the-heart": {
+    "ענין זה": {
+      "qamats": 2,
+      "patah": 0,
+      "other": 0
+    }
+  },
+  "mesillat-yesharim": {
+    "ענין זה": {
+      "qamats": 2,
+      "patah": 0,
+      "other": 0
+    },
+    "בענין זה": {
+      "qamats": 3,
+      "patah": 0,
+      "other": 0
+    },
+    "ענין הכתוב": {
+      "qamats": 0,
+      "patah": 1,
+      "other": 0
+    }
+  },
+  "pirkei-derabbi-eliezer": {},
+  "sefer-hachinukh": {
+    "ענין זה": {
+      "qamats": 33,
+      "patah": 0,
+      "other": 0
+    },
+    "בענין זה": {
+      "qamats": 85,
+      "patah": 0,
+      "other": 0
+    },
+    "ענין המצוה": {
+      "qamats": 1,
+      "patah": 6,
+      "other": 0
+    },
+    "ענין הכתוב": {
+      "qamats": 1,
+      "patah": 2,
+      "other": 0
+    }
+  },
+  "sha-arei-teshuvah": {
+    "בענין זה": {
+      "qamats": 2,
+      "patah": 0,
+      "other": 0
+    },
+    "ענין זה": {
+      "qamats": 1,
+      "patah": 0,
+      "other": 0
+    }
+  },
+  "sifrei-devarim": {
+    "ענין זה": {
+      "qamats": 1,
+      "patah": 2,
+      "other": 0
+    }
+  },
+  "azharot-of-solomon-ibn-gabirol": {},
+  "keter-malkhut": {},
+  "sefer-hamitzvot-of-rasag": {},
+  "bnei-machshava-tova": {},
+  "mei-hashiloach": {
+    "בענין זה": {
+      "qamats": 3,
+      "patah": 0,
+      "other": 0
+    },
+    "ענין זה": {
+      "qamats": 2,
+      "patah": 1,
+      "other": 0
+    }
+  },
+  "the-wisdom-of-solomon": {},
+  "pesach-haggadah": {}
+}
