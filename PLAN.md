@@ -17,6 +17,13 @@ The [research results](https://github.com/CrispStrobe/crisp-diacritics/blob/8a02
 
 Keep training and downloads out of ordinary CI. Use one consolidated verification when possible. Keep the existing web and Dart defaults until independent evidence supports promotion.
 
+### Implementation checkpoint
+
+- [x] AR-HQ-3b. The [offline CLI](experiments/arabic-context/README.md) passed real-font export, source protection, round-trip and corruption checks. A browser regression test protects edits during a pending conversion.
+- [x] AR-HQ-1. Three [fresh evaluation works](experiments/arabic-context/independent.md) were scored after training. Continue sourcing independently edited, densely pointed witnesses with documented human vocalization.
+- [x] AR-HQ-2. Compared dedicated and split predictors with the retained-ending model. Keep the latter in the CLI. The masked variants recovered more individual marks but reduced whole-word agreement.
+- [ ] Next, separate confirmed empty positions from unknown positions, calibrate decisions on development authors and test on another publisher. Keep prefaces, poetry, quotations and prose separately labeled. Preserve web and Dart defaults until release controls pass.
+
 ## Priorities after the classical Arabic prose trial
 
 1. **Use the improved rules in the reader.** The opt-in prose preview and its Unicode export share GSUB data. Test the final vowel of أبان in عن أبان بن, draft switching and lazy loading. Keep the two prose modes distinct from metre.
