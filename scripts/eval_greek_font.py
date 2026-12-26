@@ -56,10 +56,12 @@ def build_glyph_to_char(font: TTFont):
     return g2c
 
 
-def shape_to_polytonic(hb_font, glyph_order, g2c, plain: str, features=None) -> str:
+def shape_to_polytonic(hb_font, glyph_order, g2c, plain: str, features=None, *, script=None) -> str:
     buf = hb.Buffer()
     buf.add_str(plain)
     buf.guess_segment_properties()
+    if script is not None:
+        buf.script = script
     hb.shape(hb_font, buf, features or {})
 
     out = []

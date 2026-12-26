@@ -27,14 +27,14 @@ from eval_corpora import FATHERS, fathers_sentences
 PITCH = dict.fromkeys((0x0300, 0x0301, 0x0342))
 
 
-def shaper(path):
+def shaper(path, *, script=None):
     data = path.read_bytes()
     font = hb.Font(hb.Face(hb.Blob(data)))
     with TTFont(path, lazy=True) as tt:
         order, cmap = tt.getGlyphOrder(), G.build_glyph_to_char(tt)
 
     def shape(text, words):
-        got = G.extract_greek_words(G.shape_to_polytonic(font, order, cmap, text))
+        got = G.extract_greek_words(G.shape_to_polytonic(font, order, cmap, text, script=script))
         if [w for w, _ in got] != [w for w, _ in words]:
             raise ValueError(f"Unaligned Greek words in {path} on {text!r}")
         return [d for _, d in got]

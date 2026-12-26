@@ -116,6 +116,18 @@
       <h2>How context changes the reading</h2>
       <div id="examples"></div>
     </section>
+    <details class="metrics" id="corpora">
+      <summary>Results by work <svg><use href="#icon-chevron"/></svg></summary>
+      <div class="row corpora-nav">
+        <div class="select"><select id="corpus" aria-label="Choose a collection"></select><svg><use href="#icon-chevron"/></svg></div>
+        <a id="corpus-link">Link to this table</a>
+      </div>
+      <p id="method"></p>
+      <div class="scroll" tabindex="0" role="region" aria-label="Work results">
+        <table id="work-results" aria-live="polite"></table>
+      </div>
+      <p id="data-files"></p>
+    </details>
     <details class="metrics">
       <summary>Accuracy and speed <svg><use href="#icon-chevron"/></svg></summary>
       <p id="notes"></p>

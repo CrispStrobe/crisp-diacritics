@@ -2,7 +2,7 @@
 // the optional Dart worker. The preview itself uses the two OpenType fonts.
 import { fonts, initial, readLink, shareLink, palettes, features, embedCSS } from "./playground.js";
 import { inspectText, stats, stripMarks } from "./unicode.js";
-import { reports } from "./reports.js";
+import { reports, corpora } from "./reports.js";
 import { exportUnicode } from "./export.js";
 
 const $ = id => document.getElementById(id);
@@ -328,10 +328,53 @@ function activate(state) {
   checkFont(font);
 }
 
+function showWorks() {
+  const key = $("corpus").value;
+  const group = corpora[s.language][key];
+  $("corpus-link").href = "#" + s.language + "?works=" + key;
+  $("method").textContent = group.note;
+  const table = $("work-results");
+  table.replaceChildren();
+  const header = table.createTHead().insertRow();
+  for (const name of group.headers) {
+    const th = el("th", name);
+    th.scope = "col";
+    header.append(th);
+  }
+  const body = table.createTBody();
+  for (const [title, ...values] of group.rows) {
+    const tr = body.insertRow();
+    const th = el("th", title);
+    th.scope = "row";
+    tr.append(th);
+    for (const value of values) tr.insertCell().textContent = value;
+  }
+  table.parentElement.scrollTo(0, 0);
+}
+$("corpus").onchange = showWorks;
+
 function route() {
-  const parsed = readLink(location.hash);
+  const [language, query] = location.hash.slice(1).split("?");
+  const key = new URLSearchParams(query).get("works");
+  const direct = Object.hasOwn(corpora, language) && Object.hasOwn(corpora[language], key);
+  const parsed = direct ? { language } : readLink(location.hash);
   if (parsed && "text" in parsed) activate({ ...parsed, fixedPalette: true });
   else activate(drafts[parsed?.language || "hebrew"]);
+  $("corpus").replaceChildren(...Object.entries(corpora[s.language]).map(([id, group]) => new Option(group.label, id)));
+  const greek = s.language === "greek";
+  $("data-files").replaceChildren(greek ? "Polytonic Gentium 6.102 · " : "Niqqud Noto 2.005 · ");
+  for (const [tag, label] of (greek ? [["greek_works", "Greek data"], ["greek_tei", "Vetera Novis data"]] : [["hebrew_works", "Hebrew data"]])) {
+    const a = el("a", label + " (JSON)");
+    a.href = "./benchmark_" + tag + ".json";
+    a.download = "";
+    $("data-files").append(a, " ");
+  }
+  if (direct) $("corpus").value = key;
+  showWorks();
+  if (direct) {
+    $("corpora").open = true;
+    $("corpora").scrollIntoView();
+  }
 }
 window.addEventListener("hashchange", route);
 tabs.forEach((tab, i) => {
