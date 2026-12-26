@@ -3,7 +3,7 @@ importScripts("./export-dart.js");
 const converters = new Map();
 
 async function load(language) {
-  const path = { hebrew: "./hebrew.cdr", greek: "./greek.cdr", arabic: "./arabic.cdr" }[language];
+  const path = { hebrew: "./hebrew.cdr", greek: "./greek.cdr", arabic: "./arabic.cdr", prose: "./prose.cdr" }[language];
   const response = await fetch(path);
   if (!response.ok) throw new Error("Rules unavailable");
   return self.createDiacritizer(new Uint8Array(await response.arrayBuffer()));

@@ -14,7 +14,7 @@
   <a href="./">← Greek and Hebrew</a>
   <h1>Arabic vowels and metre</h1>
   <div class="tools" role="group" aria-label="Reading mode">
-    <button id="prose" aria-pressed="true">Tashkeel Kitab · Vowels</button>
+    <button id="prose" aria-pressed="true">Prose · Vowels</button>
     <button id="verse" aria-pressed="false">Crisp Arud · Metre</button>
   </div>
   <p id="guide"></p>
@@ -22,10 +22,17 @@
   <textarea id="draft" dir="rtl" lang="ar" rows="3" spellcheck="false" aria-describedby="guide"></textarea>
   <div class="tools">
     <button id="sample">Restore example</button>
+    <label id="fontChoice">Prose font
+      <select id="font">
+        <option value="arabic">Tashkeel Kitab</option>
+        <option value="prose">Crisp Tashkeel Prose · trial</option>
+      </select>
+    </label>
     <label id="endings"><input type="checkbox" id="reduced"> Hide final vowels</label>
   </div>
-  <h2>Font preview</h2>
-  <div id="reading" dir="rtl" lang="ar" tabindex="0"></div>
+  <p id="trial" hidden>Experimental reading for classical prose. Compare with Tashkeel Kitab by switching fonts. Export uses the selected rules.</p>
+  <h2 id="heading">Font preview</h2>
+  <div aria-labelledby="heading" id="reading" dir="rtl" lang="ar" tabindex="0"></div>
   <p id="status" role="status"></p>
   <button id="convert">Prepare editable Unicode</button>
   <section id="result" hidden>
@@ -33,8 +40,12 @@
     <textarea id="marked" dir="rtl" lang="ar" rows="3"></textarea>
     <button id="scan">Use as verse draft</button>
   </section>
+  <p>For Canvas or another app that loses vowels between words, prepare editable Unicode here and copy the result. Review supplied marks before quoting.</p>
   <p>Processing stays in your browser. The preview leaves the source unchanged.</p>
   <div class="tools"><a download href="./TashkeelKitab.woff2">Tashkeel Kitab WOFF2</a>
+    <a download href="./CrispTashkeelProse.woff2">Prose trial WOFF2</a>
+    <a download href="./CrispTashkeelProse.ttf">Prose trial TTF</a>
+    <a href="https://github.com/CrispStrobe/crisp-diacritics/blob/e0d98ed82d86bca8c9dfa2fb383b8293364ebc03/experiments/arabic-context/prose.md">Prose trial results and credits</a>
     <a download href="./CrispArud.woff2">Crisp Arud WOFF2</a>
     <a download href="./CrispArud.ttf">Crisp Arud TTF</a>
     <a href="./benchmark_arabic.json">Measurements</a>

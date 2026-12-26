@@ -19,6 +19,12 @@ export function buildUnicode(root, outDir) {
     copyFileSync(join(cwd, "lib/assets", name), join(outDir, name));
   }
 
+  // Keep the opt-in rule pack separate from the default Dart assets.
+  const venv = join(root, ".venv", process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
+  const python = process.env.PYTHON || (existsSync(venv) ? venv : process.platform === "win32" ? "python" : "python3");
+  execFileSync(python, [join(root, "scripts/export_dart_rules.py"), "--prose-output",
+    join(outDir, "prose.cdr")], { stdio: "inherit" });
+
   // Include notices for the SDK and the actual packages used by dart2js.
   // Never publish the compiler's .deps file (it contains absolute build paths).
   const read = path => readFileSync(path, "utf8").trim();
@@ -29,6 +35,8 @@ export function buildUnicode(root, outDir) {
   const notices = [
     read(join(root, "LICENSE")),
     read(join(root, "third_party/OFL-scheherazadenew.txt")),
+    read(join(root, "third_party/OFL-crisp-prose.txt")),
+    read(join(root, "third_party/prose-credits.txt")),
     read(join(root, "third_party/tashkeel-kitab/LICENSE")),
     read(join(root, "third_party/poetry-kitab/LICENSE")),
     read(join(root, "base/OFL-gentiumplus.txt")),

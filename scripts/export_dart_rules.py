@@ -172,7 +172,18 @@ def fixtures(out: Path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--no-fixtures", action="store_true", help="only the rules; needs no corpora")
+    parser.add_argument("--prose-output", type=Path, help="only export the trial prose font for the playground")
     args = parser.parse_args()
+    if args.prose_output:
+        desktop = ROOT / "dist" / "CrispTashkeelProse.ttf"
+        web = desktop.with_suffix(".woff2")
+        # Export the same shaping rules the browser actually previews.
+        with TTFont(desktop, lazy=True) as a, TTFont(web, lazy=True) as b:
+            for tag in ("GSUB", "GDEF", "cmap", "GPOS"):
+                if a.getTableData(tag) != b.getTableData(tag):
+                    raise ValueError(f"Prose TTF/WOFF2 mismatch in {tag}")
+        export(desktop, "arab", args.prose_output)
+        return
     assets = ROOT / "dart" / "lib" / "assets"
     assets.mkdir(parents=True, exist_ok=True)
     export(ROOT / "dist" / "NiqqudNoto.ttf", "hebr", assets / "hebrew.cdr")

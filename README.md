@@ -156,11 +156,13 @@ In Greek, **Check pitch only** inside **Check marks** removes only acute, grave 
 
 ### 5. Running the playground locally
 
-Use Node.js 22, Dart 3.12 or later in the 3.x series, and a static file server. The first build fetches the Dart dependencies. Serve `build/` so that the generated reports, worker, font files and licenses are available.
+Use Node.js 22, Dart 3.12 or later in the 3.x series, Python 3 with fontTools and Brotli, and a static file server. The build extracts the trial rules directly from the desktop font and checks them against the webfont. Set `PYTHON` to choose an interpreter. The first build fetches the Dart dependencies. Serve `build/` so that the generated reports, worker, font files and licenses are available.
 
 ```sh
 git clone https://github.com/CrispStrobe/crisp-diacritics.git
 cd crisp-diacritics
+python3 -m venv .venv
+.venv/bin/python -m pip install "fonttools[woff]" brotli
 npm run build
 python3 -m http.server 8000 --directory build
 # Open http://localhost:8000 (or http://localhost:8000/#greek)
@@ -197,7 +199,25 @@ The other seven Hebrew works and all ten Greek works were separate from rule dev
 
 ### Arabic prose and verse
 
-Our prose TTF and WOFF2 are byte-for-byte identical to [Tashkeel Kitab at 813fc31](https://github.com/ieasybooks/tashkeel-kitab/tree/813fc31dd3132eabd23ce709f4faeb1aaab9ff11/dist). The two columns below compare input preparation with that same font. They measure the playground’s contribution on hadith. Upstream’s MSA, Tashkeela and Quran scores use other texts and cannot establish a relative gain here.
+Choose **Crisp Tashkeel Prose · trial** in the [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) to try the [desktop font](dist/CrispTashkeelProse.ttf) or [webfont](dist/CrispTashkeelProse.woff2). The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
+
+#### What the trial changes
+
+On the same normalized input, exact source matches among words with at least one mark were as follows.
+
+| Evaluation | Words | Tashkeel Kitab | Crisp Tashkeel Prose | Net |
+|---|---:|---:|---:|---:|
+| Nine Tashkeela samples | 73,240 | 47,579 | 48,616 | +1,037 |
+| Ṣifāt al-šīʿa | 7,361 | 4,225 | 4,308 | +83 |
+| Nahǧ al-balāġa | 65,836 | 33,791 | 33,869 | +78 |
+| al-Māwardī, same-work test | 1,693 | 1,073 | 1,123 | +50 |
+| Tanzil Simple, fixed control | 78,218 | 68,294 | 68,294 | 0 |
+
+All nine Tashkeela samples improved, with 1,077 gains and 40 losses. In the 123-book check, only 28 additional positions matched out of 44,456 supplied marks. Editorial conventions vary, and upstream training overlap is unknown. The default remains Tashkeel Kitab. See the [paired reports and reproduction steps](https://github.com/CrispStrobe/crisp-diacritics/blob/e0d98ed82d86bca8c9dfa2fb383b8293364ebc03/experiments/arabic-context/prose.md), [credits](third_party/prose-credits.txt) and [font licence](third_party/OFL-crisp-prose.txt).
+
+#### Effect of spacing alone
+
+The default prose TTF and WOFF2 are byte-for-byte identical to [Tashkeel Kitab at 813fc31](https://github.com/ieasybooks/tashkeel-kitab/tree/813fc31dd3132eabd23ce709f4faeb1aaab9ff11/dist). The two columns below compare input preparation with that same font. They measure the playground’s contribution on hadith. Upstream’s MSA, Tashkeela and Quran scores use other texts and cannot establish a relative gain here.
 
 | Tashkeel Kitab · first 150 records each | Pointed words | Bare source | Cleaned spacing |
 |---|---:|---:|---:|

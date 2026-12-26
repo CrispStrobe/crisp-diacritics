@@ -1,0 +1,18 @@
+Crisp Tashkeel Prose 0.200 (experimental). Modified from iEasyBooks Tashkeel Kitab.
+The original font is derived from Kitab and Scheherazade New. The trial adds
+word-context substitutions and guards for supplied vowels. Font and extracted
+rules are supplied under SIL OFL 1.1. The source editions retain their terms.
+
+Public-domain Van Dyck Bible, https://ebible.org/Scriptures/arb-vd_vpl.zip
+ClArTTS, Ajinkya Kulkarni, Atharva Kulkarni, Sara Abedalmon’em Mohammad Shatnawi
+and Hanan Aldarmaki (2023), doi:10.21437/Interspeech.2023-2224.
+Arabic text of al-Māwardī, Adab al-dunyā wa-l-dīn.
+https://huggingface.co/datasets/MBZUAI/ClArTTS
+
+Thaqalayn (Stichting Thaqalayn), Arabic text of al-Kulaynī, al-Kāfī vol. 8.
+https://thaqalayn.com/book/8 and https://thaqalayn.com/terms
+Both prose sources are CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes include normalization, filtering, extracting contextual counts and
+compiling substitutions. No endorsement is implied. Tashkeela evaluation
+texts did not enter the new rules.
+https://github.com/CrispStrobe/crisp-diacritics/blob/e0d98ed82d86bca8c9dfa2fb383b8293364ebc03/experiments/arabic-context/prose.md
