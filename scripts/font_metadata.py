@@ -5,7 +5,7 @@ from fontTools.ttLib.tables.C_P_A_L_ import Color
 from fontTools.ttLib.tables.otTables import FeatureParamsStylisticSet
 
 
-VERSIONS = {"hebrew": "2.005", "greek": "6.102"}
+VERSIONS = {"hebrew": "2.006", "greek": "6.103"}
 FEATURES = {
     "hebrew": {
         "ss01": "Vowels and shin/sin dots",
@@ -13,6 +13,7 @@ FEATURES = {
         "ss03": "Point known words only",
         "ss04": "Leave the divine name unpointed",
         "ss05": "Dagesh, mappiq and shin/sin dots only",
+        "ss06": "Mishnah readings",
     },
     "greek": {
         "ss02": "Hide pitch accents",

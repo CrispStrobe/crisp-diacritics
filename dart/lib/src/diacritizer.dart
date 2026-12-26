@@ -66,6 +66,10 @@ enum MarkOption {
   /// Greek: every word that could have a grave gets an acute. For texts without
   /// punctuation, where nothing tells which words stand before a pause.
   acuteForGrave,
+
+  /// Hebrew: prefer readings from the Kaufmann tradition of the Mishnah
+  /// (font feature `ss06`). Existing marks retain priority.
+  mishnah,
 }
 
 /// Adds Hebrew points or Greek accents to a text by the rules of the Crisp

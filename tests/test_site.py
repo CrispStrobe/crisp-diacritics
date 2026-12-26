@@ -213,6 +213,34 @@ class PlaygroundSiteTest(unittest.TestCase):
             page.click("#dismiss")
             self.assertEqual(page.input_value("#editor"), text)
 
+    def test_local_mark_check_keeps_the_draft_and_uses_full_marks_with_flags(self):
+        page = self.open_page(viewport={"width": 320, "height": 812})
+        page.click("#check-marks")
+        self.assertIn("pointed sample", page.inner_text("#hint"))
+        page.click("#dismiss")
+        for language, flag, text, original, prediction in [
+            ("hebrew", "mishnah", "רַבִּי אֵינוּ הלל", "רַבִּי", "רְבִּי"),
+            ("greek", "acute", "αὐτόν καὶ θεον ειδεν", "καὶ", "καί"),
+        ]:
+            page.click(f"#{language}-tab")
+            page.fill("#editor", text)
+            page.select_option("#mode", "raw")
+            page.click(f'[data-flag="{flag}"]')
+            page.click("#check-marks")
+            page.wait_for_selector("#mark-differences:visible", timeout=25000)
+            self.assertIn("1 of 2 marked words", page.inner_text("#mark-score"))
+            cells = page.locator("#mark-differences tbody td").all_text_contents()
+            self.assertEqual([unicodedata.normalize("NFC", t) for t in cells],
+                             [unicodedata.normalize("NFC", t) for t in (original, prediction)])
+            self.assertFalse(page.is_visible("#result"))
+            self.assertFalse(page.eval_on_selector("#modal", "el => el.scrollWidth > el.clientWidth"))
+            page.click("#dismiss")
+            self.assertEqual(page.input_value("#editor"), text)
+            self.assertEqual(page.input_value("#mode"), "raw")
+            page.click("#inspect")
+            self.assertFalse(page.is_visible("#mark-check"))
+            page.click("#dismiss")
+
     def test_mobile_viewport_has_no_horizontal_overflow(self):
         page = self.open_page(viewport={"width": 375, "height": 812})
         for tab in ("hebrew", "greek"):
@@ -230,7 +258,13 @@ class PlaygroundSiteTest(unittest.TestCase):
         self.assertEqual(page.locator("#work-results tbody tr").count(), 3)
         self.assertIn("Mystical Theology", page.inner_text("#work-results"))
         self.assertFalse(page.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
+        page.select_option("#corpus", "readers")
+        self.assertIn("91,133", page.inner_text("#work-total"))
+        page.fill("#work-filter", "Ammonius")
+        self.assertEqual(page.locator("#work-results tbody tr:visible").count(), 1)
+        self.assertIn("huggingface.co", page.get_attribute("#work-results tbody tr:visible a", "href"))
         page.select_option("#corpus", "swete")
+        self.assertEqual(page.input_value("#work-filter"), "")
         self.assertIn("Training source", page.inner_text("#work-results"))
         self.assertEqual(page.get_attribute("#corpus-link", "href"), "#greek?works=swete")
         page.click("#hebrew-tab")
@@ -242,6 +276,12 @@ class PlaygroundSiteTest(unittest.TestCase):
         self.assertEqual(page.input_value("#editor"), "שלום")
         page.select_option("#corpus", "mishnah")
         self.assertEqual(page.locator("#work-results tbody tr").count(), 61)
+        page.select_option("#corpus", "kaufmann")
+        self.assertIn("78.64% → 85.18%", page.inner_text("#work-total"))
+        page.select_option("#corpus", "overview")
+        page.click('#work-results a[href="#hebrew?works=medieval"]')
+        self.assertEqual(page.input_value("#corpus"), "medieval")
+        self.assertEqual(page.input_value("#editor"), "שלום")
 
     def test_dark_mode_and_preferences(self):
         page = self.open_page()

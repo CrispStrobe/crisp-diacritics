@@ -87,6 +87,52 @@ class GreekContextTest(unittest.TestCase):
                 self.assertEqual(self.shape(word), word)
         self.assertEqual(self.shape("ἐν γραφη"), "ἐν γραφῇ")
 
+    def test_pitch_on_breathed_short_words(self):
+        for source, expected in (
+            ("Ὠ ανδρες", "Ὦ ἄνδρες"),
+            ("ὠ Σωκρατες", "ὦ Σώκρατες"),
+            ("ἠ", "ἤ"),
+            ("ἠ καλος", "ἢ καλός"),
+            ("ἠ τις", "ἤ τις"),
+            ("ἁ", "ἅ"),
+            ("ἑν και", "ἓν καί"),
+            ("Ἠν ο λογος", "Ἦν ὁ λόγος"),
+            ("ἡν", "ἥν"),
+            ("ᾐ", "ᾖ"),
+            ("ᾑ", "ᾗ"),
+            ("ᾩ", "ᾯ"),
+            ("αὐ", "αὖ"),
+            ("εὐ", "εὖ"),
+            ("οὑ", "οὗ"),
+            ("οὐκ ἐστιν", "οὐκ ἔστιν"),
+        ):
+            for form in ("NFC", "NFD"):
+                with self.subTest(source=source, form=form):
+                    self.assertEqual(self.shape(unicodedata.normalize(form, source)), expected)
+        self.assertEqual(self.shape("ἠ καλος", ss06=True), "ἤ καλός")
+        self.assertEqual(self.shape("Ὠ", ss02=True), "Ὠ")
+        self.assertEqual(self.shape("Ὠ", ss03=True), "Ω")
+
+    def test_short_word_guards(self):
+        for source in ("οὐ", "εἰ", "οἱ", "αἱ", "ὁ", "ἡ", "ἦ", "ἤ", "ἠʹ", "Ὠ ΛΟΓΟΣ",
+                       "καλός ἐστιν", "τὸ ἐν", "τὸ ἕν", "ἡ ψυχή", "ἤν", "Ὦ ἄνδρες"):
+            with self.subTest(source=source):
+                self.assertEqual(self.shape(source), source)
+
+    def test_article_alternative_and_numeral(self):
+        for source, expected in (
+            ("το εν", "τὸ ἕν"),
+            ("το εν, και", "τὸ ἕν, καί"),
+            ("το εν τω κοσμω", "τὸ ἐν τῷ κόσμῳ"),
+            ("η γαρ γνωσις", "ἡ γὰρ γνῶσις"),
+            ("η δ’ ουσια", "ἡ δ’ οὐσία"),
+            ("εστιν η ουκ εστιν", "ἐστιν ἢ οὐκ ἔστιν"),
+            ("οὐκ ἐστιν", "οὐκ ἔστιν"),
+        ):
+            for gap in (" ", "  ", "\u202f"):
+                with self.subTest(source=source, gap=gap):
+                    self.assertEqual(self.shape(source.replace(" ", gap)), expected.replace(" ", gap))
+
     def test_sigma_spelling_is_retained(self):
         self.assertEqual(self.shape("καλοσ ανθρωποσ"), "καλὸσ ἄνθρωποσ")
         self.assertEqual(self.shape("ανθρωποσ τισ"), "ἄνθρωπόσ τισ")

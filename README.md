@@ -1,12 +1,12 @@
 # Crisp Diacritics
 
-**Niqqud Noto 2.005** adds Hebrew vowel points as you type. **Polytonic Gentium 6.102** supplies Ancient Greek breathings, accents and iota subscripts. Both work through OpenType alone, so the source text stays searchable and ordinary copy preserves what you typed. Use **Export with marks** in the playground or the Dart package when you want Unicode diacritics in the text itself.
+**Niqqud Noto 2.006** adds Hebrew vowel points as you type. **Polytonic Gentium 6.103** supplies Ancient Greek breathings, accents and iota subscripts. Both work through OpenType alone, so the source text stays searchable and ordinary copy preserves what you typed. Use **Export with marks** in the playground or the Dart package when you want Unicode diacritics in the text itself.
 
 Inspired by [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab).
 
 - **Live playground:** [crispstrobe.github.io/crisp-diacritics](https://crispstrobe.github.io/crisp-diacritics/) ([Hebrew](https://crispstrobe.github.io/crisp-diacritics/#hebrew) · [Greek](https://crispstrobe.github.io/crisp-diacritics/#greek))
-- **Biblical & Classical Hebrew (`Niqqud Noto`):** [`dist/NiqqudNoto.woff2`](dist/NiqqudNoto.woff2) (`2.63 MiB`) · [`dist/NiqqudNoto.ttf`](dist/NiqqudNoto.ttf) (`14.74 MiB`)
-- **Ancient Greek (`Polytonic Gentium`):** [`dist/PolytonicGentium.woff2`](dist/PolytonicGentium.woff2) (`1.19 MiB`) · [`dist/PolytonicGentium.ttf`](dist/PolytonicGentium.ttf) (`7.38 MiB`)
+- **Biblical & Classical Hebrew (`Niqqud Noto`):** [`dist/NiqqudNoto.woff2`](dist/NiqqudNoto.woff2) (`2.46 MiB`) · [`dist/NiqqudNoto.ttf`](dist/NiqqudNoto.ttf) (`14.65 MiB`)
+- **Ancient Greek (`Polytonic Gentium`):** [`dist/PolytonicGentium.woff2`](dist/PolytonicGentium.woff2) (`1.13 MiB`) · [`dist/PolytonicGentium.ttf`](dist/PolytonicGentium.ttf) (`7.34 MiB`)
 - **Pure-Dart package (for editors, Flutter & CLI):** [`dart/`](dart/README.md) runs the exact same `GSUB` rules in Dart to write marks into Unicode text (Hebrew, Greek, and Arabic via Tashkeel Kitab), converts Latin-script Arabizi (`mar7aba` → `مرحبا`) and Greek Beta Code (`mh=nin` → `μῆνιν`) word by word, and includes keyboard layouts for Arabic, Persian, Hebrew, Greek, Syriac, and Coptic.
 
 ---
@@ -95,6 +95,7 @@ Choose one Hebrew display mode (default, `ss01`, `ss02` or `ss05`). You can add 
 | **Niqqud Noto** | `ss03` | Known lexicon words only — unseen names and loanwords (e.g. `קליאטשקא`) stay bare |
 | **Niqqud Noto** | `ss04` | Leave the Tetragrammaton (`יהוה`, `ליהוה`) bare |
 | **Niqqud Noto** | `ss05` | Only dagesh/mappiq and shin/sin dots |
+| **Niqqud Noto** | `ss06` | Prefer readings from the Kaufmann tradition of the Mishnah. Compatible with the other Hebrew options. |
 | **Polytonic Gentium** | *(default `ccmp`)* | Full polytonic diacritics + live syntactic grave & enclitic rules |
 | **Polytonic Gentium** | `ss02` | Breathings & iota subscript only (hides pitch accents) *(uses `ss02`/`ss03` to avoid Gentium Plus's built-in `ss01`)* |
 | **Polytonic Gentium** | `ss03` | Hide all polytonic diacritics (raw unaccented Greek) |
@@ -142,6 +143,10 @@ Choose one Hebrew display mode (default, `ss01`, `ss02` or `ss05`). You can add 
 
 **Compare** shows the source alongside the live font. **Read** hides the editing controls. Use the keyboard to insert individual characters, inspect Unicode code points, or remove just one kind of mark and undo the change. To try the Greek completion rules, choose *Breathings without pitch accents* or strip just the pitch accents from your own passage.
 
+**Check marks** predicts from an unmarked copy of your passage on your device. It uses full pointing and your current reading options, even in a reduced display mode. Only words with relevant marks in the original count. The first twelve differences appear alongside the original spellings. Partly marked words can disagree simply because a mark was missing. Try the Hebrew *Wisdom of Solomon* (Warsaw 1885), Ibn Gabirol or Ibn Tibbon samples via Sefaria, or Plato’s *Crito* and *Phaedrus* via the Plato Reader.
+
+**Mishnah readings** switches `רבי` from `רַבִּי` to `רְבִּי`. A typed patah overrides that preference. In Greek, compare `το εν` → `τὸ ἕν` with `το εν τω κοσμω` → `τὸ ἐν τῷ κόσμῳ`. A supplied breathing can determine the reading, as in `ἑν και` → `ἓν καί`.
+
 **Copy original** preserves your source. **Export with marks** runs the Dart rules locally in a worker and lets you copy or save a separate text file. It loads the selected language’s rules on demand and handles up to 50,000 UTF-16 code units per export. Supplied marks remain in the export even if a display mode hides them. **Share link** includes the passage and settings in the URL fragment. Anyone with the link can read it. The page keeps drafts in memory and stores only the theme preference in local storage.
 
 ### 5. Running the playground locally
@@ -162,9 +167,9 @@ python3 -m http.server 8000 --directory build
 
 These evaluations shape the compiled TTFs with HarfBuzz. Scripture results measure reproduction of training editions. The other sets test generalization with the caveats below. The [Hebrew](dist/benchmark_hebrew.json) and [Greek](dist/benchmark_greek.json) reports include timings, which depend on machine and load.
 
-### 1. Biblical & Classical Hebrew — Niqqud Noto 2.005
+### 1. Biblical & Classical Hebrew — Niqqud Noto 2.006
 
-Built on [Noto Serif Hebrew](base/OFL-notoserifhebrew.txt) (SIL OFL 1.1) with 444,429 compiled rule entries, 121 lookups and 1,067 glyphs. The lexicon combines Tanakh, rabbinic, literary and modern Hebrew. The reduced comparison ignores dagesh except dots on vav.
+Built on [Noto Serif Hebrew](base/OFL-notoserifhebrew.txt) (SIL OFL 1.1) with 447,116 compiled rule entries, 123 lookups and 1,067 glyphs. The lexicon combines Tanakh, rabbinic, literary and modern Hebrew. The reduced comparison ignores dagesh except dots on vav.
 
 | Corpus | Words | Exact letters | Exact words | Words, reduced |
 |---|---:|---:|---:|---:|
@@ -182,30 +187,30 @@ Earlier evaluations of Project Ben-Yehuda and Sefaria were not repeated for this
 - In 77 unpointed Rabbinic works from Sefaria, the lexicon knows `95.6%` of the words of the Tosefta, `95.8%` of the Midrashim and `95.6%` of codes, minor tractates and philosophy. The rest is pointed by its letters and endings, which often goes wrong.
 - Training passages sharing 5 consecutive words with any held-out test passage are removed from training (`19%` of classical, `1.7%` of literary, and `197` modern segments) to prevent cross-collection leakage.
 
-### 2. Ancient Greek — Polytonic Gentium 6.102
+### 2. Ancient Greek — Polytonic Gentium 6.103
 
-Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with 158,827 rule entries, 165 lookups and 5,823 glyphs. Training includes the SBLGNT, Byzantine New Testament, Swete Septuagint, Perseus and Universal Dependencies. The reduced comparison ignores pitch accents.
+Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with 160,304 rule entries, 166 lookups and 5,823 glyphs. Training includes the SBLGNT, Byzantine New Testament, Swete Septuagint, Perseus and Universal Dependencies. The reduced comparison ignores pitch accents.
 
 | Bare input | Words | Exact letters | Exact words | Words, reduced |
 |---|---:|---:|---:|---:|
 | SBLGNT (all 7,927 verses exact) | 137,554 | 100% | 100% | — |
-| UD PROIEL (Herodotus) | 13,314 | 99.13% | 96.39% | 99.19% |
-| UD Perseus (Athenaeus) | 18,599 | 98.41% | 93.48% | 98.30% |
+| UD PROIEL (Herodotus) | 13,314 | 99.13% | 96.38% | 99.18% |
+| UD Perseus (Athenaeus) | 18,599 | 98.41% | 93.51% | 98.33% |
 | Perseus held-out works, previous build | 62,555 | 98.68% | 94.34% | 98.61% |
 
 #### Completing partially marked Greek
 
 We removed acute, grave and circumflex accents from the reference, leaving breathings, diaereses and iota subscripts in place. Scores count exact whole words. The comparison uses the previous font from `6e77804`. Clement of Alexandria ([Patrologia Graeca 9](https://github.com/clement315/Patrologiae-Graecae-Patris-Migne/tree/7f6462d77cbb67756fee7e4bb5bbf5ea41ce65c5/texts/PG009), clement315, CC BY 4.0) is outside the training set. Examples were inspected during development.
 
-| Input after removing pitch | Words scored | Previous | 6.102 |
+| Input after removing pitch | Words scored | 6e77804 | 6.103 |
 |---|---:|---:|---:|
-| Clement, all words marked in the reference | 106,174 | 75.656% | 91.966% |
-| Clement, words with both a retained mark and a missing pitch accent | 36,301 | 39.798% | 87.752% |
-| Herodotus, all test words | 13,314 | 76.28% | 95.67% |
-| Athenaeus, all test words | 18,599 | 76.31% | 93.16% |
-| SBLGNT, all words | 137,554 | 77.75% | 98.67% |
+| Clement, all words marked in the reference | 106,174 | 75.656% | 92.830% |
+| Clement, words with both a retained mark and a missing pitch accent | 36,301 | 39.798% | 90.306% |
+| Herodotus, all test words | 13,314 | 76.28% | 96.19% |
+| Athenaeus, all test words | 18,599 | 76.31% | 93.74% |
+| SBLGNT, all words | 137,554 | 77.75% | 99.22% |
 
-Across the 106,174 marked Clement words, 17,639 readings improved and 322 regressed. No supplied marks were lost on the 45,656 words retaining them. With **all** marks removed, both fonts scored 97,210/106,174 (91.557%). With the already accented Athenaeus text, three fewer words matched exactly (18,514 vs 18,517). Inspect proposed completions before adopting them in an edition.
+Across the 106,174 marked Clement words, 18,566 readings improved and 332 regressed. No supplied marks were lost on the 45,656 words retaining them. With **all** marks removed, 6.103 scored 97,219/106,174 (91.566%), nine more than the baseline. With the already accented Athenaeus text, three fewer words matched exactly (18,514 vs 18,517). Inspect proposed completions before adopting them in an edition.
 
 Earlier Byzantine NT measurements (140,366 words in training) gave 97.05% exact verses and 99.80% exact words.
 
@@ -215,23 +220,26 @@ Earlier Byzantine NT measurements (140,366 words in training) gave 97.05% exact 
 
 ## Results by work
 
-The playground has [37 Greek readings](https://crispstrobe.github.io/crisp-diacritics/#greek?works=overview) and [79 Hebrew texts](https://crispstrobe.github.io/crisp-diacritics/#hebrew?works=overview). Choose a collection to drill down to an individual work. All scores use the released fonts. No new evaluation material was added to their rules.
+The playground lists [57 Greek readings](https://crispstrobe.github.io/crisp-diacritics/#greek?works=overview) and [86 Hebrew texts](https://crispstrobe.github.io/crisp-diacritics/#hebrew?works=overview). Choose a collection, filter by title and follow the work link to the source. Comparisons weight each word equally.
 
 ### Greek
 
-| Author or edition | Readings | Words | Bare | Pitch removed | Partial subset, previous → 6.102 |
+| Author or edition | Readings | Words | Bare | Pitch removed | Partial subset, 6.102 → 6.103 |
 |---|---:|---:|---:|---:|---:|
-| Plato | 8 | 209,618 | 95.77% | 93.54% | 29.82% → 87.52% |
-| Aristotle | 7 | 238,415 | 95.52% | 93.41% | 29.26% → 86.13% |
-| Pseudo-Dionysius | 3 | 36,437 | 90.36% | 90.33% | 42.67% → 83.41% |
-| Proclus | 3 | 216,873 | 92.49% | 92.37% | 38.06% → 87.80% |
-| Swete, apocrypha and related texts | 16 | 104,324 | 94.84% | 95.00% | 50.02% → 93.24% |
+| Plato | 15 | 283,429 | 95.69% | 95.74% | 87.06% → 93.15% |
+| Aristotle | 13 | 331,837 | 95.70% | 95.69% | 86.21% → 92.29% |
+| Pseudo-Dionysius | 3 | 36,437 | 90.37% | 91.28% | 83.41% → 85.98% |
+| Proclus | 3 | 216,873 | 92.54% | 93.19% | 87.80% → 90.50% |
+| Swete, apocrypha and related texts | 16 | 104,324 | 94.84% | 95.37% | 93.24% → 94.26% |
+| Other Greek prose | 7 | 86,343 | 96.02% | 95.94% | 90.41% → 93.57% |
 
-Exact word agreement is pooled across words. The previous font is from `6e77804`. Bare input yielded 760,919 matches in 805,667 words, six more than before. Removing only pitch yielded 751,125 matches, up from 597,854. The partial subset consists of 289,809 words with both a retained mark and a missing pitch accent. Of those, 254,269 matched, up from 100,983. No counted marks were lost on 355,321 words retaining marks.
+Across 1,059,243 words, bare input yielded 1,004,251 matches, 763 more than 6.102. Removing only pitch yielded 1,006,592 matches, up from 988,948. Among the 380,942 words with both a retained mark and a missing pitch accent, 351,618 matched, up from 333,987. No counted marks were lost on 466,196 words retaining marks.
 
-The evaluation counts breathings, diaeresis, subscript and pitch, including words with no marks. Multi-letter capitals and vowel quantity are outside the comparison. Eleven Proclus sentences with residual combining characters after NFC were excluded. The Vetera Novis comparison reads Greek edition paragraphs and omits headings and notes.
+We set aside [20 additional works](https://crispstrobe.github.io/crisp-diacritics/#greek?works=readers) for the comparison with 6.102. The [report](dist/benchmark_greek_readers.json) covers seven Plato dialogues, six Aristotle works and texts attributed to Albinus, Alcinous, Ammonius, Dexippus, Macarius, Plutarch and Porphyry. Of 91,133 partially marked words, 84,461 matched, up from 79,718 (87.47% → 92.68%). Bare input gained 147 matches in 253,576 words. Original model training may overlap these works. Six CC BY-SA Vetera Novis texts were used for evaluation only.
 
-- The Plato and Aristotle Readers supply the Greek texts via CrispFolio. Several works also occur in the reconstructed Perseus training list. Four Aristotle works without a listed training counterpart scored 95.20% from bare input across 92,633 words. Plato’s *Laches* falls in the reconstructed work split and scored 94.79%. The original training revisions are unknown.
+The evaluation counts breathings, diaeresis, subscript and pitch, including words with no marks. Multi-letter capitals and vowel quantity are outside the comparison. Fifteen sentences with residual combining characters after NFC were excluded. The Vetera Novis comparison reads Greek edition paragraphs and omits headings and notes.
+
+- The Plato and Aristotle Readers supply the Greek texts via CrispFolio. Several works also occur in the reconstructed Perseus training list. Four Aristotle works without a listed training counterpart scored 95.33% from bare input across 92,633 words. Plato’s *Laches* falls in the reconstructed work split and scored 94.79%. The original training revisions are unknown.
 - The [Dionysius and Proclus report](dist/benchmark_greek_tei.json) covers the Vetera Novis texts of *Mystical Theology*, *Divine Names*, *Celestial Hierarchy*, *Elements of Theology* and the *Cratylus* commentary. The [other Greek readings](dist/benchmark_greek_works.json) include Proclus on the *Republic* (Kroll, University of Leipzig via First1KGreek). No corresponding training works were identified for these authors. Quotations can overlap.
 - Swete was used in training. The 16 readings include two versions each of Susanna and Bel and the Dragon. Rights labels and upstream URLs are in the reports. No First1K or Swete source text is redistributed.
 
@@ -239,10 +247,17 @@ The evaluation counts breathings, diaeresis, subscript and pitch, including word
 
 | Edition group | Marked words | Exact words | After five-word overlap screening |
 |---|---:|---:|---:|
-| Kaufmann Mishnah, 61 tractates | 180,705 | 77.92% | 76.56% |
-| Pirkei DeRabbi Eliezer and Sifrei Devarim | 113,914 | 89.60% | 88.71% |
-| Duties of the Heart, Sefer HaChinukh and Sha’arei Teshuvah | 343,857 | 86.90% | 86.04% |
+| Kaufmann Mishnah, 61 tractates, default | 180,705 | 78.22% | 76.92% |
+| Pirkei DeRabbi Eliezer and Sifrei Devarim | 113,914 | 89.61% | 88.72% |
+| Medieval Hebrew, six works | 352,303 | 86.74% | 85.88% |
 | Mesillat Yesharim | 30,234 | 87.56% | 86.93% |
+| Bnei Machshava Tova and Mei HaShiloach | 188,492 | 86.60% | 85.95% |
+| Wisdom of Solomon, Warsaw 1885 | 5,982 | 82.11% | 82.13% |
+| Pesach Haggadah, including Aramaic passages | 5,459 | 84.34% | 78.74% |
+
+**[Mishnah readings](https://crispstrobe.github.io/crisp-diacritics/#hebrew?works=kaufmann)** uses 2,643 rules derived from 43 public-domain tractates in Dan Be’eri’s edition based on the Kaufmann manuscript. We reserved 18 other tractates for this [comparison](dist/benchmark_mishnah.json). Exact matches rose in all 18, from 40,553 to 43,921 of 51,565 marked words (78.64% → 85.18%) with `ss06`. After overlap screening, agreement rose from 77.23% to 84.29%. The default in 2.005 had 40,473 matches (78.49%). Use the option specifically for this tradition. Bible measurements use the default.
+
+The [13 Hebrew editions in CrispFolio](https://huggingface.co/datasets/cstr/crispfolio-sources/commit/b3ffc6b231f8e45ffa76aad355eb4eca93e728fe) include seven additional witnesses. Default readings on these seven stayed at 179,524/208,379 (86.15%). Mei HaShiloach accounts for 175,053 words. Agreement ranges from 69.10% on Saadia Gaon’s Sefer Hamitzvot to 87.28% on Bnei Machshava Tova. The unweighted mean across the seven works is 82.17%.
 
 Scores compare all normalized niqqud on eligible reference words with at least one mark. Single letters and recognized abbreviations are excluded. The [Hebrew report](dist/benchmark_hebrew_works.json) records the version, licence, hash and counts for each edition. The two Kaufmann files for Ta’anit and Pirkei Avot reported an unknown licence and were excluded. The screen removes words in matching five-word runs against the WLC and non-literary training candidates. It cannot catch shorter phrases, literary overlap or hand-built rules. Editorial pointing conventions also affect scores.
 
@@ -250,14 +265,16 @@ Judah ibn Tibbon’s translation of *Duties of the Heart* scored 85.20% on 80,71
 
 ### Reproduce the comparisons
 
-Use the Python dependencies below. Greek references are downloaded individually. The Hebrew overlap screen also uses the prepared WLC TSV and the pinned `hebrew_diacritized` checkout. The evaluators verify cached file hashes and fail on changed source data. Keep the published report in place when rerunning Hebrew, since its source records are the download manifest.
+Use the Python dependencies below. Greek references are downloaded individually. The Hebrew overlap screen also uses the prepared WLC TSV and the pinned `hebrew_diacritized` checkout. The evaluators verify cached file hashes and fail on changed source data. Keep the published reports in place when rerunning Hebrew and the additional Greek readers. Their source records serve as download manifests.
 
 ```sh
 mkdir -p data
-git show 6e77804:dist/PolytonicGentium.ttf > data/old-grc.ttf
+git show 22dc600:dist/PolytonicGentium.ttf > data/old-grc.ttf
 python scripts/eval_greek_works.py --download --jobs 3 --baseline data/old-grc.ttf > data/greek-works.json
 python scripts/eval_greek_tei.py --download --baseline data/old-grc.ttf > data/greek-tei.json
+python scripts/eval_greek_readers.py --download --jobs 3 --baseline data/old-grc.ttf > data/greek-readers.json
 python scripts/eval_hebrew_works.py --download --out data/hebrew-works.json
+python scripts/eval_hebrew_works.py --mishnah --out data/mishnah.json
 python scripts/eval_hebrew_works.py --only mishnah-kelim --top 8 --out data/kelim.json
 ```
 
@@ -281,6 +298,8 @@ git show 6e77804:dist/PolytonicGentium.ttf > /tmp/previous-greek.ttf
 .venv/bin/python scripts/rebuild_greek_font.py /tmp/previous-greek.ttf
 .venv/bin/python scripts/export_dart_rules.py --no-fixtures
 ```
+
+The Mishnah feature uses `scripts/mishnah_rules.tsv`. To regenerate this file separately, run `python scripts/derive_mishnah.py /tmp/previous-hebrew.ttf --download`. This step only reads the 43 development tractates. The frozen builds used fontTools 4.61.1, Brotli 1.2.1 and uharfbuzz 0.57.0.
 
 For full training and evaluation, use the commands below. The browser tests need Chrome or Chromium on the path (or set `CHROME_BIN`).
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { inspectText, stats, stripMarks } from "../web/unicode.js";
+import { compareMarks, inspectText, stats, stripMarks } from "../web/unicode.js";
 
 test("the same marks count in composed and decomposed Greek or Hebrew", () => {
   for (const [language, text, bare, words, marks] of [
@@ -80,4 +80,25 @@ test("strip one kind of mark and keep unrelated marks, spelling and line breaks"
   assert.equal(stripMarks(text, "hebrew", "cantillation"), text.replace("\u05a3", ""));
   assert.equal(stripMarks("שָׁ֣לוֹם", "hebrew", "points"), "ש֣לום");
   assert.throws(() => stripMarks("ἄ", "greek", "points"), RangeError);
+});
+
+test("a Hebrew mark check ignores cantillation, meteg, other scripts and unmarked words", () => {
+  const source = "café אָ֑ב־בֵּן אָֽב א֑ב אב ἦν \uFB31";
+  const prediction = "café אָב־בֶּן אָב אָב אָב ἦν בּ";
+  assert.deepEqual(compareMarks(source, prediction, "hebrew"), {
+    total: 4, matches: 3, differences: [{ position: 3, source: "בֵּן", prediction: "בֶּן" }],
+  });
+  assert.equal(compareMarks("א֑ב וֽ", "אָב וֹ", "hebrew").total, 0);
+});
+
+test("Greek checks normalize the reading but display the source, ignoring quantity", () => {
+  const source = "Ἐν ἀρχῇ ῡ α\u0304\u0313\u0301 ἡ ᾧ".normalize("NFD");
+  const prediction = "Ἐν ἀρχῇ ὔ ἄ ἠ ὧ";
+  assert.deepEqual(compareMarks(source, prediction, "greek", 1), {
+    total: 5, matches: 3, differences: [{ position: 5, source: "ἡ".normalize("NFD"), prediction: "ἠ" }],
+  });
+  assert.equal(compareMarks("ἦν· ὁ", "ἦν· ὁ".normalize("NFD"), "greek").matches, 2);
+  assert.equal(compareMarks("λό́γος", "λόγος", "greek").matches, 0);
+  assert.throws(() => compareMarks("μόνον", "μό νο ν", "greek"), /words changed/);
+  assert.throws(() => compareMarks("μόνον", "μόνος", "greek"), /words changed/);
 });

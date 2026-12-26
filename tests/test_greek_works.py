@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 import eval_greek_works as works  # noqa: E402
+import eval_greek_readers as readers  # noqa: E402
 
 
 class WorkScoringTest(unittest.TestCase):
@@ -50,6 +51,22 @@ class WorkScoringTest(unittest.TestCase):
             self.assertEqual(works.read_sentences(verse), ["ὁ λόγος", "καί"])
             with self.assertRaisesRegex(ValueError, "Checksum"):
                 works.checked_source(Path(d), "book", "book.txt", "wrong", False)
+
+    def test_additional_readers_are_separate_and_use_matching_fonts(self):
+        new = json.loads(readers.REPORT.read_bytes())
+        prior = json.loads((ROOT / "dist/benchmark_greek_works.json").read_bytes())
+        self.assertEqual(len(new["sources"]), 20)
+        self.assertEqual(new["revision"], readers.REVISION)
+        self.assertEqual(new["sources"].keys(), new["works"].keys())
+        self.assertEqual(new["font_sha256"], prior["font_sha256"])
+        self.assertEqual(new["baseline_sha256"], prior["baseline_sha256"])
+        hashes = {x["sha256"] for x in new["sources"].values()}
+        self.assertEqual(len(hashes), 20)
+        self.assertFalse(hashes.intersection(x["sha256"] for x in prior["works"].values()))
+        for row in new["works"].values():
+            self.assertEqual(row["conflicts"], 0)
+            for x in (row, row["baseline"]):
+                self.assertEqual(x["both_pct"], round(100 * x["both_exact"] / row["both_words"], 3))
 
     def test_release_report_sources_and_denominators(self):
         report = json.loads((ROOT / "dist/benchmark_greek_works.json").read_text(encoding="utf-8"))

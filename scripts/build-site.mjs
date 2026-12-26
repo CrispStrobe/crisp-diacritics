@@ -33,6 +33,8 @@ const distAssets = [
   "benchmark_greek_works.json",
   "benchmark_greek_tei.json",
   "benchmark_hebrew_works.json",
+  "benchmark_greek_readers.json",
+  "benchmark_mishnah.json",
 ];
 for (const file of distAssets) {
   cpSync(join(root, "dist", file), join(outDir, file));

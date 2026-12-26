@@ -2,7 +2,7 @@
 
 The rules of the [Crisp Diacritics](../README.md) fonts for Dart, and what else an editor needs for old and right-to-left scripts. Pure Dart: Flutter, web, server, command line.
 
-- **`Diacritizer`** adds points to Hebrew, accents to Ancient Greek and vowel signs to Arabic. It runs the substitution rules of the fonts on the text itself, so it writes exactly what the fonts show, and marks that are there stay. It returns changes with their places, so formatting around them survives. `Amount.reduced` leaves out dagesh, accents, or the vowels of Arabic case endings; `MarkOption` leaves Hebrew words bare that the lexicon lacks, keeps the Tetragrammaton bare, shows only Hebrew dagesh and shin/sin dots (`dageshAndShinOnly`), or writes no Greek grave.
+- **`Diacritizer`** adds points to Hebrew, accents to Ancient Greek and vowel signs to Arabic. It runs the substitution rules of the fonts on the text itself, so it writes exactly what the fonts show, and marks that are there stay. It returns changes with their places, so formatting around them survives. `Amount.reduced` leaves out dagesh, accents, or the vowels of Arabic case endings; `MarkOption` leaves Hebrew words bare that the lexicon lacks, keeps the Tetragrammaton bare, shows only Hebrew dagesh and shin/sin dots (`dageshAndShinOnly`), prefers Kaufmann readings with `MarkOption.mishnah`, or writes no Greek grave.
 - **`removalOf` / `withoutMarks`** take marks away by kind: Hebrew points or cantillation, Arabic vowel signs or signs of recitation, Greek accents, breathings, other marks. Hamza, madda and the accents of other scripts stay.
 - **`LatinToArabic`** reads Arabic typed as it sounds: `mar7aba keef 7alak` is مرحبا كيف حالك, `inshallah` is إن شاء الله. See below.
 - **`KeyboardLayout` / `KeyboardComposer`** type Arabic, Persian (ISIRI 9147), Urdu, Ottoman, Hebrew (SI 1452, phonetic), Biblical Hebrew with cantillation (Tiro, SIL), polytonic Greek (dead keys or Beta Code), Syriac and Coptic, on any physical keyboard or on one drawn on the screen.
@@ -52,6 +52,7 @@ The list holds words and frequencies counted from [Wikipedia](https://huggingfac
 ```sh
 dart run crisp_diacritics hebrew "בראשית ברא אלהים"
 dart run crisp_diacritics hebrew --known-only --bare-name "סעראדאריו יהוה מלך"
+dart run crisp_diacritics hebrew --mishnah "רבי יהודה אומר"
 dart run crisp_diacritics greek --no-grave "αυτον και θεον ειδεν"
 dart run crisp_diacritics arabic --reduced "ذهب الرجل إلى المدرسة"
 dart run crisp_diacritics beta "mh=nin a)/eide"

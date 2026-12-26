@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; worker-src 'self'">
-  <title>Crisp Diacritics · Biblical Hebrew and Ancient Greek</title>
+  <title>Crisp Diacritics · Hebrew and Ancient Greek</title>
   <meta name="description" content="Try Niqqud Noto and Polytonic Gentium. Preview Hebrew points and Ancient Greek accents, compare the original text, and export Unicode or download the OpenType fonts.">
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="./style.css">
@@ -35,7 +35,7 @@
     <div class="wrap top">
       <a class="brand" href="./"><img src="./mark.svg" width="36" height="36" alt="">Crisp Diacritics</a>
       <div role="tablist" aria-label="Language">
-        <button role="tab" id="hebrew-tab" data-lang-tab="hebrew" aria-selected="true" aria-controls="workspace"><b lang="he">א</b>Biblical Hebrew</button>
+        <button role="tab" id="hebrew-tab" data-lang-tab="hebrew" aria-selected="true" aria-controls="workspace"><b lang="he">א</b>Hebrew</button>
         <button role="tab" id="greek-tab" data-lang-tab="greek" aria-selected="false" tabindex="-1" aria-controls="workspace"><b lang="grc">α</b>Ancient Greek</button>
       </div>
       <nav aria-label="Project">
@@ -75,7 +75,10 @@
         </div>
         <div id="keys" hidden></div>
         <div class="statusline">
-          <button id="inspect" aria-label="Inspect original Unicode" title="Inspect original Unicode"><span id="counts"></span><svg class="small"><use href="#icon-code"/></svg></button>
+          <div class="text-tools">
+            <button id="inspect" aria-label="Inspect original Unicode" title="Inspect original Unicode"><span id="counts"></span><svg class="small"><use href="#icon-code"/></svg></button>
+            <button id="check-marks" aria-haspopup="dialog" title="Compare typed marks with a fresh prediction on this device">Check marks</button>
+          </div>
           <div>
             <button id="keyboard-toggle" aria-expanded="false" aria-controls="keys" title="On-screen keyboard" aria-label="On-screen keyboard"><svg><use href="#icon-keyboard"/></svg></button>
             <div class="strip-actions"><button id="strip" title="Remove typed marks in the selected language"><svg><use href="#icon-erase"/></svg>Strip marks</button>
@@ -120,9 +123,12 @@
       <summary>Results by work <svg><use href="#icon-chevron"/></svg></summary>
       <div class="row corpora-nav">
         <div class="select"><select id="corpus" aria-label="Choose a collection"></select><svg><use href="#icon-chevron"/></svg></div>
+        <input type="search" id="work-filter" placeholder="Filter this table" aria-label="Filter this table by title" autocomplete="off">
         <a id="corpus-link">Link to this table</a>
       </div>
+      <p id="work-total" hidden></p>
       <p id="method"></p>
+      <p id="filtered-count" role="status" hidden></p>
       <div class="scroll" tabindex="0" role="region" aria-label="Work results">
         <table id="work-results" aria-live="polite"></table>
       </div>
@@ -145,6 +151,14 @@
     <p id="hint" role="status"></p>
     <textarea id="result" class="plain" aria-label="Unicode text" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
     <div id="inspection"><p id="summary"></p><div id="codes"></div></div>
+    <div id="mark-check" hidden>
+      <p id="mark-score" role="status"></p>
+      <table id="mark-differences">
+        <caption></caption>
+        <thead><tr><th scope="col">Word</th><th scope="col">Original</th><th scope="col">Prediction</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
     <pre id="snippet" tabindex="0"></pre>
     <div class="buttons">
       <button class="btn" id="save"><svg><use href="#icon-download"/></svg>Save .txt</button>

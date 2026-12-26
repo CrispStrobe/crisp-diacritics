@@ -1,5 +1,5 @@
 {
-  "font_sha256": "d5005a3fe6675e1d17013845a0da10af9ccc05eb0f5bd6eb66c01dddeefd230a",
+  "font_sha256": "6858de78810b2e2a936299c741c99a294af198594c77bd163746b76e085ca35c",
   "source": "Vetera Novis contributors, via cstr/crispfolio-sources",
   "revision": "4c501792dc9a6e490cbaadece3b3f7f933774e95",
   "scope": "Greek edition paragraphs, excluding headings and notes",
@@ -14,17 +14,17 @@
       "words": 1323,
       "marked_words": 1306,
       "bare_exact": 1168,
-      "partial_exact": 1165,
+      "partial_exact": 1185,
       "both_words": 570,
-      "both_exact": 472,
+      "both_exact": 492,
       "supplied_words": 662,
       "conflicts": 0,
       "excluded_sentences": 0,
       "excluded_tokens": 0,
       "bare_pct": 88.284,
-      "partial_pct": 88.057,
-      "both_pct": 82.807,
-      "grave_acute_only": 27,
+      "partial_pct": 89.569,
+      "both_pct": 86.316,
+      "grave_acute_only": 28,
       "common_bare_errors": [
         {
           "reference": "τίνες",
@@ -62,16 +62,16 @@
         "words": 1323,
         "marked_words": 1306,
         "bare_exact": 1168,
-        "partial_exact": 931,
+        "partial_exact": 1165,
         "both_words": 570,
-        "both_exact": 239,
+        "both_exact": 472,
         "supplied_words": 662,
         "conflicts": 0,
         "excluded_sentences": 0,
         "excluded_tokens": 0,
         "bare_pct": 88.284,
-        "partial_pct": 70.37,
-        "both_pct": 41.93
+        "partial_pct": 88.057,
+        "both_pct": 82.807
       }
     },
     {
@@ -82,23 +82,23 @@
       "sentences": 1072,
       "words": 23899,
       "marked_words": 23430,
-      "bare_exact": 21503,
-      "partial_exact": 21494,
+      "bare_exact": 21507,
+      "partial_exact": 21742,
       "both_words": 8770,
-      "both_exact": 7244,
+      "both_exact": 7493,
       "supplied_words": 10768,
       "conflicts": 0,
       "excluded_sentences": 0,
       "excluded_tokens": 0,
-      "bare_pct": 89.974,
-      "partial_pct": 89.937,
-      "both_pct": 82.6,
-      "grave_acute_only": 613,
+      "bare_pct": 89.991,
+      "partial_pct": 90.975,
+      "both_pct": 85.439,
+      "grave_acute_only": 625,
       "common_bare_errors": [
         {
           "reference": "ἡ",
           "prediction": "ἢ",
-          "count": 52
+          "count": 51
         },
         {
           "reference": "καὶ",
@@ -116,13 +116,13 @@
           "count": 35
         },
         {
-          "reference": "ἓν",
-          "prediction": "ἐν",
-          "count": 26
-        },
-        {
           "reference": "ὑπερούσιον",
           "prediction": "ὑπερουσιον",
+          "count": 25
+        },
+        {
+          "reference": "ἀγαθὸν",
+          "prediction": "ἀγαθόν",
           "count": 25
         }
       ],
@@ -130,17 +130,17 @@
         "sentences": 1072,
         "words": 23899,
         "marked_words": 23430,
-        "bare_exact": 21502,
-        "partial_exact": 17598,
+        "bare_exact": 21503,
+        "partial_exact": 21494,
         "both_words": 8770,
-        "both_exact": 3354,
+        "both_exact": 7244,
         "supplied_words": 10768,
         "conflicts": 0,
         "excluded_sentences": 0,
         "excluded_tokens": 0,
-        "bare_pct": 89.97,
-        "partial_pct": 73.635,
-        "both_pct": 38.244
+        "bare_pct": 89.974,
+        "partial_pct": 89.937,
+        "both_pct": 82.6
       }
     },
     {
@@ -152,16 +152,16 @@
       "words": 11215,
       "marked_words": 10965,
       "bare_exact": 10252,
-      "partial_exact": 10253,
+      "partial_exact": 10333,
       "both_words": 4219,
-      "both_exact": 3593,
+      "both_exact": 3673,
       "supplied_words": 4968,
       "conflicts": 0,
       "excluded_sentences": 0,
       "excluded_tokens": 0,
       "bare_pct": 91.413,
-      "partial_pct": 91.422,
-      "both_pct": 85.162,
+      "partial_pct": 92.136,
+      "both_pct": 87.059,
       "grave_acute_only": 22,
       "common_bare_errors": [
         {
@@ -200,16 +200,16 @@
         "words": 11215,
         "marked_words": 10965,
         "bare_exact": 10252,
-        "partial_exact": 8851,
+        "partial_exact": 10253,
         "both_words": 4219,
-        "both_exact": 2193,
+        "both_exact": 3593,
         "supplied_words": 4968,
         "conflicts": 0,
         "excluded_sentences": 0,
         "excluded_tokens": 0,
         "bare_pct": 91.413,
-        "partial_pct": 78.921,
-        "both_pct": 51.979
+        "partial_pct": 91.422,
+        "both_pct": 85.162
       }
     },
     {
@@ -220,33 +220,28 @@
       "sentences": 1490,
       "words": 24003,
       "marked_words": 23579,
-      "bare_exact": 22452,
-      "partial_exact": 22322,
+      "bare_exact": 22509,
+      "partial_exact": 22761,
       "both_words": 8657,
-      "both_exact": 7376,
+      "both_exact": 7816,
       "supplied_words": 11017,
       "conflicts": 0,
       "excluded_sentences": 0,
       "excluded_tokens": 0,
-      "bare_pct": 93.538,
-      "partial_pct": 92.997,
-      "both_pct": 85.203,
+      "bare_pct": 93.776,
+      "partial_pct": 94.826,
+      "both_pct": 90.285,
       "grave_acute_only": 96,
       "common_bare_errors": [
         {
           "reference": "ἡ",
           "prediction": "ἢ",
-          "count": 50
-        },
-        {
-          "reference": "ἕν",
-          "prediction": "ἐν",
-          "count": 46
+          "count": 45
         },
         {
           "reference": "ἓν",
           "prediction": "ἐν",
-          "count": 38
+          "count": 36
         },
         {
           "reference": "ὂν",
@@ -261,7 +256,12 @@
         {
           "reference": "ἢ",
           "prediction": "ἡ",
-          "count": 33
+          "count": 27
+        },
+        {
+          "reference": "καὶ",
+          "prediction": "καί",
+          "count": 27
         }
       ],
       "baseline": {
@@ -269,16 +269,16 @@
         "words": 24003,
         "marked_words": 23579,
         "bare_exact": 22452,
-        "partial_exact": 17732,
+        "partial_exact": 22322,
         "both_words": 8657,
-        "both_exact": 2789,
+        "both_exact": 7376,
         "supplied_words": 11017,
         "conflicts": 0,
         "excluded_sentences": 0,
         "excluded_tokens": 0,
         "bare_pct": 93.538,
-        "partial_pct": 73.874,
-        "both_pct": 32.217
+        "partial_pct": 92.997,
+        "both_pct": 85.203
       }
     },
     {
@@ -289,17 +289,17 @@
       "sentences": 1315,
       "words": 27142,
       "marked_words": 26489,
-      "bare_exact": 25847,
-      "partial_exact": 25715,
+      "bare_exact": 25864,
+      "partial_exact": 25863,
       "both_words": 8050,
-      "both_exact": 7240,
+      "both_exact": 7388,
       "supplied_words": 10140,
       "conflicts": 0,
       "excluded_sentences": 4,
       "excluded_tokens": 126,
-      "bare_pct": 95.229,
-      "partial_pct": 94.742,
-      "both_pct": 89.938,
+      "bare_pct": 95.291,
+      "partial_pct": 95.288,
+      "both_pct": 91.776,
       "grave_acute_only": 81,
       "common_bare_errors": [
         {
@@ -310,7 +310,7 @@
         {
           "reference": "ἡ",
           "prediction": "ἢ",
-          "count": 37
+          "count": 24
         },
         {
           "reference": "ἦ",
@@ -338,18 +338,18 @@
         "words": 27142,
         "marked_words": 26489,
         "bare_exact": 25847,
-        "partial_exact": 21776,
+        "partial_exact": 25715,
         "both_words": 8050,
-        "both_exact": 3327,
+        "both_exact": 7240,
         "supplied_words": 10140,
         "conflicts": 0,
         "excluded_sentences": 4,
         "excluded_tokens": 126,
         "bare_pct": 95.229,
-        "partial_pct": 80.23,
-        "both_pct": 41.329
+        "partial_pct": 94.742,
+        "both_pct": 89.938
       }
     }
   ],
-  "baseline_sha256": "b289a7c8a6d94ce68eeb872bf32dd7fc4fc6153e660f17ae27b2f18dca8ca8aa"
+  "baseline_sha256": "d5005a3fe6675e1d17013845a0da10af9ccc05eb0f5bd6eb66c01dddeefd230a"
 }

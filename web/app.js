@@ -1,7 +1,7 @@
-// The editor always contains the original text. Only an explicit export starts
+// The editor always contains the original text. Only an export or mark check starts
 // the optional Dart worker. The preview itself uses the two OpenType fonts.
 import { fonts, initial, readLink, shareLink, palettes, features, embedCSS } from "./playground.js";
-import { inspectText, stats, stripMarks } from "./unicode.js";
+import { compareMarks, inspectText, stats, stripMarks } from "./unicode.js";
 import { reports, corpora } from "./reports.js";
 import { exportUnicode } from "./export.js";
 
@@ -333,6 +333,10 @@ function showWorks() {
   const group = corpora[s.language][key];
   $("corpus-link").href = "#" + s.language + "?works=" + key;
   $("method").textContent = group.note;
+  $("work-total").hidden = !group.summary;
+  $("work-total").textContent = group.summary || "";
+  $("work-filter").value = "";
+  $("filtered-count").hidden = true;
   const table = $("work-results");
   table.replaceChildren();
   const header = table.createTHead().insertRow();
@@ -342,16 +346,43 @@ function showWorks() {
     header.append(th);
   }
   const body = table.createTBody();
-  for (const [title, ...values] of group.rows) {
+  for (const [i, [title, ...values]] of group.rows.entries()) {
     const tr = body.insertRow();
     const th = el("th", title);
     th.scope = "row";
+    if (group.links?.[i]) {
+      const link = el("a", title);
+      link.href = group.links[i];
+      if (!group.links[i].startsWith("#")) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.title = "View the source edition (opens in a new tab)";
+      }
+      th.replaceChildren(link);
+    }
     tr.append(th);
-    for (const value of values) tr.insertCell().textContent = value;
+    for (const value of values) {
+      const cell = tr.insertCell();
+      cell.textContent = value;
+      if (value.startsWith("+")) cell.className = "gain";
+    }
   }
   table.parentElement.scrollTo(0, 0);
 }
 $("corpus").onchange = showWorks;
+$("work-filter").oninput = e => {
+  const clean = text => text.normalize("NFD").replace(/\p{M}|['’]/gu, "").toLowerCase();
+  const query = clean(e.target.value.trim());
+  const rows = $("work-results").tBodies[0].rows;
+  let found = 0;
+  for (const row of rows) {
+    row.hidden = !clean(row.cells[0].textContent).includes(query);
+    if (!row.hidden) found++;
+  }
+  $("filtered-count").hidden = !query;
+  $("filtered-count").textContent = found + " of " + rows.length + " rows shown";
+  $("work-results").parentElement.scrollTo(0, 0);
+};
 
 function route() {
   const [language, query] = location.hash.slice(1).split("?");
@@ -362,8 +393,11 @@ function route() {
   else activate(drafts[parsed?.language || "hebrew"]);
   $("corpus").replaceChildren(...Object.entries(corpora[s.language]).map(([id, group]) => new Option(group.label, id)));
   const greek = s.language === "greek";
-  $("data-files").replaceChildren(greek ? "Polytonic Gentium 6.102 · " : "Niqqud Noto 2.005 · ");
-  for (const [tag, label] of (greek ? [["greek_works", "Greek data"], ["greek_tei", "Vetera Novis data"]] : [["hebrew_works", "Hebrew data"]])) {
+  $("data-files").replaceChildren(greek ? "Polytonic Gentium 6.103 · " : "Niqqud Noto 2.006 · ");
+  const files = greek
+    ? [["greek_works", "Greek readings"], ["greek_tei", "Vetera Novis"], ["greek_readers", "20 additional works"]]
+    : [["hebrew_works", "All Hebrew texts"], ["mishnah", "Mishnah option"]];
+  for (const [tag, label] of files) {
     const a = el("a", label + " (JSON)");
     a.href = "./benchmark_" + tag + ".json";
     a.download = "";
@@ -376,6 +410,16 @@ function route() {
     $("corpora").scrollIntoView();
   }
 }
+// A table link may already match the URL after a selection change. Apply
+// the selection synchronously in that case too. Keep modified clicks native.
+$("corpora").addEventListener("click", event => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey ||
+      event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  if (link.hash !== location.hash) history.pushState(null, "", link.hash);
+  route();
+});
 window.addEventListener("hashchange", route);
 tabs.forEach((tab, i) => {
   tab.onclick = () => {
@@ -395,15 +439,17 @@ tabs.forEach((tab, i) => {
 
 function show(kind, title, hint, value = "") {
   const code = kind === "css", inspect = kind === "inspect", pending = kind === "loading";
+  const check = kind === "check";
   $("dialog-title").textContent = title;
   $("hint").textContent = hint;
   $("snippet").hidden = !code;
   $("snippet").textContent = code ? value : "";
   $("inspection").hidden = !inspect;
-  $("save").hidden = inspect || code || pending || kind === "url";
-  $("copy-result").hidden = pending;
+  $("mark-check").hidden = !check;
+  $("save").hidden = inspect || code || pending || check || kind === "url";
+  $("copy-result").hidden = pending || check;
   $("copy-result").querySelector("span").textContent = code ? "Copy CSS" : kind === "url" ? "Copy link" : "Copy text";
-  result.hidden = code || pending;
+  result.hidden = code || pending || check;
   result.classList.toggle("url", kind === "url");
   result.readOnly = kind !== "inspect";
   setScript(result);
@@ -418,6 +464,8 @@ modal.onclose = () => {
   ++request;
   result.value = "";
   $("codes").replaceChildren();
+  $("mark-differences").tBodies[0].replaceChildren();
+  $("mark-score").textContent = "";
 };
 
 function inspectSource() {
@@ -437,6 +485,47 @@ function inspectSource() {
 result.oninput = inspectSource;
 $("inspect").onclick = () => show("inspect", "Unicode inspector",
   "Your original text appears below. Paste another sample here to inspect it without changing your draft.", s.text);
+$("check-marks").onclick = async () => {
+  const id = ++request;
+  const { text, language } = s;
+  const title = "Check marks";
+  const table = $("mark-differences");
+  table.hidden = true;
+  const instructions = language === "hebrew"
+    ? "Choose a pointed sample or paste Hebrew with niqqud, then check again. Cantillation alone does not count."
+    : "Choose an accented sample or paste polytonic Greek, then check again. Macrons and breves alone do not count.";
+  const bare = stripMarks(text, language);
+  if (bare === text) return show("check", title, instructions);
+  show("loading", title, "Predicting marks from an unmarked copy on this device…");
+  try {
+    const prediction = await exportUnicode(language, bare, features({ ...s, mode: "full" }));
+    if (id !== request || !modal.open) return;
+    const { total, matches, differences } = compareMarks(text, prediction, language);
+    if (!total) return show("check", title, instructions);
+    const ignored = language === "hebrew" ? "Cantillation and meteg" : "Macrons and breves";
+    show("check", title, "A fresh local prediction uses full marks and your reading options. " +
+      ignored + " are ignored. Your text stays unchanged.");
+    $("mark-score").textContent = "Exact matches · " + matches.toLocaleString("en-US") + " of " +
+      plural(total, "marked word") + " (" + (100 * matches / total).toFixed(1) + "%)";
+    if (!differences.length) return;
+    table.caption.textContent = (differences.length < total - matches ? "First " : "") +
+      plural(differences.length, "difference") + " · Word numbers include unmarked words";
+    for (const { position, source, prediction } of differences) {
+      const row = table.tBodies[0].insertRow();
+      const number = el("th", position);
+      number.scope = "row";
+      row.append(number);
+      for (const word of [source, prediction]) {
+        const cell = row.insertCell();
+        setScript(cell);
+        cell.textContent = word;
+      }
+    }
+    table.hidden = false;
+  } catch (error) {
+    if (id === request && modal.open) $("hint").textContent = error.message;
+  }
+};
 $("css").onclick = () => show("css", "Embed " + font.family,
   "Place the WOFF2 file next to your stylesheet. This CSS uses the current palette and display options.", embedCSS(s));
 

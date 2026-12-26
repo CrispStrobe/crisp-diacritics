@@ -19,6 +19,7 @@ JSFunction _read(JSUint8Array data) {
         if (hebrew && active.contains('ss03')) MarkOption.knownWordsOnly,
         if (hebrew && active.contains('ss04')) MarkOption.divineNameBare,
         if (hebrew && active.contains('ss05')) MarkOption.dageshAndShinOnly,
+        if (hebrew && active.contains('ss06')) MarkOption.mishnah,
         if (!hebrew && active.contains('ss06')) MarkOption.acuteForGrave,
       },
     );
