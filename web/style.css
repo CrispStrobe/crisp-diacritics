@@ -334,3 +334,14 @@ pre, #codes { max-height: 42dvh; overflow: auto }
   .studio { display: block; border: none; box-shadow: none }
   #reader { color: black; font-palette: --ink !important }
 }
+
+.statusline .text-tools { flex-wrap: wrap }
+#suggestions { margin-bottom: 12px }
+#suggestions label {
+  display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 8px; align-items: center;
+  cursor: pointer; min-height: 46px; border-top: 1px solid var(--line); overflow-wrap: anywhere;
+}
+#suggestions label:has(:checked) { background: var(--tint) }
+#suggestions input { accent-color: var(--accent); width: 18px; height: 18px }
+#suggestions bdi { text-align: center; font: 1.4rem/1.7 var(--plain), serif }
+#suggestions bdi:last-child { color: var(--accent) }

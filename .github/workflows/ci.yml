@@ -2,19 +2,21 @@ name: Verify Fonts & Site
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, closed]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 # Runners are shared by all repositories of the account and often have to be waited for. So one
 # of them checks everything, and goes on after a failure to show everything that is wrong.
 jobs:
   verify:
+    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

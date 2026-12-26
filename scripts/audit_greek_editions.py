@@ -7,6 +7,7 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from build_greek_font import ENCLITICS_SET
 import eval_greek_partial as partial
 import eval_greek_readers as readers
 import eval_greek_works as works
@@ -14,7 +15,7 @@ import eval_greek_works as works
 
 def audit(lines, default, guarded):
     counts = Counter(dict.fromkeys(("words", "marked", "default_changes", "guarded_changes",
-                                    "marked_changes", "lost_marks"), 0))
+                                    "marked_changes", "bare_enclitic_changes", "lost_marks"), 0))
     for raw in lines:
         text = unicodedata.normalize("NFC", raw)
         if any(unicodedata.category(c).startswith("M") for c in text + partial.strip_pitch(text)):
@@ -22,12 +23,13 @@ def audit(lines, default, guarded):
         words = works.G.extract_greek_words(text)
         if not words:
             continue
-        for (_, gold), normal, protected in zip(words, default(text, words), guarded(text, words), strict=True):
+        for (base, gold), normal, protected in zip(words, default(text, words), guarded(text, words), strict=True):
             counts["words"] += 1
             counts["marked"] += any(gold)
             counts["default_changes"] += normal != gold
             counts["guarded_changes"] += protected != gold
             counts["marked_changes"] += any(gold) and protected != gold
+            counts["bare_enclitic_changes"] += not any(gold) and protected != gold and base in ENCLITICS_SET
             counts["lost_marks"] += partial.lost_mark(gold, protected)
     return dict(counts)
 

@@ -213,6 +213,27 @@ class PlaygroundSiteTest(unittest.TestCase):
             page.click("#dismiss")
             self.assertEqual(page.input_value("#editor"), text)
 
+    def test_review_selected_additions(self):
+        for width, language, word, marked in [(320, "greek", "λογος", "λόγος"),
+                                               (1100, "hebrew", "תצוה", "תְּצַוֶּה")]:
+            page = self.open_page(viewport={"width": width, "height": 812})
+            page.click(f"#{language}-tab")
+            text = marked + ",  " + (word + ". ")*7
+            page.fill("#editor", text)
+            page.click("#review")
+            page.wait_for_selector("#suggestions input", timeout=25000)
+            self.assertEqual(page.input_value("#result"), text)
+            page.locator("#suggestions input").first.check()
+            page.get_by_role("button", name="Next", exact=True).click()
+            self.assertEqual(page.locator("#suggestions input").count(), 1)
+            page.get_by_role("button", name="Previous", exact=True).click()
+            self.assertTrue(page.locator("#suggestions input").first.is_checked())
+            self.assertEqual(unicodedata.normalize("NFC", page.input_value("#result")),
+                             unicodedata.normalize("NFC", text.replace(word, marked, 1)))
+            self.assertTrue(page.eval_on_selector("#modal", "e => e.scrollWidth <= e.clientWidth"))
+            page.click("#dismiss")
+            self.assertEqual(page.input_value("#editor"), text)
+
     def test_local_mark_check_keeps_the_draft_and_uses_full_marks_with_flags(self):
         page = self.open_page(viewport={"width": 320, "height": 812})
         page.click("#check-marks")
@@ -233,6 +254,13 @@ class PlaygroundSiteTest(unittest.TestCase):
             self.assertEqual([unicodedata.normalize("NFC", t) for t in cells],
                              [unicodedata.normalize("NFC", t) for t in (original, prediction)])
             self.assertFalse(page.is_visible("#result"))
+            if language == "greek":
+                page.click("#check-pitch")
+                page.wait_for_selector("#mark-score:visible")
+                self.assertIn("of 2 accented words", page.inner_text("#mark-score"))
+                page.click("#check-pitch")
+                page.wait_for_selector("#mark-differences:visible")
+                self.assertEqual(page.locator("#mark-differences tbody tr").count(), 1)
             self.assertFalse(page.eval_on_selector("#modal", "el => el.scrollWidth > el.clientWidth"))
             page.click("#dismiss")
             self.assertEqual(page.input_value("#editor"), text)

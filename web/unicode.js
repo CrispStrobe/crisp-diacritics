@@ -89,8 +89,9 @@ export function stats(text, language) {
 
 // Compare the marks the engine can supply, attached to their own letters.
 // Retain the supplied forms for display, including e.g. cantillation.
-export function compareMarks(source, prediction, language, limit = 12) {
-  const relevant = language === "hebrew" ? markGroups.hebrew.points : /[\u0300\u0301\u0308\u0313\u0314\u0342\u0345]/u;
+export function compareMarks(source, prediction, language, limit = 12, pitchOnly = false) {
+  const relevant = language === "hebrew" ? markGroups.hebrew.points :
+    pitchOnly ? markGroups.greek.pitch : /[\u0300\u0301\u0308\u0313\u0314\u0342\u0345]/u;
   function reading(word) {
     let bare = "", marked = "";
     scan(word.normalize("NFD"), language, (_, letter, marks) => {
@@ -125,4 +126,40 @@ export function inspectText(text, language, limit = 80) {
     entries.push({ char, code, name, isMark: marks.length > 0 });
   }, limit);
   return entries;
+}
+
+// Shared vocabulary with the Greek font. A form alone cannot establish its role.
+const enclitics = new Set("γε ειμι εισι εισιν εσμεν εστε εστι εστιν εστον κε κεν με μιν μοι μου νιν νυ νυν περ πη ποθεν ποθι ποι ποτε που πω πως ρα σε σοι σου σφι σφιν σφισι σφισιν σφωιν σφων τε τι τινα τινας τινες τινι τινοιν τινος τινων τις τισι τισιν τοι φαμεν φασι φασιν φατε φατον φημι φησι φησιν".split(" "));
+
+// Rebuild from source offsets, never from the worker's normalized passage.
+export function reviewAdditions(source, prediction, language) {
+  const words = [...source.matchAll(wordPattern)];
+  const guesses = prediction.match(wordPattern) ?? [];
+  const changes = [];
+  const bare = word => stripMarks(word, language).normalize("NFD");
+  const error = "The words changed during prediction. Try a shorter passage.";
+  if (words.length !== guesses.length) throw new Error(error);
+  for (const [i, match] of words.entries()) {
+    const word = match[0], guess = guesses[i];
+    const base = bare(word);
+    if (base !== bare(guess)) throw new Error(error);
+    if (![...word].every(c => (language === "greek" ? greek : hebrew).script.test(c))) continue;
+    if (word.normalize("NFD") !== base || guess.normalize("NFD") === base) continue;
+    changes.push({
+      position: i + 1, start: match.index, word, guess,
+      ambiguous: language === "greek" && enclitics.has(word.toLowerCase()),
+    });
+  }
+  return {
+    changes,
+    render(selected) {
+      let text = "", start = 0;
+      for (const change of changes) {
+        if (!selected.has(change.position)) continue;
+        text += source.slice(start, change.start) + change.guess;
+        start = change.start + change.word.length;
+      }
+      return text + source.slice(start);
+    },
+  };
 }

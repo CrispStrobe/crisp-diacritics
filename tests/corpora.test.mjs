@@ -46,4 +46,7 @@ test("the intact-edition audit separates development and additional witnesses", 
   assert.equal(greek.development.rows.length, 20);
   assert.equal(new Set([...greek.intact.links, ...greek.development.links]).size, 30);
   assert.ok(greek.intact.rows.every(r => r.at(-1) === "0"));
+  const possible = set => set.rows.reduce((sum, row) => sum + Number(row.at(-2)), 0);
+  assert.equal(possible(greek.intact), 1);
+  assert.equal(possible(greek.development), 8);
 });

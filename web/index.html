@@ -78,6 +78,7 @@
           <div class="text-tools">
             <button id="inspect" aria-label="Inspect original Unicode" title="Inspect original Unicode"><span id="counts"></span><svg class="small"><use href="#icon-code"/></svg></button>
             <button id="check-marks" aria-haspopup="dialog" title="Compare typed marks with a fresh prediction on this device">Check marks</button>
+            <button id="review" aria-haspopup="dialog">Review additions</button>
           </div>
           <div>
             <button id="keyboard-toggle" aria-expanded="false" aria-controls="keys" title="On-screen keyboard" aria-label="On-screen keyboard"><svg><use href="#icon-keyboard"/></svg></button>
@@ -149,9 +150,11 @@
   <dialog id="modal" aria-labelledby="dialog-title">
     <div class="row"><h2 id="dialog-title"></h2><button id="dismiss" class="icon" aria-label="Close"><svg><use href="#icon-close"/></svg></button></div>
     <p id="hint" role="status"></p>
+    <section id="suggestions" aria-label="Suggested marks" hidden></section>
     <textarea id="result" class="plain" aria-label="Unicode text" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
     <div id="inspection"><p id="summary"></p><div id="codes"></div></div>
     <div id="mark-check" hidden>
+      <button class="btn" id="check-pitch" hidden>Check pitch only</button>
       <p id="mark-score" role="status"></p>
       <table id="mark-differences">
         <caption></caption>
