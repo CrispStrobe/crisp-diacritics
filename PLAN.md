@@ -34,7 +34,8 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
 - [ ] AR-HQ-12b. Seek dialogue with human-labeled character turns and nested spans. Nahw identifies recording speakers only. Keep the unmatched-pair fallback.
 - [x] AR-HQ-13. [Separated prompt endings from connected positions](experiments/arabic-context/speech.md#where-the-final-vowel-errors-occur). Only ten prompt endings had agreed marks. Recorded strict and placement-tolerant scores and added optional on-alif export.
 - [x] AR-HQ-14. [Confirmed excess final kasra](experiments/arabic-context/kasra.md) across eleven inputs. Tested neighboring words, word-only evidence and predictor agreement. No default change. Text boundaries do not establish acoustic pauses.
-- [ ] AR-HQ-15. Split kasra errors by preceding preposition, name chains, repeated formulas and other contexts. Compare per-source precision and recall with one vote per distinct context before fitting a classifier.
+- [x] AR-HQ-15. [Compared kasra precision and recall](experiments/arabic-context/kasra-context.md) across eleven inputs with one vote per distinct triple. The reversal survives weighting and concentrates around name markers.
+- [ ] AR-HQ-16. Trace the nearest preceding preposition or reporting verb within each name chain. Separate the marker from the adjacent names, test on training splits first and reserve fresh prose for confirmation. Require whole-word gains without regression in either source group.
 - [ ] AR-HQ-8b. Seek a different publisher with documented human vocalization, especially pointed tafsīr. Verify attribution and independent editing before treating these as reference readings. Keep the trial opt-in.
 - [ ] Next, separate confirmed empty positions from unknown positions, calibrate decisions on development authors and test on another publisher. Keep prefaces, poetry, quotations and prose separately labeled. Keep the Dart default separate from the Arabic playground selection.
 

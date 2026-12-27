@@ -1,3 +1,5 @@
+import { auditContexts } from "./kasra_context.mjs";
+import { correction } from "./context_model.mjs";
 import { readFileSync } from "node:fs";
 import { articleRows,unpackArticle } from "./article_model.mjs";
 import { prosePredictions } from "./font_model.mjs";
@@ -40,14 +42,18 @@ for(const [id,group,lines] of samples) {
   blocked.add(kept);
   if(!reader.length){report.works[id]={group,counts};continue;}
   const base=prosePredictions(reader);
-  const baseline=countEndings(reader,base,prior);
+  const audit=auditContexts();
+  const baseline=countEndings(reader,base,prior,(row,i,input,result)=>{
+    const joint=correction(policies.agreement,row,i,input);
+    audit.record(row,i,result,joint);
+  });
   const trials={};
   for (const [name,policy] of Object.entries(policies)) {
     const metrics=paired(reader,base,prior,policy);
     if(metrics.addedMarks || metrics.removedMarks)throw Error("Mark count changed");
     trials[name]={metrics,endings:countEndings(reader,base,policy)};
   }
-  report.works[id]={group,counts,baseline,trials};
+  report.works[id]={group,counts,baseline,trials,contexts:audit.finish()};
   console.log(id,counts.kept,baseline.labeled,baseline.predictedKasra-baseline.suppliedKasra,
     ...Object.values(trials).map(t=>[t.metrics.changed,t.metrics.wins,t.metrics.losses]));
 }

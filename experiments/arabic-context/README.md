@@ -80,3 +80,5 @@ node run_model.mjs restore endings.bin original.txt styled.txt --tanwin-on-alif
 Omit the flag for the original spelling convention. [Speech results](speech.md#where-the-final-vowel-errors-occur) report both conventions and separate prompt endings from words followed by more text.
 
 The [connected kasra experiment](kasra.md) compares three research rules against retained predictions. All training and evaluation runs remain opt-in.
+
+The [breakdown by context](kasra-context.md) compares precision and recall with and without repeated phrase weighting.

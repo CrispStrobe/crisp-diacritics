@@ -47,14 +47,16 @@ export function kasraTrial(prior,rules,allowWord=false) {
   };
 }
 
-export function countEndings(rows,baseline,model) {
+export function countEndings(rows,baseline,model,observe) {
   const t={labeled:0,correct:0,predictedKasra:0,suppliedKasra:0,correctKasra:0,
     forDamma:0,forFatha:0};
   let index=0;
   for(const row of rows) for(let i=0;i<row.length;i++,index++){
     const gold=row[i].m.at(-1);
     if(!row[i+1] || !gold) continue;
-    const predicted=correction(model,row,i,baseline[index]).split(":").at(-1);
+    const result=correction(model,row,i,baseline[index]);
+    const predicted=result.split(":").at(-1);
+    observe?.(row,i,baseline[index],result);
     t.labeled++;
     t.correct+=predicted===gold;
     t.suppliedKasra+=gold==="ِ";

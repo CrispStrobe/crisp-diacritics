@@ -282,4 +282,27 @@ assert.deepEqual(indexed.screen(passages),firstScreen);
 indexed.add(firstScreen.kept);
 assert.deepEqual(indexed.screen(passages),holdout(passages,[...exclusions,...firstScreen.kept]));
 assert.equal(indexed.screen(passages).counts.kept,0);
+
+import { auditContexts,cue } from "./kasra_context.mjs";
+assert.equal(cue("وعن","أبي","زيد"),"after preposition");
+assert.equal(cue("زيد","بن","عمر"),"name marker");
+assert.equal(cue("فقال","زيد","إن"),"reporting verb");
+assert.equal(cue("منزل","زيد","هنا"),"other");
+{
+  const audit=auditContexts();
+  const zayd=parse("زَيْدُ ذَهَبَ");
+  const zaydI=parse("زَيْدِ ذَهَبَ");
+  audit.record(zayd,0,endingBase,"َ:ْ:ُ");
+  audit.record(zaydI,0,endingBase,"َ:ْ:ُ");
+  audit.record(parse("زَيْدِ قَالَ"),0,"َ:ْ:ِّ","َ:ْ:ِّ");
+  const bins=audit.finish();
+  assert.equal(bins.all.contexts,2);
+  assert.equal(bins.all.tokens,3);
+  assert.deepEqual(bins.repeated.weighted,{tp:0.5,fp:0.5,fn:0,delta:0,words:0});
+  assert.deepEqual(bins.single.raw,{tp:0,fp:0,fn:1,delta:0,words:0});
+  const partial=auditContexts();
+  partial.record(zayd,0,"ُ:ْ:ِ","ُ:ْ:ُ");
+  assert.equal(partial.finish().all.raw.delta,1);
+  assert.equal(partial.finish().all.raw.words,0);
+}
 console.log("context and Unicode checks passed");
