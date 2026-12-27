@@ -26,3 +26,5 @@ The frozen compact predictor uses 16-bit hashed features, two training epochs an
 For partial editions prefer recovery of supplied marks. An absent mark gives no reliable negative label. The dense subset requires a minimum of five words and at least 85% marked words. Keep author-level results separate.
 
 Use `--extended` in place of `--holdouts` to include the [selective ending comparison](selective.md) across 19 additional inputs. The research predictor is never exported.
+
+The [calibration study](calibration.md) explains the repeated phrases, separate reserve and post-hoc kasra comparison reported by the extended command.

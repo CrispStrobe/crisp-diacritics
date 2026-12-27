@@ -23,7 +23,8 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
 - [x] AR-HQ-1. Three [fresh evaluation works](experiments/arabic-context/independent.md) were scored after training. Continue sourcing independently edited, densely pointed witnesses with documented human vocalization.
 - [x] AR-HQ-2. Compared dedicated and split predictors with the retained-ending model. Keep the latter in the CLI. The masked variants recovered more individual marks but reduced whole-word agreement.
 - [x] AR-HQ-4. [Selective substitutions](experiments/arabic-context/selective.md) preserve mark counts. Keep this arm experimental after a net loss of 36 word matches on six hadith samples.
-- [ ] AR-HQ-5. Break down the Muslim and al-Tirmidhī regressions by vowel pair and repeated formula. Freeze thresholds on separate development authors before testing new texts.
+- [x] AR-HQ-5. [Diagnosed repeated final-vowel errors](experiments/arabic-context/calibration.md) and tested a seven-work rule on 337 additional rows. It abstained throughout that reserve.
+- [ ] AR-HQ-6. Freeze the plain kasra-to-sukūn veto. Compare it with a narrower connecting-vowel rule on new edited sources. Report supplied positions and whole words per work, including regressions. Keep the CLI unchanged during validation.
 - [ ] Next, separate confirmed empty positions from unknown positions, calibrate decisions on development authors and test on another publisher. Keep prefaces, poetry, quotations and prose separately labeled. Preserve web and Dart defaults until release controls pass.
 
 ## Priorities after the classical Arabic prose trial

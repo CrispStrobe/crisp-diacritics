@@ -2,7 +2,7 @@ import { correction } from "./context_model.mjs";
 
 // Count the tradeoff on exactly the same marked words. Whole words use
 // dagger-alif normalization. Supplied positions use the original marks.
-export function paired(rows, baseline, prior, trial) {
+export function paired(rows, baseline, prior, trial, changes) {
   const result = {
     marked: 0, positions: 0, changed: 0, changesOnEmpty: 0,
     before: 0, after: 0, wins: 0, losses: 0,
@@ -41,6 +41,13 @@ export function paired(rows, baseline, prior, trial) {
         result.positions++;
         result.recoveredBefore += first;
         result.recoveredAfter += second;
+        if (changes && old[j] !== next[j]) {
+          changes.push({
+            pair: old[j]+"→"+next[j], word: row[i].w,
+            phrase: [row[i-1]?.w ?? "^", row[i].w, row[i+1]?.w ?? "$"].join(" "),
+            words: Number(now)-Number(was), positions: Number(second)-Number(first),
+          });
+        }
         result.added += !first && second;
         result.lost += first && !second;
       }

@@ -3,7 +3,8 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 import { trainModel, endingsOnly, retainEnding, splitModel, selectiveEnding } from "./context_model.mjs";
 import { trainLexicon } from "./lexicon_model.mjs";
-import { rows, prepare, holdout } from "./prepare_model.mjs";
+import { calibrate, gatedEnding, breakdown } from "./calibration.mjs";
+import { rows, prepare, holdout, parse } from "./prepare_model.mjs";
 import { checkPreservation } from "./check_preservation.mjs";
 import { restore } from "./restore_model.mjs";
 import { paired, sample } from "./paired.mjs";
@@ -62,10 +63,21 @@ async function fit(cache, reportPath, modelPath, extra){
   const lexicon=trainLexicon(train);
   const report={method:"HarfBuzz",settings,preservation,trainRows:train.length,
     trainWords:base.length,modelSha256:sha(weights),works:{},holdouts:{}};
-  function evaluate(r,extended=false){
+  const development = {};
+  let gated;
+  function evaluate(r,extended=false,changes=[]){
     const pred=[kitabPredictions(r),prosePredictions(r)];
-    const results={paired:paired(r,pred[1],retained,selective)};
+    const results={paired:paired(r,pred[1],retained,selective,changes)};
     if(results.paired.addedMarks || results.paired.removedMarks)throw Error("Changed mark count");
+    if (gated) {
+      results.gated = paired(r,pred[1],retained,gated);
+      if (results.gated.addedMarks || results.gated.removedMarks ||
+          results.gated.changed > results.paired.changed) throw Error("Invalid gate");
+      results.pairs = breakdown(changes,"pair");
+      results.repeated = breakdown(changes,"phrase",2);
+      if (changes.length !== results.paired.changed-results.paired.changesOnEmpty)
+        throw Error("Unaccounted substitutions");
+    }
     if(extended)return results;
     for(const [name,fn] of Object.entries({perceptron:model,endings:ending,retained,lexicon,
         final:retainEnding(final),split})){
@@ -73,22 +85,55 @@ async function fit(cache, reportPath, modelPath, extra){
     }
     return results;
   }
-  for(const [id,r] of Object.entries(test))report.works[id]=evaluate(r);
+  const devRows = [];
+  for(const [id,r] of Object.entries(test)){
+    const changes = [];
+    report.works[id]=evaluate(r,false,changes);
+    // Exclude the training author's other split and al-Maʿarrī, also in evaluation.
+    if(id!=="test.csv" && id!=="Risālat al-malāʾika"){
+      development[id]=changes;
+      devRows.push(...r);
+    }
+  }
   verify(report);
   // No evaluation-only source participates in fitting, even in overlap filtering.
   const extended=extra==="--extended"?manifest("extended-inputs.json"):{};
+  const collections = [];
+  if(extra==="--extended"){
+    const rules = calibrate(development);
+    report.calibration = {works:Object.keys(development),rules};
+    console.log("CALIBRATION",JSON.stringify(report.calibration));
+    gated = gatedEnding(retained,selective,rules);
+  }
   if(extra)for(const [id,pin] of Object.entries({...manifest("holdouts.json"),...extended})){
     if(pin.role!=="evaluation-only")throw Error("Holdout role mismatch");
     const source=await download(cache,id,pin);
     const lines=rows(source,pin);
     if(pin.rows!==undefined&&lines.length!==pin.rows)throw Error(id+" row count");
-    const {kept,counts}=holdout(sample(lines,pin.limit),train);
+    const selected = sample(lines,pin.limit);
+    if (pin.group==="hadith") collections.push({id,lines,selected});
+    const {kept,counts}=holdout(selected,train);
     if(!kept.length)throw Error("Empty holdout "+id);
     const marked=kept.filter(row=>row.some(word=>word.marked));
     if(!marked.length)throw Error("No supplied labels "+id);
     const metrics=evaluate(marked, Object.hasOwn(extended,id));
     report.holdouts[id]={counts:{...counts,sourceRows:lines.length,scoredRows:marked.length},metrics};
     console.log("PAIRED",JSON.stringify([id,report.holdouts[id].counts,metrics.paired]));
+  }
+  if(collections.length){
+    // Exclude passages from all six original samples, even discarded rows.
+    const blocked = [...train,...devRows];
+    for(const {selected} of collections) blocked.push(...selected.map(parse));
+    report.reserve = {};
+    for(const {id,lines,selected} of collections){
+      const seen = new Set(selected);
+      const candidates = sample(lines.filter(s=>!seen.has(s)),512);
+      const {kept,counts} = holdout(candidates,blocked);
+      const marked = kept.filter(row=>row.some(word=>word.marked));
+      if(!marked.length)throw Error("Empty reserve "+id);
+      report.reserve[id] = {counts:{...counts,scoredRows:marked.length},metrics:evaluate(marked,true)};
+      blocked.push(...marked);
+    }
   }
   publish(paths,[JSON.stringify(report,null,2)+"\n",weights]);
 }

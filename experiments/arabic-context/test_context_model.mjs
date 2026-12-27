@@ -78,3 +78,32 @@ const audit=paired([parse("كَتَبُ كَتَبَ كَتب")],["َ:َ:َ","َ
 assert.deepEqual([audit.wins,audit.losses,audit.added,audit.lost,audit.changesOnEmpty],[1,1,1,1,1]);
 assert.deepEqual(sample([0,1,2,3,4,5],2),[1,4]);
 assert.throws(()=>sample([1],0));
+
+import { calibrate, gatedEnding, breakdown } from "./calibration.mjs";
+const changes=[];
+paired([parse("كَتَبُ كَتَبَ كَتب")],["َ:َ:َ","َ:َ:َ","َ::َ"],weak,selective,changes);
+assert.equal(changes.length,2);
+assert.equal(changes[0].phrase,"^ كتب كتب");
+assert.deepEqual(breakdown(changes,"pair"),[{label:"َ→ُ",count:2,words:0,positions:0}]);
+assert.deepEqual(breakdown(changes,"phrase",2),[]);
+const [gain,loss]=changes;
+assert.deepEqual(calibrate({a:[gain,gain]}),[]);
+assert.deepEqual(calibrate({a:[gain],b:[gain,loss]}),[]);
+const rules=calibrate({a:[gain],b:[gain]});
+assert.deepEqual(rules,["كتب َ→ُ"]);
+const gate=gatedEnding(weak,selective,rules);
+assert.equal(correction(gate,parse("كتب"),0,"َ:َ:َ"),"َ:َ:ُ");
+assert.equal(correction(gate,parse("ذهب"),0,"َ:َ:َ"),"َ:َ:َ");
+assert.equal(correction(gate,parse("كتب"),0,"َ:َ:ِ"),"َ:َ:ِ");
+
+import { protectKasra, protectedDelta } from "./calibration.mjs";
+const sukun=selectiveEnding(weak,vote("ْ",31));
+const protectedModel=protectKasra(weak,sukun);
+const probe=[parse("عَنِ عَنِ عَنْ عَن")], marks=["َ:ِ","َ:ِ","َ:َ","َ:ِ"];
+const edits=[];
+const raw=paired(probe,marks,weak,sukun,edits);
+const actual=paired(probe,marks,weak,protectedModel);
+assert.equal(actual.changed,1);
+assert.deepEqual(protectedDelta({paired:raw,pairs:breakdown(edits,"pair")}),
+  {words:actual.wins-actual.losses,positions:actual.added-actual.lost});
+assert.throws(()=>protectedDelta({paired:raw,pairs:[]}));

@@ -203,7 +203,7 @@ For offline use, the [Arabic contextual CLI](experiments/arabic-context/README.m
 
 In the [three-work Arabic comparison](experiments/arabic-context/independent.md), offline correction raised normalized agreement from 76,255 to 77,223 of 145,557 marked words. Recovery of supplied positions rose from 336,190 to 338,494 of 405,399. These are edition matches on normalized input. Partial vocalization affects both measures.
 
-The [selective ending experiment](experiments/arabic-context/selective.md) gained 85 normalized word matches over the CLI on those three works and two on 13 publisher texts. It lost 36 on six hadith samples. The CLI keeps the retained-ending model.
+The [selective ending experiment](experiments/arabic-context/selective.md) gained 85 normalized word matches over the CLI on those three works and two on 13 publisher texts. It lost 36 on six hadith samples. The CLI keeps the retained-ending model. [Tracing the regressions](experiments/arabic-context/calibration.md) showed that excluding kasra-to-sukūn substitutions would turn the 36-word loss into an 83-word gain. This is a post-hoc estimate pending new editions.
 
 Choose **Crisp Tashkeel Prose · trial** in the [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) to try the [desktop font](dist/CrispTashkeelProse.ttf) or [webfont](dist/CrispTashkeelProse.woff2). The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
