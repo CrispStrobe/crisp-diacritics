@@ -87,7 +87,7 @@ class PlaygroundSiteTest(unittest.TestCase):
         raw = "كتاب \u200f  جيد"
         page.fill("#draft", raw)
         self.assertEqual(page.text_content("#reading"), "كتاب جيد")
-        self.assertTrue(page.evaluate("document.fonts.check('30px Tashkeel')"))
+        self.assertTrue(page.evaluate("document.fonts.check('30px CrispProse')"))
         page.click("#convert")
         page.wait_for_selector("#marked", timeout=30000)
         marked = page.input_value("#marked")
@@ -130,24 +130,29 @@ class PlaygroundSiteTest(unittest.TestCase):
         self.assertEqual(page.input_value("#marked"), "تَحْرِير")
         self.assertTrue(page.is_enabled("#convert"))
 
-    def test_arabic_prose_trial_uses_its_own_rules(self):
+    def test_arabic_prose_default_uses_its_own_rules(self):
         page = self.open_page("/arabic.html", viewport={"width": 320, "height": 812})
         source = "عن أبان بن"
         page.fill("#draft", source)
-        self.assertEqual(page.input_value("#font"), "arabic")
+        self.assertEqual(page.input_value("#font"), "prose")
         self.assertFalse(page.evaluate("""performance.getEntriesByType('resource').some(
-            r => /CrispTashkeelProse|prose[.]cdr/.test(r.name))"""))
+            r => /TashkeelKitab|arabic[.]cdr/.test(r.name))"""))
 
         def export():
             page.click("#convert")
             page.wait_for_selector("#marked", timeout=30000)
             return unicodedata.normalize("NFC", page.input_value("#marked"))
 
+        crisp = export()
+        self.assertIn("أَبَانِ", crisp)
+        page.select_option("#font", "arabic")
+        self.assertTrue(page.is_hidden("#result"))
         original = export()
         self.assertIn("أَبَانَ", original)
         page.fill("#marked", "تَحْرِير")
         page.select_option("#font", "prose")
-        self.assertTrue(page.is_hidden("#result"))
+        self.assertTrue(page.is_visible("#result"))
+        self.assertEqual(unicodedata.normalize("NFC", page.input_value("#marked")), crisp)
         self.assertEqual(page.text_content("#reading"), source)
         self.assertTrue(page.evaluate("async () => (await document.fonts.load('30px CrispProse')).length > 0"))
         self.assertIn("CrispProse", page.eval_on_selector("#reading", "e => getComputedStyle(e).fontFamily"))
@@ -165,6 +170,31 @@ class PlaygroundSiteTest(unittest.TestCase):
         page.select_option("#font", "arabic")
         self.assertEqual(page.input_value("#marked"), "تَحْرِير")
         self.assertFalse(page.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
+
+    def test_arabic_navigation_credits_and_metrics(self):
+        page = self.open_page("/", viewport={"width": 320, "height": 812})
+        self.assertTrue(page.get_attribute("#nlp", "href").endswith("/nlp/#he"))
+        page.click("#greek-tab")
+        self.assertTrue(page.get_attribute("#nlp", "href").endswith("/nlp/#grc"))
+        page.evaluate("() => document.fonts.ready")
+        page.click("#arabic-tab")
+        page.wait_for_selector("#prose-stats tr")
+        self.assertEqual(page.text_content("#family"), "Crisp Tashkeel Prose")
+        self.assertIn("48,616", page.inner_text("#prose-stats"))
+        self.assertIn("657", page.inner_text("#verse-stats"))
+        self.assertTrue(page.evaluate("Array.from(document.querySelectorAll('.metrics .scroll')).every(e => e.scrollWidth <= e.clientWidth)"))
+        self.assertEqual(page.get_attribute("#woff", "href"), "./CrispTashkeelProse.woff2")
+        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        page.click("#verse")
+        self.assertEqual(page.get_attribute("#ttf", "href"), "./CrispArud.ttf")
+        page.select_option("#verseFont", "poetry")
+        self.assertIn("PoetryKitab", page.eval_on_selector("#reading", "e => getComputedStyle(e).fontFamily"))
+        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        page.evaluate("() => document.fonts.ready")
+        page.click('footer a[lang="de"]')
+        page.wait_for_selector("#impressum")
+        self.assertIn("postmaster@crispstro.be", page.inner_text(".provider"))
+        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
 
     def test_editing_inspector_features_and_tab_navigation(self):
         page = self.open_page()

@@ -1,27 +1,49 @@
-@font-face { font-family: Tashkeel; src: url("./TashkeelKitab.woff2") }
-@font-face { font-family: Poetry; src: url("./CrispArud.woff2") }
+@font-face { font-family: Tashkeel; src: url("./TashkeelKitab.woff2") format("woff2") }
+@font-face { font-family: Poetry; src: url("./CrispArud.woff2") format("woff2") }
+@font-face { font-family: PoetryKitab; src: url("./PoetryKitab.woff2") format("woff2") }
 @font-face { font-family: CrispProse; src: url("./CrispTashkeelProse.woff2") format("woff2") }
-* { box-sizing: border-box }
-body { font: 1rem/1.5 system-ui, sans-serif; color: #17213a; background: #f6f8fc }
-main { max-width: 62rem; width: 92%; margin: 3rem auto }
-h1 { margin: 1.4rem 0; font: bold clamp(2rem,5vw,3rem)/1.15 Georgia,serif }
-h2 { margin: 1.4rem 0 .4rem; font-size: 1.1rem }
-p { color: #45516a; margin: 1rem 0 }
-.tools { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center }
-a { color: #214fce }
-button { font: inherit; padding: .55rem .95rem; border: 1px solid #bdccee; background: white; border-radius: .6rem; cursor: pointer }
-button[aria-pressed=true], #convert { color: white; background: #214fce }
-button:disabled { opacity: .6 }
-textarea, #reading {
-  display: block; width: 100%; background: white; color: inherit;
-  border: 1px solid #dce1ea; padding: 1rem; border-radius: 12px; margin: .5rem 0 1rem;
-  font: 1.5rem/1.8 serif; resize: vertical; white-space: pre-wrap; overflow-wrap: anywhere;
-}
-#reading { font: clamp(1.7rem, 4vw, 2.45rem)/2 Tashkeel, serif; min-height: 7rem; border-color: #bdccee }
-#fontChoice { max-width: 100% }
-select { font: inherit; max-width: 100%; padding: .45rem; color: inherit; background: white; border: 1px solid #bdccee; border-radius: .6rem }
-#reading.prose { font-family: CrispProse, serif }
-#reading.verse { font-family: Poetry, serif; white-space: pre; overflow-x: auto }
+#specimen, #reading.prose { font-family: CrispProse, serif }
+#specimen { font-size: clamp(52px, 5vw, 72px) }
+#draft, #marked { font: 1.65rem/1.95 serif }
+#reading { font-family: Tashkeel, serif; line-height: 2; overflow: auto }
+#reading.verse { font-family: Poetry, serif; white-space: pre }
+#reading.reference { font-family: PoetryKitab, serif }
 #reading.reduced { font-feature-settings: "ss01" }
-section { margin-top: 1rem }
-:focus-visible { outline: 3px solid #214fce; outline-offset: 3px }
+.tools, .tools label, .statusline label { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap }
+.tools, .toolbar, .downloads, .actions { flex-wrap: wrap }
+.tools label { max-width: 100%; color: var(--muted); font-size: .87rem }
+.tools select { padding: .5rem; border: 1px solid var(--line); background: var(--paper); border-radius: 8px; appearance: auto; width: auto; max-width: 100%; color: var(--ink) }
+.surface { --pane: 210px }
+#draft, #reading { max-height: 45vh; overflow-y: auto }
+#reading { flex: 1 1 0; min-height: var(--pane) }
+#size { max-width: 120px }
+.actions, .statusline { gap: 12px }
+#status, .downloads p { font-size: .9rem }
+#result { padding: 20px; border-top: 1px solid var(--line) }
+#marked { display: block; width: 100%; margin-block: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px }
+.learn p, .about p { margin-top: 1rem; line-height: 1.7 }
+.learn p a, .about a { display: inline; color: var(--accent); font-size: inherit; text-decoration: underline; text-underline-offset: 3px }
+.metrics h3 { margin: 22px 0 0 }
+.metrics td:first-child { text-align: left }
+.metrics td:last-child { color: var(--accent); font-weight: 600 }
+.metrics td, .metrics th { white-space: nowrap }
+.about { margin: 40px auto; max-width: 46rem; overflow-wrap: anywhere }
+.about h1 { font-size: clamp(2.1rem, 5vw, 3.5rem) }
+.about h2 { margin-top: 1.6em }
+.provider { display: flex; flex-wrap: wrap; gap: 24px 60px; padding: 24px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; margin-top: 12px; line-height: 1.7 }
+address { font-style: normal }
+@media (max-width: 750px) {
+  #reading { flex: 1 0 auto }
+  .metrics table, .metrics tbody, .metrics tr { display: block }
+  .metrics thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden }
+  .metrics td { display: flex; justify-content: space-between; gap: .75rem; padding: 6px 8px; flex-wrap: wrap }
+  .metrics td:first-child { font-weight: 600; background: var(--track); white-space: normal }
+  .metrics td + td::before { content: attr(data-label); color: var(--secondary); font-weight: 400 }
+  .metrics tr + tr { margin-top: 16px }
+  .toolbar { flex-direction: column; align-items: stretch }
+  .surface.compare { flex-direction: column; --pane: 140px }
+  .pane + .pane { border: 0; border-top: 1px solid var(--line) }
+  .tools { column-gap: 12px; row-gap: 3px }
+  .statusline { justify-content: flex-start }
+  .downloads { align-items: flex-start; gap: 12px }
+}

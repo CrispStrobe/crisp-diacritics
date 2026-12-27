@@ -13,7 +13,7 @@ const outDir = join(root, "build");
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(join(outDir, "fonts"), { recursive: true });
 
-const site = ["arabic.html", "arabic.js", "arabic.css", "index.html", "style.css", "mark.svg", "app.js", "playground.js", "unicode.js"];
+const site = ["about.html", "theme.js", "arabic.html", "arabic.js", "arabic.css", "index.html", "style.css", "mark.svg", "app.js", "playground.js", "unicode.js"];
 for (const file of site) {
   cpSync(join(root, "web", file), join(outDir, file));
 }
@@ -30,7 +30,7 @@ cpSync(join(root, "base", "GentiumPlus-Regular.ttf"), join(outDir, "fonts", "Gen
 // Compiled auto-diacritizing fonts & benchmark JSONs
 const distAssets = [
   "CrispTashkeelProse.woff2", "CrispTashkeelProse.ttf",
-  "CrispArud.woff2", "CrispArud.ttf", "benchmark_defaults.json", "benchmark_arabic.json",
+  "CrispArud.woff2", "CrispArud.ttf", "benchmark_defaults.json", "benchmark_arabic.json", "benchmark_prose.json",
   "NiqqudNoto.ttf",
   "NiqqudNoto.woff2",
   "PolytonicGentium.ttf",

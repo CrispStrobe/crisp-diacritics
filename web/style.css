@@ -350,3 +350,32 @@ pre, #codes { max-height: 42dvh; overflow: auto }
   white-space: pre-wrap; padding-bottom: 6px;
 }
 #suggestions strong { color: var(--ink); text-decoration: underline; text-underline-offset: .2em }
+
+/* The first two languages share a tab panel. Arabic has a dedicated workspace. */
+.languages { display: flex; align-self: stretch; gap: 30px }
+.lang-link { position: relative; font-size: .95rem; gap: 10px; padding: 0 5px }
+.lang-link b { font: 1.65rem/1 var(--serif) }
+.lang-link b[lang=he] { font-family: NotoPlain, serif; font-size: 1.3rem }
+a[aria-current=page] { color: var(--accent) }
+.lang-link[aria-current=page]::after {
+  content: ""; position: absolute; inset: auto 0 -1px; border-bottom: 3px solid var(--fill); border-radius: 4px;
+}
+.intro a { display: inline-flex; color: var(--accent) }
+@media (max-width: 1080px) {
+  .languages, .languages [role=tablist] { gap: 14px }
+  nav { gap: 10px }
+}
+@media (max-width: 960px) {
+  .top { grid-template-columns: 1fr auto; padding-top: 12px }
+  .languages { grid-column: 1/-1; grid-row: 2; justify-content: center; min-height: 48px }
+}
+@media (max-width: 650px) {
+  .languages, .languages [role=tablist] { gap: 12px }
+  .lang-link { padding: 0; gap: 7px; font-size: .85rem }
+  nav a[href^="https://github.com"] { display: none }
+}
+@media (max-width: 390px) {
+  .languages b { display: none }
+  nav { gap: 2px }
+  .brand { font-size: 1rem }
+}

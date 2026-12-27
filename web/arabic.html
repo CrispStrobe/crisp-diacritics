@@ -1,55 +1,130 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-language="arabic">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; worker-src 'self'">
   <title>Arabic vowels and metre · Crisp Diacritics</title>
   <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./arabic.css">
+  <script type="module" src="./theme.js"></script>
   <script type="module" src="./arabic.js"></script>
 </head>
 <body>
-<main>
-  <a href="./">← Greek and Hebrew</a>
-  <h1>Arabic vowels and metre</h1>
-  <div class="tools" role="group" aria-label="Reading mode">
-    <button id="prose" aria-pressed="true">Prose · Vowels</button>
-    <button id="verse" aria-pressed="false">Crisp Arud · Metre</button>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3a9 9 0 1 0 9.9 10Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24"><path d="M9 22v-3c-3.5 1-4-1.6-5.3-2.2M15 22v-4c0-.9-.4-1.5-.9-1.9 3.2-.4 6.4-1.6 6.4-6.6A5 5 0 0 0 19 6a5.4 5.4 0 0 0-.2-3.7s-1.3-.4-4 1a15 15 0 0 0-5.6 0c-2.7-1.4-4-1-4-1A5.4 5.4 0 0 0 5 6a5 5 0 0 0-1.5 3.5c0 5 3.2 6.2 6.4 6.6-.5.4-.9 1-.9 1.9v1"/></symbol>
+    <symbol id="icon-out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="./"><img src="./mark.svg" width="36" height="36" alt="">Crisp Diacritics</a>
+      <div class="languages">
+      <a class="lang-link" href="./#hebrew"><b lang="he">א</b>Hebrew</a>
+      <a class="lang-link" href="./#greek"><b lang="grc">α</b>Ancient Greek</a>
+      <a class="lang-link" id="arabic-tab" aria-current="page" href="./arabic.html"><b lang="ar">ع</b>Arabic</a>
+      </div>
+      <nav aria-label="Project">
+        <a href="./about.html">About</a>
+        <a href="https://github.com/CrispStrobe/crisp-diacritics" target="_blank" rel="noopener"><svg><use href="#icon-github"/></svg>GitHub<svg class="small"><use href="#icon-out"/></svg></a>
+        <button class="icon" id="theme-toggle" aria-label="Dark mode" title="Dark mode" aria-pressed="false"><svg><use href="#icon-moon"/></svg></button>
+      </nav>
+    </div>
+  </header>
+<main class="wrap">
+<div class="intro">
+  <div>
+    <h1 id="family">Crisp Tashkeel Prose</h1>
+    <p id="guide">Type unvowelled Arabic to see suggested vowels. The source remains unchanged.</p>
+    <a href="#benchmarks">Arabic benchmarks</a> · <a href="https://crispstrobe.github.io/CrispEmbed/nlp/#ar">Explore grammar in CrispNLP ↗</a>
   </div>
-  <p id="guide"></p>
-  <label for="draft">Your text</label>
-  <textarea id="draft" dir="rtl" lang="ar" rows="3" spellcheck="false" aria-describedby="guide"></textarea>
-  <div class="tools">
-    <button id="sample">Restore example</button>
-    <label id="fontChoice">Prose font
-      <select id="font">
-        <option value="arabic">Tashkeel Kitab</option>
-        <option value="prose">Crisp Tashkeel Prose · trial</option>
-      </select>
-    </label>
+  <div class="proof" aria-hidden="true"><i></i><i></i><i></i><span id="specimen" lang="ar" dir="rtl">الكتاب</span></div>
+</div>
+<noscript>Enable JavaScript for the interactive preview and Unicode export.</noscript>
+<section class="panel" aria-label="Arabic playground">
+  <div class="toolbar">
+    <div class="views" role="group" aria-label="Reading mode">
+      <button id="prose" aria-pressed="true">Prose · Vowels</button>
+      <button id="verse" aria-pressed="false">Verse · Metre</button>
+    </div>
+    <div class="tools">
+      <button id="sample">Restore example</button><button id="clear">Clear</button>
+      <label id="fontChoice">Prose font
+        <select id="font">
+          <option value="prose">Crisp Tashkeel Prose</option>
+          <option value="arabic">Tashkeel Kitab · reference</option>
+        </select>
+      </label>
+      <label id="verseChoice" hidden>Verse font
+        <select id="verseFont">
+          <option value="arud">Crisp Arud</option>
+          <option value="poetry">Poetry Kitab · reference</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  <div class="surface compare">
+    <div class="pane">
+      <label class="pane-title" for="draft">Original</label>
+      <textarea class="typeset" id="draft" dir="rtl" lang="ar" rows="3" spellcheck="false" aria-describedby="guide"></textarea>
+    </div>
+    <div class="pane">
+      <h2 class="pane-title" id="heading">Crisp Tashkeel Prose</h2>
+      <div class="typeset" aria-labelledby="heading" id="reading" dir="rtl" lang="ar" tabindex="0"></div>
+    </div>
+  </div>
+  <div class="statusline">
     <label id="endings"><input type="checkbox" id="reduced"> Hide final vowels</label>
+    <label for="size">Size <input id="size" type="range" min="22" max="56" value="36"> <output id="px" for="size">36 px</output></label>
+    <span id="counts"></span>
   </div>
-  <p id="trial" hidden>Experimental reading for classical prose. Compare with Tashkeel Kitab by switching fonts. Export uses the selected rules.</p>
-  <h2 id="heading">Font preview</h2>
-  <div aria-labelledby="heading" id="reading" dir="rtl" lang="ar" tabindex="0"></div>
-  <p id="status" role="status"></p>
-  <button id="convert">Prepare editable Unicode</button>
+  <div class="actions">
+    <button class="btn primary" id="convert">Prepare editable Unicode</button>
+    <p id="status" role="status"></p>
+  </div>
   <section id="result" hidden>
     <label for="marked">Check these predictions before scanning verse or quoting them.</label>
     <textarea id="marked" dir="rtl" lang="ar" rows="3"></textarea>
-    <button id="scan">Use as verse draft</button>
+    <button class="btn" id="scan">Use as verse draft</button>
   </section>
-  <p>For Canvas or another app that loses vowels between words, prepare editable Unicode here and copy the result. Review supplied marks before quoting.</p>
-  <p>Processing stays in your browser. The preview leaves the source unchanged.</p>
-  <div class="tools"><a download href="./TashkeelKitab.woff2">Tashkeel Kitab WOFF2</a>
-    <a download href="./CrispTashkeelProse.woff2">Prose trial WOFF2</a>
-    <a download href="./CrispTashkeelProse.ttf">Prose trial TTF</a>
-    <a href="https://github.com/CrispStrobe/crisp-diacritics/blob/e0d98ed82d86bca8c9dfa2fb383b8293364ebc03/experiments/arabic-context/prose.md">Prose trial results and credits</a>
-    <a download href="./CrispArud.woff2">Crisp Arud WOFF2</a>
-    <a download href="./CrispArud.ttf">Crisp Arud TTF</a>
-    <a href="./benchmark_arabic.json">Measurements</a>
-    <a href="./export-licenses.txt">Licences</a></div>
-  <p>Crisp Arud adapts Poetry Kitab. Both Kitab originals are by <a href="https://github.com/ieasybooks">ieasybooks</a>.</p>
+</section>
+<div class="downloads">
+  <div><strong id="version">Crisp Tashkeel Prose 0.200</strong><p id="trial">Experimental classical prose rules. Review ambiguous forms against your edition.</p></div>
+  <div class="tools"><a class="btn" id="woff" download href="./CrispTashkeelProse.woff2">Web · WOFF2 ↓</a>
+    <a class="btn" id="ttf" download href="./CrispTashkeelProse.ttf">Desktop · TTF ↓</a></div>
+</div>
+<section class="learn">
+  <h2>Origins and reference fonts</h2>
+  <p>The OpenType work of <a href="https://github.com/ieasybooks">iEasyBooks</a> inspired both of our Arabic fonts. We extended <a href="https://github.com/ieasybooks/tashkeel-kitab">Tashkeel Kitab</a> with 2,850 contextual rules for <strong>Crisp Tashkeel Prose</strong>. We adapted <a href="https://github.com/ieasybooks/poetry-kitab">Poetry Kitab</a> to recognize a spaced # between half-lines in <strong>Crisp Arud</strong>. The originals build on Kitab and Scheherazade New.</p>
+  <p>Choose a reference font above to compare the same draft. Prose export uses the selected rules and preserves supplied marks. Processing stays in your browser. The verse preview converts a spaced # into three spaces for reliable shaping in both fonts.</p>
+  <p>Original iEasyBooks downloads · <a download href="./TashkeelKitab.woff2">Tashkeel Kitab WOFF2</a> · <a download href="./PoetryKitab.woff2">Poetry Kitab WOFF2</a> · <a href="./export-licenses.txt">Licences and source credits</a></p>
+</section>
+<section class="metrics" id="benchmarks">
+  <h2>Arabic benchmarks</h2>
+  <h3>Prose · exact word matches</h3>
+  <p>We compared each font with the same normalized source, counting words with at least one supplied mark. Each cell gives the share and number of words matching the edition. Partial vocalization, case endings and editorial conventions affect agreement.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Arabic prose results">
+    <table><thead><tr><th>Evaluation</th><th>Marked words</th><th>Tashkeel Kitab</th><th>Crisp Tashkeel Prose</th><th>Net words</th></tr></thead><tbody id="prose-stats"></tbody></table>
+  </div>
+  <p>All nine Tashkeela samples improved, with 1,077 gains and 40 losses. Ṣifāt and Nahǧ were held out of the added rules. Upstream exposure is unknown. The Quran comparison checks preservation of the upstream readings. It does not certify a recitation.</p>
+  <p><a href="./benchmark_prose.json" download>Prose data ↓</a> · <a href="https://github.com/CrispStrobe/crisp-diacritics/blob/e0d98ed82d86bca8c9dfa2fb383b8293364ebc03/experiments/arabic-context/prose.md">Methods and sources</a></p>
+  <h3>Verse · metre recognition</h3>
+  <p>Across 20 Shawared poems, we counted complete lines with one correct metre badge and no error wave. The benchmark sends each separator directly to the fonts. This sample overlaps upstream development.</p>
+  <div class="scroll" tabindex="0" role="region" aria-label="Arabic verse results">
+    <table><thead><tr><th>Separator</th><th>Lines</th><th>Poetry Kitab</th><th>Crisp Arud</th></tr></thead><tbody id="verse-stats"></tbody></table>
+  </div>
+  <p><a href="./benchmark_arabic.json" download>Verse and spacing data ↓</a> · <a href="https://github.com/CrispStrobe/crisp-diacritics#arabic-prose-and-verse">Full comparisons and limitations</a></p>
+</section>
+
 </main>
-</body></html>
+  <footer class="wrap">
+    <span>Crisp Diacritics</span>
+    <a href="./about.html">About</a>
+    <a href="./about.html#impressum" lang="de">Impressum</a>
+    <a href="https://github.com/CrispStrobe/crisp-diacritics/blob/main/README.md">Documentation</a>
+    <a href="./export-licenses.txt">Licenses</a>
+  </footer>
+</body>
+</html>

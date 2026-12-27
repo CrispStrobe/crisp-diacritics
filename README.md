@@ -2,9 +2,15 @@
 
 **Niqqud Noto 2.007** adds Hebrew vowel points as you type. **Polytonic Gentium 6.106** supplies Ancient Greek breathings, accents and iota subscripts. Both work through OpenType alone, so the source text stays searchable and ordinary copy preserves what you typed. Use **Export with marks** in the playground or the Dart package when you want Unicode diacritics in the text itself.
 
-The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) pairs Tashkeel Kitab for prose with [Crisp Arud](dist/CrispArud.ttf), our Poetry Kitab fork for vowelled classical verse. [Fonts and licences](third_party/README.md).
+The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) opens with **Crisp Tashkeel Prose 0.200** for vowel suggestions. Switch to [**Crisp Arud 1.001**](https://crispstrobe.github.io/crisp-diacritics/arabic.html#verse) to scan vowelled classical verse. The work of **iEasyBooks** inspired both fonts and provided their starting points. We extended [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab) for prose and adapted [Poetry Kitab](https://github.com/ieasybooks/poetry-kitab) for verse. You can compare the original fonts in the same editor.
 
-- **Live playground:** [crispstrobe.github.io/crisp-diacritics](https://crispstrobe.github.io/crisp-diacritics/) ([Hebrew](https://crispstrobe.github.io/crisp-diacritics/#hebrew) · [Greek](https://crispstrobe.github.io/crisp-diacritics/#greek))
+[About and Impressum](https://crispstrobe.github.io/crisp-diacritics/about.html#impressum) · [Arabic benchmarks](https://crispstrobe.github.io/crisp-diacritics/arabic.html#benchmarks) · [Fonts and licences](third_party/README.md)
+
+Explore word classes, grammatical dependencies and names in the [CrispNLP sentence explorer](https://crispstrobe.github.io/CrispEmbed/nlp/) from [CrispEmbed](https://github.com/CrispStrobe/CrispEmbed). Open [Hebrew](https://crispstrobe.github.io/CrispEmbed/nlp/#he), [Ancient Greek](https://crispstrobe.github.io/CrispEmbed/nlp/#grc) or [Arabic](https://crispstrobe.github.io/CrispEmbed/nlp/#ar) directly. The same browser demo also supports Persian and Latin. Both playgrounds process text locally.
+
+- **Live playground:** [crispstrobe.github.io/crisp-diacritics](https://crispstrobe.github.io/crisp-diacritics/) ([Arabic](https://crispstrobe.github.io/crisp-diacritics/arabic.html) · [Hebrew](https://crispstrobe.github.io/crisp-diacritics/#hebrew) · [Greek](https://crispstrobe.github.io/crisp-diacritics/#greek))
+- **Classical Arabic prose** · [Crisp Tashkeel Prose WOFF2](dist/CrispTashkeelProse.woff2) · [TTF](dist/CrispTashkeelProse.ttf)
+- **Arabic verse** · [Crisp Arud WOFF2](dist/CrispArud.woff2) · [TTF](dist/CrispArud.ttf)
 - **Biblical & Classical Hebrew (`Niqqud Noto`):** [`dist/NiqqudNoto.woff2`](dist/NiqqudNoto.woff2) (`2.46 MiB`) · [`dist/NiqqudNoto.ttf`](dist/NiqqudNoto.ttf) (`14.65 MiB`)
 - **Ancient Greek (`Polytonic Gentium`):** [`dist/PolytonicGentium.woff2`](dist/PolytonicGentium.woff2) (`1.13 MiB`) · [`dist/PolytonicGentium.ttf`](dist/PolytonicGentium.ttf) (`7.34 MiB`)
 - **Pure-Dart package (for editors, Flutter & CLI):** [`dart/`](dart/README.md) runs the exact same `GSUB` rules in Dart to write marks into Unicode text (Hebrew, Greek, and Arabic via Tashkeel Kitab), converts Latin-script Arabizi (`mar7aba` → `مرحبا`) and Greek Beta Code (`mh=nin` → `μῆνιν`) word by word, and includes keyboard layouts for Arabic, Persian, Hebrew, Greek, Syriac, and Coptic.
@@ -205,7 +211,7 @@ In the [three-work Arabic comparison](experiments/arabic-context/independent.md)
 
 The [selective ending experiment](experiments/arabic-context/selective.md) gained 85 normalized word matches over the CLI on those three works and two on 13 publisher texts. It lost 36 on six hadith samples. The CLI keeps the retained-ending model. [Tracing the regressions](experiments/arabic-context/calibration.md) showed that excluding kasra-to-sukūn substitutions would turn the 36-word loss into an 83-word gain. This is a post-hoc estimate pending new editions.
 
-Choose **Crisp Tashkeel Prose · trial** in the [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) to try the [desktop font](dist/CrispTashkeelProse.ttf) or [webfont](dist/CrispTashkeelProse.woff2). The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
+The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes
 
@@ -219,11 +225,11 @@ On the same normalized input, exact source matches among words with at least one
 | al-Māwardī, same-work test | 1,693 | 1,073 | 1,123 | +50 |
 | Tanzil Simple, fixed control | 78,218 | 68,294 | 68,294 | 0 |
 
-All nine Tashkeela samples improved, with 1,077 gains and 40 losses. In the 123-book check, only 28 additional positions matched out of 44,456 supplied marks. Editorial conventions vary, and upstream training overlap is unknown. The default remains Tashkeel Kitab. See the [paired reports and reproduction steps](https://github.com/CrispStrobe/crisp-diacritics/blob/e0d98ed82d86bca8c9dfa2fb383b8293364ebc03/experiments/arabic-context/prose.md), [credits](third_party/prose-credits.txt) and [font licence](third_party/OFL-crisp-prose.txt).
+All nine Tashkeela samples improved, with 1,077 gains and 40 losses. In the 123-book check, only 28 additional positions matched out of 44,456 supplied marks. Editorial conventions vary, and upstream training overlap is unknown. The default Arabic rule pack in the standalone Dart package remains Tashkeel Kitab. See the [paired reports and reproduction steps](https://github.com/CrispStrobe/crisp-diacritics/blob/e0d98ed82d86bca8c9dfa2fb383b8293364ebc03/experiments/arabic-context/prose.md), [credits](third_party/prose-credits.txt) and [font licence](third_party/OFL-crisp-prose.txt).
 
 #### Effect of spacing alone
 
-The default prose TTF and WOFF2 are byte-for-byte identical to [Tashkeel Kitab at 813fc31](https://github.com/ieasybooks/tashkeel-kitab/tree/813fc31dd3132eabd23ce709f4faeb1aaab9ff11/dist). The two columns below compare input preparation with that same font. They measure the playground’s contribution on hadith. Upstream’s MSA, Tashkeela and Quran scores use other texts and cannot establish a relative gain here.
+The reference files are the original [Tashkeel Kitab at 813fc31](https://github.com/ieasybooks/tashkeel-kitab/tree/813fc31dd3132eabd23ce709f4faeb1aaab9ff11/dist). The two columns below compare input preparation with that same font. They measure the playground’s contribution on hadith. Upstream’s MSA, Tashkeela and Quran scores use other texts and cannot establish a relative gain here.
 
 | Tashkeel Kitab · first 150 records each | Pointed words | Bare source | Cleaned spacing |
 |---|---:|---:|---:|

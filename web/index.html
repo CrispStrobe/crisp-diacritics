@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; worker-src 'self'">
-  <title>Crisp Diacritics · Hebrew and Ancient Greek</title>
-  <meta name="description" content="Try Niqqud Noto and Polytonic Gentium. Preview Hebrew points and Ancient Greek accents, compare the original text, and export Unicode or download the OpenType fonts.">
+  <title>Crisp Diacritics · Hebrew, Ancient Greek and Arabic</title>
+  <meta name="description" content="Try Niqqud Noto, Polytonic Gentium, Crisp Tashkeel Prose and Crisp Arud. Preview Hebrew points and Ancient Greek accents, compare the original text, and export Unicode or download the OpenType fonts.">
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.js"></script>
@@ -34,11 +34,15 @@
   <header>
     <div class="wrap top">
       <a class="brand" href="./"><img src="./mark.svg" width="36" height="36" alt="">Crisp Diacritics</a>
+      <div class="languages">
       <div role="tablist" aria-label="Language">
         <button role="tab" id="hebrew-tab" data-lang-tab="hebrew" aria-selected="true" aria-controls="workspace"><b lang="he">א</b>Hebrew</button>
         <button role="tab" id="greek-tab" data-lang-tab="greek" aria-selected="false" tabindex="-1" aria-controls="workspace"><b lang="grc">α</b>Ancient Greek</button>
       </div>
+      <a class="lang-link" id="arabic-tab" href="./arabic.html"><b lang="ar">ع</b>Arabic</a>
+      </div>
       <nav aria-label="Project">
+        <a href="./about.html">About</a>
         <a href="https://github.com/CrispStrobe/crisp-diacritics" target="_blank" rel="noopener"><svg><use href="#icon-github"/></svg>GitHub<svg class="small"><use href="#icon-out"/></svg></a>
         <button class="icon" id="theme-toggle" aria-label="Dark mode" title="Dark mode" aria-pressed="false"><svg><use href="#icon-moon"/></svg></button>
       </nav>
@@ -49,7 +53,7 @@
       <div>
         <h1 id="family">Niqqud Noto</h1>
         <p id="caption">Type unpointed Hebrew. The font adds niqqud as you write, leaving your text intact.</p>
-        <a href="./arabic.html">Arabic vowels and poetic metre →</a> · <a href="./benchmark_defaults.json">Paired results</a>
+        <a href="./benchmark_defaults.json">Paired results</a> · <a id="nlp" href="https://crispstrobe.github.io/CrispEmbed/nlp/#he">Explore grammar in CrispNLP ↗</a>
       </div>
       <div class="proof" aria-hidden="true"><i></i><i></i><i></i><span id="specimen" class="live" lang="he" dir="rtl">בראשית</span></div>
     </div>
@@ -145,6 +149,8 @@
   </main>
   <footer class="wrap">
     <span>Crisp Diacritics</span>
+    <a href="./about.html">About</a>
+    <a href="./about.html#impressum" lang="de">Impressum</a>
     <a href="https://github.com/CrispStrobe/crisp-diacritics/blob/main/README.md">Documentation</a>
     <a href="./export-licenses.txt">Licenses</a>
   </footer>

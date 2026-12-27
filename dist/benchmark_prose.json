@@ -1,0 +1,14 @@
+{
+  "method": "Exact word matches against the same normalized input on words with at least one supplied mark.",
+  "source": "https://github.com/CrispStrobe/crisp-diacritics/blob/e0d98ed82d86bca8c9dfa2fb383b8293364ebc03/experiments/arabic-context/prose.md",
+  "tashkeela": "https://github.com/CrispStrobe/crisp-diacritics/blob/fc2f791a0dc6d14431324d52a92e29cc6aef3387/README.md#what-the-trial-changes",
+  "rows": [
+    {"name":"Tashkeela · nine samples","marked":73240,"kitab":47579,"prose":48616},
+    {"name":"Ṣifāt al-šīʿa","marked":7361,"kitab":4225,"prose":4308},
+    {"name":"Nahǧ al-balāġa","marked":65836,"kitab":33791,"prose":33869},
+    {"name":"al-Māwardī · same work","marked":1693,"kitab":1073,"prose":1123},
+    {"name":"Van Dyck · held-out books","marked":44689,"kitab":28013,"prose":28884},
+    {"name":"Abu Dawud · control","marked":24155,"kitab":16726,"prose":17419},
+    {"name":"Tanzil Simple · Quran control","marked":78218,"kitab":68294,"prose":68294}
+  ]
+}

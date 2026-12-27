@@ -25,11 +25,11 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
 - [x] AR-HQ-4. [Selective substitutions](experiments/arabic-context/selective.md) preserve mark counts. Keep this arm experimental after a net loss of 36 word matches on six hadith samples.
 - [x] AR-HQ-5. [Diagnosed repeated final-vowel errors](experiments/arabic-context/calibration.md) and tested a seven-work rule on 337 additional rows. It abstained throughout that reserve.
 - [ ] AR-HQ-6. Freeze the plain kasra-to-sukūn veto. Compare it with a narrower connecting-vowel rule on new edited sources. Report supplied positions and whole words per work, including regressions. Keep the CLI unchanged during validation.
-- [ ] Next, separate confirmed empty positions from unknown positions, calibrate decisions on development authors and test on another publisher. Keep prefaces, poetry, quotations and prose separately labeled. Preserve web and Dart defaults until release controls pass.
+- [ ] Next, separate confirmed empty positions from unknown positions, calibrate decisions on development authors and test on another publisher. Keep prefaces, poetry, quotations and prose separately labeled. Keep the Dart default separate from the Arabic playground selection.
 
 ## Priorities after the classical Arabic prose trial
 
-1. **Use the improved rules in the reader.** The opt-in prose preview and its Unicode export share GSUB data. Test the final vowel of أبان in عن أبان بن, draft switching and lazy loading. Keep the two prose modes distinct from metre.
+1. **Use the improved rules in the reader.** The default Arabic web preview and its Unicode export share GSUB data. Test the final vowel of أبان in عن أبان بن, draft switching and lazy loading. Keep the two prose modes distinct from metre.
 2. **Hebrew ענין זה.** The two construct changes lost 17 net exact matches. The narrow candidate below recovered 19 net matches on the original commentary sample. Verify noun controls, independent authors, full scripture and Dart parity before switching defaults.
 3. **Arabic generalization.** The nine Tashkeela samples gained 1,037 exact words. On Nahǧ al-balāġa only 78 more words matched, and four of 123 sparsely marked books declined. Separate internal and final-letter losses on new editions. Keep GPL inputs evaluation-only. Test Canvas and Flutter consumers with the same cross-word probe before recommending visual-only rendering.
 4. **Greek ambiguity.** Test articles before ᾖ and contexts for ἆρ on unseen works. Preserve the observed gains and scripture controls. Avoid broad rule changes on eight errors.

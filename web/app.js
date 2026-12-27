@@ -305,6 +305,7 @@ function activate(state) {
   s = drafts[state.language] = state;
   font = fonts[s.language];
   root.dataset.language = s.language;
+  $("nlp").href = "https://crispstrobe.github.io/CrispEmbed/nlp/" + (s.language === "greek" ? "#grc" : "#he");
   $("workspace").setAttribute("aria-labelledby", s.language + "-tab");
   for (const tab of tabs) {
     const active = s.language === tab.dataset.langTab;

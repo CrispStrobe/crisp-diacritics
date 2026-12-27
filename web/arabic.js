@@ -6,7 +6,7 @@ const examples = {
   verse: "قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ # بِسِقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ",
 };
 const drafts = { ...examples };
-let mode = "prose";
+let mode = location.hash === "#verse" ? "verse" : "prose";
 let revision = 0;
 // Only keep the last copy per font and feature setting, in this tab.
 const copies = new Map();
@@ -40,8 +40,21 @@ function render() {
   const preview = el("reading");
   const trial = !verse && el("font").value === "prose";
   el("fontChoice").hidden = verse;
-  el("trial").hidden = !trial;
-  el("heading").textContent = verse ? "Crisp Arud" : trial ? "Crisp Tashkeel Prose" : "Tashkeel Kitab";
+  const reference = verse && el("verseFont").value === "poetry";
+  el("verseChoice").hidden = !verse;
+  const file = verse ? "CrispArud" : "CrispTashkeelProse";
+  el("family").textContent = verse ? "Crisp Arud" : "Crisp Tashkeel Prose";
+  el("specimen").textContent = verse ? "العروض" : "الكتاب";
+  el("version").textContent = verse ? "Crisp Arud 1.001" : "Crisp Tashkeel Prose 0.200";
+  el("trial").textContent = verse ? "Scansion for vowelled classical verse." :
+    "Experimental classical prose rules. Review ambiguous forms against your edition.";
+  for (const [id, ext] of [["woff", "woff2"], ["ttf", "ttf"]]) {
+    el(id).href = "./" + file + "." + ext;
+  }
+  const count = source.trim() ? source.trim().split(/\s+/u).filter(word => word !== "#").length : 0;
+  el("counts").textContent = count + (count === 1 ? " word" : " words");
+  preview.classList.toggle("reference", reference);
+  el("heading").textContent = verse ? (reference ? "Poetry Kitab · reference" : "Crisp Arud") : trial ? "Crisp Tashkeel Prose" : "Tashkeel Kitab · reference";
   preview.classList.toggle("prose", trial);
   preview.classList.toggle("verse", verse);
   preview.classList.toggle("reduced", !verse && el("reduced").checked);
@@ -55,7 +68,7 @@ function render() {
   el("status").textContent = verse ?
     (/[\u064b-\u0652]/.test(source) ? "The badge names the metre. A wave marks a possible break." :
       "Supply vowels first. Bare verse cannot be scanned reliably.") :
-    (source !== preview.textContent ? "Spacing is normalized in the preview. Export keeps your original spacing." : "");
+    (source !== preview.textContent ? "Spacing is normalized in the preview. Export keeps your original spacing." : "Preview only · Your source text stays unchanged.");
 }
 
 function select(next) {
@@ -70,7 +83,17 @@ function select(next) {
   render();
 }
 
-for (const id of ["prose", "verse"]) el(id).onclick = () => select(id);
+for (const id of ["prose", "verse"]) el(id).onclick = () => {
+  select(id);
+  history.replaceState(null, "", "#" + mode);
+};
+el("clear").onclick = () => { el("draft").value = ""; render(); el("draft").focus(); };
+el("verseFont").onchange = render;
+el("size").oninput = () => {
+  el("reading").style.fontSize = el("size").value + "px";
+  el("px").value = el("size").value + " px";
+};
+el("size").oninput();
 el("sample").onclick = () => { el("draft").value = examples[mode]; render(); };
 el("font").onchange = el("reduced").onchange = el("draft").oninput = render;
 el("marked").oninput = () => {
@@ -104,7 +127,41 @@ el("convert").onclick = async () => {
 el("scan").onclick = () => {
   if (drafts.verse !== examples.verse && !confirm("Replace your current verse draft?")) return;
   drafts.verse = el("marked").value;
-  select("verse");
+  el("verse").click();
   el("draft").focus();
 };
 select(mode);
+
+const number = n => n.toLocaleString("en-US");
+const score = (hits, total) => (100 * hits / total).toFixed(2) + "% · " + number(hits);
+function row(id, cells) {
+  const tr = el(id).insertRow();
+  const headers = tr.closest("table").tHead.rows[0].cells;
+  cells.forEach((value, i) => {
+    const cell = tr.insertCell();
+    cell.dataset.label = headers[i].textContent;
+    cell.textContent = value;
+  });
+}
+async function benchmarks() {
+  const [prose, verse] = await Promise.all(["prose", "arabic"].map(async name => {
+    const response = await fetch("./benchmark_" + name + ".json");
+    if (!response.ok) throw Error("Benchmark unavailable");
+    return response.json();
+  }));
+  for (const r of prose.rows) {
+    const gain = r.prose - r.kitab;
+    row("prose-stats", [r.name, number(r.marked), score(r.kitab, r.marked),
+      score(r.prose, r.marked), (gain > 0 ? "+" : "") + number(gain)]);
+  }
+  const lines = Object.values(verse).map(r => r.counts).filter(r => r.lines);
+  const sum = key => lines.reduce((total, r) => total + r[key], 0);
+  const total = sum("lines");
+  row("verse-stats", ["Spaced #", number(total), score(sum("upstream"), total), score(sum("fork"), total)]);
+  // The evaluator records the upstream three-space outcome as a disagreement count.
+  const spaces = score(sum("spaces"), total);
+  row("verse-stats", ["Three spaces", number(total), sum("changed_spaces") ? "See source data" : spaces, spaces]);
+}
+benchmarks().catch(() => {
+  row("prose-stats", ["Could not load benchmark data. Reload to retry."]);
+});

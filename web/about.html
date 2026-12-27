@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" data-language="about">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; worker-src 'self'">
+  <title>About and Impressum · Crisp Diacritics</title>
+  <link rel="icon" href="./mark.svg">
+  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./arabic.css">
+  <script type="module" src="./theme.js"></script>
+
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3a9 9 0 1 0 9.9 10Z"/></symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="icon-github" viewBox="0 0 24 24"><path d="M9 22v-3c-3.5 1-4-1.6-5.3-2.2M15 22v-4c0-.9-.4-1.5-.9-1.9 3.2-.4 6.4-1.6 6.4-6.6A5 5 0 0 0 19 6a5.4 5.4 0 0 0-.2-3.7s-1.3-.4-4 1a15 15 0 0 0-5.6 0c-2.7-1.4-4-1-4-1A5.4 5.4 0 0 0 5 6a5 5 0 0 0-1.5 3.5c0 5 3.2 6.2 6.4 6.6-.5.4-.9 1-.9 1.9v1"/></symbol>
+    <symbol id="icon-out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap top">
+      <a class="brand" href="./"><img src="./mark.svg" width="36" height="36" alt="">Crisp Diacritics</a>
+      <div class="languages">
+      <a class="lang-link" href="./#hebrew"><b lang="he">א</b>Hebrew</a>
+      <a class="lang-link" href="./#greek"><b lang="grc">α</b>Ancient Greek</a>
+      <a class="lang-link" id="arabic-tab" href="./arabic.html"><b lang="ar">ع</b>Arabic</a>
+      </div>
+      <nav aria-label="Project">
+        <a href="./about.html" aria-current="page">About</a>
+        <a href="https://github.com/CrispStrobe/crisp-diacritics" target="_blank" rel="noopener"><svg><use href="#icon-github"/></svg>GitHub<svg class="small"><use href="#icon-out"/></svg></a>
+        <button class="icon" id="theme-toggle" aria-label="Dark mode" title="Dark mode" aria-pressed="false"><svg><use href="#icon-moon"/></svg></button>
+      </nav>
+    </div>
+  </header>
+<main class="wrap">
+<article class="about">
+  <h1>About Crisp Diacritics</h1>
+  <p>Read and compare Hebrew points, Ancient Greek accents and Arabic vowels. The fonts use OpenType rules to draw marks while leaving the underlying text intact. Unicode export writes an editable copy. Check suggested readings against your edition before quoting them.</p>
+  <h2>Fonts and acknowledgments</h2>
+  <p><a href="./#hebrew">Niqqud Noto</a> builds on Noto Serif Hebrew. <a href="./#greek">Polytonic Gentium</a> builds on Gentium Plus. For Arabic, the work of <a href="https://github.com/ieasybooks">iEasyBooks</a> inspired our approach and provided the original fonts. <a href="./arabic.html">Crisp Tashkeel Prose</a> extends <a href="https://github.com/ieasybooks/tashkeel-kitab">Tashkeel Kitab</a> with contextual substitutions. <a href="./arabic.html#verse">Crisp Arud</a> adapts <a href="https://github.com/ieasybooks/poetry-kitab">Poetry Kitab</a> for verse with a number-sign separator. The Kitab fonts derive from Kitab and Scheherazade New.</p>
+  <p>See the <a href="https://github.com/CrispStrobe/crisp-diacritics">source code and research notes</a>, <a href="./arabic.html#benchmarks">Arabic benchmarks</a> and <a href="./export-licenses.txt">licences and credits</a>. The project code uses the MIT licence. The fonts use the SIL Open Font License 1.1.</p>
+  <h2>Privacy</h2>
+  <p>Text processing and Unicode export run in your browser. The playground stores your theme choice on this device. A share link can contain your text and settings in the URL fragment. Anyone with that link can read them. Share only passages you intend to disclose.</p>
+  <p>GitHub Pages serves the files and receives ordinary web requests, including your IP address. This playground has no account requirement, advertising or analytics. External links open other sites. See the <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>.</p>
+  <h2 id="impressum" lang="de">Impressum</h2>
+  <div class="provider"><address><strong>Anbieter / Provider</strong><br>Christian Ströbele<br>Nikolausstr. 5<br>70190 Stuttgart<br>Deutschland / Germany</address>
+  <div><strong>Kontakt / Contact</strong><br><a href="mailto:postmaster@crispstro.be">postmaster@crispstro.be</a><br><a href="tel:+4917664218601">+49 176 6421 8601</a><br><a href="https://crispstrobe.github.io/impressum.html">CrispStrobe Impressum</a></div></div>
+  <h2>Related projects</h2>
+  <p>Explore grammatical relations in <a href="https://crispstrobe.github.io/CrispEmbed/nlp/">CrispNLP</a> or read and compare editions in <a href="https://github.com/CrispStrobe/CrispFolio">CrispFolio</a>.</p>
+</article>
+
+</main>
+  <footer class="wrap">
+    <span>Crisp Diacritics</span>
+    <a href="./about.html">About</a>
+    <a href="./about.html#impressum" lang="de">Impressum</a>
+    <a href="https://github.com/CrispStrobe/crisp-diacritics/blob/main/README.md">Documentation</a>
+    <a href="./export-licenses.txt">Licenses</a>
+  </footer>
+</body>
+</html>
