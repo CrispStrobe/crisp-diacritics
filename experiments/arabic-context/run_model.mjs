@@ -1,4 +1,5 @@
 // Explicit local training and offline export. No downloads during restore.
+import { chainTrial } from "./chain.mjs";
 import { readFileSync, mkdirSync } from "node:fs";
 import { fitArticle, unpackArticle } from "./article_model.mjs";
 import { download } from "./download.mjs";
@@ -120,17 +121,18 @@ if(command==="fit" && (args.length===3||(args.length===4&&["--holdouts","--exten
   const [cache,output]=args;
   const paths=destinations([output]);
   publish(paths,[await fitArticle(cache)]);
-}else if(["restore","restore-article","restore-quoted","restore-bracketed"].includes(command) &&
+}else if(["restore","restore-chain","restore-article","restore-quoted","restore-bracketed"].includes(command) &&
     (args.length===3 || (args.length===4 && args[3]==="--tanwin-on-alif"))){
   const [weights,input,output]=args;
   const paths=destinations([output]);
   const blob=readFileSync(weights);
-  const model=command==="restore" ? unpack(blob) : unpackArticle(blob).narrow;
+  const model=command==="restore-chain" ? chainTrial(retainEnding(unpack(blob))) :
+    command==="restore" ? unpack(blob) : unpackArticle(blob).narrow;
   const quotePredict=command==="restore-quoted" || command==="restore-bracketed"
     ? kitabPredictions : undefined;
   const result=restore(decode(readFileSync(input)),prosePredictions,model,
     quotePredict,command==="restore-bracketed" ? "verse" : "all",args.length===4);
   publish(paths,[result]);
 }else{
-  throw Error("Expected fit CACHE REPORT MODEL [--holdouts|--extended] or fit-article CACHE MODEL or restore[-article|-quoted|-bracketed] MODEL INPUT OUTPUT [--tanwin-on-alif]");
+  throw Error("Expected fit CACHE REPORT MODEL [--holdouts|--extended] or fit-article CACHE MODEL or restore[-chain|-article|-quoted|-bracketed] MODEL INPUT OUTPUT [--tanwin-on-alif]");
 }

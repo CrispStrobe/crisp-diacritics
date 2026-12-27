@@ -14,7 +14,7 @@ const model=process.argv[2];
 const quoted=process.argv[3]==="--quoted";
 const bracketed=process.argv[3]==="--bracketed";
 const trial=bracketed || quoted || process.argv[3]==="--article";
-const command=bracketed?"restore-bracketed":quoted?"restore-quoted":trial?"restore-article":"restore";
+const command=process.argv[3]==="--chain"?"restore-chain":bracketed?"restore-bracketed":quoted?"restore-quoted":trial?"restore-article":"restore";
 const cli=fileURLToPath(new URL("run_model.mjs",import.meta.url));
 const run=(input,output,...options)=>spawnSync(process.execPath,[cli,command,model,input,output,...options],{
   encoding:"utf8"
@@ -35,6 +35,12 @@ try {
     "عن أبان بن {عن أبان بن} «عن أبان بن»",
     "عن النبي\nعن، النبي\nعن والنبي\nعن فالنبي\nبن سعيد بن",
   ].join("\r\n")+"\r\n";
+  if(command==="restore-chain"){
+    const names=join(dir,"names"), result=join(dir,"names-out");
+    writeFileSync(names,"حدثنا محمد بن عبد الله، عن محمد بن عبد الله");
+    assert.equal(run(names,result).status,0);
+    assert.match(readFileSync(result,"utf8"),/مُحَمَّدُ بْنُ .*مُحَمَّدِ بْنِ /u);
+  }
   const input=join(dir,"input.txt"), first=join(dir,"out.txt"), next=join(dir,"second.txt");
   writeFileSync(input,source);
   const a=run(input,first);

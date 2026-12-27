@@ -17,6 +17,10 @@ The model file contains compressed little-endian float weights, a version and a 
 
 The command preserves the source and refuses to replace outputs. It processes supported bare Arabic words, protects entire words with supplied marks, and retains punctuation, spacing, bidi controls and original line endings. Punctuation, newlines and protected words interrupt the model context. The normalized benchmark rejoins tokens with single spaces. Its figures describe that benchmark, not verbatim mixed-text export.
 
+## Name chains
+
+Use `node run_model.mjs restore-chain endings.bin original.txt names.txt` with the ordinary compact model to distinguish forms such as حَدَّثَنَا مُحَمَّدُ بْنُ and عَنْ مُحَمَّدِ بْنِ. See the [paired evaluation and limitations](chain.md).
+
 ## Article trial
 
 The optional two-model bundle protects connecting kasra before words starting with ال. It uses the same [training inputs and credits](model-inputs.json) as the retained model. Use distinct model and output paths. The two formats are checked separately.
@@ -71,7 +75,7 @@ The [speech audit](speech.md) separates agreed readings across speakers from gen
 
 ## Final alif style
 
-Append `--tanwin-on-alif` to any of the four restore commands to put newly generated fatḥatan on a plain final alif. For example, the generated form جِدًّا becomes جِدّاً. Shadda stays on the consonant. The option never adds a missing vowel or changes a word that already has marks.
+Append `--tanwin-on-alif` to any restore command to put newly generated fatḥatan on a plain final alif. For example, the generated form جِدًّا becomes جِدّاً. Shadda stays on the consonant. The option never adds a missing vowel or changes a word that already has marks.
 
 ```sh
 node run_model.mjs restore endings.bin original.txt styled.txt --tanwin-on-alif

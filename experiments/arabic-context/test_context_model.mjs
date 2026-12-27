@@ -305,4 +305,24 @@ assert.equal(cue("منزل","زيد","هنا"),"other");
   assert.equal(partial.finish().all.raw.delta,1);
   assert.equal(partial.finish().all.raw.words,0);
 }
+import { chainRole,chainTrial,chainCounts } from "./chain.mjs";
+{
+  const report=parse("وحدثنا زيدُ بنُ عمرٍو");
+  const prep=parse("عن زيدِ بنِ عمرٍو");
+  assert.deepEqual(report.map((_,i)=>chainRole(report,i)),
+    [undefined,"report head","report marker","report dependent"]);
+  assert.equal(chainCounts([prep])["prep marker"].kasra,1);
+  const trial=chainTrial(weak);
+  assert.equal(correction(trial,report,1,endingBase),"َ:ْ:ُ");
+  assert.equal(correction(trial,report,2,"ْ:ِ"),"ْ:ُ");
+  assert.equal(correction(trial,report,3,endingBase),endingBase);
+  assert.equal(correction(trial,prep,2,"ْ:ُ"),"ْ:ِ");
+  assert.equal(correction(trial,prep,1,"َ:ْ:ُ"),"َ:ْ:ُ");
+  assert.equal(correction(trial,report,2,"ْ:ِّ"),"ْ:ِّ");
+  assert.equal(correction(chainTrial(vote("َ",21)),report,2,"ْ:ِ"),"ْ:َ");
+  assert.equal(chainRole(parse("حدثنا عن زيد بن عمرو"),3),"prep marker");
+  assert.equal(chainRole(parse("حدثنا عبد الله بن عمرو"),3),undefined);
+  assert.equal(chainRole(parse("زيد بن عمرو"),1),undefined);
+  assert.equal(chainRole(parse("حدثنا زيد بن"),1),undefined);
+}
 console.log("context and Unicode checks passed");
