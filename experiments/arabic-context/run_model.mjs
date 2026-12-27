@@ -1,5 +1,6 @@
 // Explicit local training and offline export. No downloads during restore.
 import { readFileSync, mkdirSync } from "node:fs";
+import { fitArticle, unpackArticle } from "./article_model.mjs";
 import { download } from "./download.mjs";
 import { trainModel, endingsOnly, retainEnding, splitModel, selectiveEnding } from "./context_model.mjs";
 import { trainLexicon } from "./lexicon_model.mjs";
@@ -115,12 +116,17 @@ async function fit(cache, reportPath, modelPath, extra){
 const [command,...args]=process.argv.slice(2);
 if(command==="fit" && (args.length===3||(args.length===4&&["--holdouts","--extended"].includes(args[3])))){
   await fit(...args);
-}else if(command==="restore"&&args.length===3){
+}else if(command==="fit-article" && args.length===2){
+  const [cache,output]=args;
+  const paths=destinations([output]);
+  publish(paths,[await fitArticle(cache)]);
+}else if((command==="restore" || command==="restore-article") && args.length===3){
   const [weights,input,output]=args;
   const paths=destinations([output]);
-  const model=unpack(readFileSync(weights));
+  const blob=readFileSync(weights);
+  const model=command==="restore-article" ? unpackArticle(blob).narrow : unpack(blob);
   const result=restore(decode(readFileSync(input)),prosePredictions,model);
   publish(paths,[result]);
 }else{
-  throw Error("Expected fit CACHE REPORT MODEL [--holdouts|--extended] or restore MODEL INPUT OUTPUT");
+  throw Error("Expected fit CACHE REPORT MODEL [--holdouts|--extended] or fit-article CACHE MODEL or restore[-article] MODEL INPUT OUTPUT");
 }

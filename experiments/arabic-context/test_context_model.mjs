@@ -120,3 +120,19 @@ for(const following of ["","زيد","إلى","والناس"]) {
   assert.equal(correction(connecting,row,0,"َ:ِ"),"َ:ْ");
   assert.equal(correction(protectedModel,row,0,"َ:ِ"),"َ:ِ");
 }
+
+import { readerRows } from "./reader_rows.mjs";
+const segmented=readerRows("📜 عَنِ ٱلنَّبِيِّ، عَنْ وَالنَّبِيِّ\nعَنِ النَّبِيِّ xكتب");
+assert.deepEqual(segmented.map(group=>group.map(x=>x.w)),[["عن","النبي"],["عن","والنبي"],["عن","النبي"]]);
+assert.equal(segmented[0][0].m.at(-1),"ِ");
+assert.equal(segmented[1][0].m.at(-1),"ْ");
+const predictBoundary=groups=>groups.flatMap(group=>group.map(({w})=>w==="عن"?"َ:ِ":Array(w.length).fill("َ").join(":")));
+for(const gap of [" ","\t","\u00a0"]) {
+  assert.ok(restore("عن"+gap+"النبي",predictBoundary,connecting).startsWith("عَنِ"+gap));
+}
+for(const gap of ["، ","؛ ",". ","\n","\r\n"," عَنْ "]) {
+  assert.ok(restore("عن"+gap+"النبي",predictBoundary,connecting).startsWith("عَنْ"+gap));
+}
+for(const attached of ["والنبي","فالنبي"]) {
+  assert.ok(restore("عن "+attached,predictBoundary,connecting).startsWith("عَنْ "));
+}

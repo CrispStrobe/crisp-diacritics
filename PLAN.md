@@ -25,7 +25,8 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
 - [x] AR-HQ-4. [Selective substitutions](experiments/arabic-context/selective.md) preserve mark counts. Keep this arm experimental after a net loss of 36 word matches on six hadith samples.
 - [x] AR-HQ-5. [Diagnosed repeated final-vowel errors](experiments/arabic-context/calibration.md) and tested a seven-work rule on 337 additional rows. It abstained throughout that reserve.
 - [x] AR-HQ-6. [Compared fixed connecting-vowel policies](experiments/arabic-context/connecting.md) on al-Ṭūsī, Ibn Āǧurrūm, Van Dyck and separate Tashkeela controls. The narrower rule gained 58 matches on the additional groups. Keep defaults unchanged.
-- [ ] AR-HQ-7. Compare the narrow rule with selective alone on the original hadith samples and reserve. Test punctuation boundaries and attached conjunctions in real reader input before exposing an opt-in CLI mode.
+- [x] AR-HQ-7. [Replayed both segmentations](experiments/arabic-context/hadith-reader.md) on the original samples and reserve. Added opt-in article fitting and offline export with punctuation, attached conjunction, corruption and round-trip tests.
+- [ ] AR-HQ-8. Test the frozen article bundle with reader boundaries on new independently edited prose. Separate sentence-final readings, names and quotations. Require per-work wins and losses and source preservation before changing defaults.
 - [ ] Next, separate confirmed empty positions from unknown positions, calibrate decisions on development authors and test on another publisher. Keep prefaces, poetry, quotations and prose separately labeled. Keep the Dart default separate from the Arabic playground selection.
 
 ## Priorities after the classical Arabic prose trial

@@ -57,7 +57,7 @@ export function prepare(data) {
 
 // Apply only after training. Exclude complete duplicate rows and any
 // shared eight-word quotation, including spelling variants used above.
-export function holdout(lines, train) {
+export function holdout(lines, train, onKeep) {
   const blocked=new Set(), seen=new Set(), kept=[];
   let duplicate=0, overlap=0, empty=0;
   for(const row of train)for(const gram of grams(signature(row)))blocked.add(gram);
@@ -69,6 +69,7 @@ export function holdout(lines, train) {
     seen.add(key);
     if(grams(key).some(k=>blocked.has(k))){overlap++;continue;}
     kept.push(row);
+    onKeep?.(line,row);
   }
   return {kept,counts:{total:lines.length,kept:kept.length,duplicate,overlap,empty}};
 }

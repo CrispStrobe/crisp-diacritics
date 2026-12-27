@@ -17,15 +17,27 @@ The model file contains compressed little-endian float weights, a version and a 
 
 The command preserves the source and refuses to replace outputs. It processes supported bare Arabic words, protects entire words with supplied marks, and retains punctuation, spacing, bidi controls and original line endings. Punctuation, newlines and protected words interrupt the model context. The normalized benchmark rejoins tokens with single spaces. Its figures describe that benchmark, not verbatim mixed-text export.
 
+## Article trial
+
+The optional two-model bundle protects connecting kasra before words starting with ال. It uses the same [training inputs and credits](model-inputs.json) as the retained model. Use distinct model and output paths. The two formats are checked separately.
+
+```sh
+node run_model.mjs fit-article ./cache article.bin
+node test_real_export.mjs article.bin --article
+node run_model.mjs restore-article article.bin original.txt article-output.txt
+```
+
+Fitting uses pinned sources. Restoration works offline. The ordinary `restore` command still uses the original compact file. See [reader results and regressions](hadith-reader.md).
+
 ## Evaluation
 
-The frozen compact predictor uses 16-bit hashed features, two training epochs and seed 127. The exported model retains the Prose final mark if the predicted replacement is empty. The report separately evaluates two experimental predictors trained on observed final or internal labels. Each skips positions without a supplied mark after ignoring dagger alif. Those predictors are comparison arms only.
+The frozen compact predictor uses 16-bit hashed features, two training epochs and seed 127. The exported model retains the Prose final mark if the predicted replacement is empty. The report separately evaluates two experimental predictors trained on observed final or internal labels. Each skips positions without a supplied mark after ignoring dagger alif. The article trial also uses the observed-final predictor. Internal prediction stays evaluation-only.
 
 [The additional e-texts](holdouts.json) include the Maqāmāt of al-Hamaḏānī and al-Ḥarīrī, with verse as well as prose, and Mālik's Muwaṭṭaʾ. Use the linked audit files in the [CrispFolio snapshot](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/621cdddc983baab0b75d00c70bf60680f51898ac/audit) for source credits, scope and revision history. The Wikisource records retain CC BY-SA 4.0 and are evaluation only. Human vocalization provenance is uncertain. We include no OCR, artificial labels or third-party text payloads in this folder. Full-row duplicates and shared eight-word sequences are screened against the correction training rows. Exposure during upstream font training remains unknown.
 
 For partial editions prefer recovery of supplied marks. An absent mark gives no reliable negative label. The dense subset requires a minimum of five words and at least 85% marked words. Keep author-level results separate.
 
-Use `--extended` in place of `--holdouts` to include the [selective ending comparison](selective.md) across 19 additional inputs. The research predictor is never exported.
+Use `--extended` in place of `--holdouts` to include the [selective ending comparison](selective.md) across 19 additional inputs. Ordinary fitting exports only the compact model.
 
 The [calibration study](calibration.md) explains the repeated phrases, separate reserve and post-hoc kasra comparison reported by the extended command.
 

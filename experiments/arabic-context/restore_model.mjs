@@ -7,7 +7,7 @@ const supported = /^[ابتثجحخدذرزسشصضطظعغفقكلمنهوىي�
 const runs = /[\p{L}\p{M}\p{N}\p{Pc}\u200c\u200d]+/gu;
 const safeMarks = /^(?:\u0651?[\u064b-\u0650]?|\u0652|\u0651?\u064e?\u0670)$/u;
 
-export function restore(source, predict, model) {
+export function readerGroups(source) {
   const groups = [];
   let last = 0;
   for (const match of source.matchAll(runs)) {
@@ -17,6 +17,11 @@ export function restore(source, predict, model) {
     groups.at(-1).push({w,start});
     last = start + w.length;
   }
+  return groups;
+}
+
+export function restore(source, predict, model) {
+  const groups = readerGroups(source);
   if (!groups.length) return source;
   const labels = predict(groups);
   const guarded = retainEnding(model);

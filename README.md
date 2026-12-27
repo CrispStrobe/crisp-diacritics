@@ -238,6 +238,8 @@ The [selective ending experiment](experiments/arabic-context/selective.md) gaine
 
 On [additional editions](experiments/arabic-context/connecting.md), protecting kasra only before ال gained 58 normalized matches over the CLI in 81,223 marked words. Broad protection gained 30. All five al-Ṭūsī volumes improved under the narrower rule, but ten Van Dyck books declined. The rule remains experimental.
 
+The [opt-in Arabic CLI](experiments/arabic-context/README.md#article-trial) now supports this rule. With [reader punctuation and spacing](experiments/arabic-context/hadith-reader.md), it raised whole-word agreement from 101,343 to 101,468 of 136,576 marked words across six hadith samples. The reserve gained 11 matches overall, with one loss in al-Tirmidhī. These samples were previously used for diagnosis. The default CLI and fonts are unchanged.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes
