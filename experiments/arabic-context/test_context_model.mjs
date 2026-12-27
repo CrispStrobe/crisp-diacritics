@@ -136,3 +136,12 @@ for(const gap of ["، ","؛ ",". ","\n","\r\n"," عَنْ "]) {
 for(const attached of ["والنبي","فالنبي"]) {
   assert.ok(restore("عن "+attached,predictBoundary,connecting).startsWith("عَنْ "));
 }
+
+import { proseRows } from "./prose_context.mjs";
+const contexts=proseRows('قَالَ زَيْدُ بن عَمْرٍ: «عَنْهُ»؟ {كَتَبَ}، فَهَلْ "قَرَأَ"').flat();
+const tagged=key=>contexts.filter(x=>x[key]).map(x=>x.w);
+assert.deepEqual(tagged("name"),["زيد","عمر"]);
+assert.deepEqual(tagged("quoted"),["عنه","كتب","قرأ"]);
+assert.deepEqual(tagged("final"),["عنه","قرأ"]);
+assert.equal(proseRows("محمد، بن")[0][0].name,false);
+assert.equal(proseRows("«كتب")[0][0].quoted,false);

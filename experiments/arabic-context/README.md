@@ -42,3 +42,5 @@ Use `--extended` in place of `--holdouts` to include the [selective ending compa
 The [calibration study](calibration.md) explains the repeated phrases, separate reserve and post-hoc kasra comparison reported by the extended command.
 
 The [connecting-vowel comparison](connecting.md) runs separately from fitting and reports all 81 inputs, including regressions.
+
+The [additional prose audit](prose-reader.md) checks the frozen trial by author and context and keeps unpointed commentary separate.

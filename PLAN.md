@@ -26,7 +26,8 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
 - [x] AR-HQ-5. [Diagnosed repeated final-vowel errors](experiments/arabic-context/calibration.md) and tested a seven-work rule on 337 additional rows. It abstained throughout that reserve.
 - [x] AR-HQ-6. [Compared fixed connecting-vowel policies](experiments/arabic-context/connecting.md) on al-Ṭūsī, Ibn Āǧurrūm, Van Dyck and separate Tashkeela controls. The narrower rule gained 58 matches on the additional groups. Keep defaults unchanged.
 - [x] AR-HQ-7. [Replayed both segmentations](experiments/arabic-context/hadith-reader.md) on the original samples and reserve. Added opt-in article fitting and offline export with punctuation, attached conjunction, corruption and round-trip tests.
-- [ ] AR-HQ-8. Test the frozen article bundle with reader boundaries on new independently edited prose. Separate sentence-final readings, names and quotations. Require per-work wins and losses and source preservation before changing defaults.
+- [x] AR-HQ-8a. [Checked 24 additional prose inputs](experiments/arabic-context/prose-reader.md) with the frozen bundle. Reported punctuation, name and quotation cues, individual regressions and preservation. Ibn Qūlawayh gained ten matches on a familiar platform.
+- [ ] AR-HQ-8b. Seek a different publisher with documented human vocalization, especially pointed tafsīr. Verify attribution and independent editing before treating these as reference readings. Keep the trial opt-in.
 - [ ] Next, separate confirmed empty positions from unknown positions, calibrate decisions on development authors and test on another publisher. Keep prefaces, poetry, quotations and prose separately labeled. Keep the Dart default separate from the Arabic playground selection.
 
 ## Priorities after the classical Arabic prose trial
