@@ -256,6 +256,8 @@ On [three classical Tafsir Center commentaries](experiments/arabic-context/tafsi
 
 The [optional quotation mode](experiments/arabic-context/README.md#quotation-trial) keeps Kitab inside paired quotations. On [fresh passages from those three commentaries](experiments/arabic-context/quotation.md), it matched 15,521 of 21,349 marked words, up 82 over the article trial and 178 over upstream Kitab. It still trailed Kitab by three matches in Ibn Kaṯīr.
 
+On [605 additional hadith passages](experiments/arabic-context/dialogue.md), the article model matched 25,616 of 35,450 marked words. The new [bracket-only option](experiments/arabic-context/README.md#bracket-only-trial) matched 25,615, compared with 25,547 when routing all quotations to Kitab. Prefer the article model for reported speech.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes

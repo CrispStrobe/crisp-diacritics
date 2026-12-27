@@ -29,7 +29,8 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
 - [x] AR-HQ-8a. [Checked 24 additional prose inputs](experiments/arabic-context/prose-reader.md) with the frozen bundle. Reported punctuation, name and quotation cues, individual regressions and preservation. Ibn Qūlawayh gained ten matches on a familiar platform.
 - [x] AR-HQ-9. [Scored seven Tafsir Center inputs](experiments/arabic-context/tafsir.md). The article trial gained outside explicit quotations but lost inside them against Kitab. Human vocalization provenance remains unresolved.
 - [x] AR-HQ-10. [Compared quotation policies on fresh passages](experiments/arabic-context/quotation.md). Added opt-in offline export with line-local fallback and real-font tests. Delimiters are proxies for content type.
-- [ ] AR-HQ-11. Evaluate ordinary dialogue separately on another publisher. Test whether ambiguity in one span should disable other pairs on its line. Check source preservation before changing defaults.
+- [x] AR-HQ-11. [Checked six Nights volumes and six hadith collections](experiments/arabic-context/dialogue.md). Added opt-in bracket-only export. No labeled complete prefix on malformed lines justified changing the fallback.
+- [ ] AR-HQ-12. Obtain independently pointed dialogue with explicit speaker boundaries. Examine unmatched and nested spans with human labels before relaxing fallback. Compare both routing modes with the article baseline per work.
 - [ ] AR-HQ-8b. Seek a different publisher with documented human vocalization, especially pointed tafsīr. Verify attribution and independent editing before treating these as reference readings. Keep the trial opt-in.
 - [ ] Next, separate confirmed empty positions from unknown positions, calibrate decisions on development authors and test on another publisher. Keep prefaces, poetry, quotations and prose separately labeled. Keep the Dart default separate from the Arabic playground selection.
 

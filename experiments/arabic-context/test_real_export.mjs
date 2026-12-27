@@ -12,8 +12,9 @@ import { destinations, publish, unpack } from "./model_io.mjs";
 const dir=mkdtempSync(join(tmpdir(),"crisp-export-"));
 const model=process.argv[2];
 const quoted=process.argv[3]==="--quoted";
-const trial=quoted || process.argv[3]==="--article";
-const command=quoted?"restore-quoted":trial?"restore-article":"restore";
+const bracketed=process.argv[3]==="--bracketed";
+const trial=bracketed || quoted || process.argv[3]==="--article";
+const command=bracketed?"restore-bracketed":quoted?"restore-quoted":trial?"restore-article":"restore";
 const cli=fileURLToPath(new URL("run_model.mjs",import.meta.url));
 const run=(input,output)=>spawnSync(process.execPath,[cli,command,model,input,output],{
   encoding:"utf8"
@@ -43,7 +44,7 @@ try {
   assert.match(text.split("\r\n")[4],/[ً-ْ]/u);
   const contrast=text.split("\r\n").at(-3);
   assert.match(contrast,/^عَنْ أَبَانِ /u);
-  assert.equal(contrast.includes("{عَنْ أَبَانَ "),quoted);
+  assert.equal(contrast.includes("{عَنْ أَبَانَ "),quoted || bracketed);
   assert.equal(contrast.includes("«عَنْ أَبَانَ "),quoted);
   const endings=text.split("\r\n").at(-2).split("\n");
   assert.match(endings[0],/^عَنِ /u);

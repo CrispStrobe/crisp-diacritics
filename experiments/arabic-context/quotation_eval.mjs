@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { articleRows, unpackArticle } from "./article_model.mjs";
 import { readerRows } from "./reader_rows.mjs";
-import { parse, holdout } from "./prepare_model.mjs";
+import { quotationPins, dialogueSample } from "./dialogue.mjs";
+import { parse, holdout, rows } from "./prepare_model.mjs";
 import { correction } from "./context_model.mjs";
 import { tafsirSample } from "./tafsir_sample.mjs";
 import { quoteRanges,quotationKind,chooseReading } from "./quotation.mjs";
@@ -10,18 +11,26 @@ import { kitabPredictions,prosePredictions } from "./font_model.mjs";
 import { destinations,publish,sha } from "./model_io.mjs";
 
 const [cache,file,output]=process.argv.slice(2);
-if (process.argv.length!==5) throw Error("Expected CACHE ARTICLE_MODEL REPORT");
+const dialogue=process.argv[5]==="--dialogue";
+if (process.argv.length!==(dialogue?6:5)) throw Error("Expected CACHE ARTICLE_MODEL REPORT [--dialogue]");
 const paths=destinations([output]);
 const bytes=readFileSync(file);
 const {narrow}=unpackArticle(bytes);
 const report={model:sha(bytes),works:{}};
 const {train,test}=await articleRows(cache);
 const blocked=[...train,...Object.values(test).flat()];
-const pins=JSON.parse(readFileSync(new URL("tafsir-inputs.json",import.meta.url)));
+const pins=quotationPins(dialogue);
+if (dialogue) report.dialogue=true;
 const samples=[];
 for(const [id,pin] of Object.entries(pins)) {
   if(pin.role!=="evaluation-only") throw Error("Invalid role");
   const raw=await download(cache,id,pin);
+  if (dialogue) {
+    const {blocked:previous,selected}=dialogueSample(rows(raw,pin),pin);
+    blocked.push(...previous.map(parse));
+    samples.push([id,selected]);
+    continue;
+  }
   blocked.push(...tafsirSample(raw,pin).map(parse));
   samples.push([id,tafsirSample(raw,pin,256)]);
 }
@@ -30,7 +39,11 @@ for (const [id,lines] of samples) {
   const groups=[];
   const {kept,counts}=holdout(lines,blocked,line=>{
     const ranges=quoteRanges(line.replace(/[ً-ْٰ]/gu,""));
-    groups.push(...readerRows(line,(word,bare,start)=>{word.kind=quotationKind(ranges,start)}));
+    const prefix=dialogue && !ranges ? quoteRanges(line.replace(/[ً-ْٰ]/gu,""),true) : [];
+    groups.push(...readerRows(line,(word,bare,start)=>{
+      word.kind=quotationKind(ranges,start);
+      if (!ranges && quotationKind(prefix,start)!=="outside") word.kind="prefix";
+    }));
   });
   blocked.push(...kept);
   const a=groups.length?prosePredictions(groups):[];

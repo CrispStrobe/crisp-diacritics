@@ -1,0 +1,80 @@
+{
+  "nights-1": {
+    "title": "ألف ليلة وليلة (الجزء الأول)",
+    "file": "authors/anonymous/works/alf-layla-wa-layla/hindawi-hallberg-61961973/ar-etext.txt",
+    "hash": "ff31ee5ab6e491b998bc3de4438264d195bd9cf4a32819d03d160047d056f2b0",
+    "bytes": 1404345,
+    "url": "https://www.hindawi.org/books/61961973/",
+    "licence": "CC-BY-4.0",
+    "credit": "Hindawi / Andreas Hallberg (2024), DOI 10.5878/7rbh-gy93. Original work public domain per publisher notice.",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "txt": true,
+    "role": "evaluation-only",
+    "group": "nights"
+  },
+  "nights-2": {
+    "title": "ألف ليلة وليلة (الجزء الثاني)",
+    "file": "authors/anonymous/works/alf-layla-wa-layla/hindawi-hallberg-36973840/ar-etext.txt",
+    "hash": "4e64e3a22f4faccd735c63e98bdd5c8b82c207bc0d86bb4e506dd6ac0b802ea7",
+    "bytes": 1230596,
+    "url": "https://www.hindawi.org/books/36973840/",
+    "licence": "CC-BY-4.0",
+    "credit": "Hindawi / Andreas Hallberg (2024), DOI 10.5878/7rbh-gy93. Original work public domain per publisher notice.",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "txt": true,
+    "role": "evaluation-only",
+    "group": "nights"
+  },
+  "nights-3": {
+    "title": "ألف ليلة وليلة (الجزء الثالث)",
+    "file": "authors/anonymous/works/alf-layla-wa-layla/hindawi-hallberg-85931905/ar-etext.txt",
+    "hash": "c0e48fa7fba518da061c6df1bdb2aee2aaa85b83ae32e1e06da9b4c24890ca91",
+    "bytes": 1194703,
+    "url": "https://www.hindawi.org/books/85931905/",
+    "licence": "CC-BY-4.0",
+    "credit": "Hindawi / Andreas Hallberg (2024), DOI 10.5878/7rbh-gy93. Original work public domain per publisher notice.",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "txt": true,
+    "role": "evaluation-only",
+    "group": "nights"
+  },
+  "nights-4": {
+    "title": "ألف ليلة وليلة (الجزء الرابع)",
+    "file": "authors/anonymous/works/alf-layla-wa-layla/hindawi-hallberg-39419251/ar-etext.txt",
+    "hash": "185852e36b87c20f1452e8e13df72ac01e15a66b4ca9d9110023b9b2dac64d4a",
+    "bytes": 1193475,
+    "url": "https://www.hindawi.org/books/39419251/",
+    "licence": "CC-BY-4.0",
+    "credit": "Hindawi / Andreas Hallberg (2024), DOI 10.5878/7rbh-gy93. Original work public domain per publisher notice.",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "txt": true,
+    "role": "evaluation-only",
+    "group": "nights"
+  },
+  "nights-5": {
+    "title": "ألف ليلة وليلة (الجزء الخامس)",
+    "file": "authors/anonymous/works/alf-layla-wa-layla/hindawi-hallberg-75264279/ar-etext.txt",
+    "hash": "3541af86f80e1aa4a0d981cfe53eff0ee99d54b6b995fb62d24ebba5331af660",
+    "bytes": 1096122,
+    "url": "https://www.hindawi.org/books/75264279/",
+    "licence": "CC-BY-4.0",
+    "credit": "Hindawi / Andreas Hallberg (2024), DOI 10.5878/7rbh-gy93. Original work public domain per publisher notice.",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "txt": true,
+    "role": "evaluation-only",
+    "group": "nights"
+  },
+  "nights-6": {
+    "title": "ألف ليلة وليلة (الجزء السادس)",
+    "file": "authors/anonymous/works/alf-layla-wa-layla/hindawi-hallberg-27482482/ar-etext.txt",
+    "hash": "008a5c1c85ec17c1874a6fe53edc424c1645562496bed5305195314396bd519d",
+    "bytes": 1093965,
+    "url": "https://www.hindawi.org/books/27482482/",
+    "licence": "CC-BY-4.0",
+    "credit": "Hindawi / Andreas Hallberg (2024), DOI 10.5878/7rbh-gy93. Original work public domain per publisher notice.",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "txt": true,
+    "role": "evaluation-only",
+    "group": "nights"
+  }
+}

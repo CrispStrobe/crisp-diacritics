@@ -182,3 +182,26 @@ assert.equal(restore(mixedQuotes,routeProse,weak,routeKitab),
   "عَنِ {عَنُ عَنُ} عَنِ\r\n«عَنُ» عَنْ\nعَنِ ﴿عَنُ﴾\n«عَنِ\nعَنِ»");
 assert.equal(restore("{عن}",routeProse,sukun,routeKitab),"{عَنُ}");
 assert.throws(()=>restore("{عن}",routeProse,weak,()=>[]));
+
+import { dialogueSample,quotationPins } from "./dialogue.mjs";
+const incomplete='«أول» ثم «ثان';
+assert.equal(quoteRanges(incomplete),null);
+assert.equal(quotationKind(quoteRanges(incomplete,true),1),"speech");
+assert.equal(quotationKind(quoteRanges(incomplete,true),incomplete.indexOf("ثان")),"outside");
+assert.deepEqual(quoteRanges("«{نص»}",true),[]);
+assert.deepEqual(quoteRanges("} «قال»",true),[]);
+const eligible=dialogueSample(["«أ»","«ب»","«ج»","«د»","«ه»"],{group:"hadith",limit:1});
+assert.deepEqual(eligible.blocked,["«ج»","«د»"]);
+assert.deepEqual(eligible.selected,["«أ»","«ب»","«ه»"]);
+assert.deepEqual(dialogueSample(["بلا","«قول»"],{group:"nights"}).selected,["«قول»"]);
+assert.equal(Object.keys(quotationPins(true)).length,12);
+const denseQuotes="قبل «قول» {نص} ".repeat(128);
+const sortedPairs=quoteRanges(denseQuotes);
+for (let offset=0;offset<=denseQuotes.length;offset++) {
+  const expected=sortedPairs.find(r=>offset>r.start && offset<r.stop)?.kind ?? "outside";
+  assert.equal(quotationKind(sortedPairs,offset),expected);
+}
+assert.equal(restore('عن {عن} «عن» ﴿عن﴾ "عن"',routeProse,weak,routeKitab,"verse"),
+  'عَنِ {عَنُ} «عَنِ» ﴿عَنُ﴾ "عَنِ"');
+assert.equal(restore('عن {عن} «عن\n{عن}',routeProse,weak,routeKitab,"verse"),
+  'عَنِ {عَنِ} «عَنِ\n{عَنُ}');

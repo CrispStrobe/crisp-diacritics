@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { quotationPins } from "./dialogue.mjs";
 const report=JSON.parse(readFileSync(process.argv[2],"utf8"));
-const pins=JSON.parse(readFileSync(new URL("tafsir-inputs.json",import.meta.url)));
+const pins=quotationPins(report.dialogue);
 assert.deepEqual(Object.keys(report.works),Object.keys(pins));
 const totals=new Map();
 const details=[];
@@ -13,7 +14,7 @@ for(const [id,{counts,group,metrics}] of Object.entries(report.works)){
   if(!totals.has(group)) totals.set(group,{});
   add(totals.get(group),"kept",counts.kept);
   for(const [kind,m] of Object.entries(metrics)){
-    assert.ok(["outside","verse","speech","ambiguous"].includes(kind));
+    assert.ok(["outside","verse","speech","ambiguous","prefix"].includes(kind));
     assert.deepEqual(m.verse,kind==="verse"?m.kitab:m.article);
     const routed=kind==="verse"||kind==="speech";
     assert.deepEqual(m.all,routed?m.kitab:m.article);
@@ -29,6 +30,10 @@ for(const [id,{counts,group,metrics}] of Object.entries(report.works)){
       add(target,"wins",routed?m.wins:0);
       add(target,"losses",routed?m.losses:0);
     }
+  }
+  if (report.dialogue && counts.kept===0 && !Object.keys(metrics).length) {
+    details.push("| "+id+" | 0 | — | — | — | — | — | — | — | — | — | — | — |");
+    continue;
   }
   assert.ok(own.words>0);
   details.push(row(id,own));

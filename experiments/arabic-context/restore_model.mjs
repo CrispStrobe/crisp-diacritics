@@ -21,11 +21,11 @@ export function readerGroups(source) {
   return groups;
 }
 
-export function restore(source, predict, model, quotePredict) {
+export function restore(source, predict, model, quotePredict, quotePolicy="all") {
   const groups = readerGroups(source);
   if (!groups.length) return source;
   const {labels,routed} = quotePredict
-    ? quotationLabels(source,groups,predict,quotePredict)
+    ? quotationLabels(source,groups,predict,quotePredict,quotePolicy)
     : {labels:predict(groups)};
   const guarded = retainEnding(model);
   let result = "", cursor = 0, index = 0;

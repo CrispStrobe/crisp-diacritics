@@ -2,7 +2,7 @@
 // Reject an ambiguous line rather than extending a quote across a boundary.
 const pairs = new Map([["{","}"],["﴿","﴾"],["«","»"],["“","”"],['"','"']]);
 const closers = new Set(pairs.values());
-export function quoteRanges(line) {
+export function quoteRanges(line, keepPrefix=false) {
   const ranges=[], stack=[];
   for (const {0:c,index} of line.matchAll(/[{}﴿﴾«»“”"]/gu)) {
     if (stack.length && stack.at(-1).end===c) {
@@ -10,14 +10,21 @@ export function quoteRanges(line) {
       if (!stack.length) ranges.push({...open,stop:index});
     } else if (pairs.has(c)) {
       stack.push({start:index,end:pairs.get(c),kind:c==="{"||c==="﴿"?"verse":"speech"});
-    } else if (closers.has(c)) return null;
+    } else if (closers.has(c)) return keepPrefix?ranges:null;
   }
-  return stack.length ? null : ranges;
+  return stack.length && !keepPrefix ? null : ranges;
 }
 
 export function quotationKind(ranges,start) {
   if (!ranges) return "ambiguous";
-  return ranges.find(r=>start>r.start && start<r.stop)?.kind ?? "outside";
+  // Only outermost pairs are recorded. Their closing offsets are ordered.
+  let lo=0, hi=ranges.length;
+  while (lo<hi) {
+    const mid=Math.floor((lo+hi)/2);
+    if (ranges[mid].stop<=start) lo=mid+1;
+    else hi=mid;
+  }
+  return lo<ranges.length && ranges[lo].start<start ? ranges[lo].kind : "outside";
 }
 
 export function chooseReading(kind,article,kitab,policy) {
