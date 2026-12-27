@@ -252,6 +252,8 @@ The [opt-in Arabic CLI](experiments/arabic-context/README.md#article-trial) now 
 
 In the [additional prose check](experiments/arabic-context/prose-reader.md), the frozen trial gained 12 matches and lost two on 6,587 marked words from Ibn Qūlawayh. The other scored authors appeared in training or development. Ten unpointed tafsīrs passed preservation checks and supplied no accuracy labels.
 
+On [three classical Tafsir Center commentaries](experiments/arabic-context/tafsir.md), the article trial matched 12,944 of 29,846 marked words, compared with 12,865 for upstream Kitab and 12,932 for the retained CLI. The trial gained 121 matches over Kitab outside explicit quotations and lost 42 inside. The editions vary in pointing density and the vocalization process is unverified.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes

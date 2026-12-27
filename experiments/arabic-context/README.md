@@ -44,3 +44,5 @@ The [calibration study](calibration.md) explains the repeated phrases, separate 
 The [connecting-vowel comparison](connecting.md) runs separately from fitting and reports all 81 inputs, including regressions.
 
 The [additional prose audit](prose-reader.md) checks the frozen trial by author and context and keeps unpointed commentary separate.
+
+The [tafsīr comparison](tafsir.md) checks upstream Kitab and both CLI modes separately inside and outside explicit quotations.

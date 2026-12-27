@@ -1,0 +1,93 @@
+{
+  "al-tabari/jami-al-bayan": {
+    "group": "classical",
+    "role": "evaluation-only",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "file": "authors/al-tabari/works/jami-al-bayan/tafsir-center/ar.csv",
+    "hash": "7e248ede3ca58cdf472372934c91b9f00de08b17862b6ed1adfe77963828dfaf",
+    "bytes": 41150176,
+    "licence": "CC-BY-4.0",
+    "credit": "Abū Ǧaʿfar al-Ṭabarī, Ǧāmiʿ al-bayān. Tafsir Center for Quranic Studies (https://tafsir.net). https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data. CC-BY-4.0. Layout and whitespace normalized.",
+    "notes": "10th c. · Tradition. 6229/6236 verse keys. Source may include editorial notes. Seven markup-only entries omitted. Vocalization unverified.",
+    "limit": 128,
+    "rows": 6229
+  },
+  "ibn-kathir/tafsir-quran": {
+    "group": "classical",
+    "role": "evaluation-only",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "file": "authors/ibn-kathir/works/tafsir-quran/tafsir-center/ar.csv",
+    "hash": "d2a377aace30750e88d7d4dd2679c59f5288e5021bc9424fe7387a8b69e45bcb",
+    "bytes": 24717584,
+    "licence": "CC-BY-4.0",
+    "credit": "Ibn Kaṯīr, Tafsīr al-Qurʾān al-ʿaẓīm. Tafsir Center for Quranic Studies (https://tafsir.net). https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data. CC-BY-4.0. Layout and whitespace normalized.",
+    "notes": "14th c. · Tradition. 6236/6236 verse keys. Source may include editorial notes. Vocalization unverified.",
+    "limit": 128,
+    "rows": 6236
+  },
+  "al-baghawi/maalim": {
+    "group": "classical",
+    "role": "evaluation-only",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "file": "authors/al-baghawi/works/maalim/tafsir-center/ar.csv",
+    "hash": "857dfcbb663c127993ac345649e9083fd6dc0b3aa787886ce14fc775f5a4ceb6",
+    "bytes": 15681900,
+    "licence": "CC-BY-4.0",
+    "credit": "al-Baġawī, Maʿālim al-tanzīl. Tafsir Center for Quranic Studies (https://tafsir.net). https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data. CC-BY-4.0. Layout and whitespace normalized.",
+    "notes": "12th c. · Tradition. 6232/6236 verse keys. Source may include editorial notes. Four apparently truncated passages omitted. Vocalization unverified.",
+    "limit": 128,
+    "rows": 6232
+  },
+  "al-sadi/taysir": {
+    "group": "other",
+    "role": "evaluation-only",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "file": "authors/al-sadi/works/taysir/tafsir-center/ar.csv",
+    "hash": "17e5e3dfc2154932c3a37b0e805943a0cfe94d7b03ce743b4e39958519ab5fec",
+    "bytes": 7183554,
+    "licence": "CC-BY-4.0",
+    "credit": "ʿAbd al-Raḥmān al-Saʿdī, Taysīr al-karīm al-raḥmān. Tafsir Center for Quranic Studies (https://tafsir.net). https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data. CC-BY-4.0. Layout and whitespace normalized.",
+    "notes": "20th c. · Concise. 6236/6236 verse keys. Source may include editorial notes. Vocalization unverified.",
+    "limit": 128,
+    "rows": 6236
+  },
+  "king-fahd-complex/muyassar": {
+    "group": "other",
+    "role": "evaluation-only",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "file": "authors/king-fahd-complex/works/muyassar/tafsir-center/ar.csv",
+    "hash": "3ef346a0874aa2978e27a3e3771e2e105a25dfcbaac063b41584aaf1647847fb",
+    "bytes": 2568495,
+    "licence": "CC-BY-4.0",
+    "credit": "King Fahd Complex, al-Tafsīr al-muyassar. Tafsir Center for Quranic Studies (https://tafsir.net). https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data. CC-BY-4.0. Layout and whitespace normalized.",
+    "notes": "21st c. · Concise. 6236/6236 verse keys. Source may include editorial notes. Vocalization unverified.",
+    "limit": 128,
+    "rows": 6236
+  },
+  "tafsir-center/mukhtasar": {
+    "group": "other",
+    "role": "evaluation-only",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "file": "authors/tafsir-center/works/mukhtasar/tafsir-center/ar.csv",
+    "hash": "2178be66a4f3a496cab5e1bc064cfe9cd643bd18b67763a1e5ddd64f70b2488b",
+    "bytes": 1990973,
+    "licence": "CC-BY-4.0",
+    "credit": "Tafsir Center for Quranic Studies, al-Muḫtaṣar fī l-tafsīr. Tafsir Center for Quranic Studies (https://tafsir.net). https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data. CC-BY-4.0. Layout and whitespace normalized.",
+    "notes": "21st c. · Concise. 6236/6236 verse keys. Source may include editorial notes. Vocalization unverified.",
+    "limit": 128,
+    "rows": 6236
+  },
+  "tafsir-center/occasions": {
+    "group": "other",
+    "role": "evaluation-only",
+    "pin": "5ec2388aa6409b00ce03a2cde7f2efefbbe386d6",
+    "file": "authors/tafsir-center/works/occasions/tafsir-center/ar.csv",
+    "hash": "8647d4df44ba87322c2f256be2f99fc4578dc196d69c0c429cdcd10368c3f183",
+    "bytes": 698154,
+    "licence": "CC-BY-4.0",
+    "credit": "Tafsir Center for Quranic Studies, Asbāb al-nuzūl · Occasions of revelation. Tafsir Center for Quranic Studies (https://tafsir.net). https://huggingface.co/datasets/tafsircenter/tafsir-mcp-data. CC-BY-4.0. Layout and whitespace normalized.",
+    "notes": "21st c. · Verse study. 201/6236 verse keys. Source may include editorial notes. Vocalization unverified.",
+    "limit": 128,
+    "rows": 201
+  }
+}

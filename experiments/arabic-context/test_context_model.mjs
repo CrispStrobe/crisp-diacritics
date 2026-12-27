@@ -145,3 +145,10 @@ assert.deepEqual(tagged("quoted"),["عنه","كتب","قرأ"]);
 assert.deepEqual(tagged("final"),["عنه","قرأ"]);
 assert.equal(proseRows("محمد، بن")[0][0].name,false);
 assert.equal(proseRows("«كتب")[0][0].quoted,false);
+
+import { tafsirSample } from "./tafsir_sample.mjs";
+const csvProbe='"1.1","واحد"\r\n"1.2","قال ""اثنان"", هنا"\r\n"1.3","ثلاثة"';
+assert.deepEqual(tafsirSample(csvProbe,{rows:3,limit:1}),['قال "اثنان", هنا']);
+assert.deepEqual(tafsirSample(csvProbe+"\r\n",{rows:3,limit:4}),["واحد",'قال "اثنان", هنا',"ثلاثة"]);
+assert.throws(()=>tafsirSample(csvProbe,{rows:4,limit:1}));
+assert.throws(()=>tafsirSample('"1","قال\nزيد"',{rows:1,limit:1}));
