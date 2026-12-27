@@ -23,7 +23,7 @@
 #marked { display: block; width: 100%; margin-block: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px }
 .learn p, .about p { margin-top: 1rem; line-height: 1.7 }
 .learn p a, .about a { display: inline; color: var(--accent); font-size: inherit; text-decoration: underline; text-underline-offset: 3px }
-.metrics h3 { margin: 22px 0 0 }
+.learn h3, .metrics h3 { margin: 22px 0 0 }
 .metrics td:first-child { text-align: left }
 .metrics td:last-child { color: var(--accent); font-weight: 600 }
 .metrics td, .metrics th { white-space: nowrap }

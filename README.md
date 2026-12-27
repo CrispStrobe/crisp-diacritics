@@ -4,7 +4,7 @@
 
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) opens with **Crisp Tashkeel Prose 0.200** for vowel suggestions. Switch to [**Crisp Arud 1.001**](https://crispstrobe.github.io/crisp-diacritics/arabic.html#verse) to scan vowelled classical verse. The work of **iEasyBooks** inspired both fonts and provided their starting points. We extended [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab) for prose and adapted [Poetry Kitab](https://github.com/ieasybooks/poetry-kitab) for verse. You can compare the original fonts in the same editor.
 
-[About and Impressum](https://crispstrobe.github.io/crisp-diacritics/about.html#impressum) · [Arabic benchmarks](https://crispstrobe.github.io/crisp-diacritics/arabic.html#benchmarks) · [Fonts and licences](third_party/README.md)
+[How we built the Arabic fonts](#how-we-built-the-arabic-fonts) · [About and Impressum](https://crispstrobe.github.io/crisp-diacritics/about.html#impressum) · [Arabic benchmarks](https://crispstrobe.github.io/crisp-diacritics/arabic.html#benchmarks) · [Fonts and licences](third_party/README.md)
 
 Explore word classes, grammatical dependencies and names in the [CrispNLP sentence explorer](https://crispstrobe.github.io/CrispEmbed/nlp/) from [CrispEmbed](https://github.com/CrispStrobe/CrispEmbed). Open [Hebrew](https://crispstrobe.github.io/CrispEmbed/nlp/#he), [Ancient Greek](https://crispstrobe.github.io/CrispEmbed/nlp/#grc) or [Arabic](https://crispstrobe.github.io/CrispEmbed/nlp/#ar) directly. The same browser demo also supports Persian and Latin. Both playgrounds process text locally.
 
@@ -204,6 +204,31 @@ The [paired report](dist/benchmark_defaults.json) lists the exact font hashes, e
 The other seven Hebrew works and all ten Greek works were separate from rule development. Quotation and earlier training overlap remain possible. Both fonts retained 7,927/7,927 SBLGNT and 23,213/23,213 canonical WLC verses. Both scripture checks include training material.
 
 ### Arabic prose and verse
+
+#### How we built the Arabic fonts
+
+Both fonts build on [iEasyBooks’ Kitab fonts](third_party/README.md), which inspired this work. Your text renderer applies OpenType glyph substitutions as it draws the text. Neither font runs a neural network or learns from what you type. In the [playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html#origins), you can switch to each original font and compare the same passage.
+
+**Crisp Tashkeel Prose 0.200** suggests vowels for unvowelled Arabic prose. *Tashkīl* (تَشْكِيل) means adding diacritical marks. We started with [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab/tree/813fc31dd3132eabd23ce709f4faeb1aaab9ff11), which already includes Quran phrase rules, Modern Standard Arabic word pairs, a lexicon and character patterns. Its builder also uses Tashkeela for less familiar words.
+
+We learned **2,850 additional rules** by comparing the original font’s suggestions with the marks printed in source editions. For each word we counted readings with the preceding word, the following word, or both. For example, in **عن أبان بن** our font suggests **أَبَانِ** where the original suggests **أَبَانَ**. These suggestions depend on the wording and the edition.
+
+| Source of our rules | Selection | Rules retained |
+|---|---|---:|
+| [Van Dyck Arabic Bible](https://ebible.org/Scriptures/arb-vd_vpl.zip), public domain | Split by whole book, at least five observations per context | 2,182 |
+| Al-Māwardī’s *Adab al-dunyā wa-l-dīn* via [ClArTTS](https://huggingface.co/datasets/MBZUAI/ClArTTS) and al-Kulaynī’s *al-Kāfī*, vol. 8 via [Thaqalayn](https://thaqalayn.com/book/8), Arabic text under CC BY 4.0 | 126,314 words after filtering, at least four observations per context | 668 |
+
+In both stages, a reading had to account for at least 95% of observations and match at least three more examples than the original font. **95% is a rule selection threshold.** See the [measured agreement](#what-the-trial-changes) for results on other texts. In the second stage we excluded sparsely marked rows, duplicates and rows matching evaluation text in full or over eight consecutive words.
+
+We excluded proposed contexts found in Tanzil Simple to preserve the original Quran readings. This makes Tanzil a development control. The nine Tashkeela samples, *Ṣifāt al-šīʿa* and *Nahǧ al-balāġa* supplied no new rules. Earlier exposure in the original font is possible. We compiled the retained rules into OpenType with checks for existing marks. The browser’s editable export uses the selected font’s rules.
+
+[Source credits](third_party/prose-credits.txt) · [First-stage training code](https://github.com/CrispStrobe/crisp-diacritics/blob/e0d98ed82d86bca8c9dfa2fb383b8293364ebc03/experiments/arabic-context/train_context.py) · [Prose inputs, filters and reproduction](https://github.com/CrispStrobe/crisp-diacritics/blob/e0d98ed82d86bca8c9dfa2fb383b8293364ebc03/experiments/arabic-context/prose.md#training-and-limitations)
+
+**Crisp Arud 1.001** scans already vowelled verse. *ʿArūḍ* (عَرُوض) is the study of poetic metre. [Poetry Kitab](https://github.com/ieasybooks/poetry-kitab/tree/6327c2c298fcaf7532f68a24a09e4e28154637e0) encodes pronunciation as a rhythm pattern and compares it with the forms of 16 classical Arabic metres. A badge names the metre and a wave flags a possible break.
+
+**Arud required no new training.** Our [font builder](scripts/build_arabic_font.py) copies the original asterisk delimiter behaviour to `#` in two substitution tables and gives the font a new family name and version. The [metre recognizer](third_party/poetry-kitab/scripts/arud_engine.py) is unchanged. The 20 Shawared poems tested separator handling. They overlap with iEasyBooks’ development material. Run `python scripts/build_arabic_font.py` from the repository root with fontTools and WOFF support to rebuild both formats without a corpus.
+
+#### Offline correction and browser export
 
 For offline use, the [Arabic contextual CLI](experiments/arabic-context/README.md) fits a compact final-vowel model once, then restores new UTF-8 copies with the local Prose font. The playground continues to use the font rules. Both protect partially pointed words. The CLI preserves original line endings and refuses to replace existing output files.
 

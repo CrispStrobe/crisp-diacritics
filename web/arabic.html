@@ -38,7 +38,7 @@
   <div>
     <h1 id="family">Crisp Tashkeel Prose</h1>
     <p id="guide">Type unvowelled Arabic to see suggested vowels. The source remains unchanged.</p>
-    <a href="#benchmarks">Arabic benchmarks</a> · <a href="https://crispstrobe.github.io/CrispEmbed/nlp/#ar">Explore grammar in CrispNLP ↗</a>
+    <a href="#origins">How we built the fonts</a> · <a href="#benchmarks">Arabic benchmarks</a> · <a href="https://crispstrobe.github.io/CrispEmbed/nlp/#ar">Explore grammar in CrispNLP ↗</a>
   </div>
   <div class="proof" aria-hidden="true"><i></i><i></i><i></i><span id="specimen" lang="ar" dir="rtl">الكتاب</span></div>
 </div>
@@ -95,9 +95,17 @@
   <div class="tools"><a class="btn" id="woff" download href="./CrispTashkeelProse.woff2">Web · WOFF2 ↓</a>
     <a class="btn" id="ttf" download href="./CrispTashkeelProse.ttf">Desktop · TTF ↓</a></div>
 </div>
-<section class="learn">
-  <h2>Origins and reference fonts</h2>
-  <p>The OpenType work of <a href="https://github.com/ieasybooks">iEasyBooks</a> inspired both of our Arabic fonts. We extended <a href="https://github.com/ieasybooks/tashkeel-kitab">Tashkeel Kitab</a> with 2,850 contextual rules for <strong>Crisp Tashkeel Prose</strong>. We adapted <a href="https://github.com/ieasybooks/poetry-kitab">Poetry Kitab</a> to recognize a spaced # between half-lines in <strong>Crisp Arud</strong>. The originals build on Kitab and Scheherazade New.</p>
+<section class="learn" id="origins">
+  <h2>How we built the Arabic fonts</h2>
+  <p><a href="https://github.com/ieasybooks">iEasyBooks</a> inspired this project and made the two fonts we extended. Both use OpenType rules that run as your browser draws the text. Neither runs a neural network or learns from your drafts.</p>
+  <h3 id="prose-origin">Crisp Tashkeel Prose · suggested vowels</h3>
+  <p><i>Tashkīl</i> (<bdi lang="ar">تَشْكِيل</bdi>) means adding diacritical marks. Our font starts with <a href="https://github.com/ieasybooks/tashkeel-kitab">Tashkeel Kitab</a> and uses neighbouring words to refine its suggestions. Try <bdi lang="ar">عن أبان بن</bdi> in both fonts. Our rules suggest <bdi lang="ar">أَبَانِ</bdi> where the original suggests <bdi lang="ar">أَبَانَ</bdi>.</p>
+  <p>We compared the original font’s suggestions with vowelled texts. The Van Dyck Arabic Bible supplied <strong>2,182 rules</strong>. Al-Māwardī’s <i>Adab al-dunyā wa-l-dīn</i> from ClArTTS and volume 8 of al-Kulaynī’s <i>al-Kāfī</i> from Thaqalayn supplied <strong>668 more</strong>.</p>
+  <p>Each word and its neighbours had to occur at least five times in the Bible sample or four times in the later prose sample. A reading had to match at least 95% of those examples and improve on the original by at least three matches. That threshold selected rules during training. The <a href="#benchmarks">benchmarks below</a> measure agreement on other passages. We excluded rules that matched a context in the Tanzil Quran. We used the nine Tashkeela samples only to evaluate our additions. The original font already draws on Tashkeela.</p>
+  <h3 id="verse-origin">Crisp Arud · classical verse</h3>
+  <p><i>ʿArūḍ</i> (<bdi lang="ar">عَرُوض</bdi>) is the study of poetic metre. Start with vowelled verse. The font compares its rhythm with 16 classical Arabic metres. A badge names the metre and a wave flags a possible break.</p>
+  <p><strong>Arud required no new training.</strong> We kept the metre rules of <a href="https://github.com/ieasybooks/poetry-kitab">Poetry Kitab</a> and added support for a spaced <code>#</code> between the two halves of a line. The Shawared poems tested that change. <a href="https://github.com/CrispStrobe/crisp-diacritics#how-we-built-the-arabic-fonts">See sources, training details and build scripts</a>.</p>
+  <h3>Compare the original fonts</h3>
   <p>Choose a reference font above to compare the same draft. Prose export uses the selected rules and preserves supplied marks. Processing stays in your browser. The verse preview converts a spaced # into three spaces for reliable shaping in both fonts.</p>
   <p>Original iEasyBooks downloads · <a download href="./TashkeelKitab.woff2">Tashkeel Kitab WOFF2</a> · <a download href="./PoetryKitab.woff2">Poetry Kitab WOFF2</a> · <a href="./export-licenses.txt">Licences and source credits</a></p>
 </section>
