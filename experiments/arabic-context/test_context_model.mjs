@@ -48,7 +48,6 @@ for(const mark of ["َ","ِ","ُ","ً","ٍ","ٌ","ّ","ْ","ٰ","ًّ","\u06d6",
   assert.equal(restore(supplied,()=>{throw Error("marked word")},forceDamma),supplied);
 }
 
-console.log("context and Unicode checks passed");
 
 import { holdout } from "./prepare_model.mjs";
 const control=holdout(["قَالَ زَيْدٌ","سلام","سلام","123"],[parse("قال زيد")]);
@@ -205,3 +204,21 @@ assert.equal(restore('عن {عن} «عن» ﴿عن﴾ "عن"',routeProse,weak,ro
   'عَنِ {عَنُ} «عَنِ» ﴿عَنُ﴾ "عَنِ"');
 assert.equal(restore('عن {عن} «عن\n{عن}',routeProse,weak,routeKitab,"verse"),
   'عَنِ {عَنِ} «عَنِ\n{عَنُ}');
+
+import { prompts,consensus,scoreSpeech } from "./speech_metrics.mjs";
+const take=(speaker_id,transcription)=>({speaker_id,transcription,sentence:"كتب"});
+const speechCases=prompts([take("a","كَتَبَ"),take("a","كَتَبَ"),take("b","كَتَبُ")]);
+assert.equal(speechCases.get("كتب").get("a").size,1);
+const agreed=consensus(speechCases.get("كتب"));
+assert.deepEqual(agreed[0].m,["َ","َ",null]);
+assert.deepEqual(scoreSpeech(agreed,"كَتَبَ"),{words:0,exact:0,internal:2,internalHits:2,
+  final:0,finalHits:0,disputed:1,blank:0,unmarked:0});
+assert.throws(()=>prompts([take("a","ذهب")]));
+assert.throws(()=>scoreSpeech(agreed,"كَتَمَ"));
+assert.throws(()=>consensus(new Map()));
+for (const breakChar of ["\n","\r","\r\n","\v","\f","\u0085","\u2028","\u2029"]) {
+  const page="«عن"+breakChar+"{عن}";
+  assert.equal(restore(page,routeProse,weak,routeKitab),"«عَنِ"+breakChar+"{عَنُ}");
+  assert.equal(restore(page,routeProse,weak,routeKitab,"verse"),"«عَنِ"+breakChar+"{عَنُ}");
+}
+console.log("context and Unicode checks passed");

@@ -1,0 +1,10 @@
+{
+  "role": "evaluation-only",
+  "pin": "4a701d2e73bade7de82eb7f96dc2437e05d3f60a",
+  "file": "authors/nahw-ai/works/arabic-tashkeel-speech/nahw-ai/ar-transcripts.jsonl",
+  "hash": "eb03d8c4be104aa807205b25083b1e06c9e71c2c01ca6ca523439fd07737f0bb",
+  "bytes": 193696,
+  "licence": "CC-BY-4.0",
+  "credit": "Nahw.ai, Nahw Arabic Tashkeel Speech Dataset, text columns only.",
+  "url": "https://huggingface.co/datasets/NahwAI/arabic-tashkeel-speech/tree/67fe23fcce97629d29353498e74323d8775946b3"
+}

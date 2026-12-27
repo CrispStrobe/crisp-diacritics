@@ -30,7 +30,9 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
 - [x] AR-HQ-9. [Scored seven Tafsir Center inputs](experiments/arabic-context/tafsir.md). The article trial gained outside explicit quotations but lost inside them against Kitab. Human vocalization provenance remains unresolved.
 - [x] AR-HQ-10. [Compared quotation policies on fresh passages](experiments/arabic-context/quotation.md). Added opt-in offline export with line-local fallback and real-font tests. Delimiters are proxies for content type.
 - [x] AR-HQ-11. [Checked six Nights volumes and six hadith collections](experiments/arabic-context/dialogue.md). Added opt-in bracket-only export. No labeled complete prefix on malformed lines justified changing the fallback.
-- [ ] AR-HQ-12. Obtain independently pointed dialogue with explicit speaker boundaries. Examine unmatched and nested spans with human labels before relaxing fallback. Compare both routing modes with the article baseline per work.
+- [x] AR-HQ-12a. [Scored Nahw prompts once across speakers](experiments/arabic-context/speech.md), excluded disputed positions and tested 1,200 generated quotation contexts. Fixed cross-page quotation leakage.
+- [ ] AR-HQ-12b. Seek dialogue with human-labeled character turns and nested spans. Nahw identifies recording speakers only. Keep the unmatched-pair fallback.
+- [ ] AR-HQ-13. Separate pausal readings from connected speech in final-vowel error reports. Compare modes on identical agreed positions without tuning on these prompts.
 - [ ] AR-HQ-8b. Seek a different publisher with documented human vocalization, especially pointed tafsīr. Verify attribution and independent editing before treating these as reference readings. Keep the trial opt-in.
 - [ ] Next, separate confirmed empty positions from unknown positions, calibrate decisions on development authors and test on another publisher. Keep prefaces, poetry, quotations and prose separately labeled. Keep the Dart default separate from the Arabic playground selection.
 

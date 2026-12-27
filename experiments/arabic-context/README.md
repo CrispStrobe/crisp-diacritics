@@ -66,3 +66,5 @@ The [connecting-vowel comparison](connecting.md) runs separately from fitting an
 The [additional prose audit](prose-reader.md) checks the frozen trial by author and context and keeps unpointed commentary separate.
 
 The [tafsīr comparison](tafsir.md) checks upstream Kitab and both CLI modes separately inside and outside explicit quotations.
+
+The [speech audit](speech.md) separates agreed readings across speakers from generated quotation boundary checks.

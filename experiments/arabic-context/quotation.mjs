@@ -36,7 +36,7 @@ export function chooseReading(kind,article,kitab,policy) {
 // Classify once per line, then shape each font's groups in one batch.
 export function quotationLabels(source,groups,prose,kitab,policy="all") {
   const routed=new Set();
-  const lines=source.matchAll(/[^\r\n\u2028\u2029]+/gu);
+  const lines=source.matchAll(/[^\r\n\v\f\u0085\u2028\u2029]+/gu);
   let line,ranges;
   for (const group of groups) {
     const start=group[0].start;

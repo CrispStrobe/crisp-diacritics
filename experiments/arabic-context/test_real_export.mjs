@@ -30,6 +30,7 @@ try {
     "عن أبان بن، عن، أبان بن",
     "ذهب  الطالب\tإلى المدرسة اليوم.",
     "عن النبي، عن والنبي؛ عن فالنبي. عن\nالنبي عن الْنبي",
+    "«عن\f{عن أبان بن}\u0085«عن\v﴿عن أبان بن﴾",
     "عن أبان بن {عن أبان بن} «عن أبان بن»",
     "عن النبي\nعن، النبي\nعن والنبي\nعن فالنبي\nبن سعيد بن",
   ].join("\r\n")+"\r\n";
@@ -42,6 +43,9 @@ try {
   assert.deepEqual(text.split("\r\n").slice(0,3),source.split("\r\n").slice(0,3));
   assert.equal(text.replace(/[ً-ْٰ]/gu,""),source.replace(/[ً-ْٰ]/gu,""));
   assert.match(text.split("\r\n")[4],/[ً-ْ]/u);
+  const pages=text.split("\r\n").at(-4);
+  assert.equal(pages.includes("\f{عَنْ أَبَانَ "),bracketed || quoted);
+  assert.equal(pages.includes("\v﴿عَنْ أَبَانَ "),bracketed || quoted);
   const contrast=text.split("\r\n").at(-3);
   assert.match(contrast,/^عَنْ أَبَانِ /u);
   assert.equal(contrast.includes("{عَنْ أَبَانَ "),quoted || bracketed);
