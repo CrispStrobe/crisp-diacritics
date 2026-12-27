@@ -221,4 +221,24 @@ for (const breakChar of ["\n","\r","\r\n","\v","\f","\u0085","\u2028","\u2029"])
   assert.equal(restore(page,routeProse,weak,routeKitab),"«عَنِ"+breakChar+"{عَنُ}");
   assert.equal(restore(page,routeProse,weak,routeKitab,"verse"),"«عَنِ"+breakChar+"{عَنُ}");
 }
+
+import { positionFathatan,alignFathatan } from "./fathatan.mjs";
+import { boundaryClasses,recordEndings } from "./boundary_metrics.mjs";
+assert.deepEqual(boundaryClasses("عن زيد، قال «جدا»"),["connected","punctuation","other","promptEnd"]);
+assert.deepEqual(boundaryClasses("هل؟ نعم!"),["punctuation","promptEnd"]);
+const beforeAlif=["ِ","ًّ",""], onAlif=["ِ","ّ","ً"];
+assert.deepEqual(positionFathatan("جدا",beforeAlif,true),onAlif);
+assert.deepEqual(positionFathatan("جدا",onAlif,false),beforeAlif);
+assert.deepEqual(alignFathatan("جدا",onAlif,beforeAlif),beforeAlif);
+assert.equal(alignFathatan("جدا",beforeAlif,["ِ",null,"ً"]),beforeAlif);
+assert.equal(alignFathatan("جدا",beforeAlif,["ِ","","ً"]),beforeAlif);
+assert.equal(positionFathatan("هدى",beforeAlif,true),beforeAlif);
+for(const marks of [["","ً","ٰ"],["","ً","َ"],["","ً","ً"],["","ٌ",""]])
+  assert.equal(positionFathatan("جدا",marks,true),marks);
+const probeBins={};
+recordEndings(probeBins,"جدا",parse("جِدّاً"),{test:"جِدًّا"});
+assert.equal(probeBins.promptEnd.modes.test.placement,1);
+assert.equal(probeBins.promptEnd.modes.test.hits,0);
+assert.equal(scoreSpeech(parse("جِدّاً"),"جِدًّا",true).exact,1);
+assert.equal(scoreSpeech(parse("جِدّاً"),"جِدًّا").exact,0);
 console.log("context and Unicode checks passed");

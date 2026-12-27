@@ -260,6 +260,8 @@ On [605 additional hadith passages](experiments/arabic-context/dialogue.md), the
 
 On [132 multi-reader speech prompts](experiments/arabic-context/speech.md), the retained CLI recovered 94.7% of agreed internal positions and 72.6% of agreed final positions. The article trial matched one fewer whole word. The quotation modes now reset at form feeds, vertical tabs and Unicode next-line characters.
 
+Seven apparent omissions were [fatḥatan placement differences](experiments/arabic-context/speech.md#where-the-final-vowel-errors-occur). Accepting either spelling raises final-position agreement from 199 to 206 of 274 without changing the model. The [optional CLI style](experiments/arabic-context/README.md#final-alif-style) places newly generated fatḥatan on alif.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes

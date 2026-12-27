@@ -16,7 +16,7 @@ const bracketed=process.argv[3]==="--bracketed";
 const trial=bracketed || quoted || process.argv[3]==="--article";
 const command=bracketed?"restore-bracketed":quoted?"restore-quoted":trial?"restore-article":"restore";
 const cli=fileURLToPath(new URL("run_model.mjs",import.meta.url));
-const run=(input,output)=>spawnSync(process.execPath,[cli,command,model,input,output],{
+const run=(input,output,...options)=>spawnSync(process.execPath,[cli,command,model,input,output,...options],{
   encoding:"utf8"
 });
 try {
@@ -30,6 +30,7 @@ try {
     "عن أبان بن، عن، أبان بن",
     "ذهب  الطالب\tإلى المدرسة اليوم.",
     "عن النبي، عن والنبي؛ عن فالنبي. عن\nالنبي عن الْنبي",
+    "جدا\nجِدًّا\nجِدّاً",
     "«عن\f{عن أبان بن}\u0085«عن\v﴿عن أبان بن﴾",
     "عن أبان بن {عن أبان بن} «عن أبان بن»",
     "عن النبي\nعن، النبي\nعن والنبي\nعن فالنبي\nبن سعيد بن",
@@ -43,6 +44,15 @@ try {
   assert.deepEqual(text.split("\r\n").slice(0,3),source.split("\r\n").slice(0,3));
   assert.equal(text.replace(/[ً-ْٰ]/gu,""),source.replace(/[ً-ْٰ]/gu,""));
   assert.match(text.split("\r\n")[4],/[ً-ْ]/u);
+  const styled=join(dir,"styled.txt");
+  assert.notEqual(run(input,styled,"--typo").status,0);
+  assert.equal(existsSync(styled),false);
+  assert.equal(run(input,styled,"--tanwin-on-alif").status,0);
+  const placed=readFileSync(styled,"utf8");
+  assert.equal(text.split("\r\n").at(-5),"جِدًّا\nجِدًّا\nجِدّاً");
+  assert.equal(placed.split("\r\n").at(-5),"جِدّاً\nجِدًّا\nجِدّاً");
+  assert.equal(run(input,styled,"--tanwin-on-alif").status===0,false);
+  assert.equal(readFileSync(styled,"utf8"),placed);
   const pages=text.split("\r\n").at(-4);
   assert.equal(pages.includes("\f{عَنْ أَبَانَ "),bracketed || quoted);
   assert.equal(pages.includes("\v﴿عَنْ أَبَانَ "),bracketed || quoted);

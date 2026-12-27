@@ -1,6 +1,7 @@
 // Conservative Unicode export. Preserve the source byte-for-byte outside
 // completely bare Arabic words. Adjacent supported words share context only
 // over horizontal whitespace. Never normalize the caller's text.
+import { positionFathatan } from "./fathatan.mjs";
 import { quotationLabels } from "./quotation.mjs";
 import { correction, retainEnding } from "./context_model.mjs";
 
@@ -21,7 +22,7 @@ export function readerGroups(source) {
   return groups;
 }
 
-export function restore(source, predict, model, quotePredict, quotePolicy="all") {
+export function restore(source, predict, model, quotePredict, quotePolicy="all", tanwinOnAlif=false) {
   const groups = readerGroups(source);
   if (!groups.length) return source;
   const {labels,routed} = quotePredict
@@ -39,8 +40,9 @@ export function restore(source, predict, model, quotePredict, quotePolicy="all")
       const ending = routed?.has(row) ? marks.at(-1) : correction(guarded,row,i,base).split(":").at(-1);
       if (ending) marks[marks.length-1] = ending;
       if (marks.length !== w.length || marks.some(x=>!safeMarks.test(x))) throw Error("Invalid correction");
+      const placed=tanwinOnAlif ? positionFathatan(w,marks,true) : marks;
       result += source.slice(cursor,start);
-      for (let j=0; j<w.length; j++) result += w[j]+marks[j];
+      for (let j=0; j<w.length; j++) result += w[j]+placed[j];
       cursor = start+w.length;
     }
   }

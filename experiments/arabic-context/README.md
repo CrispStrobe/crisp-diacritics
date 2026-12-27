@@ -68,3 +68,13 @@ The [additional prose audit](prose-reader.md) checks the frozen trial by author 
 The [tafsīr comparison](tafsir.md) checks upstream Kitab and both CLI modes separately inside and outside explicit quotations.
 
 The [speech audit](speech.md) separates agreed readings across speakers from generated quotation boundary checks.
+
+## Final alif style
+
+Append `--tanwin-on-alif` to any of the four restore commands to put newly generated fatḥatan on a plain final alif. For example, the generated form جِدًّا becomes جِدّاً. Shadda stays on the consonant. The option never adds a missing vowel or changes a word that already has marks.
+
+```sh
+node run_model.mjs restore endings.bin original.txt styled.txt --tanwin-on-alif
+```
+
+Omit the flag for the original spelling convention. [Speech results](speech.md#where-the-final-vowel-errors-occur) report both conventions and separate prompt endings from words followed by more text.

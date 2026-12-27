@@ -6,6 +6,7 @@ import { holdout } from "./prepare_model.mjs";
 import { restore } from "./restore_model.mjs";
 import { kitabPredictions,prosePredictions } from "./font_model.mjs";
 import { sha,destinations,publish } from "./model_io.mjs";
+import { recordEndings } from "./boundary_metrics.mjs";
 import { prompts,consensus,scoreSpeech } from "./speech_metrics.mjs";
 
 const [cache,file,output]=process.argv.slice(2);
@@ -21,13 +22,14 @@ const records=raw.trimEnd().split("\n").map(line=>JSON.parse(line));
 const groups=prompts(records), selected=[];
 const {counts}=holdout([...groups.keys()],[...train,...Object.values(test).flat()],s=>selected.push(s));
 const report={model:sha(bytes),records:records.length,speakers:new Set(records.map(r=>r.speaker_id)).size,
-  counts,sets:{}};
+  counts,sets:{},tolerant:{}};
 const unchanged=(row,i,base)=>{
   const m=base.split(":");
   return {m,alt:m,diff:m.map(()=>0)};
 };
 const modes={
   kitab:[kitabPredictions,unchanged],retained:[prosePredictions,prior],
+  retainedOnAlif:[prosePredictions,prior,undefined,"all",true],
   article:[prosePredictions,narrow],bracketed:[prosePredictions,narrow,kitabPredictions,"verse"],
   quoted:[prosePredictions,narrow,kitabPredictions,"all"]
 };
@@ -39,12 +41,30 @@ for (const [mode,args] of Object.entries(modes)) {
   const lines=rendered[mode]=result.split("\n");
   for (const [i,sentence] of selected.entries()) {
     const speakers=groups.get(sentence);
-    const scores=scoreSpeech(consensus(speakers),lines[i]);
+    const gold=consensus(speakers);
     const set=speakers.size>=2?"multiple":"single";
-    const bucket=report.sets[set]??={};
-    const totals=bucket[mode]??={prompts:0};
-    totals.prompts++;
-    for (const [k,v] of Object.entries(scores)) totals[k]=(totals[k]??0)+v;
+    for (const [key,tolerant] of [["sets",false],["tolerant",true]]) {
+      const scores=scoreSpeech(gold,lines[i],tolerant);
+      const bucket=report[key][set]??={};
+      const totals=bucket[mode]??={prompts:0};
+      totals.prompts++;
+      for (const [k,v] of Object.entries(scores)) totals[k]=(totals[k]??0)+v;
+    }
+  }
+}
+report.endings={};
+for (const [i,sentence] of selected.entries()) {
+  const speakers=groups.get(sentence);
+  const set=speakers.size>=2?"multiple":"single";
+  const outputs=Object.fromEntries(Object.keys(modes).map(mode=>[mode,rendered[mode][i]]));
+  recordEndings(report.endings[set]??={},sentence,consensus(speakers),outputs);
+}
+for (const [set,bins] of Object.entries(report.endings)) {
+  for (const [mode,score] of Object.entries(report.sets[set])) {
+    const rows=Object.values(bins);
+    assert.equal(rows.reduce((n,b)=>n+b.labeled,0),score.final);
+    assert.equal(rows.reduce((n,b)=>n+b.modes[mode].hits,0),score.finalHits);
+    for(const bin of rows) assert.equal(bin.words,bin.blank+bin.labeled+bin.disputed);
   }
 }
 // Generated wrappers check routing, not the speaker's intended punctuation.

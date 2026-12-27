@@ -1,3 +1,4 @@
+import { alignFathatan } from "./fathatan.mjs";
 import { parse } from "./prepare_model.mjs";
 
 export function prompts(records) {
@@ -25,14 +26,14 @@ export function consensus(speakers) {
   });
 }
 
-export function scoreSpeech(gold,output) {
+export function scoreSpeech(gold,output,toleratePlacement=false) {
   const predicted=parse(output);
   if (predicted.length!==gold.length) throw Error("Prediction length");
   const score={words:0,exact:0,internal:0,internalHits:0,final:0,finalHits:0,
     disputed:0,blank:0,unmarked:0};
   for (const [i,{w,m}] of gold.entries()) {
     if (predicted[i].w!==w) throw Error("Prediction changed letters");
-    const got=predicted[i].m;
+    const got=toleratePlacement ? alignFathatan(w,predicted[i].m,m) : predicted[i].m;
     if (!m.includes(null) && m.some(Boolean)) {
       score.words++;
       score.exact+=m.join(":")===got.join(":");

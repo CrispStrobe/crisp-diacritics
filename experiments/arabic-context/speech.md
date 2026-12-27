@@ -33,3 +33,26 @@ node speech_eval.mjs ./cache article.bin speech-report.json
 ```
 
 The measured bundle SHA-256 was `9ee082d4fb7237c244b6b0bf4b52601cc1273ce5f0086ff7871946429baeae90`.
+
+## Where the final-vowel errors occur
+
+Only ten of 132 prompt endings had a mark shared by all readers. In contrast, 261 of 382 words followed by horizontal space and another word had an agreed final mark. The text identifies prompt boundaries, not audible pauses. The prompt-end subset is too small to justify a rule that drops vowels at pauses.
+
+| Following context | Words | Disputed | Blank | Agreed mark | Retained strict hits | With equivalent placement |
+|---|---:|---:|---:|---:|---:|---:|
+| Horizontal space and next word | 382 | 19 | 102 | 261 | 190 | 195 |
+| Prompt end, including trailing punctuation | 132 | 106 | 16 | 10 | 8 | 10 |
+| Internal punctuation | 1 | 1 | 0 | 0 | — | — |
+| Other separators | 8 | 3 | 2 | 3 | 1 | 1 |
+
+All seven apparent omissions in the retained model involved fatḥatan on the preceding letter where the transcription placed it on alif. The separate placement-tolerant comparison accepts a move only when the last two positions then match exactly, with no uncertainty or competing vowel. It never relocates shadda. This rescoring reads the reference, so it is distinct from choosing a uniform writing convention at export.
+
+| Multi-reader comparison | Exact words / 360 | Internal / 1,133 | Final / 274 |
+|---|---:|---:|---:|
+| Retained, strict | 175 | 1,073 | 199 |
+| Retained with on-alif export, strict | 177 | 1,072 | 206 |
+| Retained, equivalent placement accepted | 178 | 1,073 | 206 |
+| Kitab, equivalent placement accepted | 178 | 1,074 | 204 |
+| Article, bracketed or quoted, equivalent placement accepted | 177 | 1,073 | 205 |
+
+The report keeps strict counts in `sets`, reference-aware counts in `tolerant`, and boundary counts and error pairs in `endings`. The `retainedOnAlif` row applies the [optional export style](README.md#final-alif-style) without seeing the reference. On the connected subset, the retained model gave kasra where all readers supplied ḍamma 23 times or fatḥa 15 times. These errors merit investigation on separate material.

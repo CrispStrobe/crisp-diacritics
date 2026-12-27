@@ -120,7 +120,8 @@ if(command==="fit" && (args.length===3||(args.length===4&&["--holdouts","--exten
   const [cache,output]=args;
   const paths=destinations([output]);
   publish(paths,[await fitArticle(cache)]);
-}else if(["restore","restore-article","restore-quoted","restore-bracketed"].includes(command) && args.length===3){
+}else if(["restore","restore-article","restore-quoted","restore-bracketed"].includes(command) &&
+    (args.length===3 || (args.length===4 && args[3]==="--tanwin-on-alif"))){
   const [weights,input,output]=args;
   const paths=destinations([output]);
   const blob=readFileSync(weights);
@@ -128,8 +129,8 @@ if(command==="fit" && (args.length===3||(args.length===4&&["--holdouts","--exten
   const quotePredict=command==="restore-quoted" || command==="restore-bracketed"
     ? kitabPredictions : undefined;
   const result=restore(decode(readFileSync(input)),prosePredictions,model,
-    quotePredict,command==="restore-bracketed" ? "verse" : "all");
+    quotePredict,command==="restore-bracketed" ? "verse" : "all",args.length===4);
   publish(paths,[result]);
 }else{
-  throw Error("Expected fit CACHE REPORT MODEL [--holdouts|--extended] or fit-article CACHE MODEL or restore[-article|-quoted|-bracketed] MODEL INPUT OUTPUT");
+  throw Error("Expected fit CACHE REPORT MODEL [--holdouts|--extended] or fit-article CACHE MODEL or restore[-article|-quoted|-bracketed] MODEL INPUT OUTPUT [--tanwin-on-alif]");
 }
