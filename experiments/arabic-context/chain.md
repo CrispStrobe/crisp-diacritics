@@ -8,7 +8,7 @@ The optional `restore-chain` command improved whole-word agreement on **fresh pa
 | Hadith API | 268 | 10,026 | 7,216 | 7,463 | 252 | 247 | 0 |
 | Total | 347 | 13,145 | 9,270 | 9,522 | 257 | 252 | 0 |
 
-All 257 changes agreed with supplied final marks. Five words still differed elsewhere. No edit changed the number of marks. Whole-word comparison ignores dagger alif. Gains by collection were Bukhari 39, Muslim 43, Abu Dawud 104, Tirmidhi 8, Nasai 29 and Ibn Majah 24. Al-Ṭūsī contributed one win in volume 1 and four in volume 5. Volume 3 had no eligible rows and volume 4 only one. Keep this opt-in pending broader controls.
+All 257 changes at supplied final marks agreed. The [expanded audit](chain-controls.md) later found one additional edit on a wholly unmarked word. That edit cannot be scored. Five words still differed elsewhere. No edit changed the number of marks. Whole-word comparison ignores dagger alif. Gains by collection were Bukhari 39, Muslim 43, Abu Dawud 104, Tirmidhi 8, Nasai 29 and Ibn Majah 24. Al-Ṭūsī contributed one win in volume 1 and four in volume 5. Volume 3 had no eligible rows and volume 4 only one. Keep this opt-in pending broader controls.
 
 ## Scope
 

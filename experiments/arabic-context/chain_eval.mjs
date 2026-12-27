@@ -1,4 +1,5 @@
 import {chainTrial,chainCounts} from "./chain.mjs";
+import {trainingNames,auditChains} from "./chain_audit.mjs";
 import { readFileSync } from "node:fs";
 import { articleRows,unpackArticle } from "./article_model.mjs";
 import { prosePredictions } from "./font_model.mjs";
@@ -16,6 +17,7 @@ const paths=destinations([output]), blob=readFileSync(file);
 const {prior}=unpackArticle(blob);
 const {train,test}=await articleRows(cache);
 const trial=chainTrial(prior);
+const known=trainingNames(train);
 const splits=[0,1].map(n=>chainCounts(train.filter((_,i)=>i%2===n)));
 const report={model:sha(blob),splits,works:{}};
 const read=name=>JSON.parse(readFileSync(new URL(name,import.meta.url)));
@@ -43,7 +45,7 @@ for(const [id,group,lines] of samples) {
   const base=prosePredictions(reader);
   const metrics=paired(reader,base,prior,trial);
   if(metrics.addedMarks || metrics.removedMarks)throw Error("Mark count changed");
-  report.works[id]={group,counts,roles:chainCounts(reader),metrics};
+  report.works[id]={group,counts,roles:chainCounts(reader),metrics,...auditChains(reader,base,prior,trial,known)};
   console.log(id,counts.kept,metrics.marked,metrics.changed,metrics.changesOnEmpty,metrics.wins,metrics.losses);
 }
 publish(paths,[JSON.stringify(report,null,2)+"\n"]);

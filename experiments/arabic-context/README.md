@@ -21,6 +21,8 @@ The command preserves the source and refuses to replace outputs. It processes su
 
 Use `node run_model.mjs restore-chain endings.bin original.txt names.txt` with the ordinary compact model to distinguish forms such as حَدَّثَنَا مُحَمَّدُ بْنُ and عَنْ مُحَمَّدِ بْنِ. See the [paired evaluation and limitations](chain.md).
 
+Use `restore-chain-reporting` with the same model and arguments to enable only the reporting-verb corrections. The [expanded controls and fresh reserve](chain-controls.md) show that the preposition branch caused regressions on some non-hadith texts. Both commands are optional.
+
 ## Article trial
 
 The optional two-model bundle protects connecting kasra before words starting with ال. It uses the same [training inputs and credits](model-inputs.json) as the retained model. Use distinct model and output paths. The two formats are checked separately.

@@ -268,6 +268,8 @@ The [connected-prose audit](experiments/arabic-context/kasra.md) found 4,598 pla
 
 The optional [name-chain rule](experiments/arabic-context/chain.md) raised whole-word agreement from 9,270 to 9,522 of 13,145 marked words on fresh passages from the same editions. It gained 247 matches on Hadith API and five on al-Ṭūsī, with no observed losses. Use `restore-chain` for offline experiments.
 
+On [105 further name-chain controls](experiments/arabic-context/chain-controls.md), the broader rule gained 122 whole-word matches and lost two (9,343 marked words in targeted passages). All three spoiled supplied endings came from the preposition branch. The optional `restore-chain-reporting` mode skips that branch. On a separate reserve of 2,102 marked words it gained ten matches with no observed losses (12 supplied endings corrected, 97 other edits unscorable).
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes
