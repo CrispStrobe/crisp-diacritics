@@ -63,3 +63,11 @@ export function protectedDelta({paired,pairs}) {
   }
   return net;
 }
+
+// Frozen before testing the additional editions. Use only visible base
+// letters. This prefix is a heuristic, not a morphological analysis.
+export function protectBeforeArticle(prior, trial) {
+  const protectedModel = protectKasra(prior,trial);
+  return (row,i,base) => row[i+1]?.w.startsWith("ال")
+    ? protectedModel(row,i,base) : trial(row,i,base);
+}

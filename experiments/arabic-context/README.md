@@ -28,3 +28,5 @@ For partial editions prefer recovery of supplied marks. An absent mark gives no 
 Use `--extended` in place of `--holdouts` to include the [selective ending comparison](selective.md) across 19 additional inputs. The research predictor is never exported.
 
 The [calibration study](calibration.md) explains the repeated phrases, separate reserve and post-hoc kasra comparison reported by the extended command.
+
+The [connecting-vowel comparison](connecting.md) runs separately from fitting and reports all 81 inputs, including regressions.

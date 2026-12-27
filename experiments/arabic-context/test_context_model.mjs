@@ -107,3 +107,16 @@ assert.equal(actual.changed,1);
 assert.deepEqual(protectedDelta({paired:raw,pairs:breakdown(edits,"pair")}),
   {words:actual.wins-actual.losses,positions:actual.added-actual.lost});
 assert.throws(()=>protectedDelta({paired:raw,pairs:[]}));
+
+import { protectBeforeArticle } from "./calibration.mjs";
+const connecting=protectBeforeArticle(weak,sukun);
+for(const following of ["النبي","ٱلنبي","الكتاب"]) {
+  const row=parse("عن "+following);
+  assert.equal(correction(connecting,row,0,"َ:ِ"),"َ:ِ");
+  assert.equal(correction(connecting,row,0,"َ:ُ"),"َ:ْ");
+}
+for(const following of ["","زيد","إلى","والناس"]) {
+  const row=parse("عن "+following);
+  assert.equal(correction(connecting,row,0,"َ:ِ"),"َ:ْ");
+  assert.equal(correction(protectedModel,row,0,"َ:ِ"),"َ:ِ");
+}

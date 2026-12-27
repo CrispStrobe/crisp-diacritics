@@ -1,0 +1,590 @@
+{
+  "pin": "1feeb1f2999dd0549db2b31ffc29625e2e7006f6",
+  "role": "evaluation-only",
+  "bible": {
+    "credit": "Arabic Van Dyck Bible, Syrian Mission; American Bible Society; eBible.org public domain.",
+    "notes": "Original verse-per-line book slice, preserving identifiers, pointing and punctuation.",
+    "url": "https://ebible.org/Scriptures/arb-vd_vpl.zip",
+    "licence": "LicenseRef-Public-Domain",
+    "txt": true,
+    "limit": 64
+  },
+  "works": {
+    "tahdhib-al-ahkam": {
+      "group": "thaqalayn",
+      "file": "authors/al-tusi/works/tahdhib-al-ahkam/thaqalayn/ar-vol-1-vocalized.csv",
+      "hash": "65143f76e65918cba15fbc3de4e0016297afa67f778b674b3ff6451a249fe433",
+      "bytes": 1332850,
+      "licence": "CC-BY-4.0",
+      "credit": "Abū Ǧaʿfar al-Ṭūsī, Tahḏīb al-aḥkām, vol. 1. Source: Stichting Thaqalayn, https://thaqalayn.com/book/41, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Arabic reports extracted in reference order, whitespace folded. Commentary, translations and grades excluded. No inferred marks.",
+      "url": "https://thaqalayn.com/book/41",
+      "notes": "Reports only. Source vocalization unverified. References give volume identifier, book, chapter and report.",
+      "limit": 512,
+      "txt": false
+    },
+    "tahdhib-al-ahkam-vol-2": {
+      "group": "thaqalayn",
+      "file": "authors/al-tusi/works/tahdhib-al-ahkam-vol-2/thaqalayn/ar-vocalized.csv",
+      "hash": "162a451590c8d79c71a80a542a5135186a392ae06b43164d220a11e912083b65",
+      "bytes": 1191820,
+      "licence": "CC-BY-4.0",
+      "credit": "Abū Ǧaʿfar al-Ṭūsī, Tahḏīb al-aḥkām, vol. 2 (reports). Stichting Thaqalayn, https://thaqalayn.com/book/42, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Arabic reports extracted in reference order, whitespace folded. Translation by Haydar Ali Shaykh ibn Muhammad excluded along with commentary and grades.",
+      "url": "https://thaqalayn.com/book/42",
+      "notes": "Arabic reports only. Source markings unverified. References give Thaqalayn volume ID, book, chapter and report.",
+      "limit": 512,
+      "txt": false
+    },
+    "tahdhib-al-ahkam-vol-3": {
+      "group": "thaqalayn",
+      "file": "authors/al-tusi/works/tahdhib-al-ahkam-vol-3/thaqalayn/ar-vocalized.csv",
+      "hash": "88418f309781b635f1615f18ad72cb758e946e1b0d75da1e5d0f55f35d2042d9",
+      "bytes": 1067427,
+      "licence": "CC-BY-4.0",
+      "credit": "Abū Ǧaʿfar al-Ṭūsī, Tahḏīb al-aḥkām, vol. 3 (reports). Stichting Thaqalayn, https://thaqalayn.com/book/43, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Arabic reports extracted in reference order, whitespace folded. Translation by Haydar Ali Shaykh ibn Muhammad excluded along with commentary and grades.",
+      "url": "https://thaqalayn.com/book/43",
+      "notes": "Arabic reports only. Source markings unverified. References give Thaqalayn volume ID, book, chapter and report.",
+      "limit": 512,
+      "txt": false
+    },
+    "tahdhib-al-ahkam-vol-4": {
+      "group": "thaqalayn",
+      "file": "authors/al-tusi/works/tahdhib-al-ahkam-vol-4/thaqalayn/ar-vocalized.csv",
+      "hash": "610a1a5016ccc8ceb15f91f532cbdb3f156cda4cc42708c708f9d2a0155b5b40",
+      "bytes": 953127,
+      "licence": "CC-BY-4.0",
+      "credit": "Abū Ǧaʿfar al-Ṭūsī, Tahḏīb al-aḥkām, vol. 4 (reports). Stichting Thaqalayn, https://thaqalayn.com/book/44, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Arabic reports extracted in reference order, whitespace folded. Translation by Haydar Ali Shaykh ibn Muhammad excluded along with commentary and grades.",
+      "url": "https://thaqalayn.com/book/44",
+      "notes": "Arabic reports only. Source markings unverified. References give Thaqalayn volume ID, book, chapter and report.",
+      "limit": 512,
+      "txt": false
+    },
+    "tahdhib-al-ahkam-vol-5": {
+      "group": "thaqalayn",
+      "file": "authors/al-tusi/works/tahdhib-al-ahkam-vol-5/thaqalayn/ar-vocalized.csv",
+      "hash": "c2026ccafd435f1a6c99015ab8dfcaaab18eb147a2acbc637976aa7e783a6503",
+      "bytes": 1408835,
+      "licence": "CC-BY-4.0",
+      "credit": "Abū Ǧaʿfar al-Ṭūsī, Tahḏīb al-aḥkām, vol. 5 (reports). Stichting Thaqalayn, https://thaqalayn.com/book/45, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/. Arabic reports extracted in reference order, whitespace folded. Translation by Haydar Ali Shaykh ibn Muhammad excluded along with commentary and grades.",
+      "url": "https://thaqalayn.com/book/45",
+      "notes": "Arabic reports only. Source markings unverified. References give Thaqalayn volume ID, book, chapter and report.",
+      "limit": 512,
+      "txt": false
+    },
+    "al-ajurrumiyya": {
+      "group": "arabic-wikisource",
+      "file": "authors/ibn-ajurrum/works/al-ajurrumiyya/arabic-wikisource/ar-vocalized.csv",
+      "hash": "8abc22ac94d607ed1123038f38aa452ee49585b355dd013f92ab942ba74c5734",
+      "bytes": 26672,
+      "licence": "CC-BY-SA-4.0",
+      "credit": "Ibn Āǧurrūm; Arabic Wikisource contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Attribution per page/revision and contributor history: wiki-source-pages.json. Layout, basmala template and printer's colophon removed; whitespace segmented; no inferred diacritics. CC BY-SA 4.0 applies to the adaptation.",
+      "url": "https://ar.wikisource.org/wiki/%D8%A7%D9%84%D8%A2%D8%AC%D8%B1%D9%88%D9%85%D9%8A%D8%A9%20%D9%81%D9%8A%20%D9%82%D9%88%D8%A7%D8%B9%D8%AF%20%D8%B9%D9%84%D9%85%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9",
+      "notes": "Printed text, scan pages 2–21 inclusive. Title page 1 and publisher advertisements 22–24 excluded. Colophon preserved in original wikitext but not in reader text. Page 4 awaits correction on Wikisource. Source diacritics sometimes differ from print. No editorial corrections applied. Edition dated 1324 AH (1906 CE); 2 pages validated, 17 proofread, 1 awaiting correction. Tier B, separately downloadable; unassigned split.",
+      "limit": 512,
+      "txt": false
+    },
+    "ahkam-al-quran": {
+      "group": "tashkeela",
+      "file": "authors/al-jassas/works/ahkam-al-quran/tashkeela/ar-vocalized.csv",
+      "hash": "fd6088a4ee018c0cd0e6716dcda8864d8b3fa76282b9eba827234b8ea65b858e",
+      "bytes": 171137,
+      "licence": "GPL-2.0-only",
+      "credit": "Taha Zerrouki and Amar Balla, Tashkeela v0.3, GPL-2.0-only, doi:10.1016/j.dib.2017.01.011; Shamela 2011 source; licence and attribution documents in licenses/tashkeela-0.3/. Whitespace folded and numbered source segments; no added marks.",
+      "url": "https://sourceforge.net/projects/tashkeela/",
+      "notes": "10th c. Excerpt, not complete. Edition/editor not independently identified; the release declares manual vocalization, but this witness is not verified gold. Unassigned split; not for commercial training without separate review.",
+      "limit": 512,
+      "txt": false
+    },
+    "akhlaq-hamalat-al-quran": {
+      "group": "tashkeela",
+      "file": "authors/al-ajurri/works/akhlaq-hamalat-al-quran/tashkeela/ar-vocalized.csv",
+      "hash": "767d42c2339908c5802bd550347af92f7da0b8805528e719d05e1ebcd76df866",
+      "bytes": 151732,
+      "licence": "GPL-2.0-only",
+      "credit": "Taha Zerrouki and Amar Balla, Tashkeela v0.3, GPL-2.0-only, doi:10.1016/j.dib.2017.01.011; Shamela 2011 source; licence and attribution documents in licenses/tashkeela-0.3/. Whitespace folded and numbered source segments; no added marks.",
+      "url": "https://sourceforge.net/projects/tashkeela/",
+      "notes": "10th c. Source file ends with colophon. Edition/editor not independently identified; the release declares manual vocalization, but this witness is not verified gold. Unassigned split; not for commercial training without separate review.",
+      "limit": 512,
+      "txt": false
+    },
+    "al-waraqat": {
+      "group": "tashkeela",
+      "file": "authors/al-juwayni/works/al-waraqat/tashkeela/ar-vocalized.csv",
+      "hash": "31aa3db6b9e1dbfd1011f19b548bc00d1e97cee804b26459ff5192602a2f1615",
+      "bytes": 27709,
+      "licence": "GPL-2.0-only",
+      "credit": "Taha Zerrouki and Amar Balla, Tashkeela v0.3, GPL-2.0-only, doi:10.1016/j.dib.2017.01.011; Shamela 2011 source; licence and attribution documents in licenses/tashkeela-0.3/. Whitespace folded and numbered source segments; no added marks.",
+      "url": "https://sourceforge.net/projects/tashkeela/",
+      "notes": "11th c. Short law manual; source ends with doxology. Edition/editor not independently identified; the release declares manual vocalization, but this witness is not verified gold. Unassigned split; not for commercial training without separate review.",
+      "limit": 512,
+      "txt": false
+    },
+    "al-rawd-al-unuf": {
+      "group": "tashkeela",
+      "file": "authors/al-suhayli/works/al-rawd-al-unuf/tashkeela/ar-vocalized.csv",
+      "hash": "d3830c56b7805af047ec1972098deb10b83ebd369ca66f0c9a74ba764d6fee98",
+      "bytes": 8221657,
+      "licence": "GPL-2.0-only",
+      "credit": "Taha Zerrouki and Amar Balla, Tashkeela v0.3, GPL-2.0-only, doi:10.1016/j.dib.2017.01.011; Shamela 2011 source; licence and attribution documents in licenses/tashkeela-0.3/. Whitespace folded and numbered source segments; no added marks.",
+      "url": "https://sourceforge.net/projects/tashkeela/",
+      "notes": "12th c. Source declares printed pagination, four-volume file. Edition/editor not independently identified; the release declares manual vocalization, but this witness is not verified gold. Unassigned split; not for commercial training without separate review.",
+      "limit": 512,
+      "txt": false
+    },
+    "al-siyasa-al-shariyya": {
+      "group": "tashkeela",
+      "file": "authors/ibn-taymiyya/works/al-siyasa-al-shariyya/tashkeela/ar-vocalized.csv",
+      "hash": "7eb69b17e9e72e6d6033bb6506b277605a9ca84949d83e1cad3757677c21e4a2",
+      "bytes": 55888,
+      "licence": "GPL-2.0-only",
+      "credit": "Taha Zerrouki and Amar Balla, Tashkeela v0.3, GPL-2.0-only, doi:10.1016/j.dib.2017.01.011; Shamela 2011 source; licence and attribution documents in licenses/tashkeela-0.3/. Whitespace folded and numbered source segments; no added marks.",
+      "url": "https://sourceforge.net/projects/tashkeela/",
+      "notes": "14th c. Excerpt, not complete. Edition/editor not independently identified; the release declares manual vocalization, but this witness is not verified gold. Unassigned split; not for commercial training without separate review.",
+      "limit": 512,
+      "txt": false
+    },
+    "ilam-al-muwaqqiin": {
+      "group": "tashkeela",
+      "file": "authors/ibn-qayyim/works/ilam-al-muwaqqiin/tashkeela/ar-vocalized.csv",
+      "hash": "f67689ad919235df7d05bcb2ecd7e68c81d9c475251e914b121f04a800e75081",
+      "bytes": 78630,
+      "licence": "GPL-2.0-only",
+      "credit": "Taha Zerrouki and Amar Balla, Tashkeela v0.3, GPL-2.0-only, doi:10.1016/j.dib.2017.01.011; Shamela 2011 source; licence and attribution documents in licenses/tashkeela-0.3/. Whitespace folded and numbered source segments; no added marks.",
+      "url": "https://sourceforge.net/projects/tashkeela/",
+      "notes": "14th c. Excerpt, not complete. Edition/editor not independently identified; the release declares manual vocalization, but this witness is not verified gold. Unassigned split; not for commercial training without separate review.",
+      "limit": 512,
+      "txt": false
+    },
+    "al-turuq-al-hukmiyya": {
+      "group": "tashkeela",
+      "file": "authors/ibn-qayyim/works/al-turuq-al-hukmiyya/tashkeela/ar-vocalized.csv",
+      "hash": "631bc61d996e60cc661013a9349068fc4e35e1ccb1230ac394df47b7972bb186",
+      "bytes": 364909,
+      "licence": "GPL-2.0-only",
+      "credit": "Taha Zerrouki and Amar Balla, Tashkeela v0.3, GPL-2.0-only, doi:10.1016/j.dib.2017.01.011; Shamela 2011 source; licence and attribution documents in licenses/tashkeela-0.3/. Whitespace folded and numbered source segments; no added marks.",
+      "url": "https://sourceforge.net/projects/tashkeela/",
+      "notes": "14th c. Excerpt, not complete. Edition/editor not independently identified; the release declares manual vocalization, but this witness is not verified gold. Unassigned split; not for commercial training without separate review.",
+      "limit": 512,
+      "txt": false
+    },
+    "nasb-al-raya": {
+      "group": "tashkeela",
+      "file": "authors/al-zaylai/works/nasb-al-raya/tashkeela/ar-vocalized.csv",
+      "hash": "13eca3c9c9e1f0569923becbbdec1ac030f1cdef587e8e800ce13746b6c7ab84",
+      "bytes": 75206,
+      "licence": "GPL-2.0-only",
+      "credit": "Taha Zerrouki and Amar Balla, Tashkeela v0.3, GPL-2.0-only, doi:10.1016/j.dib.2017.01.011; Shamela 2011 source; licence and attribution documents in licenses/tashkeela-0.3/. Whitespace folded and numbered source segments; no added marks.",
+      "url": "https://sourceforge.net/projects/tashkeela/",
+      "notes": "14th c. Excerpt, not complete. Edition/editor not independently identified; the release declares manual vocalization, but this witness is not verified gold. Unassigned split; not for commercial training without separate review.",
+      "limit": 512,
+      "txt": false
+    },
+    "nayl-al-awtar": {
+      "group": "tashkeela",
+      "file": "authors/al-shawkani/works/nayl-al-awtar/tashkeela/ar-vocalized.csv",
+      "hash": "b647b0138809b6abf8f84fe43e6c726f58d14f34366d2b30ab81cd5546a47ed2",
+      "bytes": 106145,
+      "licence": "GPL-2.0-only",
+      "credit": "Taha Zerrouki and Amar Balla, Tashkeela v0.3, GPL-2.0-only, doi:10.1016/j.dib.2017.01.011; Shamela 2011 source; licence and attribution documents in licenses/tashkeela-0.3/. Whitespace folded and numbered source segments; no added marks.",
+      "url": "https://sourceforge.net/projects/tashkeela/",
+      "notes": "19th c. Excerpt, not complete. Edition/editor not independently identified; the release declares manual vocalization, but this witness is not verified gold. Unassigned split; not for commercial training without separate review.",
+      "limit": 512,
+      "txt": false
+    },
+    "van-dyck-gen": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-gen/ebible-van-dyck/ar-vpl.txt",
+      "hash": "3e4148b3fdaf3b576204c764939ebdf454d3bdfd7684bf63dd3dfc538b2d51b9",
+      "bytes": 370264
+    },
+    "van-dyck-exo": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-exo/ebible-van-dyck/ar-vpl.txt",
+      "hash": "3b3dee284d22d456bbe45fb60d97053c0911f7d7841e06fd4d6af7752de5baf4",
+      "bytes": 305872
+    },
+    "van-dyck-lev": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-lev/ebible-van-dyck/ar-vpl.txt",
+      "hash": "53785d929ca8955e6cc698b27be0e21c725fbc5c3d208a46a9f763f02528fe1d",
+      "bytes": 216363
+    },
+    "van-dyck-num": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-num/ebible-van-dyck/ar-vpl.txt",
+      "hash": "a2eeb548929251a54afb6d5aaabbe1952929409695c7fafce819912bbd283eae",
+      "bytes": 311653
+    },
+    "van-dyck-deu": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-deu/ebible-van-dyck/ar-vpl.txt",
+      "hash": "9a01d13b440a14afa58332353f34d726d086a4f8a2ca3f322c989d741a9e14e8",
+      "bytes": 262973
+    },
+    "van-dyck-jos": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-jos/ebible-van-dyck/ar-vpl.txt",
+      "hash": "da45439dd8b390ba3f54d7731e03d57f5b3bae8b84f6306e70239a83bfae466c",
+      "bytes": 185408
+    },
+    "van-dyck-jdg": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-jdg/ebible-van-dyck/ar-vpl.txt",
+      "hash": "e335cb1424fe29288ba4630d28e4816f8c4db2b35036cccba5ea0971fc26fa8f",
+      "bytes": 182703
+    },
+    "van-dyck-rut": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-rut/ebible-van-dyck/ar-vpl.txt",
+      "hash": "0ef7a0334e156a8f701a4b7412ce9e1c60b21b87c2a04137f15b7f1b45176ffb",
+      "bytes": 23946
+    },
+    "van-dyck-1sa": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-1sa/ebible-van-dyck/ar-vpl.txt",
+      "hash": "37b6bf4e9ff0e9e2b837369a1e56383c5059363d93e5c81a68ac0cd78ef1b12e",
+      "bytes": 245563
+    },
+    "van-dyck-2sa": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-2sa/ebible-van-dyck/ar-vpl.txt",
+      "hash": "b8882c38582efdea9729ef053d4ef864ce6c98f0038e2511935cb2391541e5f6",
+      "bytes": 201217
+    },
+    "van-dyck-1ki": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-1ki/ebible-van-dyck/ar-vpl.txt",
+      "hash": "406aac0276bef12f8e4d7e175a6d7b0bb7ac32ea14219b03622821273d335df4",
+      "bytes": 241078
+    },
+    "van-dyck-2ki": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-2ki/ebible-van-dyck/ar-vpl.txt",
+      "hash": "7ca91683c8f7bf824e1500641f048a53a08da8a2bc8a1d93511e999acaa8ad3d",
+      "bytes": 225056
+    },
+    "van-dyck-1ch": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-1ch/ebible-van-dyck/ar-vpl.txt",
+      "hash": "5fffbd9b3b178e4b0d33a80bf24f4ecb9776f1d8d75cfda857616047a8affded",
+      "bytes": 207379
+    },
+    "van-dyck-2ch": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-2ch/ebible-van-dyck/ar-vpl.txt",
+      "hash": "9f1ac258bed3b2817edbb2e9cdb24218d379bebb51dcca8cc65d5720bcb352ab",
+      "bytes": 254960
+    },
+    "van-dyck-ezr": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-ezr/ebible-van-dyck/ar-vpl.txt",
+      "hash": "3b36bb8305117a4e1ee1a6a1560bd0d21592cd51989c5fec12a7b639626c5a22",
+      "bytes": 74803
+    },
+    "van-dyck-neh": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-neh/ebible-van-dyck/ar-vpl.txt",
+      "hash": "3b8db25e8f862fa5986926656a45380119bf13c39e9a78712fa306deab79e991",
+      "bytes": 106090
+    },
+    "van-dyck-est": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-est/ebible-van-dyck/ar-vpl.txt",
+      "hash": "385dcd4c7904cf7ddc58521092e1bb65b3e66fff9290575a947d602481c6f005",
+      "bytes": 58285
+    },
+    "van-dyck-job": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-job/ebible-van-dyck/ar-vpl.txt",
+      "hash": "b8826ad2b1779cfddfa81c4dd98faa36b4ab536aa6907a04a28056bca0794a1f",
+      "bytes": 170407
+    },
+    "van-dyck-psa": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-psa/ebible-van-dyck/ar-vpl.txt",
+      "hash": "d648eda277683c6a81708016e1b542231fa740ffee8f29e1a6091ca8c7ae9910",
+      "bytes": 412020
+    },
+    "van-dyck-pro": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-pro/ebible-van-dyck/ar-vpl.txt",
+      "hash": "a175ba3557c8d9b48a11cf7cf0986f0ebdc6790aa1cc7cd9c3d24e716148c082",
+      "bytes": 148323
+    },
+    "van-dyck-ecc": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-ecc/ebible-van-dyck/ar-vpl.txt",
+      "hash": "9ee93834ad159704812772388e1807b7e1543a78ed83bf521913374beeaac42d",
+      "bytes": 55221
+    },
+    "van-dyck-sol": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-sol/ebible-van-dyck/ar-vpl.txt",
+      "hash": "73e2f29be7c1ca0face7fb45dd94862e196601c6cf7920d884a3cd77091bb694",
+      "bytes": 25129
+    },
+    "van-dyck-isa": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-isa/ebible-van-dyck/ar-vpl.txt",
+      "hash": "b057600e056533f45474da3a5acbb9d6a51c0896298b45e42df673af7dbf7e4a",
+      "bytes": 339531
+    },
+    "van-dyck-jer": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-jer/ebible-van-dyck/ar-vpl.txt",
+      "hash": "fa65bd9beba969fb8a4be472f31ce785c427bcd27d54a76256671d62797b01ba",
+      "bytes": 407566
+    },
+    "van-dyck-lam": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-lam/ebible-van-dyck/ar-vpl.txt",
+      "hash": "057e4d0682b6ddf44ea6dc80427019d4757f3c4e617e1c9dbf09bde2894cda8f",
+      "bytes": 31824
+    },
+    "van-dyck-eze": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-eze/ebible-van-dyck/ar-vpl.txt",
+      "hash": "8ae578c73f994c358a8356676be0b493ae2177aa9fc465a10de9ea60f329fae6",
+      "bytes": 363615
+    },
+    "van-dyck-dan": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-dan/ebible-van-dyck/ar-vpl.txt",
+      "hash": "6c644d53e69213f672f79ccdea08cf9079e5fd34c9c3c76dbe3630e5015b6366",
+      "bytes": 113842
+    },
+    "van-dyck-hos": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-hos/ebible-van-dyck/ar-vpl.txt",
+      "hash": "cb537748ab6a8a348d41dc0a9a6df29e6a26308edc2b34d3ee4acbb2d1b4f051",
+      "bytes": 47993
+    },
+    "van-dyck-joe": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-joe/ebible-van-dyck/ar-vpl.txt",
+      "hash": "9b451e5caa1160f7bda0b2b21042b9e84964467357b980b73d8f4a77f5b0239d",
+      "bytes": 19211
+    },
+    "van-dyck-amo": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-amo/ebible-van-dyck/ar-vpl.txt",
+      "hash": "b2997dfe5411b1c8633766c2c41917e9aaaed33b30606236724a13769e223c26",
+      "bytes": 39930
+    },
+    "van-dyck-oba": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-oba/ebible-van-dyck/ar-vpl.txt",
+      "hash": "48f926dbdf39b0ad2b54675e8862d1e331760b5ac79c893d900cc7a0ab363f4a",
+      "bytes": 5593
+    },
+    "van-dyck-jon": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-jon/ebible-van-dyck/ar-vpl.txt",
+      "hash": "7d5037dd2ff475fbeb969bcae0cc8ee8bf310341581cd35e99f4292699afe765",
+      "bytes": 12648
+    },
+    "van-dyck-mic": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-mic/ebible-van-dyck/ar-vpl.txt",
+      "hash": "1a41864390c208fb923cb6fa0c8d512cd59e1c8e5ef807079d02a46e323563f9",
+      "bytes": 28612
+    },
+    "van-dyck-nah": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-nah/ebible-van-dyck/ar-vpl.txt",
+      "hash": "ad2301b38b51fdb5faeff89d2ec104706bec6fd2a09f8f803a7bbc4945ca1453",
+      "bytes": 11662
+    },
+    "van-dyck-hab": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-hab/ebible-van-dyck/ar-vpl.txt",
+      "hash": "b7fe47cdac032d7072bfac639f1bc31039ac3ec64e8f014763fb7604889a8965",
+      "bytes": 13752
+    },
+    "van-dyck-zep": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-zep/ebible-van-dyck/ar-vpl.txt",
+      "hash": "182aa2ef37bb63ce1a2087ce0827708829af017558e8cba3bc75c63156179a7b",
+      "bytes": 14891
+    },
+    "van-dyck-hag": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-hag/ebible-van-dyck/ar-vpl.txt",
+      "hash": "8a67360b531d480c709419c56c657d1bc4eab42d753ef5f0c4073d5df026ee27",
+      "bytes": 11230
+    },
+    "van-dyck-zec": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-zec/ebible-van-dyck/ar-vpl.txt",
+      "hash": "0bcb512fbed0054a885549fde71934c0849896182a7ddd54722d6ae12066be99",
+      "bytes": 59577
+    },
+    "van-dyck-mal": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-mal/ebible-van-dyck/ar-vpl.txt",
+      "hash": "3bbb8ca5a4d30edefee1ab394de92596b1943d38264bd8ad418a61cb8b6f0676",
+      "bytes": 16580
+    },
+    "van-dyck-mat": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-mat/ebible-van-dyck/ar-vpl.txt",
+      "hash": "2f23847c8041d1ec09e02b8a581a30a083c65a3cb0b25e9dd50851a17cc71171",
+      "bytes": 245364
+    },
+    "van-dyck-mar": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-mar/ebible-van-dyck/ar-vpl.txt",
+      "hash": "aa215b7c60d114ff21f3fcdb8aeedb280a9d4c22ff662389d253e99ecc024287",
+      "bytes": 153417
+    },
+    "van-dyck-luk": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-luk/ebible-van-dyck/ar-vpl.txt",
+      "hash": "20eb703a7857c19e8820512a182eb8adda2fc45c48911015d95f2e36c7d6dfc4",
+      "bytes": 260813
+    },
+    "van-dyck-joh": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-joh/ebible-van-dyck/ar-vpl.txt",
+      "hash": "d690added6f59a4e195da552b909ca6cd704e9ad6630045e3a94eff0c92577bb",
+      "bytes": 203886
+    },
+    "van-dyck-act": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-act/ebible-van-dyck/ar-vpl.txt",
+      "hash": "d200481d2f86092e1391b215d9eb56d332564316421652c1945c8ea30c5a4010",
+      "bytes": 267359
+    },
+    "van-dyck-rom": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-rom/ebible-van-dyck/ar-vpl.txt",
+      "hash": "1e7341bc3c2bd74c7006ec6c84cbeabe06cc9c5deb1ebf06956ab8d1e9724a3d",
+      "bytes": 103200
+    },
+    "van-dyck-1co": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-1co/ebible-van-dyck/ar-vpl.txt",
+      "hash": "4c920f72a6822fbc6a21700f2cc5deeebe544f3462cb767fbd68b3c1e428206d",
+      "bytes": 102343
+    },
+    "van-dyck-2co": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-2co/ebible-van-dyck/ar-vpl.txt",
+      "hash": "4af3f5526487053a891209ac351c69f046c428434320ef12c198821c3cc7f6b6",
+      "bytes": 65651
+    },
+    "van-dyck-gal": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-gal/ebible-van-dyck/ar-vpl.txt",
+      "hash": "0386f40a7d5fb2e9f277f79c13b6058ec13759117d9d9a9aa1ab19dcb31ceb5e",
+      "bytes": 34177
+    },
+    "van-dyck-eph": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-eph/ebible-van-dyck/ar-vpl.txt",
+      "hash": "b7d9c20b2c6ea11b9b5bb813a8c10f6772755c97038f440a4dbd2e0d56df68cf",
+      "bytes": 32718
+    },
+    "van-dyck-phi": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-phi/ebible-van-dyck/ar-vpl.txt",
+      "hash": "f1a4e5389995020188301d46909de272de9b637299b7d5c3891a2545325fb101",
+      "bytes": 24559
+    },
+    "van-dyck-col": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-col/ebible-van-dyck/ar-vpl.txt",
+      "hash": "c5315dd270bf8579f1703a1dd82ecc58dde4ccdaea002047d1ed26d1569a9223",
+      "bytes": 22077
+    },
+    "van-dyck-1th": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-1th/ebible-van-dyck/ar-vpl.txt",
+      "hash": "0786793cab1251262d2570ba8272842ced9b639c57464e12402bad3c754e50e5",
+      "bytes": 21175
+    },
+    "van-dyck-2th": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-2th/ebible-van-dyck/ar-vpl.txt",
+      "hash": "e11e1c60256078a7f01bc3cdb173c0d87acb43c485e35479a1a529e75fc9e1bd",
+      "bytes": 11150
+    },
+    "van-dyck-1ti": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-1ti/ebible-van-dyck/ar-vpl.txt",
+      "hash": "7216fd1eca5d61ff1121bbd707b3369de56a44f769134959bb89956c505dbac3",
+      "bytes": 27396
+    },
+    "van-dyck-2ti": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-2ti/ebible-van-dyck/ar-vpl.txt",
+      "hash": "09415b18d38010a9e77518b9e690db638f1b4198a9cc85ab67c850d13afc8c5a",
+      "bytes": 19123
+    },
+    "van-dyck-tit": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-tit/ebible-van-dyck/ar-vpl.txt",
+      "hash": "ee4e84353ff10e0d0f2505c10e602a6acbc389a95ef978ea652d5f7525f99748",
+      "bytes": 11631
+    },
+    "van-dyck-phm": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-phm/ebible-van-dyck/ar-vpl.txt",
+      "hash": "14561daf50e003a9956cb53805719a9bf1aee31c2890b731114c8a46cbc95ff8",
+      "bytes": 4918
+    },
+    "van-dyck-heb": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-heb/ebible-van-dyck/ar-vpl.txt",
+      "hash": "0bb618f0630b2a6bf4c23bca5616bc472aa03604e94fb64f608688f428700a06",
+      "bytes": 73812
+    },
+    "van-dyck-jam": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-jam/ebible-van-dyck/ar-vpl.txt",
+      "hash": "65ceef7fd0e7a28b7ffead0e6c46a28407d5621e93b3eca3ecb0a705a3c73370",
+      "bytes": 25339
+    },
+    "van-dyck-1pe": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-1pe/ebible-van-dyck/ar-vpl.txt",
+      "hash": "216dc7551cd9b155052f635b42ae3158698d8b2aa089086ffe4711c910ce2c38",
+      "bytes": 28005
+    },
+    "van-dyck-2pe": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-2pe/ebible-van-dyck/ar-vpl.txt",
+      "hash": "4b46d3f362ab4d34cd3442ea7ce0a9f636b3bb88130559efb3e956eb5844b26d",
+      "bytes": 17612
+    },
+    "van-dyck-1jo": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-1jo/ebible-van-dyck/ar-vpl.txt",
+      "hash": "b5c95bae1dc50981fa7c8ba52f1336a99c84f647d6668916c3901d6d2d4c7533",
+      "bytes": 26504
+    },
+    "van-dyck-2jo": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-2jo/ebible-van-dyck/ar-vpl.txt",
+      "hash": "00a6f7cb32f03506006edfe68e3b779f794d18f9612dc36039aa69126318e31d",
+      "bytes": 3352
+    },
+    "van-dyck-3jo": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-3jo/ebible-van-dyck/ar-vpl.txt",
+      "hash": "533d5ac99370c005989d9b498cf9fa1b09cb7de4a244ed641015aeecd4f7dcef",
+      "bytes": 3539
+    },
+    "van-dyck-jud": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-jud/ebible-van-dyck/ar-vpl.txt",
+      "hash": "2b8a8ff751534cc96d12ef086656633943f1f7ffeaf5b36d5c79a39afdd7793b",
+      "bytes": 7348
+    },
+    "van-dyck-rev": {
+      "group": "van-dyck",
+      "file": "authors/bible/works/van-dyck-rev/ebible-van-dyck/ar-vpl.txt",
+      "hash": "86b39b25b662c0cea1f8f1b982bd6b6a8653ad462ec373814cb2a90df708c006",
+      "bytes": 121986
+    }
+  }
+}
