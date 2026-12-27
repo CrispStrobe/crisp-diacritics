@@ -1,3 +1,4 @@
+import { rhyme } from "./rhyme.js";
 import { exportUnicode } from "./export.js";
 
 const el = id => document.getElementById(id);
@@ -211,6 +212,7 @@ function inspectLine(parent, scan, line, index) {
     }
   }
   if (r.ending) add(parent, "p", "Final letters · " + r.ending);
+  return r.ending;
 }
 el("analyseVerse").onclick = async () => {
   const current = revision;
@@ -223,9 +225,17 @@ el("analyseVerse").onclick = async () => {
     const lines = drafts.verse.split(/\r?\n/);
     const list = el("verses");
     list.replaceChildren();
-    lines.slice(0, 100).forEach((line, i) => {
-      if (line.trim()) inspectLine(list, scan, line, i+1);
-    });
+    const endings = lines.slice(0, 100).map((line, i) =>
+      line.trim() && inspectLine(list, scan, line, i+1)).filter(Boolean);
+    const candidate = rhyme(endings);
+    if (candidate) {
+      const row = document.createElement("p");
+      row.textContent = "Possible rhyme consonant (rawī) · ";
+      add(row, "bdi", candidate.letter).lang = "ar";
+      row.append(" · " + candidate.count + " of " + candidate.total +
+        " scanned endings. Check the pronunciation and suffixes.");
+      list.prepend(row);
+    }
     el("prosody").hidden = false;
     el("status").textContent = lines.length > 100 ? "Showing the first 100 lines." : "Scansion ready.";
   } catch {

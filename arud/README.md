@@ -47,3 +47,20 @@ python3 scripts/audit_arud.py "$POEMS" /tmp/arud-misses.json
 python3 arud/check.py build/arud/crisp-arud "$POEMS"
 python3 arud/wasm_check.py build/arud/crisp-arud "$POEMS" http://localhost:8000/arabic.html#verse
 ```
+
+## Additional poems and rhyme
+
+After freezing the scanner, we tested the other 540 poems in [Shawared](https://github.com/ieasybooks/shawared/tree/2cd5c301df55b454d77713cd0a56a3fe32820b39/content/poems). This is a separate set of poem IDs from the same collection. Exposure during development of the original engine is unknown. We removed five repeated lines by stripped Arabic spelling, including comparisons with the first 20 poems. [Results by metre](holdout.json) cover 20,718 lines. The first exact match agreed with the catalogue on 18,615 (89.85%). Another 81 received a different metre and 2,022 had no exact match. Review suggestions included the expected metre on 1,446 lines. The exact score gives them no credit.
+
+We also combined each correctly recognized first half with the next correctly recognized second half from a different metre, cycling at the end. Of 18,615 synthetic pairs, 93 still fit a shared form. Two half-lines can genuinely match more than one metre. These figures do not establish an error rate on natural unmetrical verse.
+
+The playground [rhyme hint](../web/rhyme.js) looks for a repeated written consonant. It normalizes seated hamza and skips trailing ا و ى ي in the scanner's three-letter ending. It requires three or more endings and agreement on at least 80%. Long vowels can be consonants and suffixes can follow the rawī. Of 507 poems with catalogue labels, it proposed 482 readings and agreed on 440 (91.29% of suggestions). This uses the first 100 available scanned endings per poem. The demo limits the input to the first 100 lines, including any blank lines. Review every proposed rawī against the poem.
+
+Reproduce with Node 22 and a clean pinned checkout. The report contains only aggregate statistics.
+
+```sh
+git clone --filter=blob:none --sparse https://github.com/ieasybooks/shawared.git /tmp/shawared
+git -C /tmp/shawared sparse-checkout set content/poems
+git -C /tmp/shawared checkout 2cd5c301df55b454d77713cd0a56a3fe32820b39
+node arud/holdout.mjs build/arud/crisp-arud /tmp/shawared
+```

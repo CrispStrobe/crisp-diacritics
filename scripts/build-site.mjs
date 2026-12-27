@@ -13,7 +13,7 @@ const outDir = join(root, "build");
 rmSync(outDir, { recursive: true, force: true });
 mkdirSync(join(outDir, "fonts"), { recursive: true });
 
-const site = ["about.html", "theme.js", "arabic.html", "arabic.js", "arabic.css", "index.html", "style.css", "mark.svg", "app.js", "playground.js", "unicode.js"];
+const site = ["about.html", "theme.js", "arabic.html", "arabic.js", "rhyme.js", "arabic.css", "index.html", "style.css", "mark.svg", "app.js", "playground.js", "unicode.js"];
 for (const file of site) {
   cpSync(join(root, "web", file), join(outDir, file));
 }

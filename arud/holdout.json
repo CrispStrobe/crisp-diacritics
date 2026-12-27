@@ -1,0 +1,79 @@
+{
+  "revision": "2cd5c301df55b454d77713cd0a56a3fe32820b39",
+  "excluded_poems": 20,
+  "poems": 540,
+  "incomplete": 0,
+  "repeated": 5,
+  "lines": 20718,
+  "correct": 18615,
+  "wrong": 81,
+  "unpointed": 0,
+  "review_includes_target": 1446,
+  "crossed": 18615,
+  "crossed_accepted": 93,
+  "rawiy_labels": 507,
+  "rawiy_suggestions": 482,
+  "rawiy_correct": 440,
+  "metres": {
+    "tawil": {
+      "lines": 5841,
+      "correct": 5519
+    },
+    "wafir": {
+      "lines": 1710,
+      "correct": 1523
+    },
+    "kamil": {
+      "lines": 2896,
+      "correct": 2618
+    },
+    "mutaqarib": {
+      "lines": 536,
+      "correct": 489
+    },
+    "basit": {
+      "lines": 3396,
+      "correct": 3177
+    },
+    "ramal": {
+      "lines": 829,
+      "correct": 686
+    },
+    "munsarih": {
+      "lines": 93,
+      "correct": 81
+    },
+    "sari": {
+      "lines": 85,
+      "correct": 75
+    },
+    "mujtath": {
+      "lines": 16,
+      "correct": 14
+    },
+    "rajaz": {
+      "lines": 4443,
+      "correct": 3697
+    },
+    "mutadarik": {
+      "lines": 73,
+      "correct": 67
+    },
+    "hazaj": {
+      "lines": 95,
+      "correct": 85
+    },
+    "khafif": {
+      "lines": 578,
+      "correct": 471
+    },
+    "madid": {
+      "lines": 57,
+      "correct": 51
+    },
+    "muqtadab": {
+      "lines": 70,
+      "correct": 62
+    }
+  }
+}
