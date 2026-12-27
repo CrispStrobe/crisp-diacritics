@@ -58,9 +58,23 @@ export function prepare(data) {
 // Apply only after training. Exclude complete duplicate rows and any
 // shared eight-word quotation, including spelling variants used above.
 export function holdout(lines, train, onKeep) {
-  const blocked=new Set(), seen=new Set(), kept=[];
+  return holdoutIndex(train).screen(lines,onKeep);
+}
+
+// Build once for sequential evaluations. Adding exclusions is explicit so
+// that similar rows in the same edition are handled as in holdout().
+export function holdoutIndex(train) {
+  const blocked=new Set();
+  function add(rows) {
+    for(const row of rows)for(const gram of grams(signature(row)))blocked.add(gram);
+  }
+  add(train);
+  return {add,screen:(lines,onKeep)=>screen(lines,blocked,onKeep)};
+}
+
+function screen(lines,blocked,onKeep) {
+  const seen=new Set(), kept=[];
   let duplicate=0, overlap=0, empty=0;
-  for(const row of train)for(const gram of grams(signature(row)))blocked.add(gram);
   for(const line of lines){
     const row=parse(line);
     if(!row.length){empty++;continue;}

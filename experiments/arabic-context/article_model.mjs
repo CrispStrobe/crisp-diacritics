@@ -38,6 +38,7 @@ export function unpackArticle(blob) {
   if (split>=body.length || sha(body)!==match[3]) throw Error("Damaged article trial model");
   const model = unpack(body.subarray(0,split));
   const prior = retainEnding(model);
-  const selective = selectiveEnding(model,unpack(body.subarray(split)));
-  return {prior,selective,narrow:protectBeforeArticle(prior,selective)};
+  const observed = unpack(body.subarray(split));
+  const selective = selectiveEnding(model,observed);
+  return {prior,observed,selective,narrow:protectBeforeArticle(prior,selective)};
 }

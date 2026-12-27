@@ -262,6 +262,8 @@ On [132 multi-reader speech prompts](experiments/arabic-context/speech.md), the 
 
 Seven apparent omissions were [fatḥatan placement differences](experiments/arabic-context/speech.md#where-the-final-vowel-errors-occur). Accepting either spelling raises final-position agreement from 199 to 206 of 274 without changing the model. The [optional CLI style](experiments/arabic-context/README.md#final-alif-style) places newly generated fatḥatan on alif.
 
+The [connected-prose audit](experiments/arabic-context/kasra.md) found 4,598 plain final kasra predictions against 3,358 supplied across 14,646 labeled endings. A two-predictor correction gained 20 whole-word matches across six hadith collections but lost 13 in five volumes of al-Ṭūsī. The CLI keeps the existing rules.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes
