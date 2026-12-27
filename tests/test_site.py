@@ -102,6 +102,27 @@ class PlaygroundSiteTest(unittest.TestCase):
         page.click("#prose")
         self.assertEqual(page.input_value("#draft"), raw)
 
+    def test_verse_inspector(self):
+        page = self.open_page("/arabic.html#verse", viewport={"width": 320, "height": 800})
+        verse = page.input_value("#draft")
+        page.click("#analyseVerse")
+        page.wait_for_selector("#prosody", timeout=25000)
+        self.assertIn("الطويل", page.inner_text("#verses"))
+        self.assertIn("11010 1101010", page.inner_text("#verses"))
+        self.assertFalse(page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        page.fill("#draft", "كلام # كلام")
+        self.assertTrue(page.is_hidden("#prosody"))
+        page.click("#analyseVerse")
+        page.wait_for_selector("#prosody")
+        self.assertIn("supply vowels", page.inner_text("#verses"))
+        page.fill("#draft", verse + "\n" + verse.replace(" # ", "   "))
+        page.click("#analyseVerse")
+        page.wait_for_selector("#prosody")
+        self.assertEqual(page.inner_text("#verses").count("الطويل"), 2)
+        page.click("#prose")
+        self.assertTrue(page.is_hidden("#prosody"))
+        self.assertTrue(page.is_hidden("#analyseVerse"))
+
     def test_arabic_preserves_mixed_text_and_pending_edits(self):
         page = self.open_page("/arabic.html")
         original = "  كَتب\t\u200f   عن أبان بن، سَلَمَ\n📜  Latin  123"

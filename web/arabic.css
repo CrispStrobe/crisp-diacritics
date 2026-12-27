@@ -47,3 +47,9 @@ address { font-style: normal }
   .statusline { justify-content: flex-start }
   .downloads { align-items: flex-start; gap: 12px }
 }
+#prosody { padding: 20px; border-top: 1px solid var(--line); overflow-wrap: anywhere }
+#prosody p { font-size: .94rem; line-height: 1.65; margin-top: .5rem }
+#prosody h4 { margin: 18px 0 8px }
+#prosody code { display: block; white-space: pre-wrap; background: var(--soft); padding: 12px; border-radius: 6px }
+#prosody bdi { color: var(--accent); font-size: 1.3rem }
+#prosody summary { font: inherit; margin-top: .75rem; color: var(--accent) }

@@ -138,7 +138,11 @@ def is_wasl_word(toks: list[tuple[str, str]]) -> bool:
             return True
         if d1 == "":
             ch2, d2 = toks[2]
-            if ch2 in ("ا", "ى", "و", "ي") and d2 in ("", SUKUN, "\u064e", "\u064b"):
+            # Match the GSUB lookahead in build_poetry_font.py. A marked
+            # waw or ya here is a consonant, not a bare lengthening letter.
+            if (ch2 in ("ا", "ى") and d2 in ("", SUKUN, "َ", "ً")) or (
+                ch2 in ("و", "ي") and not d2
+            ):
                 return False
             return True
     return False

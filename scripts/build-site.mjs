@@ -29,6 +29,7 @@ cpSync(join(root, "base", "GentiumPlus-Regular.ttf"), join(outDir, "fonts", "Gen
 
 // Compiled auto-diacritizing fonts & benchmark JSONs
 const distAssets = [
+  "scan.mjs", "scan.wasm",
   "CrispTashkeelProse.woff2", "CrispTashkeelProse.ttf",
   "CrispArud.woff2", "CrispArud.ttf", "benchmark_defaults.json", "benchmark_arabic.json", "benchmark_prose.json",
   "NiqqudNoto.ttf",

@@ -37,6 +37,9 @@ function render() {
   const verse = mode === "verse";
   const source = el("draft").value;
   drafts[mode] = source;
+  el("prosody").hidden = true;
+  el("analyseVerse").hidden = !verse;
+  el("analyseVerse").disabled = !source.trim();
   const preview = el("reading");
   const trial = !verse && el("font").value === "prose";
   el("fontChoice").hidden = verse;
@@ -165,3 +168,70 @@ async function benchmarks() {
 benchmarks().catch(() => {
   row("prose-stats", ["Could not load benchmark data. Reload to retry."]);
 });
+
+// The C++ inspector works on the source, independently of the preview font.
+let scanner;
+function add(parent, tag, content) {
+  const part = document.createElement(tag);
+  part.textContent = content;
+  parent.append(part);
+  return part;
+}
+function inspectLine(parent, scan, line, index) {
+  const parts = line.trim().split(/[ \t]+#[ \t]+| {3,}|\t+/);
+  const title = "Line " + index + " · ";
+  if (line.length > 1024 || line.includes("\0")) {
+    add(parent, "h4", title + "Use a shorter, plain text line.");
+    return;
+  }
+  if (parts.length !== 2 || parts.some(s => !s.trim() || s.includes("#"))) {
+    add(parent, "h4", title + "Separate the two halves with a spaced #.");
+    return;
+  }
+  const r = JSON.parse(scan.ccall("arud_scan", "string", ["string", "string"], parts));
+  const names = {
+    exact: "Exact match", first: "Check first half", second: "Check second half",
+    both: "Check both halves", incompatible: "Incompatible forms",
+    needs_vowels: "Please supply vowels in both halves.",
+  };
+  const heading = add(parent, "h4", title + names[r.status]);
+  if (!r.matches) return;
+  for (const match of r.matches) {
+    add(heading, "bdi", " · " + match.name).lang = "ar";
+    add(parent, "code", match.first + "  #  " + match.second).dir = "ltr";
+  }
+  if (!r.matches.length) add(parent, "code", r.first + "  #  " + r.second).dir = "ltr";
+  if (r.review.length) {
+    const details = add(parent, "details", "");
+    add(details, "summary", "Review possible readings");
+    for (const option of r.review) {
+      const row = add(details, "p", "Half " + option.half + ", rhythm position " + option.position + " · ");
+      add(row, "bdi", option.name).lang = "ar";
+      add(row, "code", option.pattern).dir = "ltr";
+    }
+  }
+  if (r.ending) add(parent, "p", "Final letters · " + r.ending);
+}
+el("analyseVerse").onclick = async () => {
+  const current = revision;
+  el("analyseVerse").disabled = true;
+  el("status").textContent = "Scanning on this device…";
+  try {
+    scanner ??= import("./scan.mjs").then(module => module.default());
+    const scan = await scanner;
+    if (current !== revision) return;
+    const lines = drafts.verse.split(/\r?\n/);
+    const list = el("verses");
+    list.replaceChildren();
+    lines.slice(0, 100).forEach((line, i) => {
+      if (line.trim()) inspectLine(list, scan, line, i+1);
+    });
+    el("prosody").hidden = false;
+    el("status").textContent = lines.length > 100 ? "Showing the first 100 lines." : "Scansion ready.";
+  } catch {
+    scanner = undefined;
+    if (current === revision) el("status").textContent = "Unable to load the inspector. The font preview still works.";
+  } finally {
+    if (current === revision) el("analyseVerse").disabled = false;
+  }
+};

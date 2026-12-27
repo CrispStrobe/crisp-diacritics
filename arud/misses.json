@@ -1,0 +1,2259 @@
+{
+  "counts": {
+    "incompatible_halves": 3,
+    "match": 657,
+    "unmatched_ajuz": 35,
+    "unmatched_both": 17,
+    "unmatched_sadr": 42
+  },
+  "font_sha256": "af5253e9d54217bff17440034a27e892c494cd111f335905cb004d3dbf75dfa6",
+  "misses": {
+    "abkiki-law-naqaa": [
+      {
+        "badges": [
+          "broken",
+          "kamil"
+        ],
+        "expected": "kamil",
+        "halves": [
+          {
+            "accepted": [
+              "kamil_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 4
+          }
+        ],
+        "line": 42,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 21
+      }
+    ],
+    "al-muqaddima-al-jazariyya": [
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 15
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 9,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 21
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 10,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 22
+      },
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 8
+          }
+        ],
+        "line": 25,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 21
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 14
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 29,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 21
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 14
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 30,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 21
+      },
+      {
+        "badges": [
+          "broken",
+          "sari"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "sari"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 18
+          }
+        ],
+        "line": 35,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 15
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 18
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 36,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 23
+      },
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 16
+          }
+        ],
+        "line": 41,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 23
+      },
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam",
+              "sari"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 14
+          }
+        ],
+        "line": 44,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 20
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 5
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 45,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 25
+      },
+      {
+        "badges": [
+          "broken",
+          "ramal"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "ramal_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 50,
+        "reason": "incompatible_halves",
+        "spaces_match": false,
+        "waves": 23
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 10
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 14
+          }
+        ],
+        "line": 65,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 41
+      },
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          }
+        ],
+        "line": 68,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 25
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 2
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 74,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 22
+      },
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 5
+          }
+        ],
+        "line": 85,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 22
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 16
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 92,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 20
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 11
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 6
+          }
+        ],
+        "line": 93,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 43
+      },
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 6
+          }
+        ],
+        "line": 98,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 23
+      },
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          }
+        ],
+        "line": 99,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 21
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 5
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 100,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 25
+      },
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 20
+          }
+        ],
+        "line": 102,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 26
+      }
+    ],
+    "al-qawaid-al-fiqhiyya": [
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 15
+          }
+        ],
+        "line": 8,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 23
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          },
+          {
+            "accepted": [
+              "kamil_tam",
+              "rajaz_tam",
+              "sari"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 15,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 25
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 5
+          },
+          {
+            "accepted": [
+              "rajaz_tam",
+              "sari"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 25,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 24
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 12
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 15
+          }
+        ],
+        "line": 27,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 48
+      },
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 20
+          }
+        ],
+        "line": 28,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 26
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 15
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          }
+        ],
+        "line": 31,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 44
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 13
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          }
+        ],
+        "line": 36,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 47
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 10
+          },
+          {
+            "accepted": [
+              "rajaz_tam",
+              "sari"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 39,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 21
+      },
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 4
+          }
+        ],
+        "line": 44,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 20
+      },
+      {
+        "badges": [
+          "broken",
+          "sari"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "sari"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 45,
+        "reason": "incompatible_halves",
+        "spaces_match": false,
+        "waves": 21
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 13
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 13
+          }
+        ],
+        "line": 47,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 49
+      },
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 15
+          }
+        ],
+        "line": 49,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 23
+      }
+    ],
+    "asma-khayl-al-nabi": [
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 11
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 3,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 20
+      }
+    ],
+    "daawtuka-lil-jafni": [
+      {
+        "badges": [
+          "broken",
+          "kamil"
+        ],
+        "expected": "tawil",
+        "halves": [
+          {
+            "accepted": [
+              "kamil_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [
+              "tawil"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 6,
+        "reason": "incompatible_halves",
+        "spaces_match": false,
+        "waves": 24
+      },
+      {
+        "badges": [
+          "broken",
+          "tawil"
+        ],
+        "expected": "tawil",
+        "halves": [
+          {
+            "accepted": [
+              "tawil"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          }
+        ],
+        "line": 8,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 24
+      },
+      {
+        "badges": [
+          "broken",
+          "tawil"
+        ],
+        "expected": "tawil",
+        "halves": [
+          {
+            "accepted": [
+              "tawil"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 10
+          }
+        ],
+        "line": 13,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 22
+      },
+      {
+        "badges": [
+          "tawil",
+          "broken"
+        ],
+        "expected": "tawil",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 18
+          },
+          {
+            "accepted": [
+              "tawil"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 20,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 24
+      },
+      {
+        "badges": [
+          "tawil",
+          "broken"
+        ],
+        "expected": "tawil",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 18
+          },
+          {
+            "accepted": [
+              "tawil"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 26,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 25
+      },
+      {
+        "badges": [
+          "broken",
+          "tawil"
+        ],
+        "expected": "tawil",
+        "halves": [
+          {
+            "accepted": [
+              "tawil"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 6
+          }
+        ],
+        "line": 39,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 24
+      }
+    ],
+    "durubu-al-nasi": [
+      {
+        "badges": [
+          "wafir",
+          "broken"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 15
+          },
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 4,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 21
+      },
+      {
+        "badges": [
+          "wafir",
+          "broken"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 9
+          },
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 10,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 25
+      },
+      {
+        "badges": [
+          "broken",
+          "wafir"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 13
+          }
+        ],
+        "line": 13,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 20
+      },
+      {
+        "badges": [
+          "broken",
+          "wafir"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 11
+          }
+        ],
+        "line": 22,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 23
+      },
+      {
+        "badges": [
+          "broken",
+          "wafir"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 13
+          }
+        ],
+        "line": 32,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 18
+      },
+      {
+        "badges": [
+          "broken",
+          "wafir"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 11
+          }
+        ],
+        "line": 33,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 23
+      }
+    ],
+    "hisani-kana-dallala-al-manaya": [],
+    "juhd-al-muqill": [
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 20
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 19
+          }
+        ],
+        "line": 7,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 42
+      },
+      {
+        "badges": [
+          "broken",
+          "rajaz"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [
+              "rajaz_tam",
+              "sari"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 13
+          }
+        ],
+        "line": 18,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 21
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 18
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 19
+          }
+        ],
+        "line": 22,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 45
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 15
+          },
+          {
+            "accepted": [
+              "rajaz_tam",
+              "sari"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 25,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 19
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 10
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 27,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 15
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 16
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 28,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 22
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 14
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 10
+          }
+        ],
+        "line": 32,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 40
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 6
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 14
+          }
+        ],
+        "line": 33,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 41
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 18
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 19
+          }
+        ],
+        "line": 36,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 48
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 13
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 40,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 17
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 10
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 42,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 23
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 15
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          }
+        ],
+        "line": 45,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 41
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 16
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 46,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 20
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 18
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 16
+          }
+        ],
+        "line": 47,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 42
+      },
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "rajaz",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 12
+          },
+          {
+            "accepted": [
+              "rajaz_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 49,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 20
+      }
+    ],
+    "khalilayya-murra-bi": [
+      {
+        "badges": [
+          "broken",
+          "tawil"
+        ],
+        "expected": "tawil",
+        "halves": [
+          {
+            "accepted": [
+              "tawil"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 15
+          }
+        ],
+        "line": 2,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 27
+      },
+      {
+        "badges": [
+          "broken",
+          "tawil"
+        ],
+        "expected": "tawil",
+        "halves": [
+          {
+            "accepted": [
+              "tawil"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          }
+        ],
+        "line": 37,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 23
+      }
+    ],
+    "khalli-janbayka": [
+      {
+        "badges": [
+          "broken",
+          "ramal"
+        ],
+        "expected": "ramal",
+        "halves": [
+          {
+            "accepted": [
+              "ramal_majzu"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 8
+          }
+        ],
+        "line": 1,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 14
+      },
+      {
+        "badges": [
+          "broken",
+          "ramal"
+        ],
+        "expected": "ramal",
+        "halves": [
+          {
+            "accepted": [
+              "ramal_majzu"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 7
+          }
+        ],
+        "line": 5,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 12
+      }
+    ],
+    "kullu-hayyin-sayamutu": [
+      {
+        "badges": [
+          "broken",
+          "ramal"
+        ],
+        "expected": "ramal",
+        "halves": [
+          {
+            "accepted": [
+              "ramal_majzu"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 10
+          }
+        ],
+        "line": 6,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 15
+      }
+    ],
+    "manzumat-al-shabrawi": [
+      {
+        "badges": [
+          "basit",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 15
+          },
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 10,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 23
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 12
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 12
+          }
+        ],
+        "line": 12,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 58
+      },
+      {
+        "badges": [
+          "basit",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          },
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 13,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 29
+      },
+      {
+        "badges": [
+          "basit",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 14
+          },
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 15,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 28
+      },
+      {
+        "badges": [
+          "broken",
+          "basit"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          }
+        ],
+        "line": 18,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 21
+      },
+      {
+        "badges": [
+          "broken",
+          "basit"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 13
+          }
+        ],
+        "line": 23,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 28
+      },
+      {
+        "badges": [
+          "broken",
+          "basit"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 18
+          }
+        ],
+        "line": 29,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 27
+      },
+      {
+        "badges": [
+          "broken",
+          "basit"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          }
+        ],
+        "line": 30,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 32
+      },
+      {
+        "badges": [
+          "basit",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 20
+          },
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 39,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 27
+      },
+      {
+        "badges": [
+          "basit",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 16
+          },
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 40,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 31
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 22
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 0
+          }
+        ],
+        "line": 44,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 47
+      },
+      {
+        "badges": [
+          "basit",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 12
+          },
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 45,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 23
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 16
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 16
+          }
+        ],
+        "line": 46,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 56
+      },
+      {
+        "badges": [
+          "basit",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 19
+          },
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 53,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 26
+      },
+      {
+        "badges": [
+          "basit",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          },
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 72,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 28
+      },
+      {
+        "badges": [
+          "broken",
+          "basit"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 6
+          }
+        ],
+        "line": 74,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 27
+      },
+      {
+        "badges": [
+          "basit",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 14
+          },
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 76,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 25
+      },
+      {
+        "badges": [
+          "basit",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 21
+          },
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 88,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 24
+      },
+      {
+        "badges": [
+          "broken",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 22
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 0
+          }
+        ],
+        "line": 95,
+        "reason": "unmatched_both",
+        "spaces_match": false,
+        "waves": 55
+      },
+      {
+        "badges": [
+          "broken",
+          "basit"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 17
+          }
+        ],
+        "line": 102,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 29
+      },
+      {
+        "badges": [
+          "basit",
+          "broken"
+        ],
+        "expected": "basit",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 18
+          },
+          {
+            "accepted": [
+              "basit_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 104,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 30
+      }
+    ],
+    "sanam-al-umr": [],
+    "tafdika-al-nufusu": [
+      {
+        "badges": [
+          "wafir",
+          "broken"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 18
+          },
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 19,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 24
+      },
+      {
+        "badges": [
+          "wafir",
+          "broken"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 19
+          },
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 24,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 24
+      },
+      {
+        "badges": [
+          "wafir",
+          "broken"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 19
+          },
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 26,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 26
+      },
+      {
+        "badges": [
+          "wafir",
+          "broken"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 16
+          },
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 28,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 22
+      },
+      {
+        "badges": [
+          "wafir",
+          "broken"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 35,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 21
+      }
+    ],
+    "tayfun-li-alwata": [],
+    "uatibu-dahran": [
+      {
+        "badges": [
+          "tawil",
+          "broken"
+        ],
+        "expected": "tawil",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 13
+          },
+          {
+            "accepted": [
+              "tawil"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 10,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 23
+      }
+    ],
+    "uhaddithuhu": [
+      {
+        "badges": [
+          "broken",
+          "wafir"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 13
+          }
+        ],
+        "line": 3,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 19
+      },
+      {
+        "badges": [
+          "broken",
+          "wafir"
+        ],
+        "expected": "wafir",
+        "halves": [
+          {
+            "accepted": [
+              "wafir_tam"
+            ],
+            "first_dead_bit": null
+          },
+          {
+            "accepted": [],
+            "first_dead_bit": 13
+          }
+        ],
+        "line": 6,
+        "reason": "unmatched_ajuz",
+        "spaces_match": false,
+        "waves": 19
+      }
+    ],
+    "umrur-ala-al-jadath": [],
+    "wa-katibatin-labbastuha": [
+      {
+        "badges": [
+          "rajaz",
+          "broken"
+        ],
+        "expected": "kamil",
+        "halves": [
+          {
+            "accepted": [],
+            "first_dead_bit": 15
+          },
+          {
+            "accepted": [
+              "kamil_tam",
+              "rajaz_tam",
+              "sari"
+            ],
+            "first_dead_bit": null
+          }
+        ],
+        "line": 17,
+        "reason": "unmatched_sadr",
+        "spaces_match": false,
+        "waves": 23
+      }
+    ],
+    "ya-man-hawahu": []
+  }
+}

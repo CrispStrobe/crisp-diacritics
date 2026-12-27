@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; worker-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; worker-src 'self'; script-src 'self' 'wasm-unsafe-eval'">
   <title>Arabic vowels and metre · Crisp Diacritics</title>
   <link rel="icon" href="./mark.svg">
   <link rel="stylesheet" href="./style.css">
@@ -82,8 +82,14 @@
   </div>
   <div class="actions">
     <button class="btn primary" id="convert">Prepare editable Unicode</button>
+    <button class="btn primary" id="analyseVerse" hidden>Inspect metre and feet</button>
     <p id="status" role="status"></p>
   </div>
+  <section id="prosody" aria-live="polite" hidden>
+    <h3>Scansion · <span lang="ar">التقطيع العروضي</span></h3>
+    <p>Each group is a foot. 1 marks a moving consonant and 0 a resting one. Count rhythm positions from the left. Suggestions show where to check the reading. They leave the text and exact result unchanged.</p>
+    <div id="verses"></div>
+  </section>
   <section id="result" hidden>
     <label for="marked">Check these predictions before scanning verse or quoting them.</label>
     <textarea id="marked" dir="rtl" lang="ar" rows="3"></textarea>
@@ -123,7 +129,8 @@
   <div class="scroll" tabindex="0" role="region" aria-label="Arabic verse results">
     <table><thead><tr><th>Separator</th><th>Lines</th><th>Poetry Kitab</th><th>Crisp Arud</th></tr></thead><tbody id="verse-stats"></tbody></table>
   </div>
-  <p><a href="./benchmark_arabic.json" download>Verse and spacing data ↓</a> · <a href="https://github.com/CrispStrobe/crisp-diacritics#arabic-prose-and-verse">Full comparisons and limitations</a></p>
+  <p>Of the 97 misses, 42 failed in the first half, 35 in the second and 17 in both. Three paired incompatible forms. The C++ inspector found a pattern one rhythm edit away for 68 lines. The expected metre appeared among the suggestions on all 68, including 62 with a single proposed metre. These remain misses in the score above.</p>
+  <p><a href="https://github.com/CrispStrobe/crisp-diacritics/tree/main/arud">Inspector source and validation</a> · <a href="./benchmark_arabic.json" download>Verse and spacing data ↓</a> · <a href="https://github.com/CrispStrobe/crisp-diacritics#arabic-prose-and-verse">Full comparisons and limitations</a></p>
 </section>
 
 </main>

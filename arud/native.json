@@ -1,0 +1,12 @@
+{
+  "exact": 657,
+  "correct": 657,
+  "reviewed": 68,
+  "review_includes_target": 68,
+  "only_target": 62,
+  "second": 35,
+  "first": 42,
+  "incompatible": 3,
+  "both": 17,
+  "lines": 754
+}

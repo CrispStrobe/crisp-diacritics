@@ -228,6 +228,8 @@ We excluded proposed contexts found in Tanzil Simple to preserve the original Qu
 
 **Arud required no new training.** Our [font builder](scripts/build_arabic_font.py) copies the original asterisk delimiter behaviour to `#` in two substitution tables and gives the font a new family name and version. The [metre recognizer](third_party/poetry-kitab/scripts/arud_engine.py) is unchanged. The 20 Shawared poems tested separator handling. They overlap with iEasyBooks’ development material. Run `python scripts/build_arabic_font.py` from the repository root with fontTools and WOFF support to rebuild both formats without a corpus.
 
+The [C++ verse inspector](arud/README.md) shows feet, competing metres and the rhythm position to check in near matches. Select **Inspect metre and feet** in the [verse playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html#verse). All 754 lines returned identical native and browser results. Of 97 misses, 68 had the expected metre among the review suggestions. These remain outside the 657 exact matches.
+
 #### Offline correction and browser export
 
 For offline use, the [Arabic contextual CLI](experiments/arabic-context/README.md) fits a compact final-vowel model once, then restores new UTF-8 copies with the local Prose font. The playground continues to use the font rules. Both protect partially pointed words. The CLI preserves original line endings and refuses to replace existing output files.
