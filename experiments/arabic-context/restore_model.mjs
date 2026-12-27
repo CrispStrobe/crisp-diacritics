@@ -1,6 +1,7 @@
 // Conservative Unicode export. Preserve the source byte-for-byte outside
 // completely bare Arabic words. Adjacent supported words share context only
 // over horizontal whitespace. Never normalize the caller's text.
+import { quotationLabels } from "./quotation.mjs";
 import { correction, retainEnding } from "./context_model.mjs";
 
 const supported = /^[ابتثجحخدذرزسشصضطظعغفقكلمنهوىيءآأؤإئة]+$/u;
@@ -20,10 +21,12 @@ export function readerGroups(source) {
   return groups;
 }
 
-export function restore(source, predict, model) {
+export function restore(source, predict, model, quotePredict) {
   const groups = readerGroups(source);
   if (!groups.length) return source;
-  const labels = predict(groups);
+  const {labels,routed} = quotePredict
+    ? quotationLabels(source,groups,predict,quotePredict)
+    : {labels:predict(groups)};
   const guarded = retainEnding(model);
   let result = "", cursor = 0, index = 0;
   for (const row of groups) {
@@ -33,7 +36,7 @@ export function restore(source, predict, model) {
       if (typeof base !== "string" || base.split(":").length !== w.length ||
           base.split(":").some(x=>!safeMarks.test(x))) throw Error("Invalid font prediction");
       const marks = base.split(":");
-      const ending = correction(guarded,row,i,base).split(":").at(-1);
+      const ending = routed?.has(row) ? marks.at(-1) : correction(guarded,row,i,base).split(":").at(-1);
       if (ending) marks[marks.length-1] = ending;
       if (marks.length !== w.length || marks.some(x=>!safeMarks.test(x))) throw Error("Invalid correction");
       result += source.slice(cursor,start);

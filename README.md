@@ -254,6 +254,8 @@ In the [additional prose check](experiments/arabic-context/prose-reader.md), the
 
 On [three classical Tafsir Center commentaries](experiments/arabic-context/tafsir.md), the article trial matched 12,944 of 29,846 marked words, compared with 12,865 for upstream Kitab and 12,932 for the retained CLI. The trial gained 121 matches over Kitab outside explicit quotations and lost 42 inside. The editions vary in pointing density and the vocalization process is unverified.
 
+The [optional quotation mode](experiments/arabic-context/README.md#quotation-trial) keeps Kitab inside paired quotations. On [fresh passages from those three commentaries](experiments/arabic-context/quotation.md), it matched 15,521 of 21,349 marked words, up 82 over the article trial and 178 over upstream Kitab. It still trailed Kitab by three matches in Ibn Kaṯīr.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes

@@ -29,6 +29,16 @@ node run_model.mjs restore-article article.bin original.txt article-output.txt
 
 Fitting uses pinned sources. Restoration works offline. The ordinary `restore` command still uses the original compact file. See [reader results and regressions](hadith-reader.md).
 
+## Quotation trial
+
+Use the same article bundle for optional quotation-aware export.
+
+```sh
+node run_model.mjs restore-quoted article.bin original.txt quoted-output.txt
+```
+
+This applies upstream Kitab inside balanced `{…}`, `﴿…﴾`, `«…»`, `“…”` and straight double quotes. It uses the article model elsewhere. Pairing resets each line. Malformed lines fall back to the article model throughout. Existing marks remain untouched. Delimiters can occur in ordinary text, so check the output before citing it. See [measurements and limitations](quotation.md).
+
 ## Evaluation
 
 The frozen compact predictor uses 16-bit hashed features, two training epochs and seed 127. The exported model retains the Prose final mark if the predicted replacement is empty. The report separately evaluates two experimental predictors trained on observed final or internal labels. Each skips positions without a supplied mark after ignoring dagger alif. The article trial also uses the observed-final predictor. Internal prediction stays evaluation-only.

@@ -120,13 +120,13 @@ if(command==="fit" && (args.length===3||(args.length===4&&["--holdouts","--exten
   const [cache,output]=args;
   const paths=destinations([output]);
   publish(paths,[await fitArticle(cache)]);
-}else if((command==="restore" || command==="restore-article") && args.length===3){
+}else if(["restore","restore-article","restore-quoted"].includes(command) && args.length===3){
   const [weights,input,output]=args;
   const paths=destinations([output]);
   const blob=readFileSync(weights);
-  const model=command==="restore-article" ? unpackArticle(blob).narrow : unpack(blob);
-  const result=restore(decode(readFileSync(input)),prosePredictions,model);
+  const model=command==="restore" ? unpack(blob) : unpackArticle(blob).narrow;
+  const result=restore(decode(readFileSync(input)),prosePredictions,model,command==="restore-quoted" ? kitabPredictions : undefined);
   publish(paths,[result]);
 }else{
-  throw Error("Expected fit CACHE REPORT MODEL [--holdouts|--extended] or fit-article CACHE MODEL or restore[-article] MODEL INPUT OUTPUT");
+  throw Error("Expected fit CACHE REPORT MODEL [--holdouts|--extended] or fit-article CACHE MODEL or restore[-article|-quoted] MODEL INPUT OUTPUT");
 }

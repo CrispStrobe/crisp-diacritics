@@ -152,3 +152,33 @@ assert.deepEqual(tafsirSample(csvProbe,{rows:3,limit:1}),['قال "اثنان", 
 assert.deepEqual(tafsirSample(csvProbe+"\r\n",{rows:3,limit:4}),["واحد",'قال "اثنان", هنا',"ثلاثة"]);
 assert.throws(()=>tafsirSample(csvProbe,{rows:4,limit:1}));
 assert.throws(()=>tafsirSample('"1","قال\nزيد"',{rows:1,limit:1}));
+
+import { quoteRanges,quotationKind,chooseReading } from "./quotation.mjs";
+const quoteProbe='«قال {زيد}» ثم ﴿نص﴾ "كلام"';
+const quoteKindAt=word=>quotationKind(quoteRanges(quoteProbe),quoteProbe.indexOf(word));
+assert.equal(quoteKindAt("قال"),"speech");
+assert.equal(quoteKindAt("زيد"),"speech");
+assert.equal(quoteKindAt("ثم"),"outside");
+assert.equal(quoteKindAt("نص"),"verse");
+assert.equal(quoteKindAt("كلام"),"speech");
+for(const broken of ["«قال","}","«{كلام»}","{نص} \""]) {
+  assert.equal(quotationKind(quoteRanges(broken),1),"ambiguous");
+}
+for (const policy of ["verse","all"]) {
+  assert.equal(chooseReading("verse","a","k",policy),"k");
+  assert.equal(chooseReading("ambiguous","a","k",policy),"a");
+  assert.equal(chooseReading("outside","a","k",policy),"a");
+}
+assert.equal(chooseReading("speech","a","k","verse"),"a");
+assert.equal(chooseReading("speech","a","k","all"),"k");
+assert.throws(()=>chooseReading("verse","a","k","unknown"));
+assert.deepEqual(tafsirSample(csvProbe,{rows:3,limit:1},2),["واحد","ثلاثة"]);
+assert.deepEqual(tafsirSample(csvProbe,{rows:3,limit:3},1),[]);
+
+const routeProse=groups=>groups.flat().map(()=> "َ:ِ");
+const routeKitab=groups=>groups.flat().map(()=> "َ:ُ");
+const mixedQuotes="عن {عن عن} عن\r\n«عن» عَنْ\nعن ﴿عن﴾\n«عن\nعن»";
+assert.equal(restore(mixedQuotes,routeProse,weak,routeKitab),
+  "عَنِ {عَنُ عَنُ} عَنِ\r\n«عَنُ» عَنْ\nعَنِ ﴿عَنُ﴾\n«عَنِ\nعَنِ»");
+assert.equal(restore("{عن}",routeProse,sukun,routeKitab),"{عَنُ}");
+assert.throws(()=>restore("{عن}",routeProse,weak,()=>[]));
