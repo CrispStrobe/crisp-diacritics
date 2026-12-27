@@ -33,12 +33,22 @@ function preserveSource(source, converted) {
   return copy;
 }
 
+let vowelWorker, predicting = false;
 function render() {
   revision++;
   const verse = mode === "verse";
   const source = el("draft").value;
   drafts[mode] = source;
   el("prosody").hidden = true;
+  if (predicting) {
+    vowelWorker.terminate();
+    vowelWorker = undefined;
+    predicting = false;
+  }
+  el("comparison").hidden = true;
+  el("suggestion").value = "";
+  el("neural").hidden = verse;
+  el("neural").disabled = !source.trim();
   el("analyseVerse").hidden = !verse;
   el("analyseVerse").disabled = !source.trim();
   const preview = el("reading");
@@ -244,4 +254,38 @@ el("analyseVerse").onclick = async () => {
   } finally {
     if (current === revision) el("analyseVerse").disabled = false;
   }
+};
+
+// A comparison never writes to the original draft or to the editable font export.
+el("neural").onclick = () => {
+  const source = drafts.prose;
+  if (source.includes("\0") || source.length > 2048) {
+    el("status").textContent = "Choose plain text up to 2,048 characters for the neural model.";
+    return;
+  }
+  const current = revision;
+  const finish = output => {
+    predicting = false;
+    el("neural").disabled = false;
+    try {
+      if (!output) throw Error();
+      const text = preserveSource(source, output);
+      el("suggestion").value = text;
+      el("comparison").hidden = false;
+      if (current === revision) el("status").textContent = "Neural comparison ready.";
+    } catch {
+      vowelWorker?.terminate();
+      vowelWorker = undefined;
+      el("status").textContent = "Neural comparison unavailable. You can still use the font.";
+    }
+  };
+  try {
+    vowelWorker ??= new Worker("./vowel-worker.js", {type:"module"});
+    const worker = vowelWorker;
+    worker.onmessage = e => { if (worker === vowelWorker) finish(e.data); };
+    worker.onerror = () => { if (worker === vowelWorker) finish(null); };
+    el("status").textContent = "Loading the model and reading locally…";
+    el("neural").disabled = predicting = true;
+    worker.postMessage(source);
+  } catch { finish(null); }
 };

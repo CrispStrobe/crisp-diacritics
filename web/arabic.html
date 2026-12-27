@@ -82,9 +82,14 @@
   </div>
   <div class="actions">
     <button class="btn primary" id="convert">Prepare editable Unicode</button>
+    <button class="btn" id="neural" aria-controls="comparison">Compare neural vowels · 3.1 MB model</button>
     <button class="btn primary" id="analyseVerse" hidden>Inspect metre and feet</button>
     <p id="status" role="status"></p>
   </div>
+  <section id="comparison" hidden>
+    <label for="suggestion">Crisp Tashkeel neural pilot · Full endings, independent of the font. Review every word.</label>
+    <textarea id="suggestion" dir="rtl" lang="ar" rows="3" readonly></textarea>
+  </section>
   <section id="prosody" aria-live="polite" hidden>
     <h3>Scansion · <span lang="ar">التقطيع العروضي</span></h3>
     <p>Each group is a foot. 1 marks a moving consonant and 0 a resting one. Count rhythm positions from the left. Suggestions show where to check the reading. They leave the text and exact result unchanged.</p>
@@ -108,6 +113,9 @@
   <p><i>Tashkīl</i> (<bdi lang="ar">تَشْكِيل</bdi>) means adding diacritical marks. Our font starts with <a href="https://github.com/ieasybooks/tashkeel-kitab">Tashkeel Kitab</a> and uses neighbouring words to refine its suggestions. Try <bdi lang="ar">عن أبان بن</bdi> in both fonts. Our rules suggest <bdi lang="ar">أَبَانِ</bdi> where the original suggests <bdi lang="ar">أَبَانَ</bdi>.</p>
   <p>We compared the original font’s suggestions with vowelled texts. The Van Dyck Arabic Bible supplied <strong>2,182 rules</strong>. Al-Māwardī’s <i>Adab al-dunyā wa-l-dīn</i> from ClArTTS and volume 8 of al-Kulaynī’s <i>al-Kāfī</i> from Thaqalayn supplied <strong>668 more</strong>.</p>
   <p>Each word and its neighbours had to occur at least five times in the Bible sample or four times in the later prose sample. A reading had to match at least 95% of those examples and improve on the original by at least three matches. That threshold selected rules during training. The <a href="#benchmarks">benchmarks below</a> measure agreement on other passages. We excluded rules that matched a context in the Tanzil Quran. We used the nine Tashkeela samples only to evaluate our additions. The original font already draws on Tashkeela.</p>
+  <h3>Neural comparison · experimental</h3>
+  <p>Choose <strong>Compare neural vowels</strong> to load the <a href="https://huggingface.co/cstr/CrispTashkeel-GGUF">CrispEmbed model</a> and runtime. It runs locally on up to 2,048 characters. Your text stays in the browser. The separate result leaves your draft, supplied vowels and editable font copy intact.</p>
+  <p>We trained two bidirectional LSTM layers from scratch on 96,390 words of al-Māwardī and al-Kulaynī. On two held-out volumes of <i>ʿUyūn aḫbār al-Riḍā</i>, the Q8 model matched 82,382 of 146,206 marked words (56.35%). The Prose font matched 78,172 (53.47%). Ichkil led on a smaller sample. These scores compare normalized readings with partial editions. <a href="./vowel-credits.txt">Sources, changes and licences</a>.</p>
   <h3 id="verse-origin">Crisp Arud · classical verse</h3>
   <p><i>ʿArūḍ</i> (<bdi lang="ar">عَرُوض</bdi>) is the study of poetic metre. Start with vowelled verse. The font compares its rhythm with 16 classical Arabic metres. A badge names the metre and a wave flags a possible break.</p>
   <p><strong>Arud required no new training.</strong> We kept the metre rules of <a href="https://github.com/ieasybooks/poetry-kitab">Poetry Kitab</a> and added support for a spaced <code>#</code> between the two halves of a line. The Shawared poems tested that change. <a href="https://github.com/CrispStrobe/crisp-diacritics#how-we-built-the-arabic-fonts">See sources, training details and build scripts</a>.</p>

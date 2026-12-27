@@ -20,3 +20,11 @@ For the prose comparison use `python scripts/compare_arabic.py /path/to/Open-Had
 ```sh
 python scripts/compare_arabic.py --poems /path/to/shawared/content/poems/{abkiki-law-naqaa,al-muqaddima-al-jazariyya,al-qawaid-al-fiqhiyya,asma-khayl-al-nabi,daawtuka-lil-jafni,durubu-al-nasi,hisani-kana-dallala-al-manaya,juhd-al-muqill,khalilayya-murra-bi,khalli-janbayka,kullu-hayyin-sayamutu,manzumat-al-shabrawi,sanam-al-umr,tafdika-al-nufusu,tayfun-li-alwata,uatibu-dahran,uhaddithuhu,umrur-ala-al-jadath,wa-katibatin-labbastuha,ya-man-hawahu}/poem.json
 ```
+
+## Optional Arabic neural comparison
+
+[Model weights and source manifest](https://huggingface.co/cstr/CrispTashkeel-GGUF/tree/78e7ed684af9add2dd2b4f2e60e8e5fd0ca88d77) by CrispStrobe, CC BY 4.0. The distributed [credits](../dist/vowel-credits.txt) include attribution, changes and MIT notices for CrispEmbed and ggml. Sites redistributing the worker should serve the credits as well.
+
+Build the browser runtime from [CrispEmbed](https://github.com/CrispStrobe/CrispEmbed/tree/feature/crisp-arabic/tools/diacritics) and its pinned ggml submodule with emsdk 6.0.2. Run `bash tools/diacritics/build-wasm.sh` in that checkout and copy `vowel.mjs` and `vowel.wasm` from `build-wasm-diacritizer` to this repository’s `dist`. Download the pinned `arabic-q8_0.gguf` there and verify against SHA256SUMS at the model link. The worker independently checks the hash before opening the model.
+
+To compare with the native library on Linux, build `dia-build` as described in the linked CrispEmbed training notes. Serve the static site after `npm run build` and run `python scripts/check_neural.py http://localhost:8000/arabic.html /path/to/CrispEmbed` with Playwright, Chromium and NumPy installed. Four probes check native agreement, including existing marks, punctuation, and a passage longer than one window.

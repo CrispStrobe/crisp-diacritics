@@ -232,6 +232,12 @@ The [C++ verse inspector](arud/README.md) shows feet, competing metres and the r
 
 On [540 further Shawared poems](arud/README.md#additional-poems-and-rhyme), the inspector matched the catalogue metre on 18,615 of 20,718 lines (89.85%). The playground suggests a possible rhyme consonant across lines. It returned 482 suggestions on 507 labelled poems, with 440 matching the catalogue.
 
+#### Neural comparison
+
+In the [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html), choose **Compare neural vowels** to run [Crisp Tashkeel Q8](https://huggingface.co/cstr/CrispTashkeel-GGUF/tree/78e7ed684af9add2dd2b4f2e60e8e5fd0ca88d77). The browser loads the WebAssembly runtime and a SHA-256-checked 3.08 MB model from this site only when requested. A worker runs the C++ ggml graph locally on up to 2,048 UTF-16 code units. The comparison preserves words with existing marks. The full-endings result appears separately from the original draft and the editable font export.
+
+CrispStrobe trained two bidirectional LSTMs on 96,390 words of al-Māwardī and al-Kulaynī. On two held-out Thaqalayn volumes, Q8 matched 82,382 of 146,206 normalized marked words (56.35%) and the Prose font matched 78,172 (53.47%). Ichkil led on a smaller sample. These partial editions cannot validate every predicted vowel. Check any passage against its edition before citing it. See [training, evaluation and caveats](https://github.com/CrispStrobe/CrispEmbed/tree/feature/crisp-arabic/docs/validation/nlp/vowels) and [model and runtime credits](dist/vowel-credits.txt).
+
 #### Offline correction and browser export
 
 For offline use, the [Arabic contextual CLI](experiments/arabic-context/README.md) fits a compact final-vowel model once, then restores new UTF-8 copies with the local Prose font. The playground continues to use the font rules. Both protect partially pointed words. The CLI preserves original line endings and refuses to replace existing output files.

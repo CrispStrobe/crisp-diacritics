@@ -4,7 +4,7 @@
 @font-face { font-family: CrispProse; src: url("./CrispTashkeelProse.woff2") format("woff2") }
 #specimen, #reading.prose { font-family: CrispProse, serif }
 #specimen { font-size: clamp(52px, 5vw, 72px) }
-#draft, #marked { font: 1.65rem/1.95 serif }
+#draft, #marked, #suggestion { font: 1.65rem/1.95 serif }
 #reading { font-family: Tashkeel, serif; line-height: 2; overflow: auto }
 #reading.verse { font-family: Poetry, serif; white-space: pre }
 #reading.reference { font-family: PoetryKitab, serif }
@@ -19,8 +19,8 @@
 #size { max-width: 120px }
 .actions, .statusline { gap: 12px }
 #status, .downloads p { font-size: .9rem }
-#result { padding: 20px; border-top: 1px solid var(--line) }
-#marked { display: block; width: 100%; margin-block: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px }
+#result, #comparison { padding: 20px; border-top: 1px solid var(--line) }
+#marked, #suggestion { display: block; width: 100%; margin-block: 12px; padding: 10px; border: 1px solid var(--line); border-radius: 10px }
 .learn p, .about p { margin-top: 1rem; line-height: 1.7 }
 .learn p a, .about a { display: inline; color: var(--accent); font-size: inherit; text-decoration: underline; text-underline-offset: 3px }
 .learn h3, .metrics h3 { margin: 22px 0 0 }
