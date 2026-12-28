@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {performance} from 'node:perf_hooks';
+import {articleRows,unpackArticle} from './article_model.mjs';
+import {chainTrial} from './chain.mjs';
+import {holdoutIndex,parse} from './prepare_model.mjs';
+import {sourceLines} from './neural_data.mjs';
+import {morphInputs,prepareMorph} from './morph_data.mjs';
+import {morphDimensions,morphFeatures} from './morph_features.mjs';
+import {loadNeural} from './neural_model.mjs';
+import {baseline,partial,eligible,propose,choose} from './internal.mjs';
+import {dims,features,target,proposal,observe,calibrate,selected,denseRow} from './dense_joint.mjs';
+import {registry,inputs,prepare} from './dense_data.mjs';
+import {addStats} from './transition_calibration.mjs';
+import {sha,destinations,publish} from './model_io.mjs';
+import {kitabPredictions,prosePredictions} from './font_model.mjs';
+import {readerRows} from './reader_rows.mjs';
+import {metric} from './strict_metrics.mjs';
+
+const [cache,af,mf,fitf,keptf,df,wf,imf,sf,out]=process.argv.slice(2),paths=destinations([out]);
+const bytes=readFileSync(mf),spec=JSON.parse(bytes),fit=JSON.parse(readFileSync(fitf)),article=readFileSync(af),wide=readFileSync(wf),internal=readFileSync(imf);
+assert.equal(spec.trainSha256,fit.fitSha256);assert.equal(spec.examples,fit.examples);assert.equal(sha(article),fit.article);assert.equal(fit.registry,sha(registry));
+const old=JSON.parse(readFileSync(new URL('morph-results.json',import.meta.url)));assert.equal(sha(wide),old.models.morph.sha256);
+const oldInner=JSON.parse(readFileSync(new URL('internal-results.json',import.meta.url)));assert.equal(sha(internal),oldInner.fit.modelSha256);
+const prior=chainTrial(unpackArticle(article).prior,{reportingOnly:true});
+const model=loadNeural(spec,{dims,features}),ending=loadNeural(JSON.parse(wide),{dims:morphDimensions,features:morphFeatures});
+const im=JSON.parse(internal);im.w=Float32Array.from(im.w);
+const {hallberg,storybooks}=inputs();
+const {dev,fitRows}=JSON.parse(readFileSync(df));
+const blocked=holdoutIndex((await articleRows(cache)).train);blocked.add(fitRows);blocked.add(JSON.parse(readFileSync(keptf)));
+for(const name of ['case','neural','morph','hierarchical','internal','sequence']){
+ const source=Object.entries(JSON.parse(readFileSync(new URL(name+'-inputs.json',import.meta.url))));
+ // Prior fits and calibration are excluded from new test. Validation/test
+ // rows are not loaded into fitting or threshold selection.
+ for(const [id,p] of source)if(['train','dev','calibrate'].includes(p.split))blocked.add((await sourceLines(cache,id,p)).map(parse));
+}
+for(const d of dev)blocked.add(d.kept);
+const table={},calibration={};
+function combined(row,i,base){
+ const v=prior(row,i,base),before=baseline(v),e=ending.guess(row,i,base,v),prev=before.slice();
+ if(e?.probability>=.95)prev[prev.length-1]=e.next;
+ for(let j=0;j<v.m.length-1;j++)if(eligible(v,j)){
+   const q=choose(oldInner.policy,before[j],propose(im,row,i,base,v,j));if(q)prev[j]=q.next;
+ }
+ return {v,before,prev};
+}
+function collect(row,bases,group,dense){
+ for(let i=0;i<row.length;i++){
+  const p=bases[i],{v,prev}=combined(row,i,p);
+  for(let j=0;j<prev.length;j++){
+    const g=proposal(model,row,i,p,v,prev,j);observe(table,group,prev[j],g,target(row[i],j,dense),j===prev.length-1);
+  }
+ }
+}
+for(const d of dev){
+ let k=0,words=0;const chosen=new Set(Array.from({length:Math.min(d.reader.length,200)},(_,i)=>Math.floor((2*i+1)*d.reader.length/(2*Math.min(d.reader.length,200)))));
+ for(let n=0;n<d.reader.length;n++){
+  const row=d.reader[n],bases=d.bases.slice(k,k+row.length);k+=row.length;
+  if(chosen.has(n)){collect(row,bases,d.author,false);words+=row.length;}
+ }
+ assert.equal(k,d.bases.length);calibration[d.id]=words;
+}
+for(const [id,p] of Object.entries(hallberg).filter(([,p])=>p.split==='calibrate')){
+ const d=prepare(cache,p,blocked);let k=0;
+ for(let n=0;n<d.reader.length;n++){const row=d.reader[n];collect(row,d.bases.slice(k,k+row.length),p.group,d.dense[n]);k+=row.length;}
+ assert.equal(k,d.bases.length);calibration[id]=k;console.log('calibration',id,k);
+}
+const policy=calibrate(table);console.log('policy',JSON.stringify(Object.keys(policy)));
+const arms=['kitab','prose','reporting','previous-combined','joint95','joint-policy'];
+function predictions(row,k,p){
+ const outputs={kitab:k,prose:p,...Object.fromEntries(arms.slice(2).map(a=>[a,[]]))};
+ for(let i=0;i<row.length;i++){
+  const {v,before,prev}=combined(row,i,p[i]),diag=prev.slice(),select=prev.slice();
+  for(let j=0;j<prev.length;j++){
+   const g=proposal(model,row,i,p[i],v,prev,j);
+   if(g?.probability>=.95)diag[j]=g.next;
+   if(selected(policy,prev[j],g,j===prev.length-1))select[j]=g.next;
+  }
+  for(const [a,vals] of Object.entries({reporting:before,'previous-combined':prev,joint95:diag,'joint-policy':select}))outputs[a].push(vals.join(':'));
+ }
+ return outputs;
+}
+function score(d){
+ const kb=kitabPredictions(d.reader),tot={},dense={},literal={},denseLiteral={};let k=0;const start=performance.now();
+ for(let n=0;n<d.reader.length;n++){
+  const row=d.reader[n],values=predictions(row,kb.slice(k,k+row.length),d.bases.slice(k,k+row.length));k+=row.length;
+  for(const a of arms){addStats(tot[a]??={},partial(row,values[a]));addStats(literal[a]??={},metric(row,values[a]));
+    if(d.dense?.[n]){addStats(dense[a]??={},partial(row,values[a]));addStats(denseLiteral[a]??={},metric(row,values[a]));}
+  }
+ }
+ assert.equal(k,d.bases.length);return {supplied:tot,literal,denseSupplied:dense,denseLiteral,ms:performance.now()-start,words:k};
+}
+const report={schema:1,registry:sha(registry),fit,model:{sha256:sha(bytes),parameters:spec.parameters,epochs:spec.epochs,examples:spec.examples,numpy:spec.numpy},endingSha256:sha(wide),oldInternalSha256:sha(internal),calibration,calibrationGrid:table,policy,validation:{},controls:{},external:{}};
+for(const [id,p] of Object.entries(hallberg).filter(([,p])=>p.split==='validate')){
+ const d=prepare(cache,p,blocked),s=score(d);report.validation[id]={group:p.group,counts:d.counts,...s};console.log('validation',id,s.words,JSON.stringify(s.literal));global.gc?.();
+}
+for(const [id,p] of Object.entries(storybooks)){
+ const d=prepare(cache,p,blocked,{story:true}),s=score(d);report.validation['story-'+id]={group:p.group,counts:d.counts,...s};global.gc?.();
+}
+console.log('storybook validation complete');
+for(const [id,p] of [...morphInputs().filter(([id,p])=>p.split==='test'&&['quran','al-ajurri','ikhwan-rasail-2','ahkam-al-quran','al-maarri-malaika'].includes(id))]){
+ const d=await prepareMorph(cache,id,p,blocked),s=score(d);report.controls[id]={author:p.author,counts:d.counts,...s};console.log('control',id,s.words);global.gc?.();
+}
+const groupScores={};
+for(const d of Object.values(report.validation))for(const a of arms)addStats((groupScores[d.group]??={})[a]??={},d.supplied[a]??{});
+report.validationGroups=groupScores;
+const net=(a,b)=>a.innerErrors+a.finalErrors-b.innerErrors-b.finalErrors;
+report.validationGate={pass:Object.values(groupScores).every(g=>net(g['previous-combined'],g['joint-policy'])>=0&&g['joint-policy'].exact>=g['previous-combined'].exact)&&Object.values(groupScores).filter(g=>net(g['previous-combined'],g['joint-policy'])>0).length>=2&&Object.values(groupScores).reduce((s,g)=>s+net(g['previous-combined'],g['joint-policy']),0)>=20,authorNet:Object.fromEntries(Object.entries(groupScores).map(([k,g])=>[k,net(g['previous-combined'],g['joint-policy'])]))};
+console.log('gate',report.validationGate);
+const rawBytes=readFileSync(sf);assert.equal(sha(rawBytes),'c717c9c1462bd1a47da4fb849da9f050b63a6d71c37c5f9f64c18f867a597200');const raw=JSON.parse(rawBytes);assert.equal(raw.rows.length,1200);
+for(const name of ['Fadel_test.txt','Our-Benchmark.csv','WikiNewsTruth.txt']){
+ const docs=raw.rows.filter(x=>x.filename===name),groups=[];let mismatched=0,empty=0,overlapping=0;
+ for(const x of docs){const a=readerRows(x.input),b=readerRows(x.output),key=r=>r.map(g=>g.map(t=>t.w));if(JSON.stringify(key(a))!==JSON.stringify(key(b))){mismatched++;continue;}if(!b.length){empty++;continue;}
+   const overlap=blocked.screen([x.output]).counts.overlap>0;if(overlap)overlapping++;for(const r of b)groups.push({r,overlap});}
+ const rows=groups.map(g=>g.r),kb=kitabPredictions(rows),pb=prosePredictions(rows),full={},screened={};let k=0;
+ for(const {r,overlap} of groups){const a=kb.slice(k,k+r.length),p=pb.slice(k,k+r.length);k+=r.length;
+   for(const [id,v] of Object.entries(predictions(r,a,p))){const m=metric(r,v);addStats(full[id]??={},m);if(!overlap)addStats(screened[id]??={},m);}}
+ assert.equal(k,kb.length);assert.equal(k,pb.length);
+ const old=oldInner.external[name];for(const a of ['kitab','prose','reporting','previous-combined'])assert.deepEqual(full[a],old.full[a==='previous-combined'?'combined-policy':a]);
+ report.external[name]={paragraphs:docs.length,mismatched,empty,overlapping,readerGroups:groups.length,full,screened};console.log('external',name,JSON.stringify(full));global.gc?.();
+}
+report.externalPin=oldInner.externalPin;publish(paths,[JSON.stringify(report,null,2)+'\n']);

@@ -346,6 +346,21 @@ diagnostic matches 38,823/51,701 words, below the earlier combined trial
 78 exact verse/segment anchors in two dense Tier A commentary sources;
 blank positions are unknown until a human adjudicates them.
 
+The [dense publisher-edited joint-mark trial](experiments/arabic-context/dense.md)
+adds six densely vocalized historical-literature translations and three
+partially marked Arabic literary/linguistic texts (131,964 words total).
+Four fit translations supply 94,023 capped mark labels, including 15,313
+heuristic long-vowel blank labels. On the full Sadeed comparison, the raw
+joint .95 candidate matches 38,893/51,701 words (7.3795% strict position
+errors), versus Kitab 38,641 (7.6666%), Crisp Prose 38,670 (7.6488%) and
+the previous combined 38,870 (7.4128%). On the independently edited
+Crane translation it gains 14 exact words over the previous combined;
+on the 15 Global ASP stories it gains one. WikiNewsTruth, Our-Benchmark
+and Quran controls regress, and no new calibrated transition qualifies.
+This remains a research diagnostic; **no default change**. The highest
+density acquisitions are modern translations, not classical Arabic
+prose. The report ranks edition- and rights-verified acquisition leads.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes
