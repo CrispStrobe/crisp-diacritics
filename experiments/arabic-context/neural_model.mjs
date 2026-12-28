@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { dimensions,neuralFeatures } from "./neural_features.mjs";
 import { label,vowels } from "./case_model.mjs";
 
-export function loadNeural(spec){
-  const {A,W,S,E,H,C,K,Z}=dimensions;
-  assert.equal(spec.version,1);assert.deepEqual(spec.dimensions,dimensions);
+export function loadNeural(spec,{dims=dimensions,features=neuralFeatures}={}){
+  const {A,W,S,E,H,C,K,Z}=dims;
+  assert.equal(spec.version,1);assert.deepEqual(spec.dimensions,dims);
   const sizes={emb:A*E,wordW:S*E*H,wordB:H,contextW:(W*H+Z)*C,contextB:C,outW:C*K,outB:K};
   const p={};
   for(const [k,n] of Object.entries(sizes)){
@@ -54,7 +54,7 @@ export function loadNeural(spec){
   return {logits,guess(row,i,base,vote){
     const j=vote.m.length-1,old=vote.diff[j]<=20?label(vote.m[j]):null;
     if(!old)return null;
-    const scores=logits(neuralFeatures(row,i,base));
+    const scores=logits(features(row,i,base));
     let best=0;for(let k=1;k<K;k++)if(scores[k]>scores[best])best=k;
     if(best===old.id)return null;
     const probability=1/scores.reduce((sum,v)=>sum+Math.exp(v-scores[best]),0);

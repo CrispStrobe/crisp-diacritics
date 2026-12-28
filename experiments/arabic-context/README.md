@@ -40,6 +40,12 @@ include partially pointed scholarly and publisher prose, legal texts and
 scripture controls. The reproduction is CPU-only; model and source payloads
 stay local.
 
+The [wider morphology and transition calibration](morph.md) compares a
+same-fit narrow and seven-word encoder, learned confidence per vowel
+transition, model agreement and the existing Q8 WASM engine. It has a
+separate validation-author gate; none is promoted. See the [62 exact input
+pins](morph-inputs.json) and [per-work report](morph-results.json).
+
 ## Article trial
 
 The optional two-model bundle protects connecting kasra before words starting with ال. It uses the same [training inputs and credits](model-inputs.json) as the retained model. Use distinct model and output paths. The two formats are checked separately.

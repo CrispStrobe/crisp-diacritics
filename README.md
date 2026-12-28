@@ -301,6 +301,18 @@ No new policy passed the stricter development gate, so neither the
 font nor the CLI default changes. Partially marked prose, including the
 scholarly Galen edition, remains a weak accuracy reference.
 
+The [wider morphology and transition-calibration experiment](experiments/arabic-context/morph.md)
+fits 55,809 observed endings from eight authors. On a further screened
+81,690 marked words, Kitab matches 47,652, Crisp Prose 47,986, the
+reporting-only prior 48,929, the previous neural arm 49,026, and the
+same-fit narrow, wider, agreement and transition diagnostics match
+49,064, 49,075, 49,067 and 49,074 respectively. Agreement spoils only 12
+supplied endings; the transition policy fails the separate-author
+validation gate and scripture control. On a paired 3,255-word subsample,
+the existing Q8 LSTM matches 1,846 words versus 1,985 for Crisp Prose
+and 2,037 for the transition diagnostic. These are source-edition
+matches, not certified full vocalization. Defaults remain unchanged.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes

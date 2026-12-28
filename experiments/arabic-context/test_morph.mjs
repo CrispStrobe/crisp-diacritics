@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { parse } from "./prepare_model.mjs";
+import { morphFeatures,morphWord,morphCues,morphDimensions } from "./morph_features.mjs";
+import { morphInputs,tierA,freshLines } from "./morph_data.mjs";
+import { loadNeural } from "./neural_model.mjs";
+import { consensus,transition,observed,edit,editStats,addStats,addProposal,fitTransitions,transitionGuess,passesValidation,wilson } from "./transition_calibration.mjs";
+
+const row=parse("حَدَّثَنَا زَيْدُ بْنُ عَمْرٍو"),bare=parse("حدثنا زيد بن عمرو");
+const bases=row.map(w=>w.m.map((m,j)=>j===w.m.length-1?"ِ":m).join(":"));
+for(let i=0;i<row.length;i++){
+  const f=morphFeatures(row,i,bases[i]);assert.deepEqual(f,morphFeatures(bare,i,bases[i]));
+  assert.equal(f.x.length,morphDimensions.W*morphDimensions.S);assert.equal(f.z.length,morphDimensions.Z);
+}
+assert.equal(morphWord("الاستغفار").filter(Boolean).length,"الاستغفار".length);
+assert.notDeepEqual(morphWord("abcdefgh"),morphWord(""));
+assert.notDeepEqual(morphWord("أ"),morphWord("إ"));
+assert.equal(morphWord("الاستغفاراتالمستعصية").length,16);
+assert.notDeepEqual(morphCues("من"),morphCues("لم"));
+const inputs=morphInputs();
+assert.equal(inputs.length,62);
+for(const [,p] of inputs)if(p.split!=="test")assert.ok(tierA.has(p.licence));
+const old=inputs.find(([id])=>id==="bukhari")[1];
+assert.equal(freshLines(["أ ب ت ث ج ح خ د","ر ز س"],old).lines.length,0);
+const gold=parse("زَيْدُ")[0],obs=observed(gold,["َ","ْ","ِ"]),next="ُ";
+assert.equal(transition("ِ",next),"5:4");
+assert.throws(()=>transition("ِ","ُّ"));assert.throws(()=>transition("","ُ"));
+const d=edit(obs,next);assert.equal(d.fixed,1);assert.equal(d.wins,1);
+assert.equal(edit(observed(bare[1],["َ","ْ","ِ"]),next).unlabeled,1);
+assert.equal(consensus({next,probability:.94},{next,probability:.92}).probability,.92);
+assert.equal(consensus({next,probability:.94},{next:"َ",probability:.99}),null);
+const table={};
+for(const a of ["a","b"])for(let i=0;i<15;i++)addProposal(table,"morph",a,obs,{next,probability:.96});
+const {candidate}=fitTransitions(table);assert.equal(candidate.arm,"morph");assert.equal(candidate.counts.fixed,30);
+assert.equal(transitionGuess(candidate,obs,{morph:{next,probability:.96}}).next,next);
+assert.equal(transitionGuess(candidate,obs,{morph:{next:"َ",probability:1}}),null);
+const few={};for(let i=0;i<10;i++)addProposal(few,"morph","a",obs,{next,probability:1});
+assert.equal(fitTransitions(few).candidate,null);
+const good={words:100,...editStats(),edits:30,fixed:27,spoiled:1,other:2,wins:25,losses:1};
+assert.ok(passesValidation({a:good}).passed);
+assert.ok(!passesValidation({a:{...good,edits:5,fixed:5,spoiled:0,other:0}}).passed);
+assert.ok(!passesValidation({a:good,b:{...good,wins:0,losses:4}}).passed);
+assert.ok(!passesValidation({}).passed);
+assert.ok(wilson(20,20)>.85&&wilson(1,1)<.70);
+if(process.argv[2])loadNeural(JSON.parse(readFileSync(process.argv[2])),{dims:morphDimensions,features:morphFeatures});
+console.log("Morphology, author separation, transition calibration, validation and parity checks passed");
