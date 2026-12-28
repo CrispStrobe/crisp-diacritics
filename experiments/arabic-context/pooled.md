@@ -191,3 +191,7 @@ The previous dense model is the one whose hash appears in
 `dense-results.json`. The output is exclusively created; do not overwrite
 prior reports. The preflight compares a proposed deployment policy to
 the diagnostic calibrated policy; a difference fails release validation.
+
+## Publication follow-up
+
+CrispFolio workflow 52360655890 succeeded. All 14 payloads and catalogue, manifest and audit independently match [HF revision 28c0237](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/28c0237b6077a7f6321ed44fddd5b1fbfd0e802a). Main merge 77328754058523661b7e483031f76ef0972d704e pins the reader URLs; 10,316 reader Arabic words, 1,560 marked. See the [subsequent KEEP/replacement trial](residual.md).

@@ -6,8 +6,8 @@ The [pooled classical/dense joint trial](experiments/arabic-context/pooled.md)
 adds independent scholarly medieval witnesses: four HumaReC Pauline
 letters (Arabic/Greek/Latin, CC BY 4.0) and the CERES edition of
 al-Samarqandī’s dialectical logic (Arabic/English, CC BY-SA 4.0, Tier B).
-All 14 reading witnesses are locally byte-verified; the five Arabic
-witnesses are evaluation only (10,313 estimated words, 15.1% marked).
+All 14 reading witnesses are independently byte-verified at [HF revision 28c0237](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/28c0237b6077a7f6321ed44fddd5b1fbfd0e802a) and available in CrispFolio; the five Arabic
+witnesses are evaluation only (10,316 reader words, 15.12% marked).
 On Sadeed the new raw joint .95 matches 34,623/51,701 words (9.9704%
 strict position errors), versus the earlier raw joint .95 (38,893;
 7.3795%) and combined candidate (38,870; 7.4128%). The pooled fit is
@@ -15,6 +15,25 @@ not promoted. A fail-closed deployment preflight rejects adding marks
 at previously blank positions without independently verified absence
 evidence and rejects transitions with fewer than half of attempted edits
 annotated. This is a conservative safety guard, not a new accuracy claim.
+
+The [observed-mark KEEP/replacement residual](experiments/arabic-context/residual.md)
+reduces the pooled model's harmful insertions by design: 90,853 supervised
+labels, 25,055 parameters, no edits at blank positions. On full Sadeed:
+
+| Experimental arm | Exact words / 51,701 | Strict position error |
+| --- | ---: | ---: |
+| Original Tashkeel Kitab | 38,641 | 7.6666% |
+| Crisp prose baseline | 38,670 | 7.6488% |
+| Frozen combined | 38,870 | 7.4128% |
+| Earlier dense raw .95 | 38,893 | 7.3795% |
+| Pooled raw .95 | 34,623 | 9.9704% |
+| Residual raw .95 | 38,862 | 7.4061% |
+| Residual selected | 38,869 | 7.4132% |
+
+The residual's selected transition fails independent per-domain regression
+gates (Fadel and three classical controls); **no default change**. The font
+and contextual candidates remain distinct; these scores are experimental,
+not claims about the released font alone.
 
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) opens with **Crisp Tashkeel Prose 0.200** for vowel suggestions. Switch to [**Crisp Arud 1.001**](https://crispstrobe.github.io/crisp-diacritics/arabic.html#verse) to scan vowelled classical verse. The work of **iEasyBooks** inspired both fonts and provided their starting points. We extended [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab) for prose and adapted [Poetry Kitab](https://github.com/ieasybooks/poetry-kitab) for verse. You can compare the original fonts in the same editor.
 
