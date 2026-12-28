@@ -168,7 +168,7 @@ def tok_word(u: str):
 TETRAGRAMMATON = ["יהוה", *(p + "יהוה" for p in ("ב", "ה", "ו", "כ", "ל", "מ", "ש", "וב", "וכ", "ול", "ומ", "וש", "שב", "של"))]
 
 
-def rabbinic_rules():
+def rabbinic_rules(*, inyan_trial=False):
     """Local collocations, leaving the ordinary readings alone in isolation."""
     # Each tuple specifies a pointed target and possible preceding/following
     # words. Both lists are alternatives, never a multi-word quotation.
@@ -190,8 +190,8 @@ def rabbinic_rules():
         ("פְּרָס", "לקבל", ""),
         ("יִתְבָּרַךְ", "האל השם", ""),
         ("לְשׁוֹן", "", "חכמים הקודש הקדש הכתוב הפסוק התורה בני רבים יחיד נקבה זכר מקרא ארמי יון עברי המשנה הגמרא התרגום ברכה כבוד"),
-        ("עִנְיַן", "", "זה הדבר הכתוב המצוה הפרשה"),
-        ("בְּעִנְיַן", "", "זה המצוה הפרשה"),
+        ("עִנְיַן", "", "הדבר הכתוב המצוה הפרשה" if inyan_trial else "זה הדבר הכתוב המצוה הפרשה"),
+        ("בְּעִנְיַן", "", "המצוה הפרשה" if inyan_trial else "זה המצוה הפרשה"),
     ):
         word, marks = parse_word(pointed)
         for left in preceding.split():
@@ -954,7 +954,7 @@ def set_font_metadata(font: TTFont, family: str = "Niqqud Noto"):
         name_tbl.setName(val, nid, 1, 0, 0)
 
 
-def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Path, family: str = "Niqqud Noto"):
+def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Path, family: str = "Niqqud Noto", *, inyan_trial=False):
     t0 = time.time()
     font = TTFont(base_font_path, recalcTimestamp=False)
     if "fvar" in font:
@@ -1015,7 +1015,7 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     # Atomic helper sub-lookups (one per unique diacritic class)
     lookups = []
     diac_lk_idx = {}
-    mishnah, rabbinic = list(mishnah_rules()), list(rabbinic_rules())
+    mishnah, rabbinic = list(mishnah_rules()), list(rabbinic_rules(inyan_trial=inyan_trial))
     extra_marks = {d for _, marks in mishnah + rabbinic for d in marks} - set(model["diac_classes"])
     for d in [*model["diac_classes"], *sorted(extra_marks)]:
         marks = diac_to_mark_glyphs(d)
@@ -1594,6 +1594,8 @@ def main():
     ap.add_argument("--no-exact-tanakh", action="store_true")
     ap.add_argument("--cache", type=Path, default=Path("data/hebrew_model_cache.pkl"))
     ap.add_argument("--retrain", action="store_true")
+    ap.add_argument("--inyan-trial-dir", type=Path,
+                    help="Write a separately named experiment instead of the release fonts")
     args = ap.parse_args()
 
     corpora = [
@@ -1625,7 +1627,14 @@ def main():
         args.cache.parent.mkdir(parents=True, exist_ok=True)
         with args.cache.open("wb") as f:
             pickle.dump({"key": cache_key, "model": model}, f)
-    compile_font(args.base_font, model, args.out_ttf, args.out_woff2)
+    if args.inyan_trial_dir is not None:
+        trial = args.inyan_trial_dir
+        trial.mkdir(parents=True, exist_ok=True)
+        compile_font(args.base_font, model, trial / "NiqqudInyanTrial.ttf",
+                     trial / "NiqqudInyanTrial.woff2", family="Niqqud Inyan Trial",
+                     inyan_trial=True)
+    else:
+        compile_font(args.base_font, model, args.out_ttf, args.out_woff2)
 
 
 if __name__ == "__main__":
