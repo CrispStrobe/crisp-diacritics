@@ -335,6 +335,17 @@ previous wide ending and regresses some historical controls. No default
 changes. Full internal/final error budget, direct source pins and speed
 measurements are in the report.
 
+The [shared masked word/context encoder and commentary review](experiments/arabic-context/sequence.md)
+fits 121,341 comparable internal and final vowels from ten Tier A authors
+(23,447 parameters). On 71,303 newly held-out reader words from al-Baġawī,
+al-Ṭabarī and Aḥmad Šawqī, the earlier combined trial gains 37 exact
+marked-word matches over reporting-only; the new raw high-confidence encoder
+gains just two, and no calibrated transition qualifies. On Sadeed the new
+diagnostic matches 38,823/51,701 words, below the earlier combined trial
+(38,870). Defaults stay unchanged. A text-free review queue identifies
+78 exact verse/segment anchors in two dense Tier A commentary sources;
+blank positions are unknown until a human adjudicates them.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes

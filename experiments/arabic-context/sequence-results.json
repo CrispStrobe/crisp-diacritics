@@ -1,0 +1,5543 @@
+{
+  "schema": 1,
+  "registry": "0a7270ea056f69c1ad9c32909bc4ec8ebe21f347c91a6478a797c535796c00e0",
+  "fit": {
+    "article": "9ee082d4fb7237c244b6b0bf4b52601cc1273ce5f0086ff7871946429baeae90",
+    "manifest": "0a7270ea056f69c1ad9c32909bc4ec8ebe21f347c91a6478a797c535796c00e0",
+    "morphManifest": "e5f2db98499ac14fc9908230fb57df0bc3148d706fb2645dbb66d8379377fb42",
+    "works": {
+      "tahdhib-al-ahkam": {
+        "words": 22331,
+        "inner": 44173,
+        "final": 17734,
+        "unknown": 1349,
+        "incomparable": 392,
+        "counts": {
+          "total": 384,
+          "kept": 384,
+          "duplicate": 0,
+          "overlap": 0,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "tahdhib-al-ahkam-vol-2": {
+        "words": 2887,
+        "inner": 5161,
+        "final": 2060,
+        "unknown": 945,
+        "incomparable": 67,
+        "counts": {
+          "total": 384,
+          "kept": 74,
+          "duplicate": 0,
+          "overlap": 310,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "tahdhib-al-ahkam-vol-3": {
+        "words": 5671,
+        "inner": 10736,
+        "final": 3930,
+        "unknown": 920,
+        "incomparable": 219,
+        "counts": {
+          "total": 384,
+          "kept": 56,
+          "duplicate": 0,
+          "overlap": 328,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "kamil-al-ziyarat": {
+        "words": 36526,
+        "inner": 69522,
+        "final": 25953,
+        "unknown": 5967,
+        "incomparable": 754,
+        "counts": {
+          "total": 700,
+          "kept": 329,
+          "duplicate": 0,
+          "overlap": 371,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "al-kafi-vol-5-book-2": {
+        "words": 2310,
+        "inner": 4853,
+        "final": 1673,
+        "unknown": 297,
+        "incomparable": 43,
+        "counts": {
+          "total": 384,
+          "kept": 41,
+          "duplicate": 0,
+          "overlap": 343,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "al-kafi-vol-5-book-3": {
+        "words": 1968,
+        "inner": 4298,
+        "final": 1371,
+        "unknown": 250,
+        "incomparable": 46,
+        "counts": {
+          "total": 384,
+          "kept": 32,
+          "duplicate": 0,
+          "overlap": 352,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "al-kafi-vol-1-book-3": {
+        "words": 6613,
+        "inner": 14476,
+        "final": 4431,
+        "unknown": 1160,
+        "incomparable": 158,
+        "counts": {
+          "total": 214,
+          "kept": 49,
+          "duplicate": 0,
+          "overlap": 165,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "mawardi-clartts": {
+        "words": 7960,
+        "inner": 19722,
+        "final": 5379,
+        "unknown": 511,
+        "incomparable": 222,
+        "counts": {
+          "total": 1000,
+          "kept": 997,
+          "duplicate": 3,
+          "overlap": 0,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "jahiz-mahasin": {
+        "words": 13655,
+        "inner": 5430,
+        "final": 2114,
+        "unknown": 36146,
+        "incomparable": 324,
+        "counts": {
+          "total": 800,
+          "kept": 763,
+          "duplicate": 37,
+          "overlap": 0,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "ibn-muqaffa-adab": {
+        "words": 15387,
+        "inner": 3431,
+        "final": 1469,
+        "unknown": 45647,
+        "incomparable": 339,
+        "counts": {
+          "total": 785,
+          "kept": 781,
+          "duplicate": 3,
+          "overlap": 0,
+          "empty": 1,
+          "previousExcluded": 0
+        }
+      },
+      "tusi-vol-4": {
+        "words": 3426,
+        "inner": 6103,
+        "final": 2422,
+        "unknown": 1035,
+        "incomparable": 44,
+        "counts": {
+          "total": 384,
+          "kept": 43,
+          "duplicate": 0,
+          "overlap": 341,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "tusi-vol-5": {
+        "words": 2032,
+        "inner": 3760,
+        "final": 1396,
+        "unknown": 630,
+        "incomparable": 43,
+        "counts": {
+          "total": 384,
+          "kept": 45,
+          "duplicate": 0,
+          "overlap": 339,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "kafi-legal-1": {
+        "words": 1589,
+        "inner": 3495,
+        "final": 1105,
+        "unknown": 219,
+        "incomparable": 31,
+        "counts": {
+          "total": 240,
+          "kept": 21,
+          "duplicate": 0,
+          "overlap": 219,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "kafi-legal-2": {
+        "words": 1865,
+        "inner": 3830,
+        "final": 1399,
+        "unknown": 554,
+        "incomparable": 43,
+        "counts": {
+          "total": 300,
+          "kept": 15,
+          "duplicate": 0,
+          "overlap": 285,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "kafi-legal-5": {
+        "words": 476,
+        "inner": 1027,
+        "final": 324,
+        "unknown": 60,
+        "incomparable": 14,
+        "counts": {
+          "total": 123,
+          "kept": 6,
+          "duplicate": 0,
+          "overlap": 117,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "kafi-legal-6": {
+        "words": 327,
+        "inner": 738,
+        "final": 210,
+        "unknown": 42,
+        "incomparable": 6,
+        "counts": {
+          "total": 78,
+          "kept": 4,
+          "duplicate": 0,
+          "overlap": 74,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "kafi-legal-7": {
+        "words": 280,
+        "inner": 600,
+        "final": 208,
+        "unknown": 45,
+        "incomparable": 3,
+        "counts": {
+          "total": 144,
+          "kept": 7,
+          "duplicate": 0,
+          "overlap": 137,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "jahiz-bayan": {
+        "words": 13366,
+        "inner": 4157,
+        "final": 1644,
+        "unknown": 37016,
+        "incomparable": 354,
+        "counts": {
+          "total": 1000,
+          "kept": 975,
+          "duplicate": 24,
+          "overlap": 1,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "jahiz-rasail": {
+        "words": 25096,
+        "inner": 9481,
+        "final": 2363,
+        "unknown": 69874,
+        "incomparable": 475,
+        "counts": {
+          "total": 600,
+          "kept": 589,
+          "duplicate": 7,
+          "overlap": 4,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "bar-hebraeus-psychology": {
+        "words": 9608,
+        "inner": 3944,
+        "final": 472,
+        "unknown": 28295,
+        "incomparable": 121,
+        "counts": {
+          "total": 467,
+          "kept": 423,
+          "duplicate": 42,
+          "overlap": 2,
+          "empty": 0,
+          "previousExcluded": 0
+        }
+      },
+      "sarraj-masari": {
+        "words": 13785,
+        "inner": 3262,
+        "final": 1647,
+        "unknown": 38472,
+        "incomparable": 280,
+        "counts": {
+          "total": 1100,
+          "kept": 1080,
+          "duplicate": 9,
+          "overlap": 7,
+          "empty": 4,
+          "previousExcluded": 0
+        }
+      },
+      "hindawi-author-119380ea2aa9": {
+        "words": 69318,
+        "inner": 7412,
+        "final": 2626,
+        "unknown": 230601,
+        "incomparable": 307,
+        "counts": {
+          "total": 1200,
+          "kept": 1133,
+          "duplicate": 18,
+          "overlap": 25,
+          "empty": 24,
+          "previousExcluded": 0
+        }
+      },
+      "hindawi-author-32f3c4238467": {
+        "words": 9034,
+        "inner": 599,
+        "final": 979,
+        "unknown": 27952,
+        "incomparable": 124,
+        "counts": {
+          "total": 235,
+          "kept": 232,
+          "duplicate": 1,
+          "overlap": 1,
+          "empty": 1,
+          "previousExcluded": 0
+        }
+      }
+    },
+    "capped": {
+      "al-tusi": {
+        "inner": {
+          "available": 69933,
+          "used": 12000
+        },
+        "final": {
+          "available": 27542,
+          "used": 8000
+        }
+      },
+      "ibn-qulawayh": {
+        "inner": {
+          "available": 69522,
+          "used": 12000
+        },
+        "final": {
+          "available": 25953,
+          "used": 8000
+        }
+      },
+      "al-kulayni": {
+        "inner": {
+          "available": 33317,
+          "used": 12000
+        },
+        "final": {
+          "available": 10721,
+          "used": 8000
+        }
+      },
+      "al-mawardi": {
+        "inner": {
+          "available": 19722,
+          "used": 12000
+        },
+        "final": {
+          "available": 5379,
+          "used": 5379
+        }
+      },
+      "al-jahiz": {
+        "final": {
+          "available": 6121,
+          "used": 6121
+        },
+        "inner": {
+          "available": 19068,
+          "used": 12000
+        }
+      },
+      "ibn-al-muqaffa": {
+        "inner": {
+          "available": 3431,
+          "used": 3431
+        },
+        "final": {
+          "available": 1469,
+          "used": 1469
+        }
+      },
+      "bar-hebraeus": {
+        "inner": {
+          "available": 3944,
+          "used": 3944
+        },
+        "final": {
+          "available": 472,
+          "used": 472
+        }
+      },
+      "hindawi-author-2fada99d40a6": {
+        "inner": {
+          "available": 3262,
+          "used": 3262
+        },
+        "final": {
+          "available": 1647,
+          "used": 1647
+        }
+      },
+      "hindawi-author-119380ea2aa9": {
+        "final": {
+          "available": 2626,
+          "used": 2626
+        },
+        "inner": {
+          "available": 7412,
+          "used": 7412
+        }
+      },
+      "hindawi-author-32f3c4238467": {
+        "inner": {
+          "available": 599,
+          "used": 599
+        },
+        "final": {
+          "available": 979,
+          "used": 979
+        }
+      }
+    },
+    "examples": 121341,
+    "fitSha256": "782b1507cb68fef9e151490f1c35bc516d7be08cf98759ee8560e1d9a7b8d688",
+    "dimensions": {
+      "A": 38,
+      "W": 3,
+      "S": 16,
+      "E": 8,
+      "H": 32,
+      "C": 64,
+      "K": 7,
+      "Z": 193
+    }
+  },
+  "model": {
+    "sha256": "8cac944aaa3d2fc07ae276ef7814fb392a725027c7497c265c05084503cbfebb",
+    "parameters": 23447,
+    "epochs": [
+      {
+        "epoch": 1,
+        "loss": 0.6018671769887,
+        "accuracy": 0.8150254242177005
+      },
+      {
+        "epoch": 2,
+        "loss": 0.45784740180933714,
+        "accuracy": 0.8522428527867745
+      },
+      {
+        "epoch": 3,
+        "loss": 0.42466657880322406,
+        "accuracy": 0.8578798592396635
+      },
+      {
+        "epoch": 4,
+        "loss": 0.4036242599425058,
+        "accuracy": 0.8617614821041527
+      },
+      {
+        "epoch": 5,
+        "loss": 0.3866509755169534,
+        "accuracy": 0.8655194864060788
+      },
+      {
+        "epoch": 6,
+        "loss": 0.3744359098274697,
+        "accuracy": 0.8687088453202133
+      },
+      {
+        "epoch": 7,
+        "loss": 0.3637302158590962,
+        "accuracy": 0.8720547877469281
+      },
+      {
+        "epoch": 8,
+        "loss": 0.35533440639159997,
+        "accuracy": 0.8740244435104375
+      }
+    ],
+    "trainSha256": "782b1507cb68fef9e151490f1c35bc516d7be08cf98759ee8560e1d9a7b8d688",
+    "numpy": "2.3.5"
+  },
+  "endingSha256": "9fbd2709bbea1fa891bb8cc49c5328b8affb10e334dd1797bf7fccb32e9b5e05",
+  "oldInternalSha256": "7941daf98f2de41a5ecc46f2001ca1c1e52d0f92e1deaa2e0417d54999a833bc",
+  "calibration": {
+    "al-saduq/uyun-akhbar-al-rida-vol-1": 1461,
+    "al-saduq/uyun-akhbar-al-rida-vol-2": 1626,
+    "nahj-al-balagha": 926,
+    "nawadir-khulafa": 777,
+    "fakihat-nudama": 1048,
+    "saduq-sifat": 2302,
+    "zaydan-nawadir": 905,
+    "tahtawi-manahij": 1337,
+    "abu-dawud": 1459,
+    "nasai": 1375,
+    "ibn-majah": 994,
+    "malik-ibn-anas": 1697,
+    "marrash-mirat": 945,
+    "kurd-ali-rasail": 1232
+  },
+  "calibrationGrid": {
+    "inner:3:6": {},
+    "final:5:4": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 83,
+          "known": 75,
+          "fixed": 45,
+          "spoiled": 16,
+          "other": 14
+        },
+        "al-sharif-al-radi": {
+          "edits": 16,
+          "known": 11,
+          "fixed": 8,
+          "spoiled": 0,
+          "other": 3
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 44,
+          "known": 30,
+          "fixed": 18,
+          "spoiled": 7,
+          "other": 5
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 26,
+          "known": 22,
+          "fixed": 8,
+          "spoiled": 6,
+          "other": 8
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 43,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 18,
+          "known": 18,
+          "fixed": 9,
+          "spoiled": 5,
+          "other": 4
+        },
+        "nasai": {
+          "edits": 8,
+          "known": 8,
+          "fixed": 4,
+          "spoiled": 0,
+          "other": 4
+        },
+        "ibn-majah": {
+          "edits": 5,
+          "known": 5,
+          "fixed": 3,
+          "spoiled": 1,
+          "other": 1
+        },
+        "malik-ibn-anas": {
+          "edits": 19,
+          "known": 19,
+          "fixed": 13,
+          "spoiled": 4,
+          "other": 2
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 23,
+          "known": 13,
+          "fixed": 12,
+          "spoiled": 0,
+          "other": 1
+        },
+        "muhammad-kurd-ali": {
+          "edits": 30,
+          "known": 7,
+          "fixed": 5,
+          "spoiled": 2,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 47,
+          "known": 41,
+          "fixed": 27,
+          "spoiled": 8,
+          "other": 6
+        },
+        "al-sharif-al-radi": {
+          "edits": 7,
+          "known": 6,
+          "fixed": 6,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 21,
+          "known": 17,
+          "fixed": 12,
+          "spoiled": 2,
+          "other": 3
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 16,
+          "known": 13,
+          "fixed": 5,
+          "spoiled": 3,
+          "other": 5
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 23,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 10,
+          "known": 10,
+          "fixed": 8,
+          "spoiled": 1,
+          "other": 1
+        },
+        "nasai": {
+          "edits": 4,
+          "known": 4,
+          "fixed": 3,
+          "spoiled": 0,
+          "other": 1
+        },
+        "ibn-majah": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 8,
+          "known": 8,
+          "fixed": 6,
+          "spoiled": 2,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 9,
+          "known": 7,
+          "fixed": 7,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 19,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "al-saduq": {
+          "edits": 28,
+          "known": 23,
+          "fixed": 18,
+          "spoiled": 3,
+          "other": 2
+        },
+        "al-sharif-al-radi": {
+          "edits": 5,
+          "known": 4,
+          "fixed": 4,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 13,
+          "known": 11,
+          "fixed": 9,
+          "spoiled": 1,
+          "other": 1
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 12,
+          "known": 10,
+          "fixed": 4,
+          "spoiled": 2,
+          "other": 4
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 14,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 4,
+          "known": 4,
+          "fixed": 3,
+          "spoiled": 1,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 7,
+          "known": 7,
+          "fixed": 6,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 9,
+          "known": 7,
+          "fixed": 7,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 13,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "al-saduq": {
+          "edits": 17,
+          "known": 12,
+          "fixed": 8,
+          "spoiled": 2,
+          "other": 2
+        },
+        "al-sharif-al-radi": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 5,
+          "known": 4,
+          "fixed": 3,
+          "spoiled": 0,
+          "other": 1
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 5,
+          "known": 5,
+          "fixed": 3,
+          "spoiled": 0,
+          "other": 2
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 6,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 1,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 4,
+          "known": 4,
+          "fixed": 3,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 6,
+          "known": 5,
+          "fixed": 5,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 9,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.93": {
+        "al-saduq": {
+          "edits": 7,
+          "known": 6,
+          "fixed": 4,
+          "spoiled": 2,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 4,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 4,
+          "known": 3,
+          "fixed": 3,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 8,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.95": {
+        "al-saduq": {
+          "edits": 5,
+          "known": 5,
+          "fixed": 4,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 7,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.97": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "inner:5:3": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 4,
+          "known": 3,
+          "fixed": 1,
+          "spoiled": 2,
+          "other": 0
+        },
+        "al-sharif-al-radi": {
+          "edits": 3,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 3,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 1,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        }
+      },
+      "0.93": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        }
+      }
+    },
+    "final:6:3": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 7,
+          "known": 6,
+          "fixed": 5,
+          "spoiled": 0,
+          "other": 1
+        },
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 3,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 1
+        },
+        "malik-ibn-anas": {
+          "edits": 4,
+          "known": 4,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 2
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "al-saduq": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.93": {
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:5:2": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 7,
+          "known": 7,
+          "fixed": 4,
+          "spoiled": 1,
+          "other": 2
+        },
+        "al-sharif-al-radi": {
+          "edits": 5,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 6,
+          "known": 6,
+          "fixed": 2,
+          "spoiled": 3,
+          "other": 1
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 4,
+          "known": 4,
+          "fixed": 2,
+          "spoiled": 1,
+          "other": 1
+        },
+        "nasai": {
+          "edits": 8,
+          "known": 8,
+          "fixed": 7,
+          "spoiled": 1,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 6,
+          "known": 6,
+          "fixed": 3,
+          "spoiled": 1,
+          "other": 2
+        },
+        "al-sharif-al-radi": {
+          "edits": 4,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 1
+        },
+        "abu-dawud": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 1,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "al-saduq": {
+          "edits": 4,
+          "known": 4,
+          "fixed": 2,
+          "spoiled": 1,
+          "other": 1
+        },
+        "al-sharif-al-radi": {
+          "edits": 3,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 1
+        },
+        "abu-dawud": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 1,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.93": {
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.95": {
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "inner:5:4": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 22,
+          "known": 22,
+          "fixed": 18,
+          "spoiled": 3,
+          "other": 1
+        },
+        "al-sharif-al-radi": {
+          "edits": 3,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 1
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 3,
+          "known": 3,
+          "fixed": 3,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 3,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 4,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 3,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        }
+      },
+      "0.8": {
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "al-saduq": {
+          "edits": 8,
+          "known": 8,
+          "fixed": 6,
+          "spoiled": 1,
+          "other": 1
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        }
+      },
+      "0.85": {
+        "al-saduq": {
+          "edits": 4,
+          "known": 4,
+          "fixed": 3,
+          "spoiled": 1,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:5:3": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 5,
+          "known": 4,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 3
+        },
+        "al-sharif-al-radi": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        }
+      },
+      "0.8": {
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:6:5": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 11,
+          "known": 10,
+          "fixed": 10,
+          "spoiled": 0,
+          "other": 0
+        },
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 3,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 6,
+          "known": 6,
+          "fixed": 6,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "al-saduq": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:3:5": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.93": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.95": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "inner:3:5": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 18,
+          "known": 17,
+          "fixed": 17,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 12,
+          "known": 11,
+          "fixed": 11,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "al-saduq": {
+          "edits": 12,
+          "known": 11,
+          "fixed": 11,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "al-saduq": {
+          "edits": 6,
+          "known": 6,
+          "fixed": 6,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.93": {
+        "al-saduq": {
+          "edits": 6,
+          "known": 6,
+          "fixed": 6,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.95": {
+        "al-saduq": {
+          "edits": 5,
+          "known": 5,
+          "fixed": 5,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.97": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "inner:6:3": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 2
+        },
+        "al-sharif-al-radi": {
+          "edits": 5,
+          "known": 5,
+          "fixed": 1,
+          "spoiled": 1,
+          "other": 3
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 1
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:4:0": {
+      "0.7": {
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:4:5": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 8,
+          "known": 8,
+          "fixed": 3,
+          "spoiled": 4,
+          "other": 1
+        },
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 3,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 3,
+          "known": 3,
+          "fixed": 2,
+          "spoiled": 1,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 1,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 3,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 6,
+          "known": 6,
+          "fixed": 3,
+          "spoiled": 2,
+          "other": 1
+        },
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 3,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 1,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "al-saduq": {
+          "edits": 4,
+          "known": 4,
+          "fixed": 2,
+          "spoiled": 2,
+          "other": 0
+        },
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 3,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 1,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "al-saduq": {
+          "edits": 4,
+          "known": 4,
+          "fixed": 2,
+          "spoiled": 2,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.93": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 2,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.95": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 2,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.97": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 2,
+          "other": 0
+        }
+      }
+    },
+    "final:2:1": {
+      "0.7": {
+        "al-sharif-al-radi": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 2
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        }
+      },
+      "0.8": {
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        }
+      },
+      "0.85": {
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:4:3": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        }
+      }
+    },
+    "inner:4:3": {},
+    "final:3:6": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 3,
+          "known": 3,
+          "fixed": 3,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:3:0": {
+      "0.7": {
+        "nasai": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 2
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:3:4": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 8,
+          "known": 8,
+          "fixed": 6,
+          "spoiled": 1,
+          "other": 1
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 8,
+          "known": 8,
+          "fixed": 8,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 3,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.93": {
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.95": {
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:6:4": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 3,
+          "known": 3,
+          "fixed": 3,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:5:0": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "inner:3:4": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 2,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "inner:5:0": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "inner:4:5": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "inner:6:5": {},
+    "final:2:5": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.93": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.95": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:3:2": {
+      "0.7": {
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 1
+        },
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 2,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        }
+      }
+    },
+    "inner:4:0": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.93": {
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "inner:3:0": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 4,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 1
+        },
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 7,
+          "known": 7,
+          "fixed": 1,
+          "spoiled": 5,
+          "other": 1
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 4,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 4,
+          "known": 3,
+          "fixed": 3,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 3,
+          "known": 3,
+          "fixed": 0,
+          "spoiled": 2,
+          "other": 1
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 3,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 5,
+          "known": 5,
+          "fixed": 1,
+          "spoiled": 3,
+          "other": 1
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 4,
+          "known": 3,
+          "fixed": 3,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 3,
+          "known": 3,
+          "fixed": 0,
+          "spoiled": 2,
+          "other": 1
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 2,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 3,
+          "known": 3,
+          "fixed": 0,
+          "spoiled": 2,
+          "other": 1
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 1
+        }
+      },
+      "0.93": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 1
+        }
+      },
+      "0.95": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 1
+        }
+      },
+      "0.97": {
+        "malik-ibn-anas": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 1
+        }
+      }
+    },
+    "final:5:1": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:4:2": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:0:1": {},
+    "final:3:1": {},
+    "final:6:2": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        }
+      }
+    },
+    "inner:6:4": {
+      "0.7": {
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:5:6": {},
+    "final:2:4": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        }
+      },
+      "0.8": {
+        "hindawi-author-17e22fc05e76": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        }
+      }
+    },
+    "final:2:0": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 1,
+          "spoiled": 1,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        }
+      }
+    },
+    "final:2:3": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "inner:5:6": {},
+    "final:1:2": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 5,
+          "known": 5,
+          "fixed": 3,
+          "spoiled": 1,
+          "other": 1
+        },
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 3,
+          "known": 3,
+          "fixed": 3,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "al-saduq": {
+          "edits": 3,
+          "known": 3,
+          "fixed": 3,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 3,
+          "known": 3,
+          "fixed": 3,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.85": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 2,
+          "known": 2,
+          "fixed": 2,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-a33b09418e7e": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.9": {
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "nasai": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.93": {
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.95": {
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      },
+      "0.97": {
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "final:1:4": {
+      "0.7": {
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        }
+      },
+      "0.8": {
+        "hindawi-author-9c69493d978b": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        }
+      }
+    },
+    "final:1:3": {
+      "0.7": {
+        "al-sharif-al-radi": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        }
+      }
+    },
+    "final:1:0": {
+      "0.7": {
+        "al-saduq": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        },
+        "ibn-majah": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 1
+        }
+      }
+    },
+    "final:4:1": {},
+    "final:1:5": {},
+    "inner:0:3": {
+      "0.7": {
+        "hindawi-author-dd2d32dac9af": {
+          "edits": 1,
+          "known": 0,
+          "fixed": 0,
+          "spoiled": 0,
+          "other": 0
+        },
+        "muhammad-kurd-ali": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "inner:0:4": {},
+    "final:0:2": {},
+    "inner:4:6": {},
+    "final:0:3": {
+      "0.7": {
+        "abu-dawud": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 0,
+          "spoiled": 1,
+          "other": 0
+        },
+        "malik-ibn-anas": {
+          "edits": 1,
+          "known": 1,
+          "fixed": 1,
+          "spoiled": 0,
+          "other": 0
+        }
+      }
+    },
+    "inner:5:2": {},
+    "final:4:6": {}
+  },
+  "policy": {
+    "rules": {},
+    "counts": {
+      "edits": 0,
+      "known": 0,
+      "fixed": 0,
+      "spoiled": 0,
+      "other": 0
+    }
+  },
+  "validation": {
+    "al-baghawi": {
+      "author": "al-baghawi",
+      "family": "tafsir-center",
+      "counts": {
+        "total": 200,
+        "kept": 152,
+        "duplicate": 0,
+        "overlap": 48,
+        "empty": 0,
+        "previousExcluded": 0
+      },
+      "scores": {
+        "kitab": {
+          "words": 12605,
+          "marked": 11328,
+          "exact": 8637,
+          "inner": 29011,
+          "innerErrors": 2063,
+          "final": 8574,
+          "finalErrors": 2010
+        },
+        "prose": {
+          "words": 12605,
+          "marked": 11328,
+          "exact": 8667,
+          "inner": 29011,
+          "innerErrors": 1969,
+          "final": 8574,
+          "finalErrors": 1977
+        },
+        "reporting": {
+          "words": 12605,
+          "marked": 11328,
+          "exact": 8788,
+          "inner": 29011,
+          "innerErrors": 1969,
+          "final": 8574,
+          "finalErrors": 1735
+        },
+        "wide-ending": {
+          "words": 12605,
+          "marked": 11328,
+          "exact": 8816,
+          "inner": 29011,
+          "innerErrors": 1969,
+          "final": 8574,
+          "finalErrors": 1706
+        },
+        "previous-combined": {
+          "words": 12605,
+          "marked": 11328,
+          "exact": 8822,
+          "inner": 29011,
+          "innerErrors": 1963,
+          "final": 8574,
+          "finalErrors": 1706
+        },
+        "sequence95": {
+          "words": 12605,
+          "marked": 11328,
+          "exact": 8789,
+          "inner": 29011,
+          "innerErrors": 1968,
+          "final": 8574,
+          "finalErrors": 1731
+        },
+        "sequence-policy": {
+          "words": 12605,
+          "marked": 11328,
+          "exact": 8788,
+          "inner": 29011,
+          "innerErrors": 1969,
+          "final": 8574,
+          "finalErrors": 1735
+        }
+      },
+      "ms": 4822.865590000001,
+      "words": 12605
+    },
+    "al-tabari": {
+      "author": "al-tabari",
+      "family": "tafsir-center",
+      "counts": {
+        "total": 200,
+        "kept": 122,
+        "duplicate": 0,
+        "overlap": 78,
+        "empty": 0,
+        "previousExcluded": 0
+      },
+      "scores": {
+        "kitab": {
+          "words": 27178,
+          "marked": 13517,
+          "exact": 3883,
+          "inner": 17748,
+          "innerErrors": 2451,
+          "final": 8762,
+          "finalErrors": 2580
+        },
+        "prose": {
+          "words": 27178,
+          "marked": 13517,
+          "exact": 3883,
+          "inner": 17748,
+          "innerErrors": 2461,
+          "final": 8762,
+          "finalErrors": 2521
+        },
+        "reporting": {
+          "words": 27178,
+          "marked": 13517,
+          "exact": 3862,
+          "inner": 17748,
+          "innerErrors": 2461,
+          "final": 8762,
+          "finalErrors": 2239
+        },
+        "wide-ending": {
+          "words": 27178,
+          "marked": 13517,
+          "exact": 3863,
+          "inner": 17748,
+          "innerErrors": 2461,
+          "final": 8762,
+          "finalErrors": 2223
+        },
+        "previous-combined": {
+          "words": 27178,
+          "marked": 13517,
+          "exact": 3863,
+          "inner": 17748,
+          "innerErrors": 2460,
+          "final": 8762,
+          "finalErrors": 2223
+        },
+        "sequence95": {
+          "words": 27178,
+          "marked": 13517,
+          "exact": 3862,
+          "inner": 17748,
+          "innerErrors": 2461,
+          "final": 8762,
+          "finalErrors": 2237
+        },
+        "sequence-policy": {
+          "words": 27178,
+          "marked": 13517,
+          "exact": 3862,
+          "inner": 17748,
+          "innerErrors": 2461,
+          "final": 8762,
+          "finalErrors": 2239
+        }
+      },
+      "ms": 8984.901086999998,
+      "words": 27178
+    },
+    "hindawi-author-0e2ce2b67b30": {
+      "author": "hindawi-author-0e2ce2b67b30",
+      "family": "hallberg-prose",
+      "counts": {
+        "total": 559,
+        "kept": 524,
+        "duplicate": 19,
+        "overlap": 16,
+        "empty": 0,
+        "previousExcluded": 0
+      },
+      "scores": {
+        "kitab": {
+          "words": 31520,
+          "marked": 7634,
+          "exact": 283,
+          "inner": 9614,
+          "innerErrors": 2358,
+          "final": 2618,
+          "finalErrors": 1262
+        },
+        "prose": {
+          "words": 31520,
+          "marked": 7634,
+          "exact": 287,
+          "inner": 9614,
+          "innerErrors": 2358,
+          "final": 2618,
+          "finalErrors": 1252
+        },
+        "reporting": {
+          "words": 31520,
+          "marked": 7634,
+          "exact": 290,
+          "inner": 9614,
+          "innerErrors": 2358,
+          "final": 2618,
+          "finalErrors": 1181
+        },
+        "wide-ending": {
+          "words": 31520,
+          "marked": 7634,
+          "exact": 292,
+          "inner": 9614,
+          "innerErrors": 2358,
+          "final": 2618,
+          "finalErrors": 1174
+        },
+        "previous-combined": {
+          "words": 31520,
+          "marked": 7634,
+          "exact": 292,
+          "inner": 9614,
+          "innerErrors": 2357,
+          "final": 2618,
+          "finalErrors": 1174
+        },
+        "sequence95": {
+          "words": 31520,
+          "marked": 7634,
+          "exact": 291,
+          "inner": 9614,
+          "innerErrors": 2358,
+          "final": 2618,
+          "finalErrors": 1176
+        },
+        "sequence-policy": {
+          "words": 31520,
+          "marked": 7634,
+          "exact": 290,
+          "inner": 9614,
+          "innerErrors": 2358,
+          "final": 2618,
+          "finalErrors": 1181
+        }
+      },
+      "ms": 14777.885099000006,
+      "words": 31520
+    }
+  },
+  "test": {
+    "hindawi-author-82848ed3be5e": {
+      "author": "hindawi-author-82848ed3be5e",
+      "family": "hallberg-poetry",
+      "counts": {
+        "total": 800,
+        "kept": 794,
+        "duplicate": 3,
+        "overlap": 3,
+        "empty": 0,
+        "previousExcluded": 0
+      },
+      "role": "new source diagnostic",
+      "scores": {
+        "kitab": {
+          "words": 4226,
+          "marked": 3794,
+          "exact": 2014,
+          "inner": 9250,
+          "innerErrors": 1102,
+          "final": 2696,
+          "finalErrors": 1122
+        },
+        "prose": {
+          "words": 4226,
+          "marked": 3794,
+          "exact": 2017,
+          "inner": 9250,
+          "innerErrors": 1100,
+          "final": 2696,
+          "finalErrors": 1118
+        },
+        "reporting": {
+          "words": 4226,
+          "marked": 3794,
+          "exact": 2052,
+          "inner": 9250,
+          "innerErrors": 1100,
+          "final": 2696,
+          "finalErrors": 1047
+        },
+        "wide-ending": {
+          "words": 4226,
+          "marked": 3794,
+          "exact": 2054,
+          "inner": 9250,
+          "innerErrors": 1100,
+          "final": 2696,
+          "finalErrors": 1038
+        },
+        "previous-combined": {
+          "words": 4226,
+          "marked": 3794,
+          "exact": 2055,
+          "inner": 9250,
+          "innerErrors": 1100,
+          "final": 2696,
+          "finalErrors": 1038
+        },
+        "sequence95": {
+          "words": 4226,
+          "marked": 3794,
+          "exact": 2052,
+          "inner": 9250,
+          "innerErrors": 1099,
+          "final": 2696,
+          "finalErrors": 1044
+        },
+        "sequence-policy": {
+          "words": 4226,
+          "marked": 3794,
+          "exact": 2052,
+          "inner": 9250,
+          "innerErrors": 1100,
+          "final": 2696,
+          "finalErrors": 1047
+        }
+      },
+      "ms": 1590.2261230000004,
+      "words": 4226
+    },
+    "ahkam-al-quran": {
+      "author": "al-jassas",
+      "family": "tashkeela",
+      "counts": {
+        "total": 63,
+        "kept": 49,
+        "duplicate": 0,
+        "overlap": 14,
+        "empty": 0,
+        "previousExcluded": 0
+      },
+      "role": "previous control",
+      "scores": {
+        "kitab": {
+          "words": 7962,
+          "marked": 7947,
+          "exact": 5772,
+          "inner": 19777,
+          "innerErrors": 1506,
+          "final": 5818,
+          "finalErrors": 1346
+        },
+        "prose": {
+          "words": 7962,
+          "marked": 7947,
+          "exact": 5786,
+          "inner": 19777,
+          "innerErrors": 1426,
+          "final": 5818,
+          "finalErrors": 1334
+        },
+        "reporting": {
+          "words": 7962,
+          "marked": 7947,
+          "exact": 5834,
+          "inner": 19777,
+          "innerErrors": 1426,
+          "final": 5818,
+          "finalErrors": 1240
+        },
+        "wide-ending": {
+          "words": 7962,
+          "marked": 7947,
+          "exact": 5843,
+          "inner": 19777,
+          "innerErrors": 1426,
+          "final": 5818,
+          "finalErrors": 1222
+        },
+        "previous-combined": {
+          "words": 7962,
+          "marked": 7947,
+          "exact": 5842,
+          "inner": 19777,
+          "innerErrors": 1426,
+          "final": 5818,
+          "finalErrors": 1222
+        },
+        "sequence95": {
+          "words": 7962,
+          "marked": 7947,
+          "exact": 5837,
+          "inner": 19777,
+          "innerErrors": 1425,
+          "final": 5818,
+          "finalErrors": 1221
+        },
+        "sequence-policy": {
+          "words": 7962,
+          "marked": 7947,
+          "exact": 5834,
+          "inner": 19777,
+          "innerErrors": 1426,
+          "final": 5818,
+          "finalErrors": 1240
+        }
+      },
+      "ms": 4789.580904999995,
+      "words": 7962
+    },
+    "quran": {
+      "author": "quran",
+      "family": "tanzil",
+      "counts": {
+        "total": 400,
+        "kept": 352,
+        "duplicate": 4,
+        "overlap": 44,
+        "empty": 0,
+        "previousExcluded": 0
+      },
+      "role": "previous control",
+      "scores": {
+        "kitab": {
+          "words": 4112,
+          "marked": 4108,
+          "exact": 3582,
+          "inner": 10592,
+          "innerErrors": 206,
+          "final": 2830,
+          "finalErrors": 0
+        },
+        "prose": {
+          "words": 4112,
+          "marked": 4108,
+          "exact": 3582,
+          "inner": 10592,
+          "innerErrors": 206,
+          "final": 2830,
+          "finalErrors": 0
+        },
+        "reporting": {
+          "words": 4112,
+          "marked": 4108,
+          "exact": 3524,
+          "inner": 10592,
+          "innerErrors": 206,
+          "final": 2830,
+          "finalErrors": 53
+        },
+        "wide-ending": {
+          "words": 4112,
+          "marked": 4108,
+          "exact": 3520,
+          "inner": 10592,
+          "innerErrors": 206,
+          "final": 2830,
+          "finalErrors": 58
+        },
+        "previous-combined": {
+          "words": 4112,
+          "marked": 4108,
+          "exact": 3520,
+          "inner": 10592,
+          "innerErrors": 206,
+          "final": 2830,
+          "finalErrors": 58
+        },
+        "sequence95": {
+          "words": 4112,
+          "marked": 4108,
+          "exact": 3524,
+          "inner": 10592,
+          "innerErrors": 206,
+          "final": 2830,
+          "finalErrors": 53
+        },
+        "sequence-policy": {
+          "words": 4112,
+          "marked": 4108,
+          "exact": 3524,
+          "inner": 10592,
+          "innerErrors": 206,
+          "final": 2830,
+          "finalErrors": 53
+        }
+      },
+      "ms": 2548.6409199999907,
+      "words": 4112
+    },
+    "al-ajurri": {
+      "author": "al-ajurri",
+      "family": "tashkeela",
+      "counts": {
+        "total": 167,
+        "kept": 117,
+        "duplicate": 0,
+        "overlap": 50,
+        "empty": 0,
+        "previousExcluded": 0
+      },
+      "role": "previous control",
+      "scores": {
+        "kitab": {
+          "words": 6534,
+          "marked": 6310,
+          "exact": 3922,
+          "inner": 14919,
+          "innerErrors": 1540,
+          "final": 5082,
+          "finalErrors": 1392
+        },
+        "prose": {
+          "words": 6534,
+          "marked": 6310,
+          "exact": 3927,
+          "inner": 14919,
+          "innerErrors": 1522,
+          "final": 5082,
+          "finalErrors": 1386
+        },
+        "reporting": {
+          "words": 6534,
+          "marked": 6310,
+          "exact": 4002,
+          "inner": 14919,
+          "innerErrors": 1522,
+          "final": 5082,
+          "finalErrors": 1245
+        },
+        "wide-ending": {
+          "words": 6534,
+          "marked": 6310,
+          "exact": 4003,
+          "inner": 14919,
+          "innerErrors": 1522,
+          "final": 5082,
+          "finalErrors": 1227
+        },
+        "previous-combined": {
+          "words": 6534,
+          "marked": 6310,
+          "exact": 4006,
+          "inner": 14919,
+          "innerErrors": 1518,
+          "final": 5082,
+          "finalErrors": 1227
+        },
+        "sequence95": {
+          "words": 6534,
+          "marked": 6310,
+          "exact": 4003,
+          "inner": 14919,
+          "innerErrors": 1521,
+          "final": 5082,
+          "finalErrors": 1232
+        },
+        "sequence-policy": {
+          "words": 6534,
+          "marked": 6310,
+          "exact": 4002,
+          "inner": 14919,
+          "innerErrors": 1522,
+          "final": 5082,
+          "finalErrors": 1245
+        }
+      },
+      "ms": 2991.2283210000023,
+      "words": 6534
+    },
+    "ikhwan-rasail-2": {
+      "author": "ikhwan-al-safa",
+      "family": "hallberg",
+      "counts": {
+        "total": 192,
+        "kept": 173,
+        "duplicate": 12,
+        "overlap": 7,
+        "empty": 0,
+        "previousExcluded": 0
+      },
+      "role": "previous control",
+      "scores": {
+        "kitab": {
+          "words": 8909,
+          "marked": 1039,
+          "exact": 153,
+          "inner": 1358,
+          "innerErrors": 256,
+          "final": 348,
+          "finalErrors": 96
+        },
+        "prose": {
+          "words": 8909,
+          "marked": 1039,
+          "exact": 153,
+          "inner": 1358,
+          "innerErrors": 256,
+          "final": 348,
+          "finalErrors": 96
+        },
+        "reporting": {
+          "words": 8909,
+          "marked": 1039,
+          "exact": 152,
+          "inner": 1358,
+          "innerErrors": 256,
+          "final": 348,
+          "finalErrors": 92
+        },
+        "wide-ending": {
+          "words": 8909,
+          "marked": 1039,
+          "exact": 152,
+          "inner": 1358,
+          "innerErrors": 256,
+          "final": 348,
+          "finalErrors": 91
+        },
+        "previous-combined": {
+          "words": 8909,
+          "marked": 1039,
+          "exact": 152,
+          "inner": 1358,
+          "innerErrors": 255,
+          "final": 348,
+          "finalErrors": 91
+        },
+        "sequence95": {
+          "words": 8909,
+          "marked": 1039,
+          "exact": 150,
+          "inner": 1358,
+          "innerErrors": 254,
+          "final": 348,
+          "finalErrors": 94
+        },
+        "sequence-policy": {
+          "words": 8909,
+          "marked": 1039,
+          "exact": 152,
+          "inner": 1358,
+          "innerErrors": 256,
+          "final": 348,
+          "finalErrors": 92
+        }
+      },
+      "ms": 3733.7808179999993,
+      "words": 8909
+    },
+    "al-maarri-malaika": {
+      "author": "abu-al-ala-al-maarri",
+      "family": "hallberg",
+      "counts": {
+        "total": 124,
+        "kept": 119,
+        "duplicate": 1,
+        "overlap": 4,
+        "empty": 0,
+        "previousExcluded": 0
+      },
+      "role": "previous control",
+      "scores": {
+        "kitab": {
+          "words": 3267,
+          "marked": 696,
+          "exact": 50,
+          "inner": 847,
+          "innerErrors": 346,
+          "final": 341,
+          "finalErrors": 199
+        },
+        "prose": {
+          "words": 3267,
+          "marked": 696,
+          "exact": 50,
+          "inner": 847,
+          "innerErrors": 346,
+          "final": 341,
+          "finalErrors": 199
+        },
+        "reporting": {
+          "words": 3267,
+          "marked": 696,
+          "exact": 52,
+          "inner": 847,
+          "innerErrors": 346,
+          "final": 341,
+          "finalErrors": 178
+        },
+        "wide-ending": {
+          "words": 3267,
+          "marked": 696,
+          "exact": 51,
+          "inner": 847,
+          "innerErrors": 346,
+          "final": 341,
+          "finalErrors": 179
+        },
+        "previous-combined": {
+          "words": 3267,
+          "marked": 696,
+          "exact": 51,
+          "inner": 847,
+          "innerErrors": 346,
+          "final": 341,
+          "finalErrors": 179
+        },
+        "sequence95": {
+          "words": 3267,
+          "marked": 696,
+          "exact": 52,
+          "inner": 847,
+          "innerErrors": 345,
+          "final": 341,
+          "finalErrors": 178
+        },
+        "sequence-policy": {
+          "words": 3267,
+          "marked": 696,
+          "exact": 52,
+          "inner": 847,
+          "innerErrors": 346,
+          "final": 341,
+          "finalErrors": 178
+        }
+      },
+      "ms": 1270.2101529999927,
+      "words": 3267
+    }
+  },
+  "external": {
+    "Fadel_test.txt": {
+      "paragraphs": 600,
+      "mismatched": 0,
+      "empty": 0,
+      "overlapping": 21,
+      "readerGroups": 3211,
+      "full": {
+        "kitab": {
+          "words": 23530,
+          "exact": 17363,
+          "positions": 93424,
+          "errors": 8625,
+          "innerPositions": 69894,
+          "innerErrors": 3879,
+          "supplied": 77577,
+          "suppliedErrors": 8491,
+          "empty": 15847,
+          "emptyErrors": 134
+        },
+        "prose": {
+          "words": 23530,
+          "exact": 17402,
+          "positions": 93424,
+          "errors": 8575,
+          "innerPositions": 69894,
+          "innerErrors": 3868,
+          "supplied": 77577,
+          "suppliedErrors": 8442,
+          "empty": 15847,
+          "emptyErrors": 133
+        },
+        "reporting": {
+          "words": 23530,
+          "exact": 17586,
+          "positions": 93424,
+          "errors": 8115,
+          "innerPositions": 69894,
+          "innerErrors": 3868,
+          "supplied": 77577,
+          "suppliedErrors": 7956,
+          "empty": 15847,
+          "emptyErrors": 159
+        },
+        "wide-ending": {
+          "words": 23530,
+          "exact": 17604,
+          "positions": 93424,
+          "errors": 8078,
+          "innerPositions": 69894,
+          "innerErrors": 3868,
+          "supplied": 77577,
+          "suppliedErrors": 7919,
+          "empty": 15847,
+          "emptyErrors": 159
+        },
+        "previous-combined": {
+          "words": 23530,
+          "exact": 17609,
+          "positions": 93424,
+          "errors": 8071,
+          "innerPositions": 69894,
+          "innerErrors": 3861,
+          "supplied": 77577,
+          "suppliedErrors": 7912,
+          "empty": 15847,
+          "emptyErrors": 159
+        },
+        "sequence95": {
+          "words": 23530,
+          "exact": 17593,
+          "positions": 93424,
+          "errors": 8068,
+          "innerPositions": 69894,
+          "innerErrors": 3865,
+          "supplied": 77577,
+          "suppliedErrors": 7909,
+          "empty": 15847,
+          "emptyErrors": 159
+        },
+        "sequence-policy": {
+          "words": 23530,
+          "exact": 17586,
+          "positions": 93424,
+          "errors": 8115,
+          "innerPositions": 69894,
+          "innerErrors": 3868,
+          "supplied": 77577,
+          "suppliedErrors": 7956,
+          "empty": 15847,
+          "emptyErrors": 159
+        },
+        "q8": {
+          "words": 23530,
+          "exact": 15911,
+          "positions": 93424,
+          "errors": 11519,
+          "innerPositions": 69894,
+          "innerErrors": 7244,
+          "supplied": 77577,
+          "suppliedErrors": 10993,
+          "empty": 15847,
+          "emptyErrors": 526
+        }
+      },
+      "screened": {
+        "kitab": {
+          "words": 22516,
+          "exact": 16552,
+          "positions": 89593,
+          "errors": 8343,
+          "innerPositions": 67077,
+          "innerErrors": 3756,
+          "supplied": 74441,
+          "suppliedErrors": 8215,
+          "empty": 15152,
+          "emptyErrors": 128
+        },
+        "prose": {
+          "words": 22516,
+          "exact": 16583,
+          "positions": 89593,
+          "errors": 8302,
+          "innerPositions": 67077,
+          "innerErrors": 3745,
+          "supplied": 74441,
+          "suppliedErrors": 8175,
+          "empty": 15152,
+          "emptyErrors": 127
+        },
+        "reporting": {
+          "words": 22516,
+          "exact": 16740,
+          "positions": 89593,
+          "errors": 7876,
+          "innerPositions": 67077,
+          "innerErrors": 3745,
+          "supplied": 74441,
+          "suppliedErrors": 7726,
+          "empty": 15152,
+          "emptyErrors": 150
+        },
+        "wide-ending": {
+          "words": 22516,
+          "exact": 16758,
+          "positions": 89593,
+          "errors": 7840,
+          "innerPositions": 67077,
+          "innerErrors": 3745,
+          "supplied": 74441,
+          "suppliedErrors": 7690,
+          "empty": 15152,
+          "emptyErrors": 150
+        },
+        "previous-combined": {
+          "words": 22516,
+          "exact": 16760,
+          "positions": 89593,
+          "errors": 7838,
+          "innerPositions": 67077,
+          "innerErrors": 3743,
+          "supplied": 74441,
+          "suppliedErrors": 7688,
+          "empty": 15152,
+          "emptyErrors": 150
+        },
+        "sequence95": {
+          "words": 22516,
+          "exact": 16746,
+          "positions": 89593,
+          "errors": 7830,
+          "innerPositions": 67077,
+          "innerErrors": 3743,
+          "supplied": 74441,
+          "suppliedErrors": 7680,
+          "empty": 15152,
+          "emptyErrors": 150
+        },
+        "sequence-policy": {
+          "words": 22516,
+          "exact": 16740,
+          "positions": 89593,
+          "errors": 7876,
+          "innerPositions": 67077,
+          "innerErrors": 3745,
+          "supplied": 74441,
+          "suppliedErrors": 7726,
+          "empty": 15152,
+          "emptyErrors": 150
+        }
+      },
+      "ms": 10790.968222999974,
+      "q8": "byte-pinned prior full run; identical baseline scores"
+    },
+    "Our-Benchmark.csv": {
+      "paragraphs": 454,
+      "mismatched": 0,
+      "empty": 0,
+      "overlapping": 5,
+      "readerGroups": 3169,
+      "full": {
+        "kitab": {
+          "words": 21850,
+          "exact": 16251,
+          "positions": 100584,
+          "errors": 7109,
+          "innerPositions": 78734,
+          "innerErrors": 2578,
+          "supplied": 77837,
+          "suppliedErrors": 6897,
+          "empty": 22747,
+          "emptyErrors": 212
+        },
+        "prose": {
+          "words": 21850,
+          "exact": 16251,
+          "positions": 100584,
+          "errors": 7109,
+          "innerPositions": 78734,
+          "innerErrors": 2582,
+          "supplied": 77837,
+          "suppliedErrors": 6898,
+          "empty": 22747,
+          "emptyErrors": 211
+        },
+        "reporting": {
+          "words": 21850,
+          "exact": 16288,
+          "positions": 100584,
+          "errors": 7037,
+          "innerPositions": 78734,
+          "innerErrors": 2582,
+          "supplied": 77837,
+          "suppliedErrors": 6811,
+          "empty": 22747,
+          "emptyErrors": 226
+        },
+        "wide-ending": {
+          "words": 21850,
+          "exact": 16314,
+          "positions": 100584,
+          "errors": 7011,
+          "innerPositions": 78734,
+          "innerErrors": 2582,
+          "supplied": 77837,
+          "suppliedErrors": 6785,
+          "empty": 22747,
+          "emptyErrors": 226
+        },
+        "previous-combined": {
+          "words": 21850,
+          "exact": 16313,
+          "positions": 100584,
+          "errors": 7013,
+          "innerPositions": 78734,
+          "innerErrors": 2584,
+          "supplied": 77837,
+          "suppliedErrors": 6787,
+          "empty": 22747,
+          "emptyErrors": 226
+        },
+        "sequence95": {
+          "words": 21850,
+          "exact": 16284,
+          "positions": 100584,
+          "errors": 7031,
+          "innerPositions": 78734,
+          "innerErrors": 2591,
+          "supplied": 77837,
+          "suppliedErrors": 6805,
+          "empty": 22747,
+          "emptyErrors": 226
+        },
+        "sequence-policy": {
+          "words": 21850,
+          "exact": 16288,
+          "positions": 100584,
+          "errors": 7037,
+          "innerPositions": 78734,
+          "innerErrors": 2582,
+          "supplied": 77837,
+          "suppliedErrors": 6811,
+          "empty": 22747,
+          "emptyErrors": 226
+        },
+        "q8": {
+          "words": 21850,
+          "exact": 13103,
+          "positions": 100584,
+          "errors": 13855,
+          "innerPositions": 78734,
+          "innerErrors": 9137,
+          "supplied": 77837,
+          "suppliedErrors": 12993,
+          "empty": 22747,
+          "emptyErrors": 862
+        }
+      },
+      "screened": {
+        "kitab": {
+          "words": 21580,
+          "exact": 16042,
+          "positions": 99457,
+          "errors": 7016,
+          "innerPositions": 77877,
+          "innerErrors": 2536,
+          "supplied": 76966,
+          "suppliedErrors": 6814,
+          "empty": 22491,
+          "emptyErrors": 202
+        },
+        "prose": {
+          "words": 21580,
+          "exact": 16040,
+          "positions": 99457,
+          "errors": 7018,
+          "innerPositions": 77877,
+          "innerErrors": 2540,
+          "supplied": 76966,
+          "suppliedErrors": 6817,
+          "empty": 22491,
+          "emptyErrors": 201
+        },
+        "reporting": {
+          "words": 21580,
+          "exact": 16075,
+          "positions": 99457,
+          "errors": 6948,
+          "innerPositions": 77877,
+          "innerErrors": 2540,
+          "supplied": 76966,
+          "suppliedErrors": 6733,
+          "empty": 22491,
+          "emptyErrors": 215
+        },
+        "wide-ending": {
+          "words": 21580,
+          "exact": 16100,
+          "positions": 99457,
+          "errors": 6923,
+          "innerPositions": 77877,
+          "innerErrors": 2540,
+          "supplied": 76966,
+          "suppliedErrors": 6708,
+          "empty": 22491,
+          "emptyErrors": 215
+        },
+        "previous-combined": {
+          "words": 21580,
+          "exact": 16100,
+          "positions": 99457,
+          "errors": 6924,
+          "innerPositions": 77877,
+          "innerErrors": 2541,
+          "supplied": 76966,
+          "suppliedErrors": 6709,
+          "empty": 22491,
+          "emptyErrors": 215
+        },
+        "sequence95": {
+          "words": 21580,
+          "exact": 16069,
+          "positions": 99457,
+          "errors": 6944,
+          "innerPositions": 77877,
+          "innerErrors": 2549,
+          "supplied": 76966,
+          "suppliedErrors": 6729,
+          "empty": 22491,
+          "emptyErrors": 215
+        },
+        "sequence-policy": {
+          "words": 21580,
+          "exact": 16075,
+          "positions": 99457,
+          "errors": 6948,
+          "innerPositions": 77877,
+          "innerErrors": 2540,
+          "supplied": 76966,
+          "suppliedErrors": 6733,
+          "empty": 22491,
+          "emptyErrors": 215
+        }
+      },
+      "ms": 9418.223648000014,
+      "q8": "byte-pinned prior full run; identical baseline scores"
+    },
+    "WikiNewsTruth.txt": {
+      "paragraphs": 146,
+      "mismatched": 0,
+      "empty": 0,
+      "overlapping": 0,
+      "readerGroups": 698,
+      "full": {
+        "kitab": {
+          "words": 6321,
+          "exact": 5027,
+          "positions": 30968,
+          "errors": 1514,
+          "innerPositions": 24647,
+          "innerErrors": 437,
+          "supplied": 23801,
+          "suppliedErrors": 1469,
+          "empty": 7167,
+          "emptyErrors": 45
+        },
+        "prose": {
+          "words": 6321,
+          "exact": 5017,
+          "positions": 30968,
+          "errors": 1524,
+          "innerPositions": 24647,
+          "innerErrors": 439,
+          "supplied": 23801,
+          "suppliedErrors": 1479,
+          "empty": 7167,
+          "emptyErrors": 45
+        },
+        "reporting": {
+          "words": 6321,
+          "exact": 4952,
+          "positions": 30968,
+          "errors": 1589,
+          "innerPositions": 24647,
+          "innerErrors": 439,
+          "supplied": 23801,
+          "suppliedErrors": 1541,
+          "empty": 7167,
+          "emptyErrors": 48
+        },
+        "wide-ending": {
+          "words": 6321,
+          "exact": 4948,
+          "positions": 30968,
+          "errors": 1593,
+          "innerPositions": 24647,
+          "innerErrors": 439,
+          "supplied": 23801,
+          "suppliedErrors": 1545,
+          "empty": 7167,
+          "emptyErrors": 48
+        },
+        "previous-combined": {
+          "words": 6321,
+          "exact": 4948,
+          "positions": 30968,
+          "errors": 1593,
+          "innerPositions": 24647,
+          "innerErrors": 439,
+          "supplied": 23801,
+          "suppliedErrors": 1545,
+          "empty": 7167,
+          "emptyErrors": 48
+        },
+        "sequence95": {
+          "words": 6321,
+          "exact": 4946,
+          "positions": 30968,
+          "errors": 1596,
+          "innerPositions": 24647,
+          "innerErrors": 441,
+          "supplied": 23801,
+          "suppliedErrors": 1548,
+          "empty": 7167,
+          "emptyErrors": 48
+        },
+        "sequence-policy": {
+          "words": 6321,
+          "exact": 4952,
+          "positions": 30968,
+          "errors": 1589,
+          "innerPositions": 24647,
+          "innerErrors": 439,
+          "supplied": 23801,
+          "suppliedErrors": 1541,
+          "empty": 7167,
+          "emptyErrors": 48
+        },
+        "q8": {
+          "words": 6321,
+          "exact": 3546,
+          "positions": 30968,
+          "errors": 4423,
+          "innerPositions": 24647,
+          "innerErrors": 2825,
+          "supplied": 23801,
+          "suppliedErrors": 4155,
+          "empty": 7167,
+          "emptyErrors": 268
+        }
+      },
+      "screened": {
+        "kitab": {
+          "words": 6321,
+          "exact": 5027,
+          "positions": 30968,
+          "errors": 1514,
+          "innerPositions": 24647,
+          "innerErrors": 437,
+          "supplied": 23801,
+          "suppliedErrors": 1469,
+          "empty": 7167,
+          "emptyErrors": 45
+        },
+        "prose": {
+          "words": 6321,
+          "exact": 5017,
+          "positions": 30968,
+          "errors": 1524,
+          "innerPositions": 24647,
+          "innerErrors": 439,
+          "supplied": 23801,
+          "suppliedErrors": 1479,
+          "empty": 7167,
+          "emptyErrors": 45
+        },
+        "reporting": {
+          "words": 6321,
+          "exact": 4952,
+          "positions": 30968,
+          "errors": 1589,
+          "innerPositions": 24647,
+          "innerErrors": 439,
+          "supplied": 23801,
+          "suppliedErrors": 1541,
+          "empty": 7167,
+          "emptyErrors": 48
+        },
+        "wide-ending": {
+          "words": 6321,
+          "exact": 4948,
+          "positions": 30968,
+          "errors": 1593,
+          "innerPositions": 24647,
+          "innerErrors": 439,
+          "supplied": 23801,
+          "suppliedErrors": 1545,
+          "empty": 7167,
+          "emptyErrors": 48
+        },
+        "previous-combined": {
+          "words": 6321,
+          "exact": 4948,
+          "positions": 30968,
+          "errors": 1593,
+          "innerPositions": 24647,
+          "innerErrors": 439,
+          "supplied": 23801,
+          "suppliedErrors": 1545,
+          "empty": 7167,
+          "emptyErrors": 48
+        },
+        "sequence95": {
+          "words": 6321,
+          "exact": 4946,
+          "positions": 30968,
+          "errors": 1596,
+          "innerPositions": 24647,
+          "innerErrors": 441,
+          "supplied": 23801,
+          "suppliedErrors": 1548,
+          "empty": 7167,
+          "emptyErrors": 48
+        },
+        "sequence-policy": {
+          "words": 6321,
+          "exact": 4952,
+          "positions": 30968,
+          "errors": 1589,
+          "innerPositions": 24647,
+          "innerErrors": 439,
+          "supplied": 23801,
+          "suppliedErrors": 1541,
+          "empty": 7167,
+          "emptyErrors": 48
+        }
+      },
+      "ms": 3571.766806999978,
+      "q8": "byte-pinned prior full run; identical baseline scores"
+    }
+  },
+  "validationGate": {
+    "pass": false,
+    "minimumGain": 20,
+    "authorNet": {
+      "al-baghawi": 0,
+      "al-tabari": 0,
+      "hindawi-author-0e2ce2b67b30": 0
+    }
+  },
+  "externalPin": {
+    "repo": "Misraj/SadeedDiac-25",
+    "revision": "39dff9541fbfbc313c904c2c5853bc77eb69112d",
+    "sha256": "d727d08f1e18ac514526ad572c26d9647bdc08395ef9aceb8673c0f69fdd08a9",
+    "licence": "CC-BY-NC-SA-4.0",
+    "role": "evaluation-only",
+    "q8Hashes": {
+      "model": "9f4d5564611149d8f062fb1580c5e6bda22ef7e105ae34f1e5c9408c1c4b73ae",
+      "wasm": "2bc843a8eb77de06c922513f000e5b95121ddeabca76dea80dcecff07400665b"
+    }
+  },
+  "externalQ8Source": "e4bb117f6bbb0ee5ce7cca9717a64729ff3d764e0c2ce5c9f72806995bb08dfb",
+  "speed": {
+    "article": "9ee082d4fb7237c244b6b0bf4b52601cc1273ce5f0086ff7871946429baeae90",
+    "model": "8cac944aaa3d2fc07ae276ef7814fb392a725027c7497c265c05084503cbfebb",
+    "words": 1002,
+    "positions": 3309,
+    "proposals": 197,
+    "timingsMs": [
+      723.8006,
+      1167.0986189999999,
+      195.84355099999993,
+      177.56308499999977,
+      158.17056800000046
+    ],
+    "medianMs": 195.84355099999993,
+    "wordsPerSecond": 5116.3287985929155,
+    "node": "v24.24.0",
+    "platform": "linux",
+    "arch": "x64",
+    "excludes": "shaping, prior votes, ending model, file load"
+  },
+  "reviewSha256": "a3a1ebdb74dc7d1e7dd6192d87ce31cdba1ef399ffd9b1c5547c1530a52d86af"
+}

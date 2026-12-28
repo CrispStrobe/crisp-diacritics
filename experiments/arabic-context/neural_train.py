@@ -9,7 +9,9 @@ from pathlib import Path
 import numpy as np
 
 
-def train(source, target):
+def train(source, target, num_epochs=12):
+    if not 1 <= num_epochs <= 12:
+        raise ValueError("epochs must be in [1, 12]")
     raw = Path(source).read_bytes()
     data = json.loads(raw)
     d, rows = data["dimensions"], data["train"]
@@ -42,7 +44,7 @@ def train(source, target):
         return e,h,cat,c,logits
     epochs=[]
     step=0
-    for epoch in range(12):
+    for epoch in range(num_epochs):
         loss=correct=0
         order=rng.permutation(len(y))
         for start in range(0,len(y),256):
@@ -88,6 +90,6 @@ def train(source, target):
 
 
 if __name__=="__main__":
-    if len(sys.argv)!=3:
-        raise SystemExit("Expected TRAIN_FEATURES MODEL_JSON")
-    train(*sys.argv[1:])
+    if len(sys.argv) not in (3, 4):
+        raise SystemExit("Expected TRAIN_FEATURES MODEL_JSON [EPOCHS=12]")
+    train(sys.argv[1], sys.argv[2], int(sys.argv[3]) if len(sys.argv) == 4 else 12)
