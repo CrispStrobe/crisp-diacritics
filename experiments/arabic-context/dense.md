@@ -191,4 +191,7 @@ python -m unittest test_dense_fetch.py
 ```
 
 The [source registry](dense-inputs.json) holds per-edition rights evidence,
-attribution, metadata and source digests.
+attribution, metadata and source digests. The nine
+texts are now independently byte-verified in [CrispFolio on HF](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/8346d7ae9212e6d7517a0836b02aa7cea7e69278),
+with exact audit, catalogue and manifest verification, and
+[merged reader pins and source-mark coverage](https://github.com/CrispStrobe/CrispFolio/commit/82d37ea8f01267f4c1d1ac85348d964149b0820d).
