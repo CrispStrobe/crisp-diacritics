@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {parse} from './prepare_model.mjs';
-import {target,structuralBlank,denseRow,marks,proposal,observe,calibrate,selected,dims,features} from './dense_joint.mjs';
-import {inputs,storyBody} from './dense_data.mjs';
+import {target,structuralBlank,denseRow,marks,proposal,observe,calibrate,deploymentPreflight,selected,dims,features} from './dense_joint.mjs';
+import {inputs,storyBody,referencedBody} from './dense_data.mjs';
 
 test('only supported structural long vowel blanks are weak labels',()=>{
  const [w]=parse('قَالَتْ');assert.equal(structuralBlank(w.w,w.m,1),true);
@@ -36,4 +36,24 @@ test('partition editorial groups and verify story attribution',()=>{
  const p={credit:{License:'[CC-BY]',Text:'A',Language:'ar'}};
  const s='# العنوان\n\nقَالَ.\n\n##\n* License: [CC-BY]\n* Text: A\n* Language: ar';
  assert.deepEqual(storyBody(s,p),['قَالَ.']);assert.throws(()=>storyBody(s.replace('CC-BY]','CC-BY-NC]'),p));
+});
+
+test('source references are removed without inventing missing verses',()=>{
+ assert.deepEqual(referencedBody('1:5\tقَالَ\n1:5\tأَجَابَ\n1:7\tذَهَبَ\n'),['قَالَ','أَجَابَ','ذَهَبَ']);
+ assert.throws(()=>referencedBody('unreferenced text'));
+ assert.throws(()=>referencedBody('1\ttext\tbad'));
+});
+
+test('deployment preflight blocks selection-biased sparse blank insertions',()=>{
+ const t={};
+ for(const group of ['a','b'])for(let n=0;n<40;n++)observe(t,group,'',{next:'َ',probability:.99},marks.indexOf('َ'),true);
+ assert.ok(Object.keys(calibrate(t)).length>0);
+ assert.deepEqual(deploymentPreflight(t),{});
+ const nonblank={};
+ for(const g of ['a','b']){
+  for(let n=0;n<30;n++)observe(nonblank,g,'ِ',{next:'ُ',probability:.99},marks.indexOf('ُ'),true);
+  for(let n=0;n<60;n++)observe(nonblank,g,'ِ',{next:'ُ',probability:.99},null,true);
+ }
+ assert.ok(Object.keys(calibrate(nonblank)).length>0);
+ assert.deepEqual(deploymentPreflight(nonblank),{});
 });

@@ -29,8 +29,13 @@ export function storyBody(raw,p){
  for(const [k,v] of Object.entries(p.credit))assert.ok(meta.split(/\r?\n/).includes('* '+k+': '+v));
  return raw.slice(0,idx).split(/\r?\n/).filter(s=>s.trim()&&!s.startsWith('#'));
 }
-export function prepare(cache,p,blocked,{denseOnly=false,story=false}={}){
- const raw=source(cache,p),lines=story?storyBody(raw,p):raw.split(/\r?\n/).filter(s=>s.trim()),reader=[],dense=[];
+export function referencedBody(raw){
+ return raw.split(/\r?\n/).filter(s=>s.trim()).map(s=>{
+  const m=s.match(/^\d+(?::\d+)?\t([^\t]+)$/u);assert.ok(m,"Missing or invalid source reference");return m[1];
+ });
+}
+export function prepare(cache,p,blocked,{denseOnly=false,story=false,referenced=false}={}){
+ const raw=source(cache,p),lines=story?storyBody(raw,p):referenced?referencedBody(raw):raw.split(/\r?\n/).filter(s=>s.trim()),reader=[],dense=[];
  const pass=blocked.screen(lines,(line,parsed)=>{
   const isDense=denseRow(parsed);if(denseOnly&&!isDense)return;
   for(const r of readerRows(line)){reader.push(r);dense.push(isDense);}

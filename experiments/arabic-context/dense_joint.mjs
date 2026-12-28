@@ -54,13 +54,15 @@ export function observe(table,group,old,g,label,final){
     if(marks[label]===g.next)c.fixed++;else if(marks[label]===old)c.spoiled++;else c.other++;
   }
 }
-export function calibrate(table){
+export function calibrate(table,{minKnownFraction=0,allowBlankInsertion=true}={}){
+  assert.ok(minKnownFraction>=0&&minKnownFraction<=1);
   const rules={};
   for(const [k,grid] of Object.entries(table)){
+    if(!allowBlankInsertion&&k.split(':')[1]==='0')continue;
     const eligible=[];
     for(const [cut,groups] of Object.entries(grid)){
       const rows=Object.values(groups),counts=rows.reduce((a,b)=>addStats(a,b),{});
-      if(counts.known<20||rows.filter(q=>q.known>=3).length<2||counts.fixed/counts.known<.85||
+      if(counts.known<20||counts.known<minKnownFraction*counts.edits||rows.filter(q=>q.known>=3).length<2||counts.fixed/counts.known<.85||
         wilson(counts.fixed,counts.known)<.70||rows.some(q=>q.fixed<q.spoiled))continue;
       eligible.push({cut:Number(cut),counts,groups});
     }
@@ -68,6 +70,13 @@ export function calibrate(table){
     if(eligible.length)rules[k]=eligible[0];
   }
   return rules;
+}
+// Fail-closed deployment preflight for partially annotated sources. The
+// unknown edits are not negatives, but they also cannot establish precision.
+// Until explicit absent-mark evidence is independently adjudicated, never
+// approve a rule adding a mark at a previously blank position.
+export function deploymentPreflight(table){
+  return calibrate(table,{minKnownFraction:.5,allowBlankInsertion:false});
 }
 export function selected(rules,old,g,final){
   if(!g)return false;

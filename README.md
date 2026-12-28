@@ -2,6 +2,20 @@
 
 **Niqqud Noto 2.007** adds Hebrew vowel points as you type. **Polytonic Gentium 6.106** supplies Ancient Greek breathings, accents and iota subscripts. Both work through OpenType alone, so the source text stays searchable and ordinary copy preserves what you typed. Use **Export with marks** in the playground or the Dart package when you want Unicode diacritics in the text itself.
 
+The [pooled classical/dense joint trial](experiments/arabic-context/pooled.md)
+adds independent scholarly medieval witnesses: four HumaReC Pauline
+letters (Arabic/Greek/Latin, CC BY 4.0) and the CERES edition of
+al-Samarqandī’s dialectical logic (Arabic/English, CC BY-SA 4.0, Tier B).
+All 14 reading witnesses are locally byte-verified; the five Arabic
+witnesses are evaluation only (10,313 estimated words, 15.1% marked).
+On Sadeed the new raw joint .95 matches 34,623/51,701 words (9.9704%
+strict position errors), versus the earlier raw joint .95 (38,893;
+7.3795%) and combined candidate (38,870; 7.4128%). The pooled fit is
+not promoted. A fail-closed deployment preflight rejects adding marks
+at previously blank positions without independently verified absence
+evidence and rejects transitions with fewer than half of attempted edits
+annotated. This is a conservative safety guard, not a new accuracy claim.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) opens with **Crisp Tashkeel Prose 0.200** for vowel suggestions. Switch to [**Crisp Arud 1.001**](https://crispstrobe.github.io/crisp-diacritics/arabic.html#verse) to scan vowelled classical verse. The work of **iEasyBooks** inspired both fonts and provided their starting points. We extended [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab) for prose and adapted [Poetry Kitab](https://github.com/ieasybooks/poetry-kitab) for verse. You can compare the original fonts in the same editor.
 
 [How we built the Arabic fonts](#how-we-built-the-arabic-fonts) · [About and Impressum](https://crispstrobe.github.io/crisp-diacritics/about.html#impressum) · [Arabic benchmarks](https://crispstrobe.github.io/crisp-diacritics/arabic.html#benchmarks) · [Fonts and licences](third_party/README.md)

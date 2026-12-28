@@ -1,0 +1,77 @@
+{
+  "romans-marciana": {
+    "hash": "28d2f5564d17e9f24d34eb965e1ff43ccfb8399c7e3e92a6466f58757933cee0",
+    "bytes": 38196,
+    "split": "validate",
+    "group": "humarec-marciana",
+    "work": "Romans (Marciana Gr. Z. 11) — Arabic",
+    "licence": "CC-BY-4.0",
+    "source": "https://github.com/humarec/humarec-tei/blob/b847ab365a7289099cd1fac985c008cb0c33bb19/B06_Rom_Humarec.xml",
+    "scope": "Source reading layer; 1:1–9:18 (243 supplied verse rows, 1 duplicate references; 27 forthcoming pages omitted). Missing or incomplete verses are not filled. One editorial reading per choice; line breaks become spaces except explicit nonbreaking lines; headings and notes omitted. Not a complete or normalized Bible edition.",
+    "pointing": {
+      "arabic_words": 3846,
+      "marked_words": 602
+    },
+    "path": "authors/paul-of-tarsus/works/romans-marciana/humarec-ar/ar-etext.txt"
+  },
+  "1-corinthians-marciana": {
+    "hash": "45cebe9e447f31795efda67aa1fa17c17af24108cef6b284934a2c11b87e7738",
+    "bytes": 15072,
+    "split": "validate",
+    "group": "humarec-marciana",
+    "work": "1 Corinthians (Marciana Gr. Z. 11) — Arabic",
+    "licence": "CC-BY-4.0",
+    "source": "https://github.com/humarec/humarec-tei/blob/b847ab365a7289099cd1fac985c008cb0c33bb19/B07_1Cor_Humarec.xml",
+    "scope": "Source reading layer; 1:1–5:1 (90 supplied verse rows, 0 duplicate references; 47 forthcoming pages omitted). Missing or incomplete verses are not filled. One editorial reading per choice; line breaks become spaces except explicit nonbreaking lines; headings and notes omitted. Not a complete or normalized Bible edition.",
+    "pointing": {
+      "arabic_words": 1530,
+      "marked_words": 280
+    },
+    "path": "authors/paul-of-tarsus/works/1-corinthians-marciana/humarec-ar/ar-etext.txt"
+  },
+  "galatians-marciana": {
+    "hash": "07ca9ea7543930a049ea5f64992a152b6c7d3524c0d3de89aab08f8e0e4c73b4",
+    "bytes": 22354,
+    "split": "validate",
+    "group": "humarec-marciana",
+    "work": "Galatians (Marciana Gr. Z. 11) — Arabic",
+    "licence": "CC-BY-4.0",
+    "source": "https://github.com/humarec/humarec-tei/blob/b847ab365a7289099cd1fac985c008cb0c33bb19/B09_Gal_Humarec.xml",
+    "scope": "Source reading layer; 1:1–6:18 (149 supplied verse rows, 0 duplicate references; 0 forthcoming pages omitted). Missing or incomplete verses are not filled. One editorial reading per choice; line breaks become spaces except explicit nonbreaking lines; headings and notes omitted. Not a complete or normalized Bible edition.",
+    "pointing": {
+      "arabic_words": 2230,
+      "marked_words": 248
+    },
+    "path": "authors/paul-of-tarsus/works/galatians-marciana/humarec-ar/ar-etext.txt"
+  },
+  "1-thessalonians-marciana": {
+    "hash": "a092a8e3808f286219461a8789d5dad639a847b20b20127be180f358e1bbafac",
+    "bytes": 13449,
+    "split": "validate",
+    "group": "humarec-marciana",
+    "work": "1 Thessalonians (Marciana Gr. Z. 11) — Arabic",
+    "licence": "CC-BY-4.0",
+    "source": "https://github.com/humarec/humarec-tei/blob/b847ab365a7289099cd1fac985c008cb0c33bb19/B13_1Thes_Humarec.xml",
+    "scope": "Source reading layer; 1:1–5:28 (88 supplied verse rows, 0 duplicate references; 0 forthcoming pages omitted). Missing or incomplete verses are not filled. One editorial reading per choice; line breaks become spaces except explicit nonbreaking lines; headings and notes omitted. Not a complete or normalized Bible edition.",
+    "pointing": {
+      "arabic_words": 1336,
+      "marked_words": 115
+    },
+    "path": "authors/paul-of-tarsus/works/1-thessalonians-marciana/humarec-ar/ar-etext.txt"
+  },
+  "ayn-al-nazar": {
+    "hash": "e82590522d5fccd6a0e756548436fda54afdafe32889d802ff8ff67bb58bcf12",
+    "bytes": 14619,
+    "split": "validate",
+    "group": "ceres-samarqandi",
+    "work": "ʿAyn al-Naẓar — Arabic critical edition",
+    "licence": "CC-BY-SA-4.0",
+    "source": "https://git.noc.ruhr-uni-bochum.de/elwerfkp/ayn-al-nazar/-/blob/bf6d5c01b805fbc8ea3f802809fbdfa1dd37e6de/ayn-al-nazar.xml",
+    "scope": "56 numbered main-text segments, paired by original TEI IDs; notes, alternate readings, and facsimiles omitted; attribution follows edition.",
+    "pointing": {
+      "arabic_words": 1371,
+      "marked_words": 315
+    },
+    "path": "authors/shams-al-din-al-samarqandi/works/ayn-al-nazar/ceres-2019-ar/ar-etext.txt"
+  }
+}
