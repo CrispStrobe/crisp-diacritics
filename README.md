@@ -270,6 +270,16 @@ The optional [name-chain rule](experiments/arabic-context/chain.md) raised whole
 
 On [105 further name-chain controls](experiments/arabic-context/chain-controls.md), the broader rule gained 122 whole-word matches and lost two (9,343 marked words in targeted passages). All three spoiled supplied endings came from the preposition branch. The optional `restore-chain-reporting` mode skips that branch. On a separate reserve of 2,102 marked words it gained ten matches with no observed losses (12 supplied endings corrected, 97 other edits unscorable).
 
+On [six further Tashkeela e-text witnesses](experiments/arabic-context/compound.md),
+including al-Muḥallā and Kašf al-asrār, whole-word agreement on 69,035 marked
+words was 44,516 upstream Kitab (64.48%), 44,652 Crisp Prose font (64.68%),
+45,351 article CLI (65.69%) and 45,417 optional reporting-only CLI (65.79%).
+The latter gains 901 matches over upstream and 66 over the article CLI.
+The compound-name trial gains another 20 on this sample but spoils two
+supplied endings on separate targeted controls, so remains evaluation-only.
+The six witnesses are newly mirrored Tier B, not verified gold, and excluded
+from correction training. No default change.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes

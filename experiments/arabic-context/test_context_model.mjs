@@ -362,4 +362,35 @@ import { chainCue,compoundCue,trainingNames,auditChains,hasChain } from "./chain
   assert.equal(counts.bins.seen.weighted.changed,2);
   assert.ok(Math.abs(counts.bins.seen.weighted.corrected-2/3)<1e-10);
 }
+import { abdMarker,compoundTrial } from "./compound.mjs";
+import { auditCompound,compoundNames } from "./compound_audit.mjs";
+{
+  const a=parse("حدثنا عَبْدُ اللَّهِ بْنُ عَمْرٍو");
+  const b=parse("حدثنا عَبْدِ اللَّهِ بْنِ عَمْرٍو");
+  const c=parse("حدثنا عبد الله بن عمرو");
+  const d=parse("حدثنا عبد الرحمن بن زيد");
+  const known=compoundNames([a]);
+  assert.ok(abdMarker(a,3));
+  assert.ok(abdMarker(parse("وأخبرنا عبد الرحمن ابن زيد"),3));
+  assert.ok(!abdMarker(a,2));
+  assert.ok(!abdMarker(parse("عن عبد الله بن عمرو"),3));
+  assert.ok(!abdMarker(parse("حدثنا أبو محمد بن زيد"),3));
+  assert.ok(!abdMarker(parse("حدثنا عبد ربه بن زيد"),3));
+  assert.ok(!abdMarker(parse("حدثنا عبد الله بن"),3));
+  assert.ok(!readerRows("حدثنا، عبد الله بن عمرو").some(r=>r.some((_,i)=>abdMarker(r,i))));
+  const policy=compoundTrial(chainTrial(weak,{reportingOnly:true}));
+  assert.equal(correction(policy,a,3,"ْ:ِ"),"ْ:ُ");
+  assert.equal(correction(policy,a,1,"َ:ْ:ِ"),"َ:ْ:ِ");
+  assert.equal(correction(policy,a,2,"َ:ْ:َ:ِ"),"َ:ْ:َ:ِ");
+  assert.equal(correction(policy,a,3,"ْ:ِّ"),"ْ:ِّ");
+  assert.equal(correction(compoundTrial(vote("َ",21)),a,3,"ْ:ِ"),"ْ:َ");
+  const reader=[a,b,c,d],base=reader.flatMap(r=>r.map(w=>w.m.map((m,i)=>i===w.m.length-1?"ِ":m).join(":")));
+  const bins=auditCompound(reader,base,weak,compoundTrial(weak),known);
+  assert.equal(bins.all.distinct,2);
+  assert.equal(bins.seen.raw.fixed,1);
+  assert.equal(bins.seen.raw.spoiled,1);
+  assert.equal(bins.seen.raw.unknown,1);
+  assert.equal(bins.seen.weighted.changed,1);
+  assert.equal(bins.unseen.raw.unknown,1);
+}
 console.log("context and Unicode checks passed");
