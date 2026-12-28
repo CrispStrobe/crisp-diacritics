@@ -1,5 +1,5 @@
 {
-  "font_sha256": "f69157121686d5c2b4bff78313b4c48e426c35a645e7e2078d78c44868534a6b",
+  "font_sha256": "871f36442c46d6a685f76a6113142322fd6425857d021904e8e1be6663e917bc",
   "sources": "benchmark_greek_readers.json",
   "revision": "5548ba48f4e478774f2b653d4da217c8554c94e6",
   "features": [
@@ -531,7 +531,7 @@
       "article_after": 1727,
       "capital": 10,
       "capital_before": 4,
-      "capital_after": 4
+      "capital_after": 10
     },
     "aristotelis-analytica-priora": {
       "words": 37569,
@@ -549,7 +549,7 @@
       "article_after": 544,
       "capital": 28,
       "capital_before": 9,
-      "capital_after": 9
+      "capital_after": 27
     },
     "aristotelis-de-lineis-insecabilibus": {
       "words": 2957,
@@ -567,7 +567,7 @@
       "article_after": 25,
       "capital": 9,
       "capital_before": 4,
-      "capital_after": 4
+      "capital_after": 8
     },
     "aristotelis-meteorologica": {
       "words": 33500,
@@ -585,7 +585,7 @@
       "article_after": 487,
       "capital": 13,
       "capital_before": 7,
-      "capital_after": 7
+      "capital_after": 13
     },
     "plato-epinomis": {
       "words": 6316,

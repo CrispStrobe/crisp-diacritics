@@ -1,16 +1,14 @@
-"""Check the exact scope of the optional Hebrew candidate."""
+"""Verify that ענין/בענין keep construct patah only before nouns, not demonstrative זה."""
 import unittest
 from scripts.build_hebrew_font import rabbinic_rules
 
 
 class InyanTrialTest(unittest.TestCase):
-    def test_only_demonstrative_overrides_removed(self):
-        normal = list(rabbinic_rules())
-        trial = list(rabbinic_rules(inyan_trial=True))
-        removed = {((), word, ("זה",)) for word in ("ענין", "בענין")}
-        self.assertEqual(len(normal) - len(trial), 2)
-        self.assertEqual(trial, [(k, v) for k, v in normal if k not in removed])
-        self.assertEqual(removed, {k for k, _ in normal} - {k for k, _ in trial})
+    def test_demonstrative_overrides_removed_and_noun_constructs_retained(self):
+        rules = dict(rabbinic_rules())
+        for word in ("ענין", "בענין"):
+            self.assertNotIn(((), word, ("זה",)), rules)
         for word, nouns in (("ענין", "הדבר הכתוב המצוה הפרשה"), ("בענין", "המצוה הפרשה")):
             for noun in nouns.split():
-                self.assertIn(((), word, (noun,)), dict(trial))
+                self.assertIn(((), word, (noun,)), rules)
+        self.assertEqual(list(rabbinic_rules()), list(rabbinic_rules(inyan_trial=True)))

@@ -11,10 +11,10 @@
     "chars_total": 1197101,
     "chars_exact": 1197096,
     "char_acc_pct": 99.9996,
-    "elapsed_s": 38.936,
-    "ms_per_verse": 1.677,
-    "words_per_sec": 7846.6,
-    "esth_8_9_ms": 3.57,
+    "elapsed_s": 45.551,
+    "ms_per_verse": 1.962,
+    "words_per_sec": 6707.2,
+    "esth_8_9_ms": 5.84,
     "canonical_mismatches": 0
   },
   "classical_held_out": {
@@ -25,8 +25,8 @@
     "nodag_char_acc": 95.13,
     "full_word_acc": 83.0,
     "nodag_word_acc": 87.68,
-    "elapsed_s": 27.286,
-    "words_per_sec": 6094.4
+    "elapsed_s": 28.26,
+    "words_per_sec": 5884.4
   },
   "dicta_test": {
     "segments": 626,
@@ -36,8 +36,8 @@
     "nodag_char_acc": 91.73,
     "full_word_acc": 76.03,
     "nodag_word_acc": 77.34,
-    "elapsed_s": 2.709,
-    "words_per_sec": 2140.6
+    "elapsed_s": 1.848,
+    "words_per_sec": 3137.6
   },
   "modern_held_out": {
     "segments": 2055,
@@ -47,7 +47,7 @@
     "nodag_char_acc": 94.53,
     "full_word_acc": 83.68,
     "nodag_word_acc": 84.89,
-    "elapsed_s": 6.39,
-    "words_per_sec": 3238.7
+    "elapsed_s": 4.203,
+    "words_per_sec": 4923.9
   }
 }

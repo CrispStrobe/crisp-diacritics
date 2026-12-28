@@ -17,6 +17,7 @@
     <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
     <symbol id="icon-github" viewBox="0 0 24 24"><path d="M9 22v-3c-3.5 1-4-1.6-5.3-2.2M15 22v-4c0-.9-.4-1.5-.9-1.9 3.2-.4 6.4-1.6 6.4-6.6A5 5 0 0 0 19 6a5.4 5.4 0 0 0-.2-3.7s-1.3-.4-4 1a15 15 0 0 0-5.6 0c-2.7-1.4-4-1-4-1A5.4 5.4 0 0 0 5 6a5 5 0 0 0-1.5 3.5c0 5 3.2 6.2 6.4 6.6-.5.4-.9 1-.9 1.9v1"/></symbol>
     <symbol id="icon-out" viewBox="0 0 24 24"><path d="M6 18 18 6M6 6h12v12"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
   </svg>
   <header>
     <div class="wrap top">
@@ -50,7 +51,7 @@
       <button id="verse" aria-pressed="false">Verse · Metre</button>
     </div>
     <div class="tools">
-      <button id="sample">Restore example</button><button id="clear">Clear</button>
+      <button id="sample">Restore example</button><button id="strip-marks">Strip marks</button><button id="undo-draft" hidden>Undo</button><button id="clear">Clear</button>
       <label id="fontChoice">Prose font
         <select id="font">
           <option value="prose">Crisp Tashkeel Prose</option>
@@ -78,12 +79,13 @@
   <div class="statusline">
     <label id="endings"><input type="checkbox" id="reduced"> Hide final vowels</label>
     <label for="size">Size <input id="size" type="range" min="22" max="56" value="36"> <output id="px" for="size">36 px</output></label>
-    <span id="counts"></span>
+    <button id="inspect" aria-label="Inspect original Unicode" title="Inspect original Unicode"><span id="counts"></span></button>
   </div>
   <div class="actions">
     <button class="btn primary" id="convert">Prepare editable Unicode</button>
     <button class="btn" id="neural" aria-controls="comparison">Compare neural vowels · 3.1 MB model</button>
     <button class="btn primary" id="analyseVerse" hidden>Inspect metre and feet</button>
+    <button class="btn" id="share-arabic" title="Copy a link containing this text and settings">Share link</button>
     <p id="status" role="status"></p>
   </div>
   <section id="comparison" hidden>
@@ -154,5 +156,12 @@
     <a href="https://github.com/CrispStrobe/crisp-diacritics/blob/main/README.md">Documentation</a>
     <a href="./export-licenses.txt">Licenses</a>
   </footer>
+  <dialog id="modal" aria-labelledby="dialog-title">
+    <div class="row"><h2 id="dialog-title"></h2><button id="dismiss" class="icon" aria-label="Close"><svg><use href="#icon-close"/></svg></button></div>
+    <p id="hint" role="status"></p>
+    <textarea id="dialog-text" dir="rtl" lang="ar" rows="3" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+    <div id="inspection"><p id="summary"></p><div id="codes"></div></div>
+    <div class="buttons"><button class="btn primary" id="copy-dialog">Copy</button></div>
+  </dialog>
 </body>
 </html>

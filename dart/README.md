@@ -55,11 +55,12 @@ dart run crisp_diacritics hebrew --known-only --bare-name "סעראדאריו י
 dart run crisp_diacritics hebrew --mishnah "רבי יהודה אומר"
 dart run crisp_diacritics greek --no-grave "αυτον και θεον ειδεν"
 dart run crisp_diacritics arabic --reduced "ذهب الرجل إلى المدرسة"
+dart run crisp_diacritics arabic --rules ../build/prose.cdr "عن أبان بن"
 dart run crisp_diacritics beta "mh=nin a)/eide"
 dart run crisp_diacritics latin "mar7aba keef 7alak"
 ```
 
-Pass `--strip` to remove marks instead of adding them, or pipe UTF-8 lines on stdin.
+Pass `--strip` to remove marks instead of adding them, `--rules <path>` to load a custom `.cdr` pack (such as `prose.cdr` exported via `python scripts/export_dart_rules.py --prose-output build/prose.cdr`), or pipe UTF-8 lines on stdin.
 
 ## Development
 

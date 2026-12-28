@@ -19,7 +19,8 @@ def check(family):
     font = hb.Font(hb.Face(hb.Blob(path.read_bytes())))
     if family == 'NiqqudNoto':
         samples = [('לשון', 'לָשׁוֹן'), ('לשון הכתוב', 'לְשׁוֹן הַכָּתוּב'),
-                   ('על מנת', 'עַל מְנָת'), ('ענין זה', 'עִנְיַן זֶה')]
+                   ('על מנת', 'עַל מְנָת'), ('ענין זה', 'עִנְיָן זֶה'),
+                   ('בענין זה', 'בְּעִנְיָן זֶה'), ('ענין הדבר', 'עִנְיַן הַדָּבָר')]
         shape, mapping = H.shape_to_vocalized, H.build_glyph_to_niqqud(tt)
     elif family == 'PolytonicGentium':
         samples = [('ου,', 'οὔ,'), ('αρ’ ου', 'ἆρ’ οὐ'), ('εαν η', 'ἐὰν ᾖ'),

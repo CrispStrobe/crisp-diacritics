@@ -53,5 +53,14 @@ void main() {
     expect(await run(['latin', 'mar7aba keef 7alak']), 'مرحبا كيف حالك');
 
     expect(await run(['beta'], stdinLines: ['lo/gos', '*qe/os']), 'λόγος\nΘέος');
+    expect(compose(await run(['hebrew', '--rules', 'lib/assets/hebrew.cdr', 'שלום'])), compose('שָׁלוֹם'));
+    expect(compose(await run(['hebrew', '--rules=lib/assets/hebrew.cdr', 'שלום'])), compose('שָׁלוֹם'));
+
+    final out = StringBuffer(), err = StringBuffer();
+    expect(await cli.runCli(['arabic', '--rules'], out: out, err: err), 2);
+    expect(err.toString(), contains('Missing path'));
+    err.clear();
+    expect(await cli.runCli(['arabic', '--rules', 'does_not_exist.cdr', 'كتاب'], out: out, err: err), 2);
+    expect(err.toString(), contains('Rules file not found'));
   });
 }

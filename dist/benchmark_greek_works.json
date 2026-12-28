@@ -1,5 +1,5 @@
 {
-  "font_sha256": "f69157121686d5c2b4bff78313b4c48e426c35a645e7e2078d78c44868534a6b",
+  "font_sha256": "871f36442c46d6a685f76a6113142322fd6425857d021904e8e1be6663e917bc",
   "baseline_sha256": "d5005a3fe6675e1d17013845a0da10af9ccc05eb0f5bd6eb66c01dddeefd230a",
   "method": "scripts/eval_greek_works.py",
   "unit": "Greek words including unmarked words, excluding multi-letter capitals. Scores compare breathings, pitch, diaeresis and iota subscript. Vowel length is outside the scoring inventory.",

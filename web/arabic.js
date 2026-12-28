@@ -1,5 +1,6 @@
 import { rhyme } from "./rhyme.js";
 import { exportUnicode } from "./export.js";
+import { inspectText, stats, stripMarks } from "./unicode.js";
 
 const el = id => document.getElementById(id);
 const examples = {
@@ -7,11 +8,41 @@ const examples = {
   verse: "قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ # بِسِقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ",
 };
 const drafts = { ...examples };
-let mode = location.hash === "#verse" ? "verse" : "prose";
+const before = { prose: undefined, verse: undefined };
+let mode = "prose";
 let revision = 0;
 // Only keep the last copy per font and feature setting, in this tab.
 const copies = new Map();
 const copyKey = () => el("font").value + (el("reduced").checked ? "-short" : "-full");
+const plural = (n, key) => n.toLocaleString("en-US") + " " + key + (n === 1 ? "" : "s");
+
+function applyLink(hash) {
+  const [section, ...rest] = hash.replace(/^#/, "").split("?");
+  if (section !== "prose" && section !== "verse") return false;
+  mode = section;
+  if (rest.length) {
+    const q = new URLSearchParams(rest.join("?"));
+    const font = q.get("font");
+    if (mode === "prose" && (font === "prose" || font === "arabic")) el("font").value = font;
+    if (mode === "verse" && (font === "arud" || font === "poetry")) el("verseFont").value = font;
+    if (mode === "prose" && q.has("reduced")) el("reduced").checked = q.get("reduced") === "1";
+    const size = Number(q.get("sz"));
+    if (Number.isInteger(size) && size >= 22 && size <= 56) el("size").value = String(size);
+    if (q.has("text")) drafts[mode] = q.get("text").replace(/\r\n?/g, "\n");
+  }
+  return true;
+}
+
+function buildLink() {
+  const verse = mode === "verse";
+  const params = new URLSearchParams({
+    font: verse ? el("verseFont").value : el("font").value,
+    ...(verse ? {} : { reduced: el("reduced").checked ? "1" : "0" }),
+    sz: el("size").value,
+    text: drafts[mode],
+  });
+  return "#" + mode + "?" + params;
+}
 
 // Keep every original separator and every word with an editorial mark.
 // Reject a misaligned response instead of inserting vowels into the wrong word.
@@ -66,7 +97,10 @@ function render() {
     el(id).href = "./" + file + "." + ext;
   }
   const count = source.trim() ? source.trim().split(/\s+/u).filter(word => word !== "#").length : 0;
-  el("counts").textContent = count + (count === 1 ? " word" : " words");
+  const { marks } = stats(source, "arabic");
+  el("counts").textContent = plural(count, "word") + " · " + plural(marks, "typed mark");
+  el("strip-marks").disabled = !marks;
+  el("undo-draft").hidden = before[mode] === undefined;
   preview.classList.toggle("reference", reference);
   el("heading").textContent = verse ? (reference ? "Poetry Kitab · reference" : "Crisp Arud") : trial ? "Crisp Tashkeel Prose" : "Tashkeel Kitab · reference";
   preview.classList.toggle("prose", trial);
@@ -85,6 +119,14 @@ function render() {
     (source !== preview.textContent ? "Spacing is normalized in the preview. Export keeps your original spacing." : "Preview only · Your source text stays unchanged.");
 }
 
+function replaceDraft(next) {
+  const current = el("draft").value;
+  if (current === next) return;
+  before[mode] = current;
+  el("draft").value = next;
+  render();
+}
+
 function select(next) {
   mode = next;
   const verse = mode === "verse";
@@ -101,15 +143,22 @@ for (const id of ["prose", "verse"]) el(id).onclick = () => {
   select(id);
   history.replaceState(null, "", "#" + mode);
 };
-el("clear").onclick = () => { el("draft").value = ""; render(); el("draft").focus(); };
+el("clear").onclick = () => { replaceDraft(""); el("draft").focus(); };
+el("strip-marks").onclick = () => replaceDraft(stripMarks(el("draft").value, "arabic"));
+el("undo-draft").onclick = () => {
+  if (before[mode] === undefined) return;
+  el("draft").value = before[mode];
+  before[mode] = undefined;
+  render();
+};
 el("verseFont").onchange = render;
 el("size").oninput = () => {
   el("reading").style.fontSize = el("size").value + "px";
   el("px").value = el("size").value + " px";
 };
-el("size").oninput();
-el("sample").onclick = () => { el("draft").value = examples[mode]; render(); };
-el("font").onchange = el("reduced").onchange = el("draft").oninput = render;
+el("sample").onclick = () => replaceDraft(examples[mode]);
+el("font").onchange = el("reduced").onchange = render;
+el("draft").oninput = () => { before[mode] = undefined; render(); };
 el("marked").oninput = () => {
   revision++;
   el("convert").disabled = false;
@@ -165,10 +214,87 @@ el("scan").onclick = () => {
   el("verse").click();
   el("draft").focus();
 };
+
+const modal = el("modal");
+const dialogText = el("dialog-text");
+function paintInspection() {
+  const { characters, marks } = stats(dialogText.value, "arabic");
+  el("summary").textContent = plural(characters, "code point") + " · " + plural(marks, "typed mark")
+    + (characters > 80 ? " · First 80 shown" : "");
+  const codes = el("codes");
+  codes.replaceChildren();
+  for (const { char, isMark, code, name } of inspectText(dialogText.value, "arabic")) {
+    const item = document.createElement("span");
+    if (isMark) item.className = "marked";
+    const display = ({ " ": "SP", "\n": "LF", "\t": "TAB" })[char] || (/\p{M}/u.test(char) ? "◌" + char : char);
+    const glyph = document.createElement("bdi");
+    glyph.textContent = display;
+    item.append(glyph, code + (name ? " · " + name : ""));
+    codes.append(item);
+  }
+}
+dialogText.oninput = () => { if (!el("inspection").hidden) paintInspection(); };
+el("dismiss").onclick = () => modal.close();
+modal.onclose = () => {
+  dialogText.value = "";
+  el("codes").replaceChildren();
+};
+el("copy-dialog").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(dialogText.value);
+    el("hint").textContent = "Copied.";
+  } catch {
+    dialogText.select();
+    el("hint").textContent = "Clipboard unavailable. Copy the selection manually.";
+  }
+};
+el("inspect").onclick = () => {
+  el("dialog-title").textContent = "Unicode inspector";
+  el("hint").textContent = "Your original Arabic text appears below. Paste another sample here to inspect it without changing your draft.";
+  dialogText.readOnly = false;
+  dialogText.dir = "rtl";
+  dialogText.lang = "ar";
+  dialogText.classList.remove("url");
+  dialogText.value = drafts[mode];
+  el("inspection").hidden = false;
+  el("copy-dialog").textContent = "Copy text";
+  paintInspection();
+  if (!modal.open) modal.showModal();
+};
+el("share-arabic").onclick = async () => {
+  const url = new URL(location.href);
+  url.hash = buildLink();
+  if (url.href.length > 32_000) {
+    el("status").textContent = "Too long for a link. Share a shorter passage or save as text.";
+    return;
+  }
+  history.replaceState(null, "", url);
+  try {
+    await navigator.clipboard.writeText(url.href);
+    el("status").textContent = "Link copied with text and settings.";
+  } catch {
+    el("dialog-title").textContent = "Share link";
+    el("hint").textContent = "Copy the selected link. Anyone with this link can read the included text.";
+    dialogText.readOnly = true;
+    dialogText.dir = "ltr";
+    dialogText.lang = "en";
+    dialogText.classList.add("url");
+    dialogText.value = url.href;
+    el("inspection").hidden = true;
+    el("copy-dialog").textContent = "Copy link";
+    if (!modal.open) modal.showModal();
+    dialogText.select();
+  }
+};
+
 window.addEventListener("hashchange", () => {
-  if (location.hash === "#verse" && mode !== "verse") select("verse");
-  else if (location.hash === "#prose" && mode !== "prose") select("prose");
+  if (applyLink(location.hash)) {
+    el("size").oninput();
+    select(mode);
+  }
 });
+applyLink(location.hash);
+el("size").oninput();
 select(mode);
 
 const number = n => n.toLocaleString("en-US");

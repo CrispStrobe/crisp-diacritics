@@ -142,6 +142,10 @@ void main() {
     expect(greek.convert('τὸ Ηθος', options: opts), 'τὸ Ἦθος');
     expect(greek.convert('ἕνεκά του', options: opts), 'ἕνεκά του');
     expect(greek.convert('περὶ του', options: opts), 'περὶ τοῦ');
+    expect(greek.convert('καλος ἄνθρωπος', options: opts), 'καλὸς ἄνθρωπος');
+    expect(greek.convert('καλος ἐστιν', options: opts), 'καλός ἐστιν');
+    expect(greek.convert('Η γὰρ', options: opts), 'Ἢ γὰρ');
+    expect(greek.convert('Η μὲν', options: opts), 'Ἡ μὲν');
   });
 
   test('texts without punctuation get no grave', () {

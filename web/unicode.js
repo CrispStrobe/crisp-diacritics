@@ -28,12 +28,35 @@ const hebrew = {
   },
 };
 
+const arabic = {
+  script: /\p{Script=Arabic}/u,
+  names: {
+    "\u064B": "Fathatan", "\u064C": "Dammatan", "\u064D": "Kasratan",
+    "\u064E": "Fatha", "\u064F": "Damma", "\u0650": "Kasra",
+    "\u0651": "Shadda", "\u0652": "Sukun",
+    "\u0656": "Subscript alef", "\u0657": "Inverted damma", "\u0658": "Mark noon ghunna",
+    "\u0670": "Superscript alef",
+    "\u06D6": "Small high sad-lam-alef", "\u06D7": "Small high qaf-lam-alef",
+    "\u06D8": "Small high meem initial", "\u06D9": "Small high lam alef",
+    "\u06DA": "Small high jeem", "\u06DB": "Small high three dots", "\u06DC": "Small high seen",
+    "\u06DF": "Small high rounded zero", "\u06E0": "Small high upright zero",
+    "\u06E1": "Small high dotless khah", "\u06E2": "Small high meem isolated",
+    "\u06E3": "Small low seen", "\u06E4": "Small high madda",
+    "\u06E7": "Small high yeh", "\u06E8": "Small high noon",
+    "\u06EA": "Empty centre low stop", "\u06EB": "Empty centre high stop",
+    "\u06EC": "Rounded high stop", "\u06ED": "Small low meem",
+    "\u08F0": "Open fathatan", "\u08F1": "Open dammatan", "\u08F2": "Open kasratan",
+  },
+};
+
+const profiles = { hebrew, greek, arabic };
+
 // Inspect a scalar at a time. Normalizing the entire string would change e.g.
 // the Greek question mark to ';' and could recompose unrelated Latin text.
 // A combining acute belongs to Greek only when attached to a Greek letter.
 function scan(text, language, visit, limit = Infinity) {
-  const profile = language === "hebrew" ? hebrew : language === "greek" ? greek : null;
-  if (!profile) throw new RangeError("Expected hebrew or greek");
+  const profile = Object.hasOwn(profiles, language) ? profiles[language] : null;
+  if (!profile) throw new RangeError("Expected hebrew, greek, or arabic");
   const { script, names } = profile;
   let onLetter = false;
   for (const char of text) {
@@ -59,6 +82,10 @@ function scan(text, language, visit, limit = Infinity) {
 const markGroups = {
   greek: { pitch: /[\u0300\u0301\u0342]/u, breathings: /[\u0313\u0314]/u },
   hebrew: { cantillation: /[\u0591-\u05af]/u, points: /[\u05b0-\u05bc\u05bf\u05c1\u05c2\u05c7]/u },
+  arabic: {
+    vowels: /[\u064b-\u0652\u0656\u0657\u0670\u08f0-\u08f2]/u,
+    recitation: /[\u0658\u06d6-\u06dc\u06df-\u06e4\u06e7\u06e8\u06ea-\u06ed]/u,
+  },
 };
 export function stripMarks(text, language, group = "all") {
   let result = "";

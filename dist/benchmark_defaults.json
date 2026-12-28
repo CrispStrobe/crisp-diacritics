@@ -1,7 +1,7 @@
 {
   "greek": {
     "baseline_sha256": "d42c7810a69d16e2ce864db5c904254339b91df78c4155d6b9a9f1ecdd0dff51",
-    "font_sha256": "f69157121686d5c2b4bff78313b4c48e426c35a645e7e2078d78c44868534a6b",
+    "font_sha256": "871f36442c46d6a685f76a6113142322fd6425857d021904e8e1be6663e917bc",
     "works": {
       "0bf013e31c8c11c1f08492a646a427583367f03ad301a81362c981ff3db97980": {
         "file": "aristotelis-de-mundo.xml",
@@ -127,16 +127,16 @@
   },
   "hebrew": {
     "baseline_sha256": "1220b783a1218aaa3385b902e2c7a81e4fefd7de11e94f7400576d68cdaddb41",
-    "font_sha256": "086cb0bbad10a0026d1d8eccfbf6a90a3e9c5bd3a83d3d87b9f47204c69ba926",
+    "font_sha256": "3167d0596801dfa2e31e5dfdb30720f2e4b29b8097054c9dca78b176aa43b4ec",
     "works": {
       "3f0ab138a1c07e9b372b01a3685cdc137c0c1f048fb9d0d4b16d04c21caa1b46": {
         "file": "kli-yakar-on-exodus.json",
         "counts": {
           "words": 80407,
           "before": 71427,
-          "after": 71439,
-          "gains": 22,
-          "losses": 10
+          "after": 71448,
+          "gains": 21,
+          "losses": 0
         },
         "license": "CC0-1.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/2e6d641fd030eb4ae9c2b1310571420bce3fb36f/authors/solomon-ephraim-luntschitz/works/kli-yakar-on-exodus/sefaria-vocalized/he-json.json"
@@ -146,9 +146,9 @@
         "counts": {
           "words": 80641,
           "before": 69577,
-          "after": 69619,
+          "after": 69628,
           "gains": 54,
-          "losses": 12
+          "losses": 3
         },
         "license": "CC0-1.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/2e6d641fd030eb4ae9c2b1310571420bce3fb36f/authors/hayyim-ibn-attar/works/or-hachaim-on-leviticus/sefaria-vocalized/he-json.json"
@@ -194,9 +194,9 @@
         "counts": {
           "words": 19075,
           "before": 16259,
-          "after": 16261,
+          "after": 16263,
           "gains": 5,
-          "losses": 3
+          "losses": 1
         },
         "license": "CC0-1.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/2e6d641fd030eb4ae9c2b1310571420bce3fb36f/authors/rashi/works/rashi-on-job/sefaria-vocalized/he-json.json"
@@ -218,8 +218,8 @@
         "counts": {
           "words": 16049,
           "before": 14089,
-          "after": 14145,
-          "gains": 56,
+          "after": 14144,
+          "gains": 55,
           "losses": 0
         },
         "license": "CC0-1.0",

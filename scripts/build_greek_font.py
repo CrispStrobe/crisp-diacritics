@@ -1179,9 +1179,15 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     new_base_glyphs.extend(list(enclitic_space.values()) + list(question_space.values()))
 
     # ss08 keeps marked words out of all inference passes. Use distinct
-    # temporary bases so no lexical rule can see part of a protected word.
-    frozen = {g: f"grk.keep.{i}" for i, g in enumerate([*precomp_to_base_info, *A, *U])}
-    new_base_glyphs.extend(frozen.values())
+    # temporary bases so no lexical rule can see part of a protected word,
+    # while boundary variants still expose word context to adjacent bare words.
+    frozen_sources = [*precomp_to_base_info, *A, *U]
+    frozen = {g: f"grk.keep.{i}" for i, g in enumerate(frozen_sources)}
+    frozen_start = {g: f"grk.keeps.{i}" for i, g in enumerate(frozen_sources)}
+    frozen_end = {g: f"grk.keepe.{i}" for i, g in enumerate(frozen_sources)}
+    frozen_one = {g: f"grk.keep1.{i}" for i, g in enumerate(frozen_sources)}
+    for mapping in (frozen, frozen_start, frozen_end, frozen_one):
+        new_base_glyphs.extend(mapping.values())
     for g in new_base_glyphs:
         order.append(g)
         add_empty_glyph(font, g, gdef_class=1)
@@ -1318,6 +1324,30 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
         label_rules.append((seq, [], [], [(0, freeze_idx)]))
     add_keep(wrap_extension_lookup([make_chain_fmt2_subtable(
         gmap, {g: 1 for g in U}, back, letters, {1: label_rules}, U,
+    )], flags=IGNORE_MARKS))
+
+    # Distinguish word-initial, word-final and single-letter protected glyphs so
+    # adjacent bare words keep full bigram context, enclitic checks and grave flip.
+    to_frozen_start_idx = len(lookups)
+    lookups.append(make_single_lookup({frozen[g]: frozen_start[g] for g in frozen_sources}))
+    to_frozen_end_idx = len(lookups)
+    lookups.append(make_single_lookup({frozen[g]: frozen_end[g] for g in frozen_sources}))
+    to_frozen_one_idx = len(lookups)
+    lookups.append(make_single_lookup({frozen[g]: frozen_one[g] for g in frozen_sources}))
+    fb_bt = {g: 1 for g in [*frozen.values(), *frozen_start.values()]}
+    fb_la = {g: 1 for g in frozen.values()}
+    add_keep(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap,
+        {g: 1 for g in frozen.values()},
+        fb_bt,
+        fb_la,
+        {1: [
+            ([1], [], [1], []),
+            ([1], [], [], [(0, to_frozen_end_idx)]),
+            ([], [], [1], [(0, to_frozen_start_idx)]),
+            ([], [], [], [(0, to_frozen_one_idx)]),
+        ]},
+        list(frozen.values()),
     )], flags=IGNORE_MARKS))
 
     # A precomposed ἀ or ῃ in an otherwise bare word used to block the
@@ -1629,6 +1659,29 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
 
     final_sigma(next_la_cls)
 
+    # Separate lookahead table exposing ss08-protected words only where safe
+    # (single-letter η/Η disambiguation and Pass 5B-0 enclitic space protection),
+    # without altering backtrack or general bigram behavior on intact editions.
+    frozen_next_la_cls = dict(next_la_cls)
+    for i in range(N):
+        end_li = LOW_TO_IDX["ς"] if i == LOW_TO_IDX["σ"] else i
+        frozen_next_la_cls[frozen_end[A[i]]] = 2 + end_li
+        frozen_next_la_cls[frozen_one[A[i]]] = 2 + i
+        frozen_next_la_cls[frozen[A[i]]] = 2 + N + i
+        frozen_next_la_cls[frozen_start[A[i]]] = 2 + N + i
+    for j, uch in enumerate(GREEK_UP):
+        li = UP_TO_LOW_IDX[uch]
+        frozen_next_la_cls[frozen_end[U[j]]] = 2 + li
+        frozen_next_la_cls[frozen_one[U[j]]] = 2 + li
+        frozen_next_la_cls[frozen[U[j]]] = 2 + N + li
+        frozen_next_la_cls[frozen_start[U[j]]] = 2 + N + li
+    for pg, (b, _, is_up) in precomp_to_base_info.items():
+        li = UP_TO_LOW_IDX[b] if is_up else LOW_TO_IDX[b]
+        frozen_next_la_cls[frozen_end[pg]] = 2 + li
+        frozen_next_la_cls[frozen_one[pg]] = 2 + li
+        frozen_next_la_cls[frozen[pg]] = 2 + N + li
+        frozen_next_la_cls[frozen_start[pg]] = 2 + N + li
+
     def next_word_la_classes(nw: str):
         res = [1]
         if len(nw) == 1:
@@ -1756,14 +1809,19 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     print(f"  {'Pass 2A (Prev Bigrams)':26s}: {len(model['prev_bigrams']):6,} rules -> {len(st_p2a):3d} subtables")
 
     p2b_buckets = defaultdict(list)
+    p2b_eta_buckets = defaultdict(list)
     for w, nw, d in model["next_bigrams"]:
         c0, tail = word_input_classes(w)
         la = next_word_la_classes(nw)
         acts = [(pos, diac_lk_idx[d[pos]]) for pos in range(len(w))]
-        p2b_buckets[c0].append(([], tail, la, acts))
+        (p2b_eta_buckets if w == "η" else p2b_buckets)[c0].append(([], tail, la, acts))
     st_p2b = build_chunked_chain_subtables(gmap, word_inp_cls, {}, next_la_cls, p2b_buckets)
     ccmp_main_indices.append(len(lookups))
     lookups.append(wrap_extension_lookup(st_p2b, flags=IGNORE_MARKS))
+    if p2b_eta_buckets:
+        st_p2b_eta = build_chunked_chain_subtables(gmap, word_inp_cls, {}, frozen_next_la_cls, p2b_eta_buckets)
+        ccmp_main_indices.append(len(lookups))
+        lookups.append(wrap_extension_lookup(st_p2b_eta, flags=IGNORE_MARKS))
     total_rules += len(model["next_bigrams"])
     print(f"  {'Pass 2B (Next Bigrams)':26s}: {len(model['next_bigrams']):6,} rules -> {len(st_p2b):3d} subtables")
 
@@ -2000,7 +2058,7 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
         # Lookahead without leading space class!
         la = next_word_la_classes(ew)[1:]
         encl_rules[1].append(([], [], la, [(0, sp_to_encl_idx)]))
-    st_5b0 = make_chain_fmt2_subtable(gmap, encl_inp, {}, next_la_cls, encl_rules, space_glyphs)
+    st_5b0 = make_chain_fmt2_subtable(gmap, encl_inp, {}, frozen_next_la_cls, encl_rules, space_glyphs)
     ccmp_main_indices.append(len(lookups))
     lookups.append(wrap_extension_lookup([st_5b0], flags=IGNORE_MARKS))
 
@@ -2150,6 +2208,8 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
         p5b_la[U[j]] = 2
     for pg in precomp_to_base_info:
         p5b_la[pg] = 2
+    for g in (*frozen_start.values(), *frozen_one.values()):
+        p5b_la[g] = 2
 
     p5b_inp = {g: 1 for g in acute_to_grave_map}
     p5b_la[done_elided_sigma] = 3
@@ -2200,7 +2260,10 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     ccmp_main_indices.append(len(lookups))
     lookups.append(make_single_lookup(cleanup_map, flags=0))
 
-    add_keep(make_single_lookup({v: k for k, v in frozen.items()}, flags=0))
+    thaw_map = {}
+    for mapping in (frozen, frozen_start, frozen_end, frozen_one):
+        thaw_map.update({v: k for k, v in mapping.items()})
+    add_keep(make_single_lookup(thaw_map, flags=0))
 
     # For ss06 only: the acute in place of every added grave
     no_grave_idx = len(lookups)

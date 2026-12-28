@@ -119,6 +119,20 @@ test("review never replaces an existing Hebrew mark, including cantillation", ()
   assert.equal(r.render(new Set([1, 2, 3])), "ב֑א־בָּא בָא");
 });
 
+test("Arabic strip, stats and inspection keep hamza, madda and other scripts intact", () => {
+  const sample = "إِنَّ الْإِسْلَامَ آمِنٌ رَحْمٰنٌ · café · בָּרָא";
+  assert.equal(stripMarks(sample, "arabic"), "إن الإسلام آمن رحمن · café · בָּרָא");
+  assert.equal(stats(sample, "arabic").marks, 14);
+  const inspected = inspectText("أَبٌ", "arabic");
+  assert.deepEqual(
+    inspected.map(({ char, name, isMark }) => [char, name, isMark]),
+    [["أ", "", false], ["\u064E", "Fatha", true], ["ب", "", false], ["\u064C", "Dammatan", true]],
+  );
+  assert.equal(stripMarks("قَالُوا\u06D6", "arabic", "recitation"), "قَالُوا");
+  assert.equal(stripMarks("قَالُوا\u06D6", "arabic", "vowels"), "قالوا\u06D6");
+});
+
+
 test("pitch score excludes breathing-only words and compares the accented letter", () => {
   const score = compareMarks("ὁ ἀρχῇ ἦν", "ο αρχή ῆν", "greek", 12, true);
   assert.equal(score.total, 2);

@@ -173,6 +173,19 @@ class GreekContextTest(unittest.TestCase):
                 self.assertEqual(self.shape(text), expected)
                 self.assertEqual(self.shape(text.replace(" ", "  ")), expected.replace(" ", "  "))
 
+    def test_ss08_preserves_context_and_grave_before_marked_words(self):
+        cases = [
+            ("καλος ἄνθρωπος", "καλὸς ἄνθρωπος"),
+            ("καλος ἐστιν", "καλός ἐστιν"),
+            ("Η γὰρ", "Ἢ γὰρ"),
+            ("Η μὲν", "Ἡ μὲν"),
+            ("Η χρεία", "Ἡ χρεία"),
+            ("αυτος ἄνθρωπος", "αὐτὸς ἄνθρωπος"),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                self.assertEqual(self.shape(text, ss08=True), expected)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -24,6 +24,7 @@ Options:
   --mishnah      Hebrew: prefer Kaufmann Mishnah readings (ss06)
   --bare-words   Greek: complete bare words only (ss08)
   --no-grave     Greek: keep acute in place of every grave (ss06)
+  --rules <path> Load a custom .cdr rules file (e.g. build/prose.cdr)
   --strip        Remove diacritics instead of adding them
   --to-beta      Beta: convert Unicode Greek back to Beta Code
   -h, --help     Show this help message
@@ -63,13 +64,34 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
   var amount = Amount.full;
   var strip = false;
   var toBeta = false;
+  String? rulesPath;
   final options = <MarkOption>{};
   final positional = <String>[];
   var parseFlags = true;
 
-  for (final arg in arguments.skip(1)) {
+  final rest = arguments.skip(1).toList();
+  for (var i = 0; i < rest.length; i++) {
+    final arg = rest[i];
     if (parseFlags && arg == '--') {
       parseFlags = false;
+      continue;
+    }
+    if (parseFlags && arg.startsWith('--rules=')) {
+      rulesPath = arg.substring('--rules='.length);
+      if (rulesPath.isEmpty) {
+        stderrSink.writeln('Missing path after --rules=\n');
+        stderrSink.write(_usage);
+        return 2;
+      }
+      continue;
+    }
+    if (parseFlags && arg == '--rules') {
+      if (i + 1 >= rest.length) {
+        stderrSink.writeln('Missing path after --rules\n');
+        stderrSink.write(_usage);
+        return 2;
+      }
+      rulesPath = rest[++i];
       continue;
     }
     if (parseFlags && arg.startsWith('-')) {
@@ -117,7 +139,18 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
     };
     transform = (line) => withoutMarks(line, kinds);
   } else {
-    final diacritizer = Diacritizer.read(await _readAsset('$command.cdr'));
+    final Uint8List bytes;
+    if (rulesPath != null) {
+      final file = File(rulesPath);
+      if (!file.existsSync()) {
+        stderrSink.writeln('Rules file not found: $rulesPath');
+        return 2;
+      }
+      bytes = file.readAsBytesSync();
+    } else {
+      bytes = await _readAsset('$command.cdr');
+    }
+    final diacritizer = Diacritizer.read(bytes);
     transform = (line) => diacritizer.convert(line, amount: amount, options: options);
   }
 
