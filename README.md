@@ -35,6 +35,25 @@ gates (Fadel and three classical controls); **no default change**. The font
 and contextual candidates remain distinct; these scores are experimental,
 not claims about the released font alone.
 
+A separate [Vetera Novis Greek commentary stress panel](experiments/greek-vetera-commentaries.json)
+covers 20 editions (101,435 scored words, 4,975 sentences selected at
+evenly spaced positions; five sentences / 160 estimated tokens excluded
+by the existing NFC parser). Comparing 6.102 with current 6.106:
+
+| Greek commentary test | 6.102 | 6.106 |
+| --- | ---: | ---: |
+| Bare exact | 96,883 / 101,435 (95.51%) | 96,961 / 101,435 (95.59%) |
+| Pitch removed exact | 95,733 / 101,435 (94.38%) | 97,060 / 101,435 (95.69%) |
+| Retained marks + missing pitch | 31,135 / 34,991 (88.98%) | 32,460 / 34,991 (92.77%) |
+| Supplied mark conflicts | 0 / 44,026 | 0 / 44,026 |
+
+Every work is non-decreasing for bare and retained-mark subset exactness.
+The source registry pins each edition and licence. These editions are
+often corrected First1K Greek; potential overlap with training and earlier
+evaluation means this is **not independent gold**. No text was used to fit
+or alter the font. Reproduce with `scripts/eval_greek_vetera_commentaries.py`
+and CrispFolio's commentary registry.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) opens with **Crisp Tashkeel Prose 0.200** for vowel suggestions. Switch to [**Crisp Arud 1.001**](https://crispstrobe.github.io/crisp-diacritics/arabic.html#verse) to scan vowelled classical verse. The work of **iEasyBooks** inspired both fonts and provided their starting points. We extended [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab) for prose and adapted [Poetry Kitab](https://github.com/ieasybooks/poetry-kitab) for verse. You can compare the original fonts in the same editor.
 
 [How we built the Arabic fonts](#how-we-built-the-arabic-fonts) · [About and Impressum](https://crispstrobe.github.io/crisp-diacritics/about.html#impressum) · [Arabic benchmarks](https://crispstrobe.github.io/crisp-diacritics/arabic.html#benchmarks) · [Fonts and licences](third_party/README.md)
