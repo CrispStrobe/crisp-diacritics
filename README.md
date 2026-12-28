@@ -323,6 +323,18 @@ The new hierarchy has only one known edit across five independent validation
 authors and fails promotion. No defaults change. Internal-vowel accuracy and
 dense independently vocalized Tier A prose are the next priorities.
 
+The [masked internal-vowel residual trial](experiments/arabic-context/internal.md)
+fits 85,637 supplied comparable positions from eight Tier A authors. It
+corrects 315 of 327 known calibration proposals but gains only three
+internal positions on two new validation authors (60,362 words); the
+promotion gate fails. On the full paired Sadeed benchmark, combining
+the frozen wide ending with the internal policy matches 38,870/51,701
+words (7.413% strict position errors), vs 38,641 for Kitab, 38,670 for
+Crisp Prose and 32,560 for Q8. This adds only four exact words over the
+previous wide ending and regresses some historical controls. No default
+changes. Full internal/final error budget, direct source pins and speed
+measurements are in the report.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes
