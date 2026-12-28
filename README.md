@@ -280,6 +280,15 @@ supplied endings on separate targeted controls, so remains evaluation-only.
 The six witnesses are newly mirrored Tier B, not verified gold, and excluded
 from correction training. No default change.
 
+A [learned contextual case-ending classifier](experiments/arabic-context/case.md)
+adds 429 whole-word matches on 33 separately screened source-family holdouts
+(164,826 marked words): 102,610 for original Kitab, 103,146 Prose font,
+105,607 reporting-only CLI and 106,036 for the learned arm. On seven Hadith API
+collections alone, the new arm adds 370 over reporting-only and 2,469 over
+Kitab (53,136 / 69,894). The 124 KB CPU-trained model is opt-in research for
+hadith because some legal witnesses and scripture controls regress. Existing
+defaults remain unchanged; no Tier B fit or threshold calibration.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes

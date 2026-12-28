@@ -1,0 +1,79 @@
+{
+  "article": "9ee082d4fb7237c244b6b0bf4b52601cc1273ce5f0086ff7871946429baeae90",
+  "case": "79ee197e503b8e994c4ed4ed9585e332cd3a758871236b948152762a5104df72",
+  "works": {
+    "qatr-al-nada": {
+      "counts": {
+        "total": 121,
+        "kept": 120,
+        "duplicate": 0,
+        "overlap": 1,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 3830,
+        "marked": 1816,
+        "supplied": 1562,
+        "priorExact": 73,
+        "exact": 74,
+        "priorFinal": 688,
+        "final": 692,
+        "edits": 28,
+        "unlabeled": 14,
+        "fixed": 8,
+        "spoiled": 4,
+        "other": 2,
+        "wins": 1,
+        "losses": 0
+      },
+      "kitab": {
+        "marked": 1816,
+        "positions": 2862,
+        "changed": 0,
+        "changesOnEmpty": 0,
+        "before": 69,
+        "after": 69,
+        "wins": 0,
+        "losses": 0,
+        "recoveredBefore": 1569,
+        "recoveredAfter": 1569,
+        "added": 0,
+        "lost": 0,
+        "addedMarks": 0,
+        "removedMarks": 0
+      },
+      "prose": {
+        "marked": 1816,
+        "positions": 2862,
+        "changed": 0,
+        "changesOnEmpty": 0,
+        "before": 69,
+        "after": 69,
+        "wins": 0,
+        "losses": 0,
+        "recoveredBefore": 1569,
+        "recoveredAfter": 1569,
+        "added": 0,
+        "lost": 0,
+        "addedMarks": 0,
+        "removedMarks": 0
+      },
+      "whole": {
+        "marked": 1816,
+        "positions": 2862,
+        "changed": 18,
+        "changesOnEmpty": 4,
+        "before": 73,
+        "after": 74,
+        "wins": 1,
+        "losses": 0,
+        "recoveredBefore": 1596,
+        "recoveredAfter": 1600,
+        "added": 8,
+        "lost": 4,
+        "addedMarks": 0,
+        "removedMarks": 0
+      }
+    }
+  }
+}

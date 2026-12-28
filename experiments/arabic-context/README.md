@@ -23,6 +23,15 @@ Use `node run_model.mjs restore-chain endings.bin original.txt names.txt` with t
 
 Use `restore-chain-reporting` with the same model and arguments to enable only the reporting-verb corrections. The [expanded controls and fresh reserve](chain-controls.md) show that the preposition branch caused regressions on some non-hadith texts. Both commands are optional. The [compound-name trial and six new Tier B controls](compound.md) extend the comparison; the compound rule stays evaluation-only because targeted samples exposed regressions.
 
+## Learned case experiment
+
+The [source-family holdout benchmark](case.md) compares a new compact
+affix-and-context classifier. It is an explicit hadith research arm, not a
+general restoration default. Fit and restore locally using the separate
+`case_run.mjs` commands, keeping the pinned article model. The evaluation
+identifies scripture and legal-prose regressions; it is not safe to apply
+this policy automatically.
+
 ## Article trial
 
 The optional two-model bundle protects connecting kasra before words starting with ال. It uses the same [training inputs and credits](model-inputs.json) as the retained model. Use distinct model and output paths. The two formats are checked separately.

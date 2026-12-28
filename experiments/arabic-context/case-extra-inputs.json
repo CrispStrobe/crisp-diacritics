@@ -1,0 +1,12 @@
+{
+  "qatr-al-nada": {
+    "file": "authors/ibn-hisham-al-ansari/works/qatr-al-nada/arabic-wikisource/ar-etext.csv",
+    "hash": "f1c7e92d22b7acc3d2711c501311c29c7d152db76768041b0b9c4d573d7f0d3f",
+    "bytes": 45790,
+    "pin": "52fef5e5ec67f31a401229d82f7cba8b19935eab",
+    "role": "evaluation-only",
+    "licence": "CC-BY-SA-4.0",
+    "credit": "Ibn Hišām al-Anṣārī; Arabic Wikisource contributors, CC BY-SA 4.0. Exact revision https://ar.wikisource.org/w/index.php?oldid=498519; contributor history https://ar.wikisource.org/w/index.php?title=%D8%A7%D8%A8%D9%86%20%D9%87%D8%B4%D8%A7%D9%85%20%D8%A7%D9%84%D9%86%D8%B5%D8%A7%D8%B1%D9%8A%20-%20%D9%82%D8%B7%D8%B1%20%D8%A7%D9%84%D9%86%D8%AF%D9%89%20%D9%88%D8%A8%D9%84%20%D8%A7%D9%84%D8%B5%D8%AF%D9%89&action=history. Heading, category and line-break layout converted to reading records; no added marks.",
+    "notes": "14th-century grammatical matn. Wikisource standalone electronic transcription with title, closing colophon and author's identification; underlying print edition and vocalization editor not identified. Partially pointed; not independently proofread gold. Tier B; source marks retained, not for commercial training."
+  }
+}

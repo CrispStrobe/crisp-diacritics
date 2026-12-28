@@ -1,0 +1,1538 @@
+{
+  "article": "9ee082d4fb7237c244b6b0bf4b52601cc1273ce5f0086ff7871946429baeae90",
+  "manifest": "d8e84ff13b481e3bd67dad2969e27e4005105df27a55c784052e781925163844",
+  "model": {
+    "sha256": "79ee197e503b8e994c4ed4ed9585e332cd3a758871236b948152762a5104df72",
+    "bytes": 124469,
+    "weightBytes": 917504,
+    "weightSha256": "b66827fcc657e31ec2fb32308cefbd949c5fd222b5a4449d80c2bd46f1c7322c"
+  },
+  "fit": {
+    "stats": {
+      "tahdhib-al-ahkam": {
+        "counts": {
+          "total": 384,
+          "kept": 120,
+          "duplicate": 0,
+          "overlap": 264,
+          "empty": 0
+        },
+        "words": 6300,
+        "eligible": 5017,
+        "unknown": 11,
+        "incomparable": 32,
+        "labels": 4974
+      },
+      "tahdhib-al-ahkam-vol-2": {
+        "counts": {
+          "total": 384,
+          "kept": 83,
+          "duplicate": 0,
+          "overlap": 301,
+          "empty": 0
+        },
+        "words": 3143,
+        "eligible": 2503,
+        "unknown": 236,
+        "incomparable": 14,
+        "labels": 2253
+      },
+      "tahdhib-al-ahkam-vol-3": {
+        "counts": {
+          "total": 384,
+          "kept": 43,
+          "duplicate": 0,
+          "overlap": 341,
+          "empty": 0
+        },
+        "words": 2320,
+        "eligible": 1791,
+        "unknown": 145,
+        "incomparable": 13,
+        "labels": 1633
+      },
+      "tahdhib-al-ahkam-vol-4": {
+        "counts": {
+          "total": 384,
+          "kept": 48,
+          "duplicate": 0,
+          "overlap": 336,
+          "empty": 0
+        },
+        "words": 2590,
+        "eligible": 1990,
+        "unknown": 173,
+        "incomparable": 16,
+        "labels": 1801
+      },
+      "tahdhib-al-ahkam-vol-5": {
+        "counts": {
+          "total": 384,
+          "kept": 51,
+          "duplicate": 0,
+          "overlap": 333,
+          "empty": 0
+        },
+        "words": 2378,
+        "eligible": 1846,
+        "unknown": 221,
+        "incomparable": 13,
+        "labels": 1612
+      },
+      "kamil-al-ziyarat": {
+        "counts": {
+          "total": 752,
+          "kept": 232,
+          "duplicate": 0,
+          "overlap": 520,
+          "empty": 0
+        },
+        "words": 23265,
+        "eligible": 17733,
+        "unknown": 1478,
+        "incomparable": 104,
+        "labels": 16151
+      }
+    },
+    "bytes": 917504,
+    "examples": 28424,
+    "weights": "b66827fcc657e31ec2fb32308cefbd949c5fd222b5a4449d80c2bd46f1c7322c"
+  },
+  "selection": {
+    "mode": "affix",
+    "threshold": 24,
+    "dev": {
+      "words": 76272,
+      "marked": 71707,
+      "supplied": 54300,
+      "priorExact": 36037,
+      "exact": 36253,
+      "priorFinal": 39511,
+      "final": 39852,
+      "edits": 759,
+      "unlabeled": 150,
+      "fixed": 420,
+      "spoiled": 79,
+      "other": 110,
+      "wins": 269,
+      "losses": 53
+    }
+  },
+  "calibration": {
+    "word": null,
+    "context": {
+      "mode": "context",
+      "threshold": 24,
+      "dev": {
+        "words": 76272,
+        "marked": 71707,
+        "supplied": 54300,
+        "priorExact": 36037,
+        "exact": 36057,
+        "priorFinal": 39511,
+        "final": 39537,
+        "edits": 43,
+        "unlabeled": 4,
+        "fixed": 28,
+        "spoiled": 2,
+        "other": 9,
+        "wins": 22,
+        "losses": 2
+      }
+    },
+    "affix": {
+      "mode": "affix",
+      "threshold": 24,
+      "dev": {
+        "words": 76272,
+        "marked": 71707,
+        "supplied": 54300,
+        "priorExact": 36037,
+        "exact": 36253,
+        "priorFinal": 39511,
+        "final": 39852,
+        "edits": 759,
+        "unlabeled": 150,
+        "fixed": 420,
+        "spoiled": 79,
+        "other": 110,
+        "wins": 269,
+        "losses": 53
+      }
+    }
+  },
+  "selectedCalibrationAuthors": {
+    "al-saduq": {
+      "words": 63894,
+      "marked": 60683,
+      "supplied": 45787,
+      "priorExact": 30180,
+      "exact": 30370,
+      "priorFinal": 33856,
+      "final": 34150,
+      "edits": 590,
+      "unlabeled": 69,
+      "fixed": 362,
+      "spoiled": 68,
+      "other": 91,
+      "wins": 236,
+      "losses": 46
+    },
+    "al-sharif-al-radi": {
+      "words": 12378,
+      "marked": 11024,
+      "supplied": 8513,
+      "priorExact": 5857,
+      "exact": 5883,
+      "priorFinal": 5655,
+      "final": 5702,
+      "edits": 169,
+      "unlabeled": 81,
+      "fixed": 58,
+      "spoiled": 11,
+      "other": 19,
+      "wins": 33,
+      "losses": 7
+    }
+  },
+  "families": {
+    "hallberg": {
+      "works": 13,
+      "rows": 1438,
+      "metrics": {
+        "words": 59179,
+        "marked": 6153,
+        "supplied": 2264,
+        "priorExact": 1010,
+        "exact": 1011,
+        "priorFinal": 1476,
+        "final": 1479,
+        "edits": 454,
+        "unlabeled": 440,
+        "fixed": 6,
+        "spoiled": 3,
+        "other": 5,
+        "wins": 2,
+        "losses": 1
+      },
+      "kitab": 1015,
+      "prose": 1016,
+      "positions": 10587,
+      "recovered": {
+        "kitab": 8267,
+        "prose": 8271,
+        "reporting": 8317,
+        "case": 8320
+      }
+    },
+    "hadith-api": {
+      "works": 7,
+      "rows": 1132,
+      "metrics": {
+        "words": 75288,
+        "marked": 69894,
+        "supplied": 54738,
+        "priorExact": 52766,
+        "exact": 53136,
+        "priorFinal": 42513,
+        "final": 42991,
+        "edits": 644,
+        "unlabeled": 1,
+        "fixed": 539,
+        "spoiled": 61,
+        "other": 43,
+        "wins": 421,
+        "losses": 51
+      },
+      "kitab": 50667,
+      "prose": 50976,
+      "positions": 216699,
+      "recovered": {
+        "kitab": 192109,
+        "prose": 192455,
+        "reporting": 194684,
+        "case": 195162
+      }
+    },
+    "wikimedia": {
+      "works": 2,
+      "rows": 750,
+      "metrics": {
+        "words": 23002,
+        "marked": 20167,
+        "supplied": 16176,
+        "priorExact": 5496,
+        "exact": 5496,
+        "priorFinal": 9824,
+        "final": 9903,
+        "edits": 241,
+        "unlabeled": 17,
+        "fixed": 137,
+        "spoiled": 58,
+        "other": 29,
+        "wins": 41,
+        "losses": 41
+      },
+      "kitab": 5385,
+      "prose": 5391,
+      "positions": 54500,
+      "recovered": {
+        "kitab": 41034,
+        "prose": 41051,
+        "reporting": 41462,
+        "case": 41541
+      }
+    },
+    "tashkeela": {
+      "works": 6,
+      "rows": 992,
+      "metrics": {
+        "words": 61008,
+        "marked": 58184,
+        "supplied": 44203,
+        "priorExact": 38408,
+        "exact": 38459,
+        "priorFinal": 33160,
+        "final": 33273,
+        "edits": 502,
+        "unlabeled": 28,
+        "fixed": 259,
+        "spoiled": 146,
+        "other": 69,
+        "wins": 186,
+        "losses": 135
+      },
+      "kitab": 37691,
+      "prose": 37801,
+      "positions": 182435,
+      "recovered": {
+        "kitab": 160461,
+        "prose": 160590,
+        "reporting": 161525,
+        "case": 161638
+      }
+    },
+    "ebible": {
+      "works": 4,
+      "rows": 512,
+      "metrics": {
+        "words": 6381,
+        "marked": 6378,
+        "supplied": 4718,
+        "priorExact": 4416,
+        "exact": 4425,
+        "priorFinal": 3431,
+        "final": 3443,
+        "edits": 33,
+        "unlabeled": 0,
+        "fixed": 20,
+        "spoiled": 8,
+        "other": 5,
+        "wins": 15,
+        "losses": 6
+      },
+      "kitab": 4292,
+      "prose": 4402,
+      "positions": 21237,
+      "recovered": {
+        "kitab": 18375,
+        "prose": 18489,
+        "reporting": 18542,
+        "case": 18554
+      }
+    },
+    "tanzil": {
+      "works": 1,
+      "rows": 350,
+      "metrics": {
+        "words": 4051,
+        "marked": 4050,
+        "supplied": 2646,
+        "priorExact": 3511,
+        "exact": 3509,
+        "priorFinal": 2604,
+        "final": 2601,
+        "edits": 3,
+        "unlabeled": 0,
+        "fixed": 0,
+        "spoiled": 3,
+        "other": 0,
+        "wins": 0,
+        "losses": 2
+      },
+      "kitab": 3560,
+      "prose": 3560,
+      "positions": 13122,
+      "recovered": {
+        "kitab": 12935,
+        "prose": 12935,
+        "reporting": 12893,
+        "case": 12890
+      }
+    }
+  },
+  "works": {
+    "rasail-95926405": {
+      "family": "hallberg",
+      "counts": {
+        "total": 128,
+        "kept": 112,
+        "duplicate": 2,
+        "overlap": 5,
+        "empty": 9
+      },
+      "metrics": {
+        "words": 6540,
+        "marked": 646,
+        "supplied": 309,
+        "priorExact": 132,
+        "exact": 132,
+        "priorFinal": 191,
+        "final": 192,
+        "edits": 42,
+        "unlabeled": 39,
+        "fixed": 2,
+        "spoiled": 1,
+        "other": 0,
+        "wins": 0,
+        "losses": 0
+      },
+      "kitab": 137,
+      "prose": 137,
+      "positions": 1047,
+      "recovered": {
+        "kitab": 834,
+        "prose": 833,
+        "reporting": 844,
+        "case": 845
+      }
+    },
+    "rasail-74715296": {
+      "family": "hallberg",
+      "counts": {
+        "total": 128,
+        "kept": 120,
+        "duplicate": 5,
+        "overlap": 3,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 6519,
+        "marked": 791,
+        "supplied": 196,
+        "priorExact": 138,
+        "exact": 138,
+        "priorFinal": 151,
+        "final": 151,
+        "edits": 45,
+        "unlabeled": 45,
+        "fixed": 0,
+        "spoiled": 0,
+        "other": 0,
+        "wins": 0,
+        "losses": 0
+      },
+      "kitab": 138,
+      "prose": 138,
+      "positions": 1281,
+      "recovered": {
+        "kitab": 1012,
+        "prose": 1012,
+        "reporting": 1014,
+        "case": 1014
+      }
+    },
+    "rasail-26362727": {
+      "family": "hallberg",
+      "counts": {
+        "total": 128,
+        "kept": 111,
+        "duplicate": 6,
+        "overlap": 10,
+        "empty": 1
+      },
+      "metrics": {
+        "words": 6940,
+        "marked": 561,
+        "supplied": 244,
+        "priorExact": 199,
+        "exact": 200,
+        "priorFinal": 191,
+        "final": 192,
+        "edits": 57,
+        "unlabeled": 55,
+        "fixed": 1,
+        "spoiled": 0,
+        "other": 1,
+        "wins": 1,
+        "losses": 0
+      },
+      "kitab": 201,
+      "prose": 201,
+      "positions": 1127,
+      "recovered": {
+        "kitab": 987,
+        "prose": 987,
+        "reporting": 987,
+        "case": 988
+      }
+    },
+    "rasail-82924024": {
+      "family": "hallberg",
+      "counts": {
+        "total": 128,
+        "kept": 121,
+        "duplicate": 0,
+        "overlap": 7,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 5805,
+        "marked": 464,
+        "supplied": 138,
+        "priorExact": 90,
+        "exact": 90,
+        "priorFinal": 99,
+        "final": 99,
+        "edits": 48,
+        "unlabeled": 48,
+        "fixed": 0,
+        "spoiled": 0,
+        "other": 0,
+        "wins": 0,
+        "losses": 0
+      },
+      "kitab": 89,
+      "prose": 90,
+      "positions": 781,
+      "recovered": {
+        "kitab": 578,
+        "prose": 579,
+        "reporting": 584,
+        "case": 584
+      }
+    },
+    "al-nafs-al-natiqa-18403864": {
+      "family": "hallberg",
+      "counts": {
+        "total": 38,
+        "kept": 37,
+        "duplicate": 0,
+        "overlap": 1,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 2160,
+        "marked": 323,
+        "supplied": 93,
+        "priorExact": 72,
+        "exact": 72,
+        "priorFinal": 75,
+        "final": 75,
+        "edits": 20,
+        "unlabeled": 20,
+        "fixed": 0,
+        "spoiled": 0,
+        "other": 0,
+        "wins": 0,
+        "losses": 0
+      },
+      "kitab": 72,
+      "prose": 72,
+      "positions": 539,
+      "recovered": {
+        "kitab": 462,
+        "prose": 463,
+        "reporting": 464,
+        "case": 464
+      }
+    },
+    "mantiq-al-mashriqiyyin-49725914": {
+      "family": "hallberg",
+      "counts": {
+        "total": 128,
+        "kept": 128,
+        "duplicate": 0,
+        "overlap": 0,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 2190,
+        "marked": 306,
+        "supplied": 124,
+        "priorExact": 1,
+        "exact": 1,
+        "priorFinal": 59,
+        "final": 59,
+        "edits": 14,
+        "unlabeled": 13,
+        "fixed": 0,
+        "spoiled": 0,
+        "other": 1,
+        "wins": 0,
+        "losses": 0
+      },
+      "kitab": 1,
+      "prose": 1,
+      "positions": 345,
+      "recovered": {
+        "kitab": 225,
+        "prose": 225,
+        "reporting": 229,
+        "case": 229
+      }
+    },
+    "mahiyyat-al-ishq-53714184": {
+      "family": "hallberg",
+      "counts": {
+        "total": 63,
+        "kept": 57,
+        "duplicate": 0,
+        "overlap": 6,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 4826,
+        "marked": 285,
+        "supplied": 63,
+        "priorExact": 1,
+        "exact": 1,
+        "priorFinal": 19,
+        "final": 18,
+        "edits": 41,
+        "unlabeled": 39,
+        "fixed": 0,
+        "spoiled": 1,
+        "other": 1,
+        "wins": 0,
+        "losses": 0
+      },
+      "kitab": 1,
+      "prose": 1,
+      "positions": 327,
+      "recovered": {
+        "kitab": 222,
+        "prose": 222,
+        "reporting": 223,
+        "case": 222
+      }
+    },
+    "maarij-al-quds-51616319": {
+      "family": "hallberg",
+      "counts": {
+        "total": 128,
+        "kept": 127,
+        "duplicate": 0,
+        "overlap": 0,
+        "empty": 1
+      },
+      "metrics": {
+        "words": 3391,
+        "marked": 153,
+        "supplied": 52,
+        "priorExact": 45,
+        "exact": 45,
+        "priorFinal": 45,
+        "final": 45,
+        "edits": 19,
+        "unlabeled": 19,
+        "fixed": 0,
+        "spoiled": 0,
+        "other": 0,
+        "wins": 0,
+        "losses": 0
+      },
+      "kitab": 47,
+      "prose": 47,
+      "positions": 269,
+      "recovered": {
+        "kitab": 249,
+        "prose": 249,
+        "reporting": 248,
+        "case": 248
+      }
+    },
+    "hayy-ibn-yaqzan-90463596": {
+      "family": "hallberg",
+      "counts": {
+        "total": 128,
+        "kept": 124,
+        "duplicate": 1,
+        "overlap": 3,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 5751,
+        "marked": 336,
+        "supplied": 74,
+        "priorExact": 31,
+        "exact": 31,
+        "priorFinal": 52,
+        "final": 52,
+        "edits": 48,
+        "unlabeled": 48,
+        "fixed": 0,
+        "spoiled": 0,
+        "other": 0,
+        "wins": 0,
+        "losses": 0
+      },
+      "kitab": 31,
+      "prose": 31,
+      "positions": 422,
+      "recovered": {
+        "kitab": 312,
+        "prose": 313,
+        "reporting": 316,
+        "case": 316
+      }
+    },
+    "virtuous-city-97152818": {
+      "family": "hallberg",
+      "counts": {
+        "total": 128,
+        "kept": 125,
+        "duplicate": 0,
+        "overlap": 3,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 8748,
+        "marked": 859,
+        "supplied": 326,
+        "priorExact": 3,
+        "exact": 3,
+        "priorFinal": 206,
+        "final": 206,
+        "edits": 68,
+        "unlabeled": 67,
+        "fixed": 0,
+        "spoiled": 0,
+        "other": 1,
+        "wins": 0,
+        "losses": 0
+      },
+      "kitab": 3,
+      "prose": 3,
+      "positions": 953,
+      "recovered": {
+        "kitab": 693,
+        "prose": 695,
+        "reporting": 701,
+        "case": 701
+      }
+    },
+    "hindawi-47074694-47074694": {
+      "family": "hallberg",
+      "counts": {
+        "total": 128,
+        "kept": 125,
+        "duplicate": 0,
+        "overlap": 3,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 3896,
+        "marked": 961,
+        "supplied": 404,
+        "priorExact": 267,
+        "exact": 267,
+        "priorFinal": 260,
+        "final": 260,
+        "edits": 28,
+        "unlabeled": 25,
+        "fixed": 1,
+        "spoiled": 1,
+        "other": 1,
+        "wins": 1,
+        "losses": 1
+      },
+      "kitab": 265,
+      "prose": 265,
+      "positions": 2782,
+      "recovered": {
+        "kitab": 2210,
+        "prose": 2210,
+        "reporting": 2214,
+        "case": 2214
+      }
+    },
+    "hindawi-18482097-18482097": {
+      "family": "hallberg",
+      "counts": {
+        "total": 128,
+        "kept": 127,
+        "duplicate": 0,
+        "overlap": 0,
+        "empty": 1
+      },
+      "metrics": {
+        "words": 1251,
+        "marked": 378,
+        "supplied": 209,
+        "priorExact": 7,
+        "exact": 7,
+        "priorFinal": 104,
+        "final": 106,
+        "edits": 15,
+        "unlabeled": 13,
+        "fixed": 2,
+        "spoiled": 0,
+        "other": 0,
+        "wins": 0,
+        "losses": 0
+      },
+      "kitab": 6,
+      "prose": 6,
+      "positions": 542,
+      "recovered": {
+        "kitab": 340,
+        "prose": 340,
+        "reporting": 350,
+        "case": 352
+      }
+    },
+    "risalat-al-ghufran-95904020": {
+      "family": "hallberg",
+      "counts": {
+        "total": 128,
+        "kept": 124,
+        "duplicate": 0,
+        "overlap": 0,
+        "empty": 4
+      },
+      "metrics": {
+        "words": 1162,
+        "marked": 90,
+        "supplied": 32,
+        "priorExact": 24,
+        "exact": 24,
+        "priorFinal": 24,
+        "final": 24,
+        "edits": 9,
+        "unlabeled": 9,
+        "fixed": 0,
+        "spoiled": 0,
+        "other": 0,
+        "wins": 0,
+        "losses": 0
+      },
+      "kitab": 24,
+      "prose": 24,
+      "positions": 172,
+      "recovered": {
+        "kitab": 143,
+        "prose": 143,
+        "reporting": 143,
+        "case": 143
+      }
+    },
+    "bukhari": {
+      "family": "hadith-api",
+      "counts": {
+        "total": 384,
+        "kept": 299,
+        "duplicate": 0,
+        "overlap": 85,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 22620,
+        "marked": 20337,
+        "supplied": 15793,
+        "priorExact": 15269,
+        "exact": 15369,
+        "priorFinal": 12277,
+        "final": 12415,
+        "edits": 179,
+        "unlabeled": 0,
+        "fixed": 151,
+        "spoiled": 13,
+        "other": 15,
+        "wins": 110,
+        "losses": 10
+      },
+      "kitab": 14734,
+      "prose": 14812,
+      "positions": 63026,
+      "recovered": {
+        "kitab": 55786,
+        "prose": 55868,
+        "reporting": 56459,
+        "case": 56597
+      }
+    },
+    "muslim-ibn-al-hajjaj": {
+      "family": "hadith-api",
+      "counts": {
+        "total": 384,
+        "kept": 180,
+        "duplicate": 0,
+        "overlap": 204,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 10612,
+        "marked": 9753,
+        "supplied": 7450,
+        "priorExact": 7297,
+        "exact": 7354,
+        "priorFinal": 5684,
+        "final": 5751,
+        "edits": 88,
+        "unlabeled": 0,
+        "fixed": 76,
+        "spoiled": 9,
+        "other": 3,
+        "wins": 65,
+        "losses": 8
+      },
+      "kitab": 6953,
+      "prose": 7003,
+      "positions": 30864,
+      "recovered": {
+        "kitab": 27283,
+        "prose": 27339,
+        "reporting": 27697,
+        "case": 27764
+      }
+    },
+    "abu-dawud": {
+      "family": "hadith-api",
+      "counts": {
+        "total": 384,
+        "kept": 156,
+        "duplicate": 0,
+        "overlap": 228,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 9432,
+        "marked": 8815,
+        "supplied": 6858,
+        "priorExact": 6658,
+        "exact": 6713,
+        "priorFinal": 5320,
+        "final": 5391,
+        "edits": 93,
+        "unlabeled": 0,
+        "fixed": 79,
+        "spoiled": 8,
+        "other": 6,
+        "wins": 61,
+        "losses": 6
+      },
+      "kitab": 6382,
+      "prose": 6412,
+      "positions": 27373,
+      "recovered": {
+        "kitab": 24257,
+        "prose": 24289,
+        "reporting": 24589,
+        "case": 24660
+      }
+    },
+    "tirmidhi": {
+      "family": "hadith-api",
+      "counts": {
+        "total": 384,
+        "kept": 101,
+        "duplicate": 0,
+        "overlap": 283,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 9034,
+        "marked": 8513,
+        "supplied": 6736,
+        "priorExact": 6527,
+        "exact": 6567,
+        "priorFinal": 5260,
+        "final": 5305,
+        "edits": 73,
+        "unlabeled": 0,
+        "fixed": 55,
+        "spoiled": 10,
+        "other": 8,
+        "wins": 48,
+        "losses": 8
+      },
+      "kitab": 6208,
+      "prose": 6265,
+      "positions": 26089,
+      "recovered": {
+        "kitab": 23208,
+        "prose": 23277,
+        "reporting": 23599,
+        "case": 23644
+      }
+    },
+    "nasai": {
+      "family": "hadith-api",
+      "counts": {
+        "total": 384,
+        "kept": 138,
+        "duplicate": 0,
+        "overlap": 246,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 8279,
+        "marked": 7671,
+        "supplied": 6038,
+        "priorExact": 5867,
+        "exact": 5911,
+        "priorFinal": 4775,
+        "final": 4831,
+        "edits": 73,
+        "unlabeled": 0,
+        "fixed": 63,
+        "spoiled": 7,
+        "other": 3,
+        "wins": 49,
+        "losses": 5
+      },
+      "kitab": 5566,
+      "prose": 5601,
+      "positions": 23807,
+      "recovered": {
+        "kitab": 21088,
+        "prose": 21128,
+        "reporting": 21458,
+        "case": 21514
+      }
+    },
+    "ibn-majah": {
+      "family": "hadith-api",
+      "counts": {
+        "total": 384,
+        "kept": 77,
+        "duplicate": 0,
+        "overlap": 307,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 4227,
+        "marked": 3907,
+        "supplied": 3075,
+        "priorExact": 3015,
+        "exact": 3033,
+        "priorFinal": 2421,
+        "final": 2442,
+        "edits": 37,
+        "unlabeled": 1,
+        "fixed": 28,
+        "spoiled": 7,
+        "other": 1,
+        "wins": 25,
+        "losses": 7
+      },
+      "kitab": 2833,
+      "prose": 2852,
+      "positions": 12020,
+      "recovered": {
+        "kitab": 10655,
+        "prose": 10677,
+        "reporting": 10866,
+        "case": 10887
+      }
+    },
+    "al-hariri": {
+      "family": "wikimedia",
+      "counts": {
+        "total": 384,
+        "kept": 381,
+        "duplicate": 1,
+        "overlap": 2,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 10388,
+        "marked": 7872,
+        "supplied": 6621,
+        "priorExact": 84,
+        "exact": 83,
+        "priorFinal": 3734,
+        "final": 3774,
+        "edits": 94,
+        "unlabeled": 16,
+        "fixed": 53,
+        "spoiled": 13,
+        "other": 12,
+        "wins": 0,
+        "losses": 1
+      },
+      "kitab": 85,
+      "prose": 86,
+      "positions": 15960,
+      "recovered": {
+        "kitab": 10408,
+        "prose": 10415,
+        "reporting": 10608,
+        "case": 10648
+      }
+    },
+    "badi-al-zaman-al-hamadhani": {
+      "family": "wikimedia",
+      "counts": {
+        "total": 384,
+        "kept": 369,
+        "duplicate": 13,
+        "overlap": 2,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 12614,
+        "marked": 12295,
+        "supplied": 9555,
+        "priorExact": 5412,
+        "exact": 5413,
+        "priorFinal": 6090,
+        "final": 6129,
+        "edits": 147,
+        "unlabeled": 1,
+        "fixed": 84,
+        "spoiled": 45,
+        "other": 17,
+        "wins": 41,
+        "losses": 40
+      },
+      "kitab": 5300,
+      "prose": 5305,
+      "positions": 38540,
+      "recovered": {
+        "kitab": 30626,
+        "prose": 30636,
+        "reporting": 30854,
+        "case": 30893
+      }
+    },
+    "malik-ibn-anas": {
+      "family": "hadith-api",
+      "counts": {
+        "total": 384,
+        "kept": 181,
+        "duplicate": 0,
+        "overlap": 203,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 11084,
+        "marked": 10898,
+        "supplied": 8788,
+        "priorExact": 8133,
+        "exact": 8189,
+        "priorFinal": 6776,
+        "final": 6856,
+        "edits": 101,
+        "unlabeled": 0,
+        "fixed": 87,
+        "spoiled": 7,
+        "other": 7,
+        "wins": 63,
+        "losses": 7
+      },
+      "kitab": 7991,
+      "prose": 8031,
+      "positions": 33520,
+      "recovered": {
+        "kitab": 29832,
+        "prose": 29877,
+        "reporting": 30016,
+        "case": 30096
+      }
+    },
+    "ibn-hazm/al-muhalla": {
+      "family": "tashkeela",
+      "counts": {
+        "total": 256,
+        "kept": 203,
+        "duplicate": 1,
+        "overlap": 52,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 11753,
+        "marked": 9071,
+        "supplied": 7258,
+        "priorExact": 6298,
+        "exact": 6297,
+        "priorFinal": 5374,
+        "final": 5382,
+        "edits": 97,
+        "unlabeled": 18,
+        "fixed": 37,
+        "spoiled": 29,
+        "other": 13,
+        "wins": 27,
+        "losses": 28
+      },
+      "kitab": 6165,
+      "prose": 6198,
+      "positions": 28021,
+      "recovered": {
+        "kitab": 24664,
+        "prose": 24708,
+        "reporting": 24860,
+        "case": 24868
+      }
+    },
+    "abd-al-aziz-al-bukhari/kashf-al-asrar": {
+      "family": "tashkeela",
+      "counts": {
+        "total": 92,
+        "kept": 87,
+        "duplicate": 0,
+        "overlap": 5,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 14754,
+        "marked": 14723,
+        "supplied": 11084,
+        "priorExact": 10711,
+        "exact": 10702,
+        "priorFinal": 8407,
+        "final": 8412,
+        "edits": 139,
+        "unlabeled": 2,
+        "fixed": 59,
+        "spoiled": 54,
+        "other": 24,
+        "wins": 42,
+        "losses": 51
+      },
+      "kitab": 10560,
+      "prose": 10575,
+      "positions": 49269,
+      "recovered": {
+        "kitab": 44587,
+        "prose": 44607,
+        "reporting": 44811,
+        "case": 44816
+      }
+    },
+    "ibn-hisham/al-sira-al-nabawiyya": {
+      "family": "tashkeela",
+      "counts": {
+        "total": 256,
+        "kept": 232,
+        "duplicate": 0,
+        "overlap": 24,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 5561,
+        "marked": 5522,
+        "supplied": 4194,
+        "priorExact": 3117,
+        "exact": 3126,
+        "priorFinal": 2995,
+        "final": 3006,
+        "edits": 40,
+        "unlabeled": 1,
+        "fixed": 20,
+        "spoiled": 9,
+        "other": 10,
+        "wins": 16,
+        "losses": 7
+      },
+      "kitab": 3056,
+      "prose": 3065,
+      "positions": 17366,
+      "recovered": {
+        "kitab": 15161,
+        "prose": 15176,
+        "reporting": 15246,
+        "case": 15257
+      }
+    },
+    "al-waqidi/al-maghazi": {
+      "family": "tashkeela",
+      "counts": {
+        "total": 256,
+        "kept": 203,
+        "duplicate": 0,
+        "overlap": 53,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 11693,
+        "marked": 11631,
+        "supplied": 8540,
+        "priorExact": 6226,
+        "exact": 6243,
+        "priorFinal": 6228,
+        "final": 6256,
+        "edits": 98,
+        "unlabeled": 7,
+        "fixed": 53,
+        "spoiled": 25,
+        "other": 13,
+        "wins": 39,
+        "losses": 22
+      },
+      "kitab": 6118,
+      "prose": 6131,
+      "positions": 36612,
+      "recovered": {
+        "kitab": 32404,
+        "prose": 32442,
+        "reporting": 32632,
+        "case": 32660
+      }
+    },
+    "al-shafii/al-umm": {
+      "family": "tashkeela",
+      "counts": {
+        "total": 43,
+        "kept": 25,
+        "duplicate": 0,
+        "overlap": 18,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 3956,
+        "marked": 3954,
+        "supplied": 2877,
+        "priorExact": 2857,
+        "exact": 2856,
+        "priorFinal": 2201,
+        "final": 2211,
+        "edits": 37,
+        "unlabeled": 0,
+        "fixed": 23,
+        "spoiled": 13,
+        "other": 1,
+        "wins": 12,
+        "losses": 13
+      },
+      "kitab": 2825,
+      "prose": 2825,
+      "positions": 12226,
+      "recovered": {
+        "kitab": 10790,
+        "prose": 10790,
+        "reporting": 10845,
+        "case": 10855
+      }
+    },
+    "ali-zayn-al-abidin/al-sahifa-al-sajjadiyya": {
+      "family": "tashkeela",
+      "counts": {
+        "total": 256,
+        "kept": 242,
+        "duplicate": 0,
+        "overlap": 14,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 13291,
+        "marked": 13283,
+        "supplied": 10250,
+        "priorExact": 9199,
+        "exact": 9235,
+        "priorFinal": 7955,
+        "final": 8006,
+        "edits": 91,
+        "unlabeled": 0,
+        "fixed": 67,
+        "spoiled": 16,
+        "other": 8,
+        "wins": 50,
+        "losses": 14
+      },
+      "kitab": 8967,
+      "prose": 9007,
+      "positions": 38941,
+      "recovered": {
+        "kitab": 32855,
+        "prose": 32867,
+        "reporting": 33131,
+        "case": 33182
+      }
+    },
+    "van-dyck-gen": {
+      "family": "ebible",
+      "counts": {
+        "total": 128,
+        "kept": 128,
+        "duplicate": 0,
+        "overlap": 0,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 1842,
+        "marked": 1842,
+        "supplied": 1366,
+        "priorExact": 1221,
+        "exact": 1222,
+        "priorFinal": 945,
+        "final": 945,
+        "edits": 9,
+        "unlabeled": 0,
+        "fixed": 4,
+        "spoiled": 4,
+        "other": 1,
+        "wins": 4,
+        "losses": 3
+      },
+      "kitab": 1185,
+      "prose": 1221,
+      "positions": 6168,
+      "recovered": {
+        "kitab": 5231,
+        "prose": 5278,
+        "reporting": 5291,
+        "case": 5291
+      }
+    },
+    "van-dyck-psa": {
+      "family": "ebible",
+      "counts": {
+        "total": 128,
+        "kept": 128,
+        "duplicate": 0,
+        "overlap": 0,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 1133,
+        "marked": 1133,
+        "supplied": 834,
+        "priorExact": 700,
+        "exact": 701,
+        "priorFinal": 578,
+        "final": 580,
+        "edits": 6,
+        "unlabeled": 0,
+        "fixed": 3,
+        "spoiled": 1,
+        "other": 2,
+        "wins": 2,
+        "losses": 1
+      },
+      "kitab": 671,
+      "prose": 697,
+      "positions": 3856,
+      "recovered": {
+        "kitab": 3205,
+        "prose": 3231,
+        "reporting": 3241,
+        "case": 3243
+      }
+    },
+    "van-dyck-mat": {
+      "family": "ebible",
+      "counts": {
+        "total": 128,
+        "kept": 128,
+        "duplicate": 0,
+        "overlap": 0,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 1672,
+        "marked": 1669,
+        "supplied": 1255,
+        "priorExact": 1183,
+        "exact": 1184,
+        "priorFinal": 933,
+        "final": 938,
+        "edits": 10,
+        "unlabeled": 0,
+        "fixed": 7,
+        "spoiled": 2,
+        "other": 1,
+        "wins": 3,
+        "losses": 2
+      },
+      "kitab": 1157,
+      "prose": 1171,
+      "positions": 5583,
+      "recovered": {
+        "kitab": 4911,
+        "prose": 4925,
+        "reporting": 4943,
+        "case": 4948
+      }
+    },
+    "van-dyck-joh": {
+      "family": "ebible",
+      "counts": {
+        "total": 128,
+        "kept": 128,
+        "duplicate": 0,
+        "overlap": 0,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 1734,
+        "marked": 1734,
+        "supplied": 1263,
+        "priorExact": 1312,
+        "exact": 1318,
+        "priorFinal": 975,
+        "final": 980,
+        "edits": 8,
+        "unlabeled": 0,
+        "fixed": 6,
+        "spoiled": 1,
+        "other": 1,
+        "wins": 6,
+        "losses": 0
+      },
+      "kitab": 1279,
+      "prose": 1313,
+      "positions": 5630,
+      "recovered": {
+        "kitab": 5028,
+        "prose": 5055,
+        "reporting": 5067,
+        "case": 5072
+      }
+    },
+    "quran": {
+      "family": "tanzil",
+      "counts": {
+        "total": 384,
+        "kept": 350,
+        "duplicate": 4,
+        "overlap": 30,
+        "empty": 0
+      },
+      "metrics": {
+        "words": 4051,
+        "marked": 4050,
+        "supplied": 2646,
+        "priorExact": 3511,
+        "exact": 3509,
+        "priorFinal": 2604,
+        "final": 2601,
+        "edits": 3,
+        "unlabeled": 0,
+        "fixed": 0,
+        "spoiled": 3,
+        "other": 0,
+        "wins": 0,
+        "losses": 2
+      },
+      "kitab": 3560,
+      "prose": 3560,
+      "positions": 13122,
+      "recovered": {
+        "kitab": 12935,
+        "prose": 12935,
+        "reporting": 12893,
+        "case": 12890
+      }
+    }
+  },
+  "speed": {
+    "words": 14070,
+    "medianMs": {
+      "reporting": 171.48299099999986,
+      "case": 368.7867749999996
+    }
+  }
+}
