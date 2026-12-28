@@ -125,7 +125,10 @@ class PlaygroundSiteTest(unittest.TestCase):
 
     def test_arabic_preserves_mixed_text_and_pending_edits(self):
         page = self.open_page("/arabic.html")
-        original = "  كَتب\t\u200f   عن أبان بن، سَلَمَ\n📜  Latin  123"
+        page.evaluate("""Object.defineProperty(navigator,'clipboard',{value:{
+          writeText: async text => {window.copied = text;}
+        }})""")
+        original = "  كَتب\t\u200f   عن \u200f  أبان  بن، سَلَمَ\n📜  Latin  123"
         page.fill("#draft", original)
         page.evaluate("""() => {
           const send = Worker.prototype.postMessage;
@@ -142,7 +145,13 @@ class PlaygroundSiteTest(unittest.TestCase):
         marked = page.input_value("#marked")
         self.assertTrue(marked.startswith("  كَتب\t\u200f   "))
         self.assertTrue(marked.endswith("، سَلَمَ\n📜  Latin  123"))
+        self.assertIn(" \u200f  " + "أَبَانِ" + "  ", unicodedata.normalize("NFC", marked))
         self.assertNotEqual(marked, original)
+        page.click("#copy-marked")
+        self.assertEqual(page.evaluate("window.copied"), marked)
+        with page.expect_download() as downloaded:
+            page.click("#save-marked")
+        self.assertEqual(downloaded.value.path().read_bytes(), marked.encode())
         page.evaluate("window.holdExport = true")
         page.click("#convert")
         self.assertTrue(page.is_disabled("#convert"))
@@ -453,12 +462,22 @@ class PlaygroundSiteTest(unittest.TestCase):
     def test_dark_mode_and_preferences(self):
         page = self.open_page()
         self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "light")
+        page.click("#clear-text")
+        self.assertTrue(page.is_disabled("#review"))
         page.click("#theme-toggle")
         page.reload(wait_until="networkidle")
         self.assertEqual(page.get_attribute("#theme-toggle", "aria-pressed"), "true")
         self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "dark")
+        page.click("#arabic-tab")
+        self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "dark")
+        self.assertEqual(page.get_attribute("#theme-toggle", "title"), "Switch to light mode")
+        page.evaluate("location.hash = '#verse'")
+        self.assertEqual(page.get_attribute("#verse", "aria-pressed"), "true")
+        page.evaluate("location.hash = '#prose'")
+        self.assertEqual(page.get_attribute("#prose", "aria-pressed"), "true")
         page.click("#theme-toggle")
         self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "light")
+        self.assertEqual(page.get_attribute("#theme-toggle", "title"), "Switch to dark mode")
 
 
 if __name__ == "__main__":

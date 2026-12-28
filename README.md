@@ -2,58 +2,6 @@
 
 **Niqqud Noto 2.007** adds Hebrew vowel points as you type. **Polytonic Gentium 6.106** supplies Ancient Greek breathings, accents and iota subscripts. Both work through OpenType alone, so the source text stays searchable and ordinary copy preserves what you typed. Use **Export with marks** in the playground or the Dart package when you want Unicode diacritics in the text itself.
 
-The [pooled classical/dense joint trial](experiments/arabic-context/pooled.md)
-adds independent scholarly medieval witnesses: four HumaReC Pauline
-letters (Arabic/Greek/Latin, CC BY 4.0) and the CERES edition of
-al-Samarqandī’s dialectical logic (Arabic/English, CC BY-SA 4.0, Tier B).
-All 14 reading witnesses are independently byte-verified at [HF revision 28c0237](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/28c0237b6077a7f6321ed44fddd5b1fbfd0e802a) and available in CrispFolio; the five Arabic
-witnesses are evaluation only (10,316 reader words, 15.12% marked).
-On Sadeed the new raw joint .95 matches 34,623/51,701 words (9.9704%
-strict position errors), versus the earlier raw joint .95 (38,893;
-7.3795%) and combined candidate (38,870; 7.4128%). The pooled fit is
-not promoted. A fail-closed deployment preflight rejects adding marks
-at previously blank positions without independently verified absence
-evidence and rejects transitions with fewer than half of attempted edits
-annotated. This is a conservative safety guard, not a new accuracy claim.
-
-The [observed-mark KEEP/replacement residual](experiments/arabic-context/residual.md)
-reduces the pooled model's harmful insertions by design: 90,853 supervised
-labels, 25,055 parameters, no edits at blank positions. On full Sadeed:
-
-| Experimental arm | Exact words / 51,701 | Strict position error |
-| --- | ---: | ---: |
-| Original Tashkeel Kitab | 38,641 | 7.6666% |
-| Crisp prose baseline | 38,670 | 7.6488% |
-| Frozen combined | 38,870 | 7.4128% |
-| Earlier dense raw .95 | 38,893 | 7.3795% |
-| Pooled raw .95 | 34,623 | 9.9704% |
-| Residual raw .95 | 38,862 | 7.4061% |
-| Residual selected | 38,869 | 7.4132% |
-
-The residual's selected transition fails independent per-domain regression
-gates (Fadel and three classical controls); **no default change**. The font
-and contextual candidates remain distinct; these scores are experimental,
-not claims about the released font alone.
-
-A separate [Vetera Novis Greek commentary stress panel](experiments/greek-vetera-commentaries.json)
-covers 20 editions (101,435 scored words, 4,975 sentences selected at
-evenly spaced positions; five sentences / 160 estimated tokens excluded
-by the existing NFC parser). Comparing 6.102 with current 6.106:
-
-| Greek commentary test | 6.102 | 6.106 |
-| --- | ---: | ---: |
-| Bare exact | 96,883 / 101,435 (95.51%) | 96,961 / 101,435 (95.59%) |
-| Pitch removed exact | 95,733 / 101,435 (94.38%) | 97,060 / 101,435 (95.69%) |
-| Retained marks + missing pitch | 31,135 / 34,991 (88.98%) | 32,460 / 34,991 (92.77%) |
-| Supplied mark conflicts | 0 / 44,026 | 0 / 44,026 |
-
-Every work is non-decreasing for bare and retained-mark subset exactness.
-The source registry pins each edition and licence. These editions are
-often corrected First1K Greek; potential overlap with training and earlier
-evaluation means this is **not independent gold**. No text was used to fit
-or alter the font. Reproduce with `scripts/eval_greek_vetera_commentaries.py`
-and CrispFolio's commentary registry.
-
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) opens with **Crisp Tashkeel Prose 0.200** for vowel suggestions. Switch to [**Crisp Arud 1.001**](https://crispstrobe.github.io/crisp-diacritics/arabic.html#verse) to scan vowelled classical verse. The work of **iEasyBooks** inspired both fonts and provided their starting points. We extended [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab) for prose and adapted [Poetry Kitab](https://github.com/ieasybooks/poetry-kitab) for verse. You can compare the original fonts in the same editor.
 
 [How we built the Arabic fonts](#how-we-built-the-arabic-fonts) · [About and Impressum](https://crispstrobe.github.io/crisp-diacritics/about.html#impressum) · [Arabic benchmarks](https://crispstrobe.github.io/crisp-diacritics/arabic.html#benchmarks) · [Fonts and licences](third_party/README.md)
@@ -413,6 +361,39 @@ This remains a research diagnostic; **no default change**. The highest
 density acquisitions are modern translations, not classical Arabic
 prose. The report ranks edition- and rights-verified acquisition leads.
 
+The [pooled classical/dense joint trial](experiments/arabic-context/pooled.md)
+adds independent scholarly medieval witnesses: four HumaReC Pauline
+letters (Arabic/Greek/Latin, CC BY 4.0) and the CERES edition of
+al-Samarqandī’s dialectical logic (Arabic/English, CC BY-SA 4.0, Tier B).
+All 14 reading witnesses are independently byte-verified at [HF revision 28c0237](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/28c0237b6077a7f6321ed44fddd5b1fbfd0e802a) and available in CrispFolio; the five Arabic
+witnesses are evaluation only (10,316 reader words, 15.12% marked).
+On Sadeed the new raw joint .95 matches 34,623/51,701 words (9.9704%
+strict position errors), versus the earlier raw joint .95 (38,893;
+7.3795%) and combined candidate (38,870; 7.4128%). The pooled fit is
+not promoted. A fail-closed deployment preflight rejects adding marks
+at previously blank positions without independently verified absence
+evidence and rejects transitions with fewer than half of attempted edits
+annotated. This is a conservative safety guard, not a new accuracy claim.
+
+The [observed-mark KEEP/replacement residual](experiments/arabic-context/residual.md)
+reduces the pooled model's harmful insertions by design: 90,853 supervised
+labels, 25,055 parameters, no edits at blank positions. On full Sadeed:
+
+| Experimental arm | Exact words / 51,701 | Strict position error |
+| --- | ---: | ---: |
+| Original Tashkeel Kitab | 38,641 | 7.6666% |
+| Crisp prose baseline | 38,670 | 7.6488% |
+| Frozen combined | 38,870 | 7.4128% |
+| Earlier dense raw .95 | 38,893 | 7.3795% |
+| Pooled raw .95 | 34,623 | 9.9704% |
+| Residual raw .95 | 38,862 | 7.4061% |
+| Residual selected | 38,869 | 7.4132% |
+
+The residual's selected transition fails independent per-domain regression
+gates (Fadel and three classical controls); **no default change**. The font
+and contextual candidates remain distinct; these scores are experimental,
+not claims about the released font alone.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes
@@ -549,6 +530,25 @@ The evaluation counts breathings, diaeresis, subscript and pitch, including word
 - The Plato and Aristotle Readers supply the Greek texts via CrispFolio. Several works also occur in the reconstructed Perseus training list. Four Aristotle works without a listed training counterpart scored 95.38% from bare input across 92,633 words. Plato’s *Laches* falls in the reconstructed work split and scored 94.88%. The original training revisions are unknown.
 - The [Dionysius and Proclus report](dist/benchmark_greek_tei.json) covers the Vetera Novis texts of *Mystical Theology*, *Divine Names*, *Celestial Hierarchy*, *Elements of Theology* and the *Cratylus* commentary. The [other Greek readings](dist/benchmark_greek_works.json) include Proclus on the *Republic* (Kroll, University of Leipzig via First1KGreek). No corresponding training works were identified for these authors. Quotations can overlap.
 - Swete was used in training. The 16 readings include two versions each of Susanna and Bel and the Dragon. Rights labels and upstream URLs are in the reports. No First1K or Swete source text is redistributed.
+
+A separate [Vetera Novis Greek commentary stress panel](experiments/greek-vetera-commentaries.json)
+covers 20 editions (101,435 scored words, 4,975 sentences selected at
+evenly spaced positions; five sentences / 160 estimated tokens excluded
+by the existing NFC parser). Comparing 6.102 with current 6.106:
+
+| Greek commentary test | 6.102 | 6.106 |
+| --- | ---: | ---: |
+| Bare exact | 96,883 / 101,435 (95.51%) | 96,961 / 101,435 (95.59%) |
+| Pitch removed exact | 95,733 / 101,435 (94.38%) | 97,060 / 101,435 (95.69%) |
+| Retained marks + missing pitch | 31,135 / 34,991 (88.98%) | 32,460 / 34,991 (92.77%) |
+| Supplied mark conflicts | 0 / 44,026 | 0 / 44,026 |
+
+Every work is non-decreasing for bare and retained-mark subset exactness.
+The source registry pins each edition and licence. These editions are
+often corrected First1K Greek; potential overlap with training and earlier
+evaluation means this is **not independent gold**. No text was used to fit
+or alter the font. Reproduce with `scripts/eval_greek_vetera_commentaries.py`
+and CrispFolio's commentary registry.
 
 ### Hebrew
 

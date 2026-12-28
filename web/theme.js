@@ -7,6 +7,9 @@ function theme(dark) {
   root.dataset.theme = dark ? "dark" : "light";
   toggle.setAttribute("aria-pressed", String(dark));
   toggle.querySelector("use").setAttribute("href", dark ? "#icon-sun" : "#icon-moon");
+  const label = dark ? "Switch to light mode" : "Switch to dark mode";
+  toggle.title = label;
+  toggle.setAttribute("aria-label", label);
 }
 theme(preference ? preference === "dark" : system.matches);
 system.onchange = () => { if (!preference) theme(system.matches); };

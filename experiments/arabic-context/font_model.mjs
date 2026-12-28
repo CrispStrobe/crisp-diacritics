@@ -1,12 +1,18 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { sha } from "./model_io.mjs";
 
+const venv = fileURLToPath(new URL(
+  process.platform === "win32" ? "../../.venv/Scripts/python.exe" : "../../.venv/bin/python",
+  import.meta.url,
+));
+const python = process.env.PYTHON || (existsSync(venv) ? venv : process.platform === "win32" ? "python" : "python3");
+
 function predictions(font,corpus,expected){
   if(sha(readFileSync(font))!==expected)throw Error("Font SHA-256 mismatch");
   const script=fileURLToPath(new URL("shape_model.py",import.meta.url));
-  const child=spawnSync(process.env.PYTHON||"python3",[script,font],{
+  const child=spawnSync(python,[script,font],{
     input:JSON.stringify(corpus.map(row=>row.map(x=>x.w))),
     encoding:"utf8",maxBuffer:128*1024*1024
   });

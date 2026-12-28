@@ -75,12 +75,14 @@ for (const rel of required) {
   totalBytes += sz;
 }
 
-const html = readFileSync(join(outDir, "index.html"), "utf8");
-if (/<style[\s>]/i.test(html) || /\sstyle=/i.test(html)) {
-  throw new Error("Inline <style> or style= attribute violates strict CSP");
-}
-if (/<script(?![^>]*\bsrc=)/i.test(html)) {
-  throw new Error("Inline <script> violates strict CSP");
+for (const page of site.filter(file => file.endsWith(".html"))) {
+  const html = readFileSync(join(outDir, page), "utf8");
+  if (/<style[\s>]/i.test(html) || /\sstyle=/i.test(html)) {
+    throw new Error(`Inline <style> or style= attribute in ${page} violates strict CSP`);
+  }
+  if (/<script(?![^>]*\bsrc=)/i.test(html)) {
+    throw new Error(`Inline <script> in ${page} violates strict CSP`);
+  }
 }
 
 console.log(`Built ${required.length} assets into build/ (${(totalBytes / 1024 / 1024).toFixed(2)} MB total)`);

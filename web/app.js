@@ -76,6 +76,7 @@ function renderText() {
   $("strip").disabled = $("remove-some").disabled = !marks;
   $("undo").hidden = s.before === undefined;
   for (const id of ["clear-text", "copy", "export"]) $(id).disabled = !s.text;
+  $("review").disabled = !s.text.trim();
   $("sample").value = String(font.samples.findIndex(([, text]) => s.text === text));
 }
 
@@ -396,7 +397,7 @@ function route() {
   const greek = s.language === "greek";
   $("data-files").replaceChildren(greek ? "Polytonic Gentium 6.106 · " : "Niqqud Noto 2.007 · ");
   const files = greek
-    ? [["greek_works", "Greek readings"], ["greek_tei", "Vetera Novis"], ["greek_readers", "20 additional works"]]
+    ? [["greek_works", "Greek readings"], ["greek_tei", "Vetera Novis"], ["greek_readers", "20 additional works"], ["greek_intact", "Intact editions"]]
     : [["hebrew_works", "All Hebrew texts"], ["mishnah", "Mishnah option"]];
   for (const [tag, label] of files) {
     const a = el("a", label + " (JSON)");

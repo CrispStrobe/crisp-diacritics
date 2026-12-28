@@ -33,11 +33,13 @@ void main() {
     }
 
     expect(compose(await run(['hebrew', 'בראשית ברא אלהים'])), compose('בְּרֵאשִׁית בָּרָא אֱלֹהִים'));
+    expect(compose(await run(['hebrew', '--known-only', 'סעראדאריו מלך'])), startsWith('סעראדאריו מ'));
     expect(compose(await run(['hebrew', '--bare-name', '--dots-only', 'יהוה שמע ישראל'])), compose('יהוה שׁמע ישׂראל'));
     expect(compose(await run(['hebrew', '--mishnah', 'רבי יהודה אומר'])), compose('רְבִּי יְהוּדָה אוֹמֵר'));
     expect(await run(['hebrew', '--strip', 'בְּרֵאשִׁית']), 'בראשית');
 
     expect(await run(['greek', 'Εν αρχη ην ο λογος']), 'Ἐν ἀρχῇ ἦν ὁ λόγος');
+    expect(await run(['greek', '--bare-words', 'ἁ ἀγαθος, ανθρωπος']), 'ἁ ἀγαθος, ἄνθρωπος');
     expect(await run(['greek', '--no-grave', 'αυτον και θεον ειδεν']), 'αὐτόν καί θεόν εἶδεν');
     expect(await run(['greek', '--strip', 'Ἐν ἀρχῇ ἦν ὁ λόγος']), 'Εν αρχη ην ο λογος');
 

@@ -124,7 +124,10 @@ el("convert").onclick = async () => {
   el("status").textContent = "Preparing Unicode locally…";
   try {
     const source = drafts.prose;
-    const converted = await exportUnicode(el("font").value, source, el("reduced").checked ? ["ss01"] : []);
+    // Match the preview's spacing cleanup so cross-word GSUB rules fire across
+    // repeated spaces, tabs, NBSP and RLM while preserveSource keeps the original separators.
+    const normalized = source.replace(/[ \t\u00a0\u200f]+/g, " ");
+    const converted = await exportUnicode(el("font").value, normalized, el("reduced").checked ? ["ss01"] : []);
     if (revision !== request) return;
     const text = preserveSource(source, converted);
     copies.set(copyKey(), { source, text });
@@ -138,12 +141,34 @@ el("convert").onclick = async () => {
     if (revision === request) el("convert").disabled = false;
   }
 };
+el("copy-marked").onclick = async () => {
+  const value = el("marked").value;
+  try {
+    await navigator.clipboard.writeText(value);
+    el("status").textContent = "Editable Unicode copied.";
+  } catch {
+    el("marked").select();
+    el("status").textContent = "Clipboard unavailable. Copy the selected text manually.";
+  }
+};
+el("save-marked").onclick = () => {
+  const url = URL.createObjectURL(new Blob([el("marked").value], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = (el("font").value === "prose" ? "CrispTashkeelProse" : "TashkeelKitab") + ".txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+};
 el("scan").onclick = () => {
   if (drafts.verse !== examples.verse && !confirm("Replace your current verse draft?")) return;
   drafts.verse = el("marked").value;
   el("verse").click();
   el("draft").focus();
 };
+window.addEventListener("hashchange", () => {
+  if (location.hash === "#verse" && mode !== "verse") select("verse");
+  else if (location.hash === "#prose" && mode !== "prose") select("prose");
+});
 select(mode);
 
 const number = n => n.toLocaleString("en-US");
