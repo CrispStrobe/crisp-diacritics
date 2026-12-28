@@ -32,6 +32,14 @@ general restoration default. Fit and restore locally using the separate
 identifies scripture and legal-prose regressions; it is not safe to apply
 this policy automatically.
 
+The [small character encoder and agreement trial](neural.md) extends the
+masked fit to six authors, with portable JS inference and a stricter
+calibration gate. It is evaluation-only: no new policy cleared calibration.
+The [input pins](neural-inputs.json) and [full metrics](neural-results.json)
+include partially pointed scholarly and publisher prose, legal texts and
+scripture controls. The reproduction is CPU-only; model and source payloads
+stay local.
+
 ## Article trial
 
 The optional two-model bundle protects connecting kasra before words starting with ال. It uses the same [training inputs and credits](model-inputs.json) as the retained model. Use distinct model and output paths. The two formats are checked separately.

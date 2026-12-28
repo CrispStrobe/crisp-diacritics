@@ -289,6 +289,18 @@ Kitab (53,136 / 69,894). The 124 KB CPU-trained model is opt-in research for
 hadith because some legal witnesses and scripture controls regress. Existing
 defaults remain unchanged; no Tier B fit or threshold calibration.
 
+The [small character encoder experiment](experiments/arabic-context/neural.md)
+uses 44,791 observed endings from six Tier A authors. On a separately
+screened reserve of 171,177 marked words (33 evidence-bearing inputs),
+Kitab matched 108,831, Crisp Prose 109,407, reporting-only 112,290,
+the previous case classifier 112,776 and the new high-confidence neural
+diagnostic 112,698. The latter corrects 520 supplied endings and spoils
+18 (92.2% known-edit precision), versus 1,016 and 298 for the previous
+case classifier. Its 10,271 parameters occupy about 41 KB in raw float32.
+No new policy passed the stricter development gate, so neither the
+font nor the CLI default changes. Partially marked prose, including the
+scholarly Galen edition, remains a weak accuracy reference.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes
