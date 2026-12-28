@@ -46,6 +46,11 @@ transition, model agreement and the existing Q8 WASM engine. It has a
 separate validation-author gate; none is promoted. See the [62 exact input
 pins](morph-inputs.json) and [per-work report](morph-results.json).
 
+The [hierarchical abstention and independent external benchmark](hierarchical.md)
+adds 15 edition pins and all 1,200 SadeedDiac-25 paragraphs as evaluation-only
+Tier B. Validation support is insufficient; report full and overlap-screened
+strict and supplied-only metrics without promoting any new arm.
+
 ## Article trial
 
 The optional two-model bundle protects connecting kasra before words starting with ال. It uses the same [training inputs and credits](model-inputs.json) as the retained model. Use distinct model and output paths. The two formats are checked separately.

@@ -313,6 +313,16 @@ the existing Q8 LSTM matches 1,846 words versus 1,985 for Crisp Prose
 and 2,037 for the transition diagnostic. These are source-edition
 matches, not certified full vocalization. Defaults remain unchanged.
 
+The [hierarchical abstention and SadeedDiac-25 benchmark](experiments/arabic-context/hierarchical.md)
+compares all 1,200 expert-reviewed paragraphs, 51,701 reader words and 224,976
+positions (Tier B, evaluation only). Kitab, Crisp Prose, Q8 LSTM, reporting-only
+and the wide encoder match 38,641, 38,670, 32,560, 38,826 and 38,866 words,
+respectively. Strict position errors are 7.67%, 7.65%, 13.24%, 7.44% and
+7.42%; these are reader metrics, not directly the official benchmark scores.
+The new hierarchy has only one known edit across five independent validation
+authors and fails promotion. No defaults change. Internal-vowel accuracy and
+dense independently vocalized Tier A prose are the next priorities.
+
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) now opens with the experimental **Crisp Tashkeel Prose** font. Select **Tashkeel Kitab · reference** for the original. The preview and editable export use the selected font’s rules. Switching between fonts preserves the latest editable copy per font and ending setting for the same draft. For Canvas readers that lose cross-word context, copy the editable Unicode result. The text then contains actual combining marks.
 
 #### What the trial changes
