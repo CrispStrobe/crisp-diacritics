@@ -52,7 +52,7 @@
       <button id="verse" aria-pressed="false">Verse · Metre</button>
     </div>
     <div class="tools">
-      <button id="sample">Restore example</button><select id="arabic-sample" aria-label="Load Arabic example"></select><button id="strip-marks">Strip marks</button><select id="remove-some" aria-label="Remove selected kinds of Arabic marks" title="Remove selected kinds of Arabic marks"><option value="" disabled selected>Strip selectively</option><option value="vowels">Vowels only</option><option value="recitation">Recitation signs only</option></select><button id="open-file" title="Open a local UTF-8 .txt file">Open .txt</button><input id="file-input" type="file" accept=".txt,text/plain" hidden><button id="undo-draft" hidden>Undo</button><button id="clear">Clear</button>
+      <button id="sample">Restore example</button><select id="arabic-sample" aria-label="Load Arabic example"></select><button id="strip-marks">Strip marks</button><select id="remove-some" aria-label="Remove selected kinds of Arabic marks" title="Remove selected kinds of Arabic marks"><option value="" disabled selected>Strip selectively</option><option value="vowels">Vowels only</option><option value="recitation">Recitation signs only</option></select><button id="open-file" title="Open a local UTF-8 .txt file">Open .txt</button><input id="file-input" type="file" accept=".txt,text/plain" hidden><button id="read-toggle" aria-pressed="false" title="Hide the editor to focus on the vocalized reading view">Read</button><button id="undo-draft" hidden>Undo</button><button id="clear">Clear</button>
       <label id="fontChoice">Prose font
         <select id="font">
           <option value="prose">Crisp Tashkeel Prose</option>
@@ -93,6 +93,7 @@
     <button class="btn primary" id="convert">Prepare editable Unicode</button>
     <button class="btn" id="neural" aria-controls="comparison">Compare neural vowels · 3.1 MB model</button>
     <button class="btn primary" id="analyseVerse" hidden>Inspect metre and feet</button>
+    <button class="btn" id="copy-draft" title="Copy the original Arabic text unchanged">Copy original</button>
     <button class="btn" id="share-arabic" title="Copy a link containing this text and settings">Share link</button>
     <p id="status" role="status"></p>
   </div>

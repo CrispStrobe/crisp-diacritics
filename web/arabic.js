@@ -121,6 +121,7 @@ function render() {
   el("counts").textContent = plural(count, "word") + " · " + plural(marks, "typed mark");
   el("strip-marks").disabled = el("remove-some").disabled = !marks;
   el("review").disabled = !source.trim();
+  el("copy-draft").disabled = !source;
   el("from-latin").disabled = !/[a-z]/i.test(source);
   el("undo-draft").hidden = before[mode] === undefined;
   const matchIdx = sampleLists[mode].findIndex(([, text]) => text === source);
@@ -227,6 +228,28 @@ el("file-input").onchange = async e => {
   await loadLocalFile(file);
 };
 const arabicSurface = document.querySelector(".surface");
+el("read-toggle").onclick = () => {
+  const reading = arabicSurface.classList.toggle("reading-only");
+  el("read-toggle").setAttribute("aria-pressed", String(reading));
+  if (reading) {
+    el("keys").hidden = true;
+    el("keyboard-toggle").setAttribute("aria-expanded", "false");
+  }
+};
+el("copy-draft").onclick = async () => {
+  const source = drafts[mode];
+  try {
+    await navigator.clipboard.writeText(source);
+    el("status").textContent = "Original copied.";
+  } catch {
+    openDialog(
+      "source",
+      "Original text",
+      "Clipboard unavailable. Copy the selected text manually.",
+      source,
+    );
+  }
+};
 arabicSurface.addEventListener("dragover", e => {
   if (!e.dataTransfer?.types?.includes("Files")) return;
   e.preventDefault();

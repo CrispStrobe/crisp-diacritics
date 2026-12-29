@@ -5,11 +5,14 @@ Python-only CI), and runs full font-loading, UI, deep-link, CSP, and mobile
 overflow checks whenever Playwright + Chrome/Chromium are installed.
 """
 
+import hashlib
 import http.server
+import json
 import os
 import unicodedata
 import shutil
 import subprocess
+import tempfile
 import threading
 import unittest
 from pathlib import Path
@@ -182,6 +185,18 @@ class PlaygroundSiteTest(unittest.TestCase):
         self.assertTrue(second.is_disabled("#from-latin"))
         second.click("#undo-draft")
         self.assertEqual(second.input_value("#draft"), "mar7aba keef 7alak")
+        second.evaluate("""Object.defineProperty(navigator,'clipboard',{value:{
+          writeText: async text => {window.copiedDraft = text;}
+        }})""")
+        second.click("#copy-draft")
+        self.assertEqual(second.evaluate("window.copiedDraft"), "mar7aba keef 7alak")
+        second.click("#read-toggle")
+        self.assertEqual(second.get_attribute("#read-toggle", "aria-pressed"), "true")
+        self.assertTrue(second.is_hidden("#draft"))
+        self.assertTrue(second.is_visible("#reading"))
+        second.click("#read-toggle")
+        self.assertEqual(second.get_attribute("#read-toggle", "aria-pressed"), "false")
+        self.assertTrue(second.is_visible("#draft"))
         second.click("#verse")
         self.assertTrue(second.is_hidden("#from-latin"))
         second.select_option("#arabic-sample", "1")
@@ -594,6 +609,114 @@ class PlaygroundSiteTest(unittest.TestCase):
         page.click("#theme-toggle")
         self.assertEqual(page.evaluate("document.documentElement.dataset.theme"), "light")
         self.assertEqual(page.get_attribute("#theme-toggle", "title"), "Switch to dark mode")
+
+    def test_ar_hq_adjudication_workbench(self):
+        exp_dir = ROOT / "experiments" / "arabic-context"
+
+        class _WorkbenchHandler(http.server.SimpleHTTPRequestHandler):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, directory=str(exp_dir), **kwargs)
+
+            def log_message(self, format, *args):
+                pass
+
+        server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _WorkbenchHandler)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        page = None
+        try:
+            page = self.browser.new_page(accept_downloads=True)
+            errors = []
+            page.on("pageerror", lambda err: errors.append(str(err)))
+            page.goto(
+                f"http://127.0.0.1:{port}/adjudicate_workbench.html",
+                wait_until="networkidle",
+            )
+
+            span = "عن أَبَانَ بن"
+            digest = hashlib.sha256(span.encode("utf-8")).hexdigest()
+            queue = {
+                "schema": 1,
+                "purpose": "test",
+                "sources": {
+                    "sample_src": {
+                        "pin": "test-pin",
+                        "file": "sample.txt",
+                        "sha256": digest,
+                        "review": {
+                            "outside_brackets": [
+                                {
+                                    "row": 7,
+                                    "ref": "p.7",
+                                    "text_sha256": digest,
+                                    "unknown_internal_positions": 2,
+                                    "unknown_final_positions": 3,
+                                }
+                            ]
+                        },
+                    }
+                },
+            }
+
+            with tempfile.TemporaryDirectory() as tmp:
+                queue_path = Path(tmp) / "sequence-review.json"
+                queue_path.write_text(json.dumps(queue), encoding="utf-8")
+
+                page.locator("#queue-file").set_input_files(str(queue_path))
+                page.wait_for_function(
+                    "document.querySelector('#anchor-header').textContent.includes('sample_src:outside_brackets:7')"
+                )
+                page.fill("#reviewer", "test-editor")
+
+                # Fail-closed on SHA-256 mismatch
+                page.fill("#span-input", "نص مختلف")
+                page.wait_for_function(
+                    "document.querySelector('#hash-status').textContent.includes('SHA-256 mismatch')"
+                )
+                self.assertTrue(page.is_hidden("#decision-bar"))
+
+                # Exact pinned span unlocks adjudication
+                page.fill("#span-input", span)
+                page.wait_for_function(
+                    "document.querySelector('#hash-status').textContent.includes('SHA-256 verified')"
+                )
+                self.assertTrue(page.is_visible("#decision-bar"))
+
+                # Label first two unknown positions
+                page.click('[data-decision="confirmed_absent"]')
+                page.select_option("#mark-picker", "\u064e")
+                page.click('[data-decision="confirmed_mark"]')
+                self.assertIn("1 / 1 reviewed", page.inner_text("#progress"))
+
+                with page.expect_download() as download_info:
+                    page.click("#export-json")
+                adj_path = Path(tmp) / "adjudications.json"
+                download_info.value.save_as(str(adj_path))
+
+                # Validate exported JSON with the fail-closed CLI validator
+                proc = subprocess.run(
+                    [
+                        "node",
+                        str(exp_dir / "adjudicate_review.mjs"),
+                        "validate",
+                        str(adj_path),
+                        str(queue_path),
+                    ],
+                    check=True,
+                    capture_output=True,
+                    text=True,
+                )
+                totals = json.loads(proc.stdout)
+                self.assertEqual(totals["reviewedAnchors"], 1)
+                self.assertEqual(totals["confirmed_absent"], 1)
+                self.assertEqual(totals["confirmed_mark"], 1)
+                self.assertEqual(errors, [])
+        finally:
+            if page is not None:
+                page.close()
+            server.shutdown()
+            server.server_close()
 
 
 if __name__ == "__main__":

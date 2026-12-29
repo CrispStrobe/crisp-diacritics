@@ -75,6 +75,10 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
   - Added offline fail-closed browser adjudication workbench `experiments/arabic-context/adjudicate_workbench.html` (SHA-256 span verification, keyboard shortcuts, JSON export verified against `adjudicate_review.mjs validate`) to unblock human review of the 78 AR-HQ-20h5 anchors.
   - Audited the 97 `arud/misses.json` misses (49/97 in didactic *rajaz* poems, cadence `first_dead_bit` concentrated in positions 13–19) and documented the breakdown in `arud/README.md`.
   - Bumped `dart/pubspec.yaml` and `dart/CHANGELOG.md` to `0.3.0` for tagged GitHub Release `v0.3.0` and downstream `CrispFolio` pin sync.
+- [x] 2026-12-29 Dart CLI `--check`/`--json`, Arabic Read/print/Copy, native `arud` & workbench E2E:
+  - Added `--check` and `--json` offline word-accuracy evaluator to `dart/bin/crisp_diacritics.dart` (ignoring cantillation/meteg, Greek quantity, and Arabic recitation signs) with unit tests in `dart/test/cli_test.dart`.
+  - Added **Copy original** (`#copy-draft`), **Read** view toggle (`#read-toggle` / `.surface.reading-only`), and `@media print` stylesheet to `web/arabic.html`, `web/arabic.css`, and `web/arabic.js`.
+  - Added native C++17 `crisp-arud` regression suite (`tests/test_arud_cli.py`) and end-to-end Playwright SHA-256 + `adjudicate_review.mjs validate` test for `experiments/arabic-context/adjudicate_workbench.html`.
 
 ## Priorities after the classical Arabic prose trial
 

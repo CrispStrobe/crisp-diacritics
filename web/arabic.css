@@ -55,3 +55,11 @@ address { font-style: normal }
 #prosody code { display: block; white-space: pre-wrap; background: var(--soft); padding: 12px; border-radius: 6px }
 #prosody bdi { color: var(--accent); font-size: 1.3rem }
 #prosody summary { font: inherit; margin-top: .75rem; color: var(--accent) }
+.surface.reading-only > .pane:first-child { display: none }
+.surface.reading-only #reading { max-height: none }
+@media print {
+  header, .intro, .toolbar, .statusline, .actions, #keys, #comparison, #prosody, #result,
+  .downloads, .learn, .metrics, footer, .surface > .pane:first-child, .pane-title { display: none }
+  .panel { border: none; box-shadow: none }
+  #reading { max-height: none; overflow: visible; color: black }
+}

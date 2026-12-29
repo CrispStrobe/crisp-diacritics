@@ -1,3 +1,7 @@
+## Unreleased
+
+- Added CLI `--check` and `--json` offline mark-accuracy evaluator (strips marks, predicts locally with active options, and reports exact word matches and up to 20 sample diffs).
+
 ## 0.3.0 (2026-12-29)
 
 - Updated Hebrew and Greek rule assets to match Niqqud Noto 2.008 (`ענין זה` construct fix) and Polytonic Gentium 6.107 (boundary-aware `ss08` context and grave flip).

@@ -101,6 +101,19 @@ void main() {
       tempDir.deleteSync(recursive: true);
     }
 
+    final hebCheck = await run(['hebrew', '--check', 'בְּרֵאשִׁ֖ית בָּרָא אֱלֹהִים']);
+    expect(hebCheck, contains('Exact matches: 3 / 3 (100.00%)'));
+
+    final grcJson = jsonDecode(await run(['greek', '--check', '--json', 'Ἐν ἀρχῇ ἦν ὁ λόγος'])) as Map<String, Object?>;
+    expect(grcJson['total'], 5);
+    expect(grcJson['matches'], 5);
+    expect(grcJson['differences'], isEmpty);
+
+    final arbJson = jsonDecode(await run(['arabic', '--check', '--json', 'عَنْ أَبَانِ بْنِ'])) as Map<String, Object?>;
+    expect(arbJson['total'], 3);
+    expect(arbJson['matches'], lessThan(3));
+    expect(arbJson['differences'], isNotEmpty);
+
     final out = StringBuffer(), err = StringBuffer();
     expect(await cli.runCli(['arabic', '--rules'], out: out, err: err), 2);
     expect(err.toString(), contains('Missing path'));
@@ -113,5 +126,14 @@ void main() {
     err.clear();
     expect(await cli.runCli(['beta', '--changes', 'lo/gos'], out: out, err: err), 2);
     expect(err.toString(), contains('only valid for hebrew, greek, or arabic'));
+    err.clear();
+    expect(await cli.runCli(['hebrew', '--json', 'שלום'], out: out, err: err), 2);
+    expect(err.toString(), contains('--json is only valid with --check'));
+    err.clear();
+    expect(await cli.runCli(['hebrew', '--check', '--strip', 'שלום'], out: out, err: err), 2);
+    expect(err.toString(), contains('--check cannot be combined'));
+    err.clear();
+    expect(await cli.runCli(['beta', '--check', 'lo/gos'], out: out, err: err), 2);
+    expect(err.toString(), contains('--check is only valid'));
   });
 }

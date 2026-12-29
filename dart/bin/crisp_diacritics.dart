@@ -31,6 +31,8 @@ Options:
                        greek:  accents, breathings, other
                        arabic: vowels, recitation
   --changes            Emit UTF-16 TextChange spans as JSON instead of text
+  --check              Strip marks, predict locally, and score exact word matches
+  --json               Emit --check evaluation report as JSON
   -i, --input <path>   Read UTF-8 input from a file instead of stdin/args
   -o, --output <path>  Write UTF-8 output to a file instead of stdout
   --to-beta            Beta: convert Unicode Greek back to Beta Code
@@ -38,6 +40,8 @@ Options:
 
 If no text arguments or --input are given, reads UTF-8 lines from stdin.
 ''';
+
+final _wordPattern = RegExp(r'''\p{L}[\p{L}\p{M}]*(?:['’"׳״]\p{L}[\p{L}\p{M}]*)*''', unicode: true);
 
 const _stripKindMap = {
   'hebrew': {
@@ -87,6 +91,62 @@ bool _sameFilePath(String a, String b) {
   return false;
 }
 
+Set<MarkKind> _allKindsFor(String command) => switch (command) {
+  'hebrew' => {MarkKind.hebrewPoints, MarkKind.hebrewAccents},
+  'greek' => {MarkKind.greekAccents, MarkKind.greekBreathings, MarkKind.greekOther},
+  'arabic' => {MarkKind.arabicVowels, MarkKind.arabicRecitation},
+  _ => const <MarkKind>{},
+};
+
+String _normalizeForCheck(String word, String command) {
+  final cleaned = switch (command) {
+    'hebrew' => withoutMarks(word, {MarkKind.hebrewAccents}),
+    'arabic' => withoutMarks(word, {MarkKind.arabicRecitation}),
+    'greek' => String.fromCharCodes(decompose(word).where((r) => r != 0x0304 && r != 0x0306)),
+    _ => word,
+  };
+  return compose(cleaned);
+}
+
+Map<String, Object?> _evaluateCheck(
+  String command,
+  List<String> lines,
+  Diacritizer diacritizer,
+  Amount amount,
+  Set<MarkOption> options,
+) {
+  final allKinds = _allKindsFor(command);
+  var total = 0;
+  var matches = 0;
+  var wordPos = 0;
+  final diffs = <Map<String, Object?>>[];
+
+  for (final line in lines) {
+    final bare = withoutMarks(line, allKinds);
+    final predictedLine = diacritizer.convert(bare, amount: amount, options: options);
+    final origWords = [for (final m in _wordPattern.allMatches(line)) m[0]!];
+    final predWords = [for (final m in _wordPattern.allMatches(predictedLine)) m[0]!];
+    final count = origWords.length < predWords.length ? origWords.length : predWords.length;
+    for (var i = 0; i < count; i++) {
+      wordPos++;
+      final orig = origWords[i];
+      final pred = predWords[i];
+      final origNorm = _normalizeForCheck(orig, command);
+      final bareWord = compose(withoutMarks(origNorm, allKinds));
+      if (origNorm == bareWord) continue; // Ignore unmarked words.
+      total++;
+      final predNorm = _normalizeForCheck(pred, command);
+      if (origNorm == predNorm) {
+        matches++;
+      } else if (diffs.length < 20) {
+        diffs.add({'word': wordPos, 'expected': orig, 'predicted': pred});
+      }
+    }
+  }
+
+  return {'total': total, 'matches': matches, 'accuracy': total == 0 ? 0.0 : matches / total, 'differences': diffs};
+}
+
 Future<Uint8List> _readAsset(String name) async {
   final uri = await Isolate.resolvePackageUri(Uri.parse('package:crisp_diacritics/assets/$name'));
   if (uri != null) {
@@ -120,6 +180,8 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
   var strip = false;
   String? stripOnlySpec;
   var emitChanges = false;
+  var checkMode = false;
+  var jsonMode = false;
   var toBeta = false;
   String? rulesPath;
   String? inputPath;
@@ -227,6 +289,10 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
           strip = true;
         case '--changes':
           emitChanges = true;
+        case '--check':
+          checkMode = true;
+        case '--json':
+          jsonMode = true;
         case '--to-beta':
           toBeta = true;
         default:
@@ -239,6 +305,14 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
     }
   }
 
+  if (jsonMode && !checkMode) {
+    stderrSink.writeln('--json is only valid with --check');
+    return 2;
+  }
+  if (checkMode && (strip || stripOnlySpec != null || emitChanges)) {
+    stderrSink.writeln('--check cannot be combined with --strip, --strip-only, or --changes');
+    return 2;
+  }
   if (inputPath != null && positional.isNotEmpty) {
     stderrSink.writeln('Cannot combine --input with positional text arguments');
     return 2;
@@ -250,6 +324,54 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
   if (inputPath != null && outputPath != null && _sameFilePath(inputPath, outputPath)) {
     stderrSink.writeln('Input and output paths must differ: $outputPath');
     return 2;
+  }
+
+  Future<List<String>> readAllLines() async {
+    if (inputPath != null) {
+      final raw = File(inputPath).readAsStringSync().replaceFirst('\uFEFF', '');
+      return const LineSplitter().convert(raw);
+    }
+    if (positional.isNotEmpty) return [positional.join(' ')];
+    final stream = inputLines ?? stdin.transform(utf8.decoder).transform(const LineSplitter());
+    return await stream.toList();
+  }
+
+  if (checkMode) {
+    if (command == 'beta' || command == 'latin') {
+      stderrSink.writeln('--check is only valid for hebrew, greek, or arabic');
+      return 2;
+    }
+    final Uint8List bytes;
+    if (rulesPath != null) {
+      final file = File(rulesPath);
+      if (!file.existsSync()) {
+        stderrSink.writeln('Rules file not found: $rulesPath');
+        return 2;
+      }
+      bytes = file.readAsBytesSync();
+    } else {
+      bytes = await _readAsset('$command.cdr');
+    }
+    final diacritizer = Diacritizer.read(bytes);
+    final lines = await readAllLines();
+    final report = _evaluateCheck(command, lines, diacritizer, amount, options);
+    final fileBuffer = outputPath == null ? null : StringBuffer();
+    final sink = fileBuffer ?? stdoutSink;
+    if (jsonMode) {
+      sink.writeln(jsonEncode(report));
+    } else {
+      final total = report['total']! as int;
+      final matches = report['matches']! as int;
+      final pct = total == 0 ? '0.00' : (100 * matches / total).toStringAsFixed(2);
+      sink.writeln('Exact matches: $matches / $total ($pct%)');
+      for (final diff in (report['differences']! as List<Object?>).cast<Map<String, Object?>>()) {
+        sink.writeln('  Word ${diff['word']}: ${diff['expected']} -> ${diff['predicted']}');
+      }
+    }
+    if (outputPath != null) {
+      File(outputPath).writeAsStringSync(fileBuffer.toString());
+    }
+    return 0;
   }
 
   final String Function(String) transform;
@@ -271,12 +393,7 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
       if (parsed == null) return 2;
       kinds = parsed;
     } else {
-      kinds = switch (command) {
-        'hebrew' => {MarkKind.hebrewPoints, MarkKind.hebrewAccents},
-        'greek' => {MarkKind.greekAccents, MarkKind.greekBreathings, MarkKind.greekOther},
-        'arabic' => {MarkKind.arabicVowels, MarkKind.arabicRecitation},
-        _ => const <MarkKind>{},
-      };
+      kinds = _allKindsFor(command);
     }
     transform = emitChanges ? (line) => _encodeChanges(removalOf(line, kinds)) : (line) => withoutMarks(line, kinds);
   } else {
