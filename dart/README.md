@@ -62,7 +62,7 @@ dart run crisp_diacritics beta "mh=nin a)/eide"
 dart run crisp_diacritics latin "mar7aba keef 7alak"
 ```
 
-Pass `--strip` to remove all marks for the language, `--strip-only <kinds>` to remove specific mark kinds (`points`/`cantillation`, `accents`/`breathings`/`other`, `vowels`/`recitation`), `--changes` to emit JSON `TextChange` spans, `--rules <path>` to load a custom `.cdr` pack (such as `prose.cdr` exported via `python scripts/export_dart_rules.py --prose-output build/prose.cdr`), or pipe UTF-8 lines on stdin.
+Pass `--strip` to remove all marks for the language, `--strip-only <kinds>` to remove specific mark kinds (`points`/`cantillation`, `accents`/`breathings`/`other`, `vowels`/`recitation`), `--changes` to emit JSON `TextChange` spans, `--rules <path>` to load a custom `.cdr` pack (such as `prose.cdr` exported via `python scripts/export_dart_rules.py --prose-output build/prose.cdr`), `-i`/`--input <path>` and `-o`/`--output <path>` for UTF-8 file I/O, or pipe UTF-8 lines on stdin.
 
 ## Development
 

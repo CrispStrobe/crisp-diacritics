@@ -166,6 +166,7 @@ class PlaygroundSiteTest(unittest.TestCase):
             "#file-input",
             {"name": "sample.txt", "mimeType": "text/plain", "buffer": "\ufeffعن أبان بن\r\nسطر".encode("utf-8")},
         )
+        second.wait_for_function("() => document.getElementById('status').textContent.includes('Loaded sample.txt.')")
         self.assertEqual(second.input_value("#draft"), "عن أبان بن\nسطر")
         second.click("#undo-draft")
         self.assertEqual(second.input_value("#draft"), "كِتَابٌ\u06D6")
@@ -342,6 +343,7 @@ class PlaygroundSiteTest(unittest.TestCase):
             "#file-input",
             {"name": "homer.txt", "mimeType": "text/plain", "buffer": "\ufeffεν αρχη\r\nην ο λογος".encode("utf-8")},
         )
+        page.wait_for_function("() => document.getElementById('notice').textContent.includes('Loaded homer.txt.')")
         self.assertEqual(page.input_value("#editor"), "εν αρχη\nην ο λογος")
         page.click("#undo")
         self.assertEqual(page.input_value("#editor"), "mh=nin a)/eide, *)axilh=os")

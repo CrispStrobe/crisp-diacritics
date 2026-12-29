@@ -128,7 +128,7 @@ Choose one Hebrew display mode (default, `ss01`, `ss02` or `ss05`). You can add 
   \newfontfamily\hebrewfont[Script=Hebrew]{Niqqud Noto}
   \newfontfamily\greekfont[Script=Greek]{Polytonic Gentium}
   ```
-- **Flutter, CLI & Apps That Need Actual Unicode Marks:** Engines that cannot pick a `COLR` palette (or editors/pipelines that need real Unicode diacritics saved to disk/DOCX/Markdown) should use the pure-Dart package in [`dart/`](dart/README.md) (`dart run crisp_diacritics hebrew|greek|arabic|beta|latin ...`), which runs the exact same rules (including `ss03`–`ss06`) and returns word-by-word `TextChange` spans so rich formatting stays intact.
+- **Flutter, CLI & Apps That Need Actual Unicode Marks:** Engines that cannot pick a `COLR` palette (or editors/pipelines that need real Unicode diacritics saved to disk/DOCX/Markdown) should use the pure-Dart package in [`dart/`](dart/README.md) (`dart run crisp_diacritics hebrew|greek|arabic|beta|latin ...`), which runs the exact same rules (including `ss03`–`ss08`, `--rules <path>`, `--strip-only <kinds>`, `--changes` JSON spans, and UTF-8 `-i`/`-o` file I/O) and returns word-by-word `TextChange` spans so rich formatting stays intact.
 
 ---
 
@@ -148,17 +148,19 @@ Choose one Hebrew display mode (default, `ss01`, `ss02` or `ss05`). You can add 
 
 ### 4. Using the playground
 
-**Compare** shows the source alongside the live font. **Read** hides the editing controls. Use the keyboard to insert individual characters, inspect Unicode code points, or remove just one kind of mark and undo the change. To try the Greek completion rules, choose *Breathings without pitch accents* or strip just the pitch accents from your own passage.
+**Compare** shows the source alongside the live font with synchronized scrolling. **Read** hides the editing controls. Use the on-screen keyboard to insert letters or marks (Hebrew, Ancient Greek, and Arabic), inspect Unicode code points, open or drag-and-drop a local UTF-8 `.txt` file (up to 50,000 characters), or remove all marks or one kind of mark (`Niqqud`/`Cantillation`, `Pitch`/`Breathings`, `Vowels`/`Recitation signs`) with single-step Undo. To try the Greek completion rules, choose *Breathings without pitch accents* or strip just the pitch accents from your own passage.
 
-**Review additions** offers full readings for bare Greek and Hebrew words. Select individual suggestions, then copy or save the reviewed text. Nothing is selected initially. Words with existing marks stay as supplied. A possible Greek enclitic may legitimately be unaccented.
+In Ancient Greek, **Beta → Greek** converts pasted TLG/Perseus/Diorisis Beta Code (`mh=nin a)/eide, *)axilh=os` → `μῆνιν ἄειδε, Ἀχιλῆος`) directly in the editor with Undo, and **Copy Beta Code** inside the Export and Review dialogs converts the polytonic Unicode result back to canonical Beta Code.
+
+**Review additions** offers word-by-word readings for bare Hebrew, Ancient Greek, and Arabic words, with **Select all** and **Clear** controls alongside pagination. Select individual suggestions, then copy or save the reviewed text. Nothing is selected initially. Words with existing marks stay as supplied. A possible Greek enclitic may legitimately be unaccented.
 
 In Greek, **Check pitch only** inside **Check marks** removes only acute, grave and circumflex accents. It scores words originally bearing pitch, retains other marks and temporarily ignores the bare-only option.
 
-**Check marks** predicts from an unmarked copy of your passage on your device. It uses full pointing and your current reading options, even in a reduced display mode. Only words with relevant marks in the original count. The first twelve differences appear alongside the original spellings. Partly marked words can disagree simply because a mark was missing. Try the Hebrew *Wisdom of Solomon* (Warsaw 1885), Ibn Gabirol or Ibn Tibbon samples via Sefaria, or Plato’s *Crito* and *Phaedrus* via the Plato Reader.
+**Check marks** predicts from an unmarked copy of your passage on your device across Hebrew, Ancient Greek, and Arabic. It uses full pointing and your current reading options, even in a reduced display mode (or active Arabic font/ending toggle). Only words with relevant marks in the original count. The first twelve differences appear alongside the original spellings. Partly marked words can disagree simply because a mark was missing. Try the Hebrew *Wisdom of Solomon* (Warsaw 1885), Ibn Gabirol or Ibn Tibbon samples via Sefaria, Plato’s *Crito* and *Phaedrus* via the Plato Reader, or the curated Arabic prose and verse examples (including `عن أبان بن` and a 3-line Muʿallaqa *rawī* check).
 
 **Mishnah readings** switches `רבי` from `רַבִּי` to `רְבִּי`. A typed patah overrides that preference. In Greek, compare `το εν` → `τὸ ἕν` with `το εν τω κοσμω` → `τὸ ἐν τῷ κόσμῳ`. A supplied breathing can determine the reading, as in `ἑν και` → `ἓν καί`.
 
-**Copy original** preserves your source. **Export with marks** runs the Dart rules locally in a worker and lets you copy or save a separate text file. It loads the selected language’s rules on demand and handles up to 50,000 UTF-16 code units per export. Supplied marks remain in the export even if a display mode hides them. **Share link** includes the passage and settings in the URL fragment. Anyone with the link can read it. The page keeps drafts in memory and stores only the theme preference in local storage.
+**Copy original** preserves your source. **Export with marks** (and **Prepare editable Unicode** on Arabic) runs the Dart rules locally in a worker and lets you copy or save a separate `.txt` file. It loads the selected language’s rules on demand and handles up to 50,000 UTF-16 code units per export. Supplied marks remain in the export even if a display mode hides them. **Embed CSS** generates ready-to-paste `@font-face` and `font-feature-settings` rules matching your active font and options. **Share link** includes the passage and settings in the URL fragment. Anyone with the link can read it. The page keeps drafts in memory and stores only the theme preference in local storage.
 
 ### 5. Running the playground locally
 

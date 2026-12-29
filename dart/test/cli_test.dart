@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:crisp_diacritics/crisp_diacritics.dart';
 import 'package:test/test.dart';
@@ -77,6 +78,28 @@ void main() {
     expect(await run(['beta'], stdinLines: ['lo/gos', '*qe/os']), 'λόγος\nΘέος');
     expect(compose(await run(['hebrew', '--rules', 'lib/assets/hebrew.cdr', 'שלום'])), compose('שָׁלוֹם'));
     expect(compose(await run(['hebrew', '--rules=lib/assets/hebrew.cdr', 'שלום'])), compose('שָׁלוֹם'));
+
+    final tempDir = Directory.systemTemp.createTempSync('crisp_cli_test_');
+    try {
+      final inputFile = File('${tempDir.path}/in.txt')..writeAsStringSync('\uFEFFΕν αρχη\r\nην ο λογος\n');
+      final outputFile = File('${tempDir.path}/out.txt');
+      expect(await run(['greek', '-i', inputFile.path, '-o', outputFile.path]), isEmpty);
+      expect(outputFile.readAsStringSync().trimRight(), 'Ἐν ἀρχῇ\nἦν ὁ λόγος');
+
+      final outErr = StringBuffer(), errBuf = StringBuffer();
+      expect(await cli.runCli(['greek', '-i', inputFile.path, '-o', inputFile.path], out: outErr, err: errBuf), 2);
+      expect(errBuf.toString(), contains('Input and output paths must differ'));
+
+      errBuf.clear();
+      expect(await cli.runCli(['greek', '--input=${inputFile.path}', 'extra'], out: outErr, err: errBuf), 2);
+      expect(errBuf.toString(), contains('Cannot combine --input'));
+
+      errBuf.clear();
+      expect(await cli.runCli(['greek', '-i', '${tempDir.path}/missing.txt'], out: outErr, err: errBuf), 2);
+      expect(errBuf.toString(), contains('Input file not found'));
+    } finally {
+      tempDir.deleteSync(recursive: true);
+    }
 
     final out = StringBuffer(), err = StringBuffer();
     expect(await cli.runCli(['arabic', '--rules'], out: out, err: err), 2);

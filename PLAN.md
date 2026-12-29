@@ -66,6 +66,10 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
   - Added selective mark stripping (`#remove-some`: `Vowels only` / `Recitation signs only`) alongside `#strip-marks` in `web/arabic.html` + `web/arabic.js`.
   - Added on-device **Open `.txt`** (`#open-file` / `#file-input`, 50,000-char guard, BOM/CRLF cleanup, single-step Undo, zero network calls) to both `web/index.html` and `web/arabic.html` with Playwright E2E and 320px zero-overflow coverage.
 - [x] 2026-12-29 Greek Copy Beta Code, drag-and-drop `.txt` & Arabic sample picker: added **Copy Beta Code** (`#copy-beta`) to Greek Export/Review modals in `web/index.html` + `web/app.js`; added drag-and-drop `.txt` loading (`.surface.dropping` CSS highlight, zero inline styles) to both playgrounds; added curated Prose & Verse sample picker (`#arabic-sample`, including `عن أبان بن`, partial editorial, vowelled Check marks, and 3-line Muʿallaqa rawī samples) to `web/arabic.html` + `web/arabic.js`.
+- [x] 2026-12-29 CI file-load race fix, Dart CLI `-i`/`-o` UTF-8 I/O & README sync:
+  - Fixed async `file.text()` race after `set_input_files()` in `tests/test_site.py` (which caused GitHub Pages CI run `52533211709` to fail on line 169) by awaiting the loaded status/notice before asserting editor contents.
+  - Added `-i`/`--input <path>` and `-o`/`--output <path>` UTF-8 file I/O flags (with BOM stripping and fail-closed checks against missing inputs, same input/output path, and conflicting positional args) to `dart/bin/crisp_diacritics.dart` + `dart/test/cli_test.dart`.
+  - Updated `README.md` Section 4 and Dart docs (`dart/README.md`, `dart/CHANGELOG.md`) to reflect Arabic Review/Check/Strip/samples, Greek Beta Code conversion/export, local `.txt` open/drop, and the new Dart CLI flags.
 
 ## Priorities after the classical Arabic prose trial
 

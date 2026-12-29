@@ -31,10 +31,12 @@ Options:
                        greek:  accents, breathings, other
                        arabic: vowels, recitation
   --changes            Emit UTF-16 TextChange spans as JSON instead of text
+  -i, --input <path>   Read UTF-8 input from a file instead of stdin/args
+  -o, --output <path>  Write UTF-8 output to a file instead of stdout
   --to-beta            Beta: convert Unicode Greek back to Beta Code
   -h, --help           Show this help message
 
-If no text arguments are given, reads UTF-8 lines from stdin.
+If no text arguments or --input are given, reads UTF-8 lines from stdin.
 ''';
 
 const _stripKindMap = {
@@ -75,6 +77,16 @@ String _encodeChanges(List<TextChange> changes) => jsonEncode([
   for (final c in changes) {'start': c.start, 'end': c.end, 'text': c.text},
 ]);
 
+bool _sameFilePath(String a, String b) {
+  final fileA = File(a);
+  final fileB = File(b);
+  if (fileA.absolute.uri.normalizePath() == fileB.absolute.uri.normalizePath()) return true;
+  if (fileA.existsSync() && fileB.existsSync()) {
+    return fileA.resolveSymbolicLinksSync() == fileB.resolveSymbolicLinksSync();
+  }
+  return false;
+}
+
 Future<Uint8List> _readAsset(String name) async {
   final uri = await Isolate.resolvePackageUri(Uri.parse('package:crisp_diacritics/assets/$name'));
   if (uri != null) {
@@ -110,6 +122,8 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
   var emitChanges = false;
   var toBeta = false;
   String? rulesPath;
+  String? inputPath;
+  String? outputPath;
   final options = <MarkOption>{};
   final positional = <String>[];
   var parseFlags = true;
@@ -137,6 +151,42 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
         return 2;
       }
       rulesPath = rest[++i];
+      continue;
+    }
+    if (parseFlags && arg.startsWith('--input=')) {
+      inputPath = arg.substring('--input='.length);
+      if (inputPath.isEmpty) {
+        stderrSink.writeln('Missing path after --input=\n');
+        stderrSink.write(_usage);
+        return 2;
+      }
+      continue;
+    }
+    if (parseFlags && (arg == '-i' || arg == '--input')) {
+      if (i + 1 >= rest.length) {
+        stderrSink.writeln('Missing path after $arg\n');
+        stderrSink.write(_usage);
+        return 2;
+      }
+      inputPath = rest[++i];
+      continue;
+    }
+    if (parseFlags && arg.startsWith('--output=')) {
+      outputPath = arg.substring('--output='.length);
+      if (outputPath.isEmpty) {
+        stderrSink.writeln('Missing path after --output=\n');
+        stderrSink.write(_usage);
+        return 2;
+      }
+      continue;
+    }
+    if (parseFlags && (arg == '-o' || arg == '--output')) {
+      if (i + 1 >= rest.length) {
+        stderrSink.writeln('Missing path after $arg\n');
+        stderrSink.write(_usage);
+        return 2;
+      }
+      outputPath = rest[++i];
       continue;
     }
     if (parseFlags && arg.startsWith('--strip-only=')) {
@@ -189,6 +239,19 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
     }
   }
 
+  if (inputPath != null && positional.isNotEmpty) {
+    stderrSink.writeln('Cannot combine --input with positional text arguments');
+    return 2;
+  }
+  if (inputPath != null && !File(inputPath).existsSync()) {
+    stderrSink.writeln('Input file not found: $inputPath');
+    return 2;
+  }
+  if (inputPath != null && outputPath != null && _sameFilePath(inputPath, outputPath)) {
+    stderrSink.writeln('Input and output paths must differ: $outputPath');
+    return 2;
+  }
+
   final String Function(String) transform;
   if (command == 'beta' || command == 'latin') {
     if (emitChanges || strip || stripOnlySpec != null) {
@@ -234,14 +297,25 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
         : (line) => diacritizer.convert(line, amount: amount, options: options);
   }
 
-  if (positional.isNotEmpty) {
-    stdoutSink.writeln(transform(positional.join(' ')));
-    return 0;
+  final fileBuffer = outputPath == null ? null : StringBuffer();
+  final sink = fileBuffer ?? stdoutSink;
+
+  if (inputPath != null) {
+    final raw = File(inputPath).readAsStringSync().replaceFirst('\uFEFF', '');
+    for (final line in const LineSplitter().convert(raw)) {
+      sink.writeln(transform(line));
+    }
+  } else if (positional.isNotEmpty) {
+    sink.writeln(transform(positional.join(' ')));
+  } else {
+    final lines = inputLines ?? stdin.transform(utf8.decoder).transform(const LineSplitter());
+    await for (final line in lines) {
+      sink.writeln(transform(line));
+    }
   }
 
-  final lines = inputLines ?? stdin.transform(utf8.decoder).transform(const LineSplitter());
-  await for (final line in lines) {
-    stdoutSink.writeln(transform(line));
+  if (outputPath != null) {
+    File(outputPath).writeAsStringSync(fileBuffer.toString());
   }
   return 0;
 }
