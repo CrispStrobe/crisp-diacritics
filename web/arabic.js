@@ -1,6 +1,6 @@
 import { rhyme } from "./rhyme.js";
 import { exportUnicode } from "./export.js";
-import { inspectText, stats, stripMarks } from "./unicode.js";
+import { compareMarks, inspectText, stats, stripMarks } from "./unicode.js";
 
 const el = id => document.getElementById(id);
 const examples = {
@@ -134,7 +134,7 @@ function select(next) {
   el("guide").textContent = verse ?
     "Enter vowelled classical verse, one line per bayt. Separate the halves with a spaced # or three spaces." :
     "Paste unvowelled Arabic. Review the suggested vowels below or prepare an editable copy.";
-  el("endings").hidden = el("convert").hidden = verse;
+  el("endings").hidden = el("convert").hidden = el("check-marks").hidden = verse;
   el("draft").value = drafts[mode];
   render();
 }
@@ -215,8 +215,105 @@ el("scan").onclick = () => {
   el("draft").focus();
 };
 
+el("copy-neural").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(el("suggestion").value);
+    el("status").textContent = "Neural comparison copied.";
+  } catch {
+    el("suggestion").select();
+    el("status").textContent = "Clipboard unavailable. Copy the selected text manually.";
+  }
+};
+
+// Synchronize vertical scrolling between original draft and live preview panes.
+for (const [src, dst] of [[el("draft"), el("reading")], [el("reading"), el("draft")]]) {
+  src.addEventListener("scroll", () => {
+    const srcMax = src.scrollHeight - src.clientHeight;
+    const dstMax = dst.scrollHeight - dst.clientHeight;
+    if (srcMax <= 0 || dstMax <= 0) return;
+    const target = src.scrollTop * dstMax / srcMax;
+    if (Math.abs(dst.scrollTop - target) > 1) dst.scrollTop = target;
+  });
+}
+
+// On-screen Arabic letter and tashkeel keyboard.
+const arabicLetters = "ابتثجحخدذرزسشصضطظعغفقكلمنهوىيءآأؤإئة";
+const arabicMarks = "\u064e\u064f\u0650\u0651\u0652\u064b\u064c\u064d\u0670";
+function buildKeyboard() {
+  const host = el("keys");
+  host.replaceChildren();
+  const makeRow = () => {
+    const row = document.createElement("div");
+    row.className = "key-row";
+    row.dir = "rtl";
+    row.lang = "ar";
+    return row;
+  };
+  const addKey = (insert, display, title, row) => {
+    const btn = document.createElement("button");
+    btn.textContent = display;
+    btn.title = title;
+    btn.setAttribute("aria-label", title);
+    btn.onmousedown = e => e.preventDefault();
+    btn.onclick = () => {
+      const target = el("draft");
+      const prev = target.value;
+      target.setRangeText(insert, target.selectionStart, target.selectionEnd, "end");
+      if (target.value !== prev) {
+        before[mode] = prev;
+        render();
+      }
+      target.focus({ preventScroll: true });
+    };
+    row.append(btn);
+  };
+  const lettersRow = makeRow();
+  for (const ch of arabicLetters) addKey(ch, ch, ch, lettersRow);
+  const marksRow = makeRow();
+  for (const mark of arabicMarks) {
+    const [, entry] = inspectText("ب" + mark, "arabic");
+    addKey(mark, "◌" + mark, entry?.name || mark, marksRow);
+  }
+  addKey(" # ", "#", "Hemistich separator", marksRow);
+  addKey(" ", "␣", "Space", marksRow);
+  host.append(lettersRow, marksRow);
+}
+buildKeyboard();
+el("keyboard-toggle").onclick = () => {
+  const open = el("keys").hidden;
+  el("keys").hidden = !open;
+  el("keyboard-toggle").setAttribute("aria-expanded", String(open));
+};
+
 const modal = el("modal");
 const dialogText = el("dialog-text");
+let modalRequest = 0;
+
+function openDialog(kind, title, hint, value = "") {
+  const isInspect = kind === "inspect";
+  const isUrl = kind === "url";
+  const isCss = kind === "css";
+  const isCheck = kind === "check";
+  const isLoading = kind === "loading";
+  el("dialog-title").textContent = title;
+  el("hint").textContent = hint;
+  dialogText.hidden = isCss || isCheck || isLoading;
+  dialogText.readOnly = !isInspect;
+  dialogText.dir = isUrl ? "ltr" : "rtl";
+  dialogText.lang = isUrl ? "en" : "ar";
+  dialogText.classList.toggle("url", isUrl);
+  dialogText.value = value;
+  el("inspection").hidden = !isInspect;
+  el("mark-check").hidden = !isCheck;
+  el("snippet").hidden = !isCss;
+  el("snippet").textContent = isCss ? value : "";
+  el("copy-dialog").hidden = isCheck || isLoading;
+  el("copy-dialog").textContent = isCss ? "Copy CSS" : isUrl ? "Copy link" : "Copy text";
+  if (isInspect) paintInspection();
+  if (!modal.open) modal.showModal();
+  if (isUrl) dialogText.select();
+}
+
 function paintInspection() {
   const { characters, marks } = stats(dialogText.value, "arabic");
   el("summary").textContent = plural(characters, "code point") + " · " + plural(marks, "typed mark")
@@ -236,31 +333,36 @@ function paintInspection() {
 dialogText.oninput = () => { if (!el("inspection").hidden) paintInspection(); };
 el("dismiss").onclick = () => modal.close();
 modal.onclose = () => {
+  ++modalRequest;
   dialogText.value = "";
   el("codes").replaceChildren();
+  el("mark-differences").tBodies[0].replaceChildren();
+  el("mark-score").textContent = "";
 };
 el("copy-dialog").onclick = async () => {
+  const isCss = !el("snippet").hidden;
+  const value = isCss ? el("snippet").textContent : dialogText.value;
   try {
-    await navigator.clipboard.writeText(dialogText.value);
-    el("hint").textContent = "Copied.";
+    await navigator.clipboard.writeText(value);
+    el("hint").textContent = isCss ? "CSS copied." : "Copied.";
   } catch {
-    dialogText.select();
+    if (isCss) {
+      const range = document.createRange();
+      range.selectNodeContents(el("snippet"));
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+    } else {
+      dialogText.select();
+    }
     el("hint").textContent = "Clipboard unavailable. Copy the selection manually.";
   }
 };
-el("inspect").onclick = () => {
-  el("dialog-title").textContent = "Unicode inspector";
-  el("hint").textContent = "Your original Arabic text appears below. Paste another sample here to inspect it without changing your draft.";
-  dialogText.readOnly = false;
-  dialogText.dir = "rtl";
-  dialogText.lang = "ar";
-  dialogText.classList.remove("url");
-  dialogText.value = drafts[mode];
-  el("inspection").hidden = false;
-  el("copy-dialog").textContent = "Copy text";
-  paintInspection();
-  if (!modal.open) modal.showModal();
-};
+el("inspect").onclick = () => openDialog(
+  "inspect",
+  "Unicode inspector",
+  "Your original Arabic text appears below. Paste another sample here to inspect it without changing your draft.",
+  drafts[mode],
+);
 el("share-arabic").onclick = async () => {
   const url = new URL(location.href);
   url.hash = buildLink();
@@ -273,17 +375,89 @@ el("share-arabic").onclick = async () => {
     await navigator.clipboard.writeText(url.href);
     el("status").textContent = "Link copied with text and settings.";
   } catch {
-    el("dialog-title").textContent = "Share link";
-    el("hint").textContent = "Copy the selected link. Anyone with this link can read the included text.";
-    dialogText.readOnly = true;
-    dialogText.dir = "ltr";
-    dialogText.lang = "en";
-    dialogText.classList.add("url");
-    dialogText.value = url.href;
-    el("inspection").hidden = true;
-    el("copy-dialog").textContent = "Copy link";
-    if (!modal.open) modal.showModal();
-    dialogText.select();
+    openDialog(
+      "url",
+      "Share link",
+      "Copy the selected link. Anyone with this link can read the included text.",
+      url.href,
+    );
+  }
+};
+
+function embedArabicCSS() {
+  const verse = mode === "verse";
+  const fontKey = verse ? el("verseFont").value : el("font").value;
+  const meta = {
+    prose: ["Crisp Tashkeel Prose", "CrispTashkeelProse.woff2"],
+    arabic: ["Tashkeel Kitab", "TashkeelKitab.woff2"],
+    arud: ["Crisp Arud", "CrispArud.woff2"],
+    poetry: ["Poetry Kitab", "PoetryKitab.woff2"],
+  }[fontKey];
+  const reduced = !verse && el("reduced").checked;
+  return `@font-face {
+  font-family: "${meta[0]}";
+  src: url("./${meta[1]}") format("woff2");
+  font-display: swap;
+}
+
+.arabic-${verse ? "verse" : "prose"} {
+  font-family: "${meta[0]}", serif;
+  direction: rtl;${reduced ? '\n  font-feature-settings: "ss01" 1;' : ""}${verse ? "\n  white-space: pre;" : ""}
+  line-height: 2;
+}`;
+}
+el("css-arabic").onclick = () => openDialog(
+  "css",
+  "Embed " + el("heading").textContent.replace(" · reference", ""),
+  "Place the WOFF2 file next to your stylesheet. This CSS matches the active Arabic font and options.",
+  embedArabicCSS(),
+);
+
+el("check-marks").onclick = async () => {
+  const id = ++modalRequest;
+  const source = drafts.prose;
+  const table = el("mark-differences");
+  table.hidden = true;
+  table.tBodies[0].replaceChildren();
+  el("mark-score").textContent = "";
+  const instructions = "Paste vowelled Arabic prose (or copy an editable result here) to compare against a fresh local prediction.";
+  const bare = stripMarks(source, "arabic", "vowels");
+  if (bare === source) return openDialog("check", "Check marks", instructions);
+  openDialog("loading", "Check marks", "Predicting vowels from an unmarked copy on this device…");
+  try {
+    const normalized = bare.replace(/[ \t\u00a0\u200f]+/g, " ");
+    const predicted = await exportUnicode(el("font").value, normalized, el("reduced").checked ? ["ss01"] : []);
+    if (id !== modalRequest || !modal.open) return;
+    const aligned = preserveSource(bare, predicted);
+    const { total, matches, differences } = compareMarks(source, aligned, "arabic", 12);
+    if (!total) return openDialog("check", "Check marks", instructions);
+    openDialog(
+      "check",
+      "Check marks",
+      "A fresh local prediction uses " + el("heading").textContent + (el("reduced").checked ? " (final vowels hidden)" : "") +
+        ". Recitation signs are ignored; your draft stays unchanged.",
+    );
+    el("mark-score").textContent = "Exact matches · " + matches.toLocaleString("en-US") + " of " +
+      plural(total, "marked word") + " (" + (100 * matches / total).toFixed(1) + "%)";
+    if (!differences.length) return;
+    table.caption.textContent = (differences.length < total - matches ? "First " : "") +
+      plural(differences.length, "difference") + " · Word numbers include unmarked words";
+    for (const { position, source: srcWord, prediction: predWord } of differences) {
+      const tr = table.tBodies[0].insertRow();
+      const th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = String(position);
+      tr.append(th);
+      for (const word of [srcWord, predWord]) {
+        const cell = tr.insertCell();
+        cell.dir = "rtl";
+        cell.lang = "ar";
+        cell.textContent = word;
+      }
+    }
+    table.hidden = false;
+  } catch (error) {
+    if (id === modalRequest && modal.open) el("hint").textContent = error.message;
   }
 };
 

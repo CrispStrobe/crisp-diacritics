@@ -118,6 +118,7 @@ export function stats(text, language) {
 // Retain the supplied forms for display, including e.g. cantillation.
 export function compareMarks(source, prediction, language, limit = 12, pitchOnly = false) {
   const relevant = language === "hebrew" ? markGroups.hebrew.points :
+    language === "arabic" ? markGroups.arabic.vowels :
     pitchOnly ? markGroups.greek.pitch : /[\u0300\u0301\u0308\u0313\u0314\u0342\u0345]/u;
   function reading(word) {
     let bare = "", marked = "";

@@ -2,6 +2,7 @@
 @font-face { font-family: Poetry; src: url("./CrispArud.woff2") format("woff2") }
 @font-face { font-family: PoetryKitab; src: url("./PoetryKitab.woff2") format("woff2") }
 @font-face { font-family: CrispProse; src: url("./CrispTashkeelProse.woff2") format("woff2") }
+:root[data-language=arabic] { --plain: serif }
 #specimen, #reading.prose { font-family: CrispProse, serif }
 #specimen { font-size: clamp(52px, 5vw, 72px) }
 #draft, #marked, #suggestion, #dialog-text { font: 1.65rem/1.95 serif }

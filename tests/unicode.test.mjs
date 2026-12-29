@@ -132,6 +132,17 @@ test("Arabic strip, stats and inspection keep hamza, madda and other scripts int
   assert.equal(stripMarks("قَالُوا\u06D6", "arabic", "vowels"), "قالوا\u06D6");
 });
 
+test("Arabic mark check normalizes shadda/vowel order and ignores recitation signs", () => {
+  const source = "café إِنَّ أَبَانِ بْنِ\u06D6 كتاب";
+  const prediction = "café إِنَ\u0651 أَبَانَ بْنِ كِتَابٌ";
+  assert.deepEqual(compareMarks(source, prediction, "arabic"), {
+    total: 3,
+    matches: 2,
+    differences: [{ position: 3, source: "أَبَانِ", prediction: "أَبَانَ" }],
+  });
+  assert.equal(compareMarks("قالوا\u06D6", "قَالُوا", "arabic").total, 0);
+});
+
 
 test("pitch score excludes breathing-only words and compares the accented letter", () => {
   const score = compareMarks("ὁ ἀρχῇ ἦν", "ο αρχή ῆν", "greek", 12, true);
