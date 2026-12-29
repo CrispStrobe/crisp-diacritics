@@ -54,7 +54,7 @@ writeFileSync(join(outDir, "reports.js"), "export const reports = " + JSON.strin
 buildUnicode(root, outDir);
 
 const required = [
-  ...site, ...arabic, "arabic.cdr", "prose.cdr",
+  ...site, ...arabic, "arabic.cdr", "prose.cdr", "arabic_words.xz",
   "reports.js", "export.js", "export-dart.js", "export-worker.js", "export-licenses.txt",
   "hebrew.cdr", "greek.cdr",
   "fonts/NotoSerifHebrew.ttf",

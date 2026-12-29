@@ -1,4 +1,4 @@
-## Unreleased
+## 0.3.0 (2026-12-29)
 
 - Updated Hebrew and Greek rule assets to match Niqqud Noto 2.008 (`ענין זה` construct fix) and Polytonic Gentium 6.107 (boundary-aware `ss08` context and grave flip).
 - Added `MarkOption.mishnah` (`--mishnah`), `MarkOption.bareWordsOnly` (`--bare-words`), and CLI `--rules <path>`, `--strip-only <kinds>`, `--changes` (JSON `TextChange` spans), and `-i`/`--input` + `-o`/`--output` UTF-8 file I/O.

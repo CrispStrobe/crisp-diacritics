@@ -6,6 +6,9 @@ import 'package:crisp_diacritics/crisp_diacritics.dart';
 @JS('createDiacritizer')
 external set _createDiacritizer(JSFunction initializer);
 
+@JS('createLatinToArabic')
+external set _createLatinToArabic(JSFunction initializer);
+
 JSFunction _read(JSUint8Array data) {
   final rules = Diacritizer.read(data.toDart);
   final hebrew = rules.script == MarkedScript.hebrew;
@@ -31,6 +34,12 @@ JSFunction _read(JSUint8Array data) {
   return convert.toJS;
 }
 
+JSFunction _readLatin(JSUint8Array data) {
+  final reader = LatinToArabic.read(data.toDart);
+  return ((String text) => reader.convert(text)).toJS;
+}
+
 void main() {
   _createDiacritizer = _read.toJS;
+  _createLatinToArabic = _readLatin.toJS;
 }

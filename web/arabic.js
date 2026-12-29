@@ -1,5 +1,5 @@
 import { rhyme } from "./rhyme.js";
-import { exportUnicode } from "./export.js";
+import { convertLatinArabic, exportUnicode } from "./export.js";
 import { compareMarks, inspectText, reviewAdditions, stats, stripMarks } from "./unicode.js";
 
 const el = id => document.getElementById(id);
@@ -14,6 +14,7 @@ const sampleLists = {
     ["Editorial · partial vowels", "عن أَبَانَ بن عثمان قال"],
     ["Check · Vowelled hadith", "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى"],
     ["Modern prose", "ذهب الرجل إلى المدرسة في الصباح الباكر"],
+    ["Arabizi · Latin to Arabic", "mar7aba keef 7alak, inshallah"],
   ],
   verse: [
     ["Imruʾ al-Qays · Ṭawīl", examples.verse],
@@ -120,6 +121,7 @@ function render() {
   el("counts").textContent = plural(count, "word") + " · " + plural(marks, "typed mark");
   el("strip-marks").disabled = el("remove-some").disabled = !marks;
   el("review").disabled = !source.trim();
+  el("from-latin").disabled = !/[a-z]/i.test(source);
   el("undo-draft").hidden = before[mode] === undefined;
   const matchIdx = sampleLists[mode].findIndex(([, text]) => text === source);
   el("arabic-sample").value = matchIdx >= 0 ? String(matchIdx) : "";
@@ -156,7 +158,7 @@ function select(next) {
   el("guide").textContent = verse ?
     "Enter vowelled classical verse, one line per bayt. Separate the halves with a spaced # or three spaces." :
     "Paste unvowelled Arabic. Review the suggested vowels below or prepare an editable copy.";
-  el("endings").hidden = el("convert").hidden = el("check-marks").hidden = el("review").hidden = verse;
+  el("endings").hidden = el("convert").hidden = el("check-marks").hidden = el("review").hidden = el("from-latin").hidden = verse;
   const picker = el("arabic-sample");
   picker.replaceChildren(
     new Option("Examples", ""),
@@ -173,6 +175,27 @@ for (const id of ["prose", "verse"]) el(id).onclick = () => {
 };
 el("clear").onclick = () => { replaceDraft(""); el("draft").focus(); };
 el("strip-marks").onclick = () => replaceDraft(stripMarks(el("draft").value, "arabic"));
+el("from-latin").onclick = async () => {
+  const source = drafts.prose;
+  if (!/[a-z]/i.test(source)) return;
+  const request = revision;
+  el("from-latin").disabled = true;
+  el("status").textContent = "Converting Latin-script Arabic locally…";
+  try {
+    const converted = await convertLatinArabic(source);
+    if (revision !== request) return;
+    if (converted === source) {
+      el("status").textContent = "No Latin-script Arabic words to convert.";
+    } else {
+      replaceDraft(converted);
+      el("status").textContent = "Converted Latin-script Arabic.";
+    }
+  } catch (error) {
+    if (revision === request) el("status").textContent = error.message;
+  } finally {
+    if (revision === request) el("from-latin").disabled = !/[a-z]/i.test(el("draft").value);
+  }
+};
 el("arabic-sample").onchange = e => {
   const idx = Number(e.target.value);
   if (Number.isInteger(idx) && sampleLists[mode][idx]) replaceDraft(sampleLists[mode][idx][1]);

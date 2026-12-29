@@ -70,6 +70,11 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
   - Fixed async `file.text()` race after `set_input_files()` in `tests/test_site.py` (which caused GitHub Pages CI run `52533211709` to fail on line 169) by awaiting the loaded status/notice before asserting editor contents.
   - Added `-i`/`--input <path>` and `-o`/`--output <path>` UTF-8 file I/O flags (with BOM stripping and fail-closed checks against missing inputs, same input/output path, and conflicting positional args) to `dart/bin/crisp_diacritics.dart` + `dart/test/cli_test.dart`.
   - Updated `README.md` Section 4 and Dart docs (`dart/README.md`, `dart/CHANGELOG.md`) to reflect Arabic Review/Check/Strip/samples, Greek Beta Code conversion/export, local `.txt` open/drop, and the new Dart CLI flags.
+- [x] 2026-12-29 v0.3.0 release, lazy Latin → Arabic, AR-HQ-20h5 workbench & arud audit:
+  - Exposed `LatinToArabic` lazily via `web/export.dart`, `web/export-worker.js`, `web/export.js`, `web/export-build.mjs` (`arabic_words.xz`), and added **Latin → Arabic** (`#from-latin`) + Arabizi sample to `web/arabic.html` + `web/arabic.js` with Node (`tests/export.test.mjs`) and Playwright E2E coverage.
+  - Added offline fail-closed browser adjudication workbench `experiments/arabic-context/adjudicate_workbench.html` (SHA-256 span verification, keyboard shortcuts, JSON export verified against `adjudicate_review.mjs validate`) to unblock human review of the 78 AR-HQ-20h5 anchors.
+  - Audited the 97 `arud/misses.json` misses (49/97 in didactic *rajaz* poems, cadence `first_dead_bit` concentrated in positions 13–19) and documented the breakdown in `arud/README.md`.
+  - Bumped `dart/pubspec.yaml` and `dart/CHANGELOG.md` to `0.3.0` for tagged GitHub Release `v0.3.0` and downstream `CrispFolio` pin sync.
 
 ## Priorities after the classical Arabic prose trial
 

@@ -3,6 +3,12 @@ importScripts("./export-dart.js");
 const converters = new Map();
 
 async function load(language) {
+  if (language === "latin") {
+    const response = await fetch("./arabic_words.xz");
+    if (!response.ok) throw new Error("Dictionary unavailable");
+    const convert = self.createLatinToArabic(new Uint8Array(await response.arrayBuffer()));
+    return text => convert(text);
+  }
   const path = { hebrew: "./hebrew.cdr", greek: "./greek.cdr", arabic: "./arabic.cdr", prose: "./prose.cdr" }[language];
   const response = await fetch(path);
   if (!response.ok) throw new Error("Rules unavailable");

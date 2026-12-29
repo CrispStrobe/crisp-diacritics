@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { exportUnicode } from "../build/export.js";
+import { convertLatinArabic, exportUnicode } from "../build/export.js";
 
 globalThis.self = globalThis;
 await import("../build/export-dart.js");
@@ -41,7 +41,7 @@ test("export keeps manual marks and unrelated text, including line endings", () 
   for (const form of ["NFC", "NFD"]) {
     assert.equal(greek("ἐν ἀρχῃ".normalize(form), []).normalize(), "ἐν ἀρχῇ");
     assert.equal(greek("λόγος τινος, λόγος τιμη", ["ss08"]), "λόγος τινος, λόγος τιμῇ");
-  assert.equal(greek("ἁνθρωπος".normalize(form), []).normalize(), "ἅνθρωπος");
+    assert.equal(greek("ἁνθρωπος".normalize(form), []).normalize(), "ἅνθρωπος");
   }
 });
 
@@ -49,7 +49,9 @@ test("raw selections, empty input and validation never need a worker or network"
   assert.equal(await exportUnicode("hebrew", "בַראשית", ["ss02", "ss03"]), "בַראשית");
   assert.equal(await exportUnicode("greek", "ἀρχη", ["ss03"]), "ἀρχη");
   assert.equal(await exportUnicode("greek", ""), "");
+  assert.equal(await convertLatinArabic(""), "");
   await assert.rejects(exportUnicode("hebrew", "א".repeat(50_001)), RangeError);
+  await assert.rejects(convertLatinArabic("a".repeat(50_001)), RangeError);
   await assert.rejects(exportUnicode("unknown", "λόγος"), TypeError);
 });
 
@@ -60,4 +62,10 @@ test("ss08 keeps editorial readings and still completes adjacent bare words", ()
 
 test("Arabic plain mode leaves the input alone", async () => {
   assert.equal(await exportUnicode("arabic", "كتاب", ["ss02"]), "كتاب");
+});
+
+test("compiled LatinToArabic converts Arabizi phrases locally", () => {
+  const latin = self.createLatinToArabic(new Uint8Array(read("build/arabic_words.xz")));
+  assert.equal(latin("mar7aba keef 7alak"), "مرحبا كيف حالك");
+  assert.equal(latin("inshallah"), "إن شاء الله");
 });

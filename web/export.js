@@ -43,3 +43,16 @@ export async function exportUnicode(language, text, features = []) {
     pending.set(id, { resolve, reject, timer: setTimeout(reset, 60_000) });
   });
 }
+
+/** Convert Latin-script Arabic (Arabizi) to Arabic script lazily on this device. */
+export async function convertLatinArabic(text) {
+  if (!text) return text;
+  if (text.length > 50_000) throw new RangeError("Convert up to 50,000 characters at a time.");
+  clearTimeout(idleTimer);
+  worker ??= start();
+  return new Promise((resolve, reject) => {
+    const id = ++nextId;
+    worker.postMessage({ id, language: "latin", text, features: [] });
+    pending.set(id, { resolve, reject, timer: setTimeout(reset, 60_000) });
+  });
+}

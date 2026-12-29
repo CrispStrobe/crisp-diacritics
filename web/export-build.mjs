@@ -15,7 +15,7 @@ export function buildUnicode(root, outDir) {
   for (const name of ["export.js", "export-worker.js"]) {
     copyFileSync(join(root, "web", name), join(outDir, name));
   }
-  for (const name of ["hebrew.cdr", "greek.cdr", "arabic.cdr"]) {
+  for (const name of ["hebrew.cdr", "greek.cdr", "arabic.cdr", "arabic_words.xz"]) {
     copyFileSync(join(cwd, "lib/assets", name), join(outDir, name));
   }
 

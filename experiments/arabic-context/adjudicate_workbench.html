@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AR-HQ-20h5 Offline Adjudication Workbench · Crisp Diacritics</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f8f9fb; --paper: #fff; --ink: #1a2233; --muted: #5a6578;
+      --line: #d8dee9; --accent: #1d4ed8; --ok: #15803d; --warn: #b45309; --err: #b91c1c;
+      --tint: #eff6ff;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f141e; --paper: #171f2e; --ink: #e5ebf5; --muted: #9aa7bd;
+        --line: #2a364c; --accent: #60a5fa; --ok: #4ade80; --warn: #fbbf24; --err: #f87171;
+        --tint: #1e2d47;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.5 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+    header, main { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    header { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+    h1 { margin: 0; font-size: 1.25rem; }
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button, input, select, textarea {
+      font: inherit; color: inherit; background: var(--paper);
+      border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px;
+    }
+    button { cursor: pointer; }
+    button.primary { background: var(--accent); color: #fff; border-color: transparent; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+    #anchor-list { max-height: 70vh; overflow: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+    .anchor-btn { text-align: left; width: 100%; display: flex; flex-direction: column; gap: 2px; padding: 8px; }
+    .anchor-btn.active { border-color: var(--accent); background: var(--tint); }
+    .anchor-btn.done { border-left: 4px solid var(--ok); }
+    .meta { font-size: .82rem; color: var(--muted); }
+    .status { font-size: .88rem; margin: 8px 0; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    .status.warn { color: var(--warn); }
+    textarea { width: 100%; min-height: 90px; font: 1.35rem/1.9 serif; }
+    .words { display: flex; flex-wrap: wrap; gap: 10px; direction: rtl; padding: 12px; background: var(--bg); border-radius: 10px; margin: 12px 0; }
+    .word { display: inline-flex; gap: 2px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+    .pos {
+      display: inline-flex; flex-direction: column; align-items: center; min-width: 30px;
+      padding: 4px 5px; border-radius: 6px; border: 1px solid transparent; cursor: pointer;
+    }
+    .pos .glyph { font: 1.55rem/1.5 serif; }
+    .pos .tag { font-size: .68rem; color: var(--muted); }
+    .pos.unknown { border-color: var(--warn); }
+    .pos.selected { outline: 2px solid var(--accent); background: var(--tint); }
+    .pos.decided { border-color: var(--ok); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+    kbd { font: .78rem ui-monospace, monospace; padding: 1px 5px; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>AR-HQ-20h5 Offline Adjudication Workbench</h1>
+      <div class="meta">Fail-closed SHA-256 span verifier &amp; JSON exporter compatible with <code>adjudicate_review.mjs validate</code>. Runs 100% locally.</div>
+    </div>
+    <div class="bar">
+      <label>Reviewer <input id="reviewer" placeholder="e.g. editor-1" size="14"></label>
+      <button id="load-queue">Load sequence-review.json</button>
+      <input id="queue-file" type="file" accept=".json,application/json" hidden>
+      <button id="load-existing">Resume adjudications.json</button>
+      <input id="existing-file" type="file" accept=".json,application/json" hidden>
+      <button id="export-json" class="primary" disabled>Export adjudications.json</button>
+    </div>
+  </header>
+  <main class="grid">
+    <section class="card">
+      <div class="bar">
+        <strong id="progress">0 / 0 reviewed</strong>
+        <select id="filter-bucket" aria-label="Filter bucket">
+          <option value="all">All buckets</option>
+          <option value="outside_brackets">outside_brackets</option>
+          <option value="explicit_brackets">explicit_brackets</option>
+        </select>
+      </div>
+      <div id="anchor-list"></div>
+    </section>
+    <section class="card" id="detail">
+      <div id="anchor-header" class="meta">Load <code>experiments/arabic-context/sequence-review.json</code> to begin.</div>
+      <div id="hash-status" class="status"></div>
+      <label for="span-input" class="meta">Paste local pinned span text (never exported into adjudications.json):</label>
+      <textarea id="span-input" dir="rtl" lang="ar" spellcheck="false" disabled></textarea>
+      <div id="positions" class="words" aria-label="Arabic letter positions"></div>
+      <div class="controls" id="decision-bar" hidden>
+        <button data-decision="confirmed_absent">Confirmed absent <kbd>a</kbd></button>
+        <select id="mark-picker" aria-label="Confirmed Arabic mark">
+          <option value="&#x064e;">Fatha (◌َ)</option>
+          <option value="&#x064f;">Damma (◌ُ)</option>
+          <option value="&#x0650;">Kasra (◌ِ)</option>
+          <option value="&#x0652;">Sukun (◌ْ)</option>
+          <option value="&#x0651;">Shadda (◌ّ)</option>
+          <option value="&#x0651;&#x064e;">Shadda + Fatha (◌َّ)</option>
+          <option value="&#x0651;&#x064f;">Shadda + Damma (◌ُّ)</option>
+          <option value="&#x0651;&#x0650;">Shadda + Kasra (◌ِّ)</option>
+          <option value="&#x064b;">Fathatan (◌ً)</option>
+          <option value="&#x064c;">Dammatan (◌ٌ)</option>
+          <option value="&#x064d;">Kasratan (◌ٍ)</option>
+          <option value="&#x0670;">Superscript Alif (◌ٰ)</option>
+        </select>
+        <button data-decision="confirmed_mark">Confirmed mark <kbd>m</kbd></button>
+        <button data-decision="quoted_skip">Quoted skip <kbd>q</kbd></button>
+        <button data-decision="ambiguous">Ambiguous <kbd>u</kbd></button>
+        <button id="mark-all-quoted">Mark all unknowns quoted_skip</button>
+        <button id="prev-unknown">Prev <kbd>k</kbd></button>
+        <button id="next-unknown">Next <kbd>j</kbd></button>
+      </div>
+      <p class="meta">Shortcuts: <kbd>a</kbd> absent, <kbd>m</kbd> mark, <kbd>q</kbd> quoted, <kbd>u</kbd> ambiguous, <kbd>j</kbd>/<kbd>k</kbd> next/prev unknown position.</p>
+    </section>
+  </main>
+  <script type="module">
+    const ARABIC_LETTER = /^[ابتثجحخدذرزسشصضطظعغفقكلمنهوىيءآأؤإئة]$/u;
+    const VOWEL_MARKS = /[\u064B-\u0652\u0656\u0657\u0670]/gu;
+    const $ = id => document.getElementById(id);
+
+    const state = {
+      anchors: [],
+      records: new Map(), // anchor_id -> Map<index, { index, decision, mark? }>
+      activeId: null,
+      positions: [],
+      selectedIndex: null,
+      verified: false,
+    };
+
+    async function sha256Hex(text) {
+      const bytes = new TextEncoder().encode(text);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function anchorId(sourceId, bucket, anchor) {
+      const base = `${sourceId}:${bucket}:${anchor.row}`;
+      return anchor.start !== undefined ? `${base}:${anchor.start}-${anchor.end}` : base;
+    }
+
+    function listPositions(spanText) {
+      const positions = [];
+      const words = spanText.match(/[\p{Script=Arabic}\p{M}]+/gu) || [];
+      for (const [wordIndex, word] of words.entries()) {
+        const letters = [];
+        for (const scalar of word) {
+          if (ARABIC_LETTER.test(scalar)) {
+            letters.push({ letter: scalar, marks: "" });
+          } else if (letters.length && VOWEL_MARKS.test(scalar)) {
+            letters.at(-1).marks += scalar;
+          }
+          VOWEL_MARKS.lastIndex = 0;
+        }
+        for (const [letterIndex, entry] of letters.entries()) {
+          positions.push({
+            index: positions.length,
+            wordIndex,
+            letterIndex,
+            isFinal: letterIndex === letters.length - 1,
+            letter: entry.letter,
+            observedMarks: entry.marks,
+            status: entry.marks ? "observed" : "unknown",
+          });
+        }
+      }
+      return positions;
+    }
+
+    function activeAnchor() {
+      return state.anchors.find(a => a.id === state.activeId) || null;
+    }
+
+    function renderList() {
+      const filter = $("filter-bucket").value;
+      const list = $("anchor-list");
+      list.replaceChildren();
+      let reviewed = 0;
+      for (const a of state.anchors) {
+        if ((state.records.get(a.id)?.size || 0) > 0) reviewed++;
+        if (filter !== "all" && a.bucket !== filter) continue;
+        const btn = document.createElement("button");
+        btn.className = "anchor-btn" + (a.id === state.activeId ? " active" : "") + ((state.records.get(a.id)?.size || 0) > 0 ? " done" : "");
+        const decided = state.records.get(a.id)?.size || 0;
+        btn.innerHTML = "";
+        const title = document.createElement("strong");
+        title.textContent = `${a.source} · row ${a.row}`;
+        const sub = document.createElement("span");
+        sub.className = "meta";
+        sub.textContent = `${a.bucket} · unk ${a.unknown_internal_positions}i/${a.unknown_final_positions}f · ${decided} labeled`;
+        btn.append(title, sub);
+        btn.onclick = () => selectAnchor(a.id);
+        list.append(btn);
+      }
+      $("progress").textContent = `${reviewed} / ${state.anchors.length} reviewed`;
+      $("export-json").disabled = !state.anchors.length;
+    }
+
+    function selectAnchor(id) {
+      state.activeId = id;
+      state.positions = [];
+      state.selectedIndex = null;
+      state.verified = false;
+      const a = activeAnchor();
+      $("span-input").disabled = !a;
+      $("span-input").value = "";
+      $("positions").replaceChildren();
+      $("decision-bar").hidden = true;
+      if (!a) return;
+      $("anchor-header").textContent = `${a.id} · ref: ${a.ref || "—"} · expected SHA-256: ${a.text_sha256}`;
+      $("hash-status").className = "status warn";
+      $("hash-status").textContent = "Paste the pinned span text below to verify SHA-256 before adjudicating.";
+      renderList();
+    }
+
+    function renderPositions() {
+      const host = $("positions");
+      host.replaceChildren();
+      const rec = state.records.get(state.activeId) || new Map();
+      const byWord = new Map();
+      for (const p of state.positions) {
+        if (!byWord.has(p.wordIndex)) byWord.set(p.wordIndex, []);
+        byWord.get(p.wordIndex).push(p);
+      }
+      for (const letters of byWord.values()) {
+        const w = document.createElement("span");
+        w.className = "word";
+        for (const p of letters) {
+          const item = document.createElement("button");
+          const decision = rec.get(p.index);
+          item.type = "button";
+          item.className = "pos" +
+            (p.status === "unknown" ? " unknown" : "") +
+            (decision ? " decided" : "") +
+            (p.index === state.selectedIndex ? " selected" : "");
+          const glyph = document.createElement("span");
+          glyph.className = "glyph";
+          glyph.textContent = p.letter + (decision?.mark || p.observedMarks);
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = decision
+            ? decision.decision.replace("confirmed_", "").slice(0, 6)
+            : (p.status === "observed" ? "obs" : (p.isFinal ? "unk·F" : "unk"));
+          item.append(glyph, tag);
+          item.onclick = () => { state.selectedIndex = p.index; renderPositions(); };
+          w.append(item);
+        }
+        host.append(w);
+      }
+      $("decision-bar").hidden = !state.verified || !state.positions.length;
+    }
+
+    function stepUnknown(delta) {
+      const unknowns = state.positions.filter(p => p.status === "unknown").map(p => p.index);
+      if (!unknowns.length) return;
+      const pos = unknowns.indexOf(state.selectedIndex);
+      const next = pos < 0 ? 0 : (pos + delta + unknowns.length) % unknowns.length;
+      state.selectedIndex = unknowns[next];
+      renderPositions();
+    }
+
+    function applyDecision(decision) {
+      if (!state.verified || state.selectedIndex === null) return;
+      if (!state.records.has(state.activeId)) state.records.set(state.activeId, new Map());
+      const entry = { index: state.selectedIndex, decision };
+      if (decision === "confirmed_mark") entry.mark = $("mark-picker").value;
+      state.records.get(state.activeId).set(state.selectedIndex, entry);
+      renderList();
+      stepUnknown(1);
+    }
+
+    $("span-input").oninput = async () => {
+      const a = activeAnchor();
+      if (!a) return;
+      const text = $("span-input").value;
+      if (!text) {
+        state.verified = false;
+        state.positions = [];
+        $("hash-status").className = "status warn";
+        $("hash-status").textContent = "Paste the pinned span text below to verify SHA-256.";
+        renderPositions();
+        return;
+      }
+      const digest = await sha256Hex(text);
+      if (digest !== a.text_sha256) {
+        state.verified = false;
+        state.positions = [];
+        $("hash-status").className = "status err";
+        $("hash-status").textContent = `SHA-256 mismatch (got ${digest.slice(0, 12)}…, expected ${a.text_sha256.slice(0, 12)}…). Fail-closed: adjudication disabled.`;
+        renderPositions();
+        return;
+      }
+      state.verified = true;
+      state.positions = listPositions(text);
+      const firstUnknown = state.positions.find(p => p.status === "unknown");
+      state.selectedIndex = firstUnknown ? firstUnknown.index : (state.positions[0]?.index ?? null);
+      $("hash-status").className = "status ok";
+      $("hash-status").textContent = `SHA-256 verified · ${state.positions.length} positions (${state.positions.filter(p => p.status === "unknown").length} unknown).`;
+      renderPositions();
+    };
+
+    for (const btn of document.querySelectorAll("[data-decision]")) {
+      btn.onclick = () => applyDecision(btn.dataset.decision);
+    }
+    $("mark-all-quoted").onclick = () => {
+      if (!state.verified) return;
+      if (!state.records.has(state.activeId)) state.records.set(state.activeId, new Map());
+      const rec = state.records.get(state.activeId);
+      for (const p of state.positions) {
+        if (p.status === "unknown" && !rec.has(p.index)) {
+          rec.set(p.index, { index: p.index, decision: "quoted_skip" });
+        }
+      }
+      renderList();
+      renderPositions();
+    };
+    $("prev-unknown").onclick = () => stepUnknown(-1);
+    $("next-unknown").onclick = () => stepUnknown(1);
+    $("filter-bucket").onchange = renderList;
+
+    document.addEventListener("keydown", e => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName)) return;
+      if (e.key === "a" || e.key === "b") applyDecision("confirmed_absent");
+      else if (e.key === "m") applyDecision("confirmed_mark");
+      else if (e.key === "q") applyDecision("quoted_skip");
+      else if (e.key === "u") applyDecision("ambiguous");
+      else if (e.key === "j") stepUnknown(1);
+      else if (e.key === "k") stepUnknown(-1);
+    });
+
+    $("load-queue").onclick = () => $("queue-file").click();
+    $("queue-file").onchange = async e => {
+      const [file] = e.target.files ?? [];
+      e.target.value = "";
+      if (!file) return;
+      const data = JSON.parse(await file.text());
+      if (data.schema !== 1 || !data.sources) {
+        alert("Expected sequence-review.json with schema: 1");
+        return;
+      }
+      const anchors = [];
+      for (const [sourceId, source] of Object.entries(data.sources)) {
+        for (const [bucket, items] of Object.entries(source.review || {})) {
+          for (const anchor of items) {
+            anchors.push({ id: anchorId(sourceId, bucket, anchor), source: sourceId, bucket, ...anchor });
+          }
+        }
+      }
+      state.anchors = anchors;
+      renderList();
+      if (anchors.length) selectAnchor(anchors[0].id);
+    };
+
+    $("load-existing").onclick = () => $("existing-file").click();
+    $("existing-file").onchange = async e => {
+      const [file] = e.target.files ?? [];
+      e.target.value = "";
+      if (!file) return;
+      const payload = JSON.parse(await file.text());
+      if (payload.schema !== 1 || !Array.isArray(payload.records)) {
+        alert("Expected schema: 1 adjudications.json");
+        return;
+      }
+      for (const rec of payload.records) {
+        if (rec.reviewer && !$("reviewer").value) $("reviewer").value = rec.reviewer;
+        const map = new Map();
+        for (const p of rec.positions || []) map.set(p.index, p);
+        state.records.set(rec.anchor_id, map);
+      }
+      renderList();
+      renderPositions();
+    };
+
+    $("export-json").onclick = () => {
+      const reviewer = $("reviewer").value.trim();
+      if (!reviewer) {
+        alert("Enter a reviewer identifier before exporting.");
+        $("reviewer").focus();
+        return;
+      }
+      const byId = new Map(state.anchors.map(a => [a.id, a]));
+      const records = [];
+      for (const [id, map] of state.records.entries()) {
+        if (!map.size || !byId.has(id)) continue;
+        const positions = [...map.values()].sort((x, y) => x.index - y.index);
+        records.push({
+          anchor_id: id,
+          text_sha256: byId.get(id).text_sha256,
+          reviewer,
+          positions,
+        });
+      }
+      const payload = { schema: 1, records };
+      const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2) + "\n"], { type: "application/json" }));
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "adjudications.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    };
+  </script>
+</body>
+</html>

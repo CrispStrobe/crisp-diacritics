@@ -36,7 +36,7 @@ We used the [same pinned 20 Shawared poems](../dist/benchmark_arabic.json) as th
 
 The original Python transcriber misread hamzat al-waṣl in two lines where wāw carried a vowel. Its lookahead treated this consonant as a possible long vowel. The updated transcriber follows the font builder’s rule for marked wāw and yāʾ. The C++ and Python rhythm strings matched for all 1,508 halves. The existing font files are unchanged.
 
-[Exact results](native.json) matched the published font count of 657/754 (87.14%). Among the [97 misses](misses.json), 42 affected the first half, 35 the second, 17 both halves and three paired incompatible forms. One-edit review included the reference metre on 68 of these lines, 62 with a single proposed metre. This diagnostic uses the same poems. Do not count suggestions as successful scans.
+[Exact results](native.json) matched the published font count of 657/754 (87.14%). Among the [97 misses](misses.json), 42 affected the first half, 35 the second, 17 both halves and three paired incompatible forms. By metre, misses concentrate in didactic *rajaz* (*urjūza*) poems (49/97: *al-Muqaddima al-Jazariyya* 21, *Manẓūmat al-Shabrāwī* 21, *al-Qawāʿid al-Fiqhiyya* 12), followed by *basīṭ* (21), *wāfir* (13), *ṭawīl* (9), *ramal* (3), and *kāmil* (2), with most `first_dead_bit` failures clustering in hemistich cadence positions 13–19. One-edit review included the reference metre on 68 of these lines, 62 with a single proposed metre. This diagnostic uses the same poems. Do not count suggestions as successful scans.
 
 Browser and native JSON matched on all 754 lines. The browser accepted zero of 657 artificially overlong variants as exact. This checks an extreme failure case. Natural near-misses still need independent review.
 
