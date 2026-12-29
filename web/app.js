@@ -2,6 +2,7 @@
 // the optional Dart worker. The preview itself uses the two OpenType fonts.
 import { fonts, initial, readLink, shareLink, palettes, features, embedCSS } from "./playground.js";
 import { reviewAdditions, compareMarks, inspectText, stats, stripMarks } from "./unicode.js";
+import { betaCodeToGreek, hasBetaCode } from "./beta.js";
 import { reports, corpora } from "./reports.js";
 import { exportUnicode } from "./export.js";
 
@@ -77,6 +78,8 @@ function renderText() {
   $("undo").hidden = s.before === undefined;
   for (const id of ["clear-text", "copy", "export"]) $(id).disabled = !s.text;
   $("review").disabled = !s.text.trim();
+  $("from-beta").hidden = s.language !== "greek";
+  $("from-beta").disabled = !hasBetaCode(s.text);
   $("sample").value = String(font.samples.findIndex(([, text]) => s.text === text));
 }
 
@@ -99,6 +102,31 @@ $("sample").onchange = e => {
 };
 $("clear-text").onclick = () => { replaceText(""); chooseScene("editor"); editor.focus(); };
 $("strip").onclick = () => replaceText(stripMarks(s.text, s.language));
+$("from-beta").onclick = () => {
+  const converted = betaCodeToGreek(s.text);
+  if (converted === s.text) notify("No Beta Code letters to convert.");
+  else {
+    replaceText(converted);
+    notify("Converted Beta Code to Greek.");
+  }
+};
+$("open-file").onclick = () => $("file-input").click();
+$("file-input").onchange = async e => {
+  const [file] = e.target.files ?? [];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const raw = (await file.text()).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    if (raw.length > 50_000) {
+      notify("Open files up to 50,000 characters.");
+      return;
+    }
+    replaceText(raw);
+    notify("Loaded " + file.name + ".");
+  } catch {
+    notify("Could not read that file.");
+  }
+};
 
 $("remove-some").onchange = e => {
   const clean = stripMarks(s.text, s.language, e.target.value);

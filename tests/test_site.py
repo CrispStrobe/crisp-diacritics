@@ -157,6 +157,18 @@ class PlaygroundSiteTest(unittest.TestCase):
         self.assertEqual(second.input_value("#dialog-text"), "عن  أَبَانَ  بن")
         self.assertFalse(second.eval_on_selector("#modal", "el => el.scrollWidth > el.clientWidth"))
         second.click("#dismiss")
+        second.fill("#draft", "كِتَابٌ\u06D6")
+        second.select_option("#remove-some", "vowels")
+        self.assertEqual(second.input_value("#draft"), "كتاب\u06D6")
+        second.click("#undo-draft")
+        self.assertEqual(second.input_value("#draft"), "كِتَابٌ\u06D6")
+        second.set_input_files(
+            "#file-input",
+            {"name": "sample.txt", "mimeType": "text/plain", "buffer": "\ufeffعن أبان بن\r\nسطر".encode("utf-8")},
+        )
+        self.assertEqual(second.input_value("#draft"), "عن أبان بن\nسطر")
+        second.click("#undo-draft")
+        self.assertEqual(second.input_value("#draft"), "كِتَابٌ\u06D6")
         self.assertFalse(second.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
 
     def test_verse_inspector(self):
@@ -306,10 +318,26 @@ class PlaygroundSiteTest(unittest.TestCase):
         self.assertIn("base-palette: 3;", css)
         self.assertIn('"ss01" 1, "ss04" 1;', css)
         page.click("#dismiss")
+        self.assertTrue(page.is_hidden("#from-beta"))
         page.focus("#hebrew-tab")
         page.keyboard.press("ArrowRight")
         self.assertEqual(page.get_attribute("#greek-tab", "aria-selected"), "true")
         self.assertEqual(page.get_attribute("#editor", "lang"), "grc")
+        page.fill("#editor", "mh=nin a)/eide, *)axilh=os")
+        self.assertTrue(page.is_visible("#from-beta"))
+        self.assertFalse(page.is_disabled("#from-beta"))
+        page.click("#from-beta")
+        self.assertEqual(page.input_value("#editor"), "μῆνιν ἄειδε, Ἀχιλῆος")
+        self.assertTrue(page.is_disabled("#from-beta"))
+        page.click("#undo")
+        self.assertEqual(page.input_value("#editor"), "mh=nin a)/eide, *)axilh=os")
+        page.set_input_files(
+            "#file-input",
+            {"name": "homer.txt", "mimeType": "text/plain", "buffer": "\ufeffεν αρχη\r\nην ο λογος".encode("utf-8")},
+        )
+        self.assertEqual(page.input_value("#editor"), "εν αρχη\nην ο λογος")
+        page.click("#undo")
+        self.assertEqual(page.input_value("#editor"), "mh=nin a)/eide, *)axilh=os")
         page.fill("#editor", "Ἐν ἀρχῇ ἦν ὁ λόγος · café")
         page.click("#inspect")
         self.assertIn("Iota subscript", page.inner_text("#codes"))

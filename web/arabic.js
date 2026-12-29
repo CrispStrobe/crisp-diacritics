@@ -99,7 +99,7 @@ function render() {
   const count = source.trim() ? source.trim().split(/\s+/u).filter(word => word !== "#").length : 0;
   const { marks } = stats(source, "arabic");
   el("counts").textContent = plural(count, "word") + " · " + plural(marks, "typed mark");
-  el("strip-marks").disabled = !marks;
+  el("strip-marks").disabled = el("remove-some").disabled = !marks;
   el("review").disabled = !source.trim();
   el("undo-draft").hidden = before[mode] === undefined;
   preview.classList.toggle("reference", reference);
@@ -146,6 +146,29 @@ for (const id of ["prose", "verse"]) el(id).onclick = () => {
 };
 el("clear").onclick = () => { replaceDraft(""); el("draft").focus(); };
 el("strip-marks").onclick = () => replaceDraft(stripMarks(el("draft").value, "arabic"));
+el("remove-some").onchange = e => {
+  const clean = stripMarks(el("draft").value, "arabic", e.target.value);
+  e.target.value = "";
+  if (el("draft").value === clean) el("status").textContent = "No matching marks in the original.";
+  else replaceDraft(clean);
+};
+el("open-file").onclick = () => el("file-input").click();
+el("file-input").onchange = async e => {
+  const [file] = e.target.files ?? [];
+  e.target.value = "";
+  if (!file) return;
+  try {
+    const raw = (await file.text()).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+    if (raw.length > 50_000) {
+      el("status").textContent = "Open files up to 50,000 characters.";
+      return;
+    }
+    replaceDraft(raw);
+    el("status").textContent = "Loaded " + file.name + ".";
+  } catch {
+    el("status").textContent = "Could not read that file.";
+  }
+};
 el("undo-draft").onclick = () => {
   if (before[mode] === undefined) return;
   el("draft").value = before[mode];

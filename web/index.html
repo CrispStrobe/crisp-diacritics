@@ -84,8 +84,11 @@
             <button id="inspect" aria-label="Inspect original Unicode" title="Inspect original Unicode"><span id="counts"></span><svg class="small"><use href="#icon-code"/></svg></button>
             <button id="check-marks" aria-haspopup="dialog" title="Compare typed marks with a fresh prediction on this device">Check marks</button>
             <button id="review" aria-haspopup="dialog">Review additions</button>
+            <button id="from-beta" title="Convert Greek Beta Code in the editor to Unicode" hidden>Beta → Greek</button>
           </div>
           <div>
+            <button id="open-file" aria-label="Open .txt file" title="Open a local UTF-8 .txt file">Open .txt</button>
+            <input id="file-input" type="file" accept=".txt,text/plain" hidden>
             <button id="keyboard-toggle" aria-expanded="false" aria-controls="keys" title="On-screen keyboard" aria-label="On-screen keyboard"><svg><use href="#icon-keyboard"/></svg></button>
             <div class="strip-actions"><button id="strip" title="Remove typed marks in the selected language"><svg><use href="#icon-erase"/></svg>Strip marks</button>
               <div class="select"><select id="remove-some" aria-label="Remove selected kinds of marks" title="Remove selected kinds of marks"></select><svg><use href="#icon-chevron"/></svg></div>
