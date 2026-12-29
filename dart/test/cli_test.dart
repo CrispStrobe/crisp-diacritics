@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:crisp_diacritics/crisp_diacritics.dart';
 import 'package:test/test.dart';
 
@@ -37,16 +39,36 @@ void main() {
     expect(compose(await run(['hebrew', '--bare-name', '--dots-only', 'יהוה שמע ישראל'])), compose('יהוה שׁמע ישׂראל'));
     expect(compose(await run(['hebrew', '--mishnah', 'רבי יהודה אומר'])), compose('רְבִּי יְהוּדָה אוֹמֵר'));
     expect(await run(['hebrew', '--strip', 'בְּרֵאשִׁית']), 'בראשית');
+    expect(compose(await run(['hebrew', '--strip-only', 'cantillation', 'בְּרֵאשִׁ֖ית'])), compose('בְּרֵאשִׁית'));
+    expect(compose(await run(['hebrew', '--strip-only=points', 'בְּרֵאשִׁ֖ית'])), compose('בראש֖ית'));
 
     expect(await run(['greek', 'Εν αρχη ην ο λογος']), 'Ἐν ἀρχῇ ἦν ὁ λόγος');
     expect(await run(['greek', '--bare-words', 'ἁ ἀγαθος, ανθρωπος']), 'ἁ ἀγαθος, ἄνθρωπος');
     expect(await run(['greek', '--no-grave', 'αυτον και θεον ειδεν']), 'αὐτόν καί θεόν εἶδεν');
     expect(await run(['greek', '--strip', 'Ἐν ἀρχῇ ἦν ὁ λόγος']), 'Εν αρχη ην ο λογος');
+    expect(await run(['greek', '--strip-only', 'accents', 'Ἐν ἀρχῇ']), 'Ἐν ἀρχῃ');
 
     expect(
       compose(await run(['arabic', '--reduced', 'ذهب الرجل إلى المدرسة'])),
       compose('ذَهَب الرَّجُل إِلَى الْمَدْرَسَة'),
     );
+    expect(await run(['arabic', '--strip-only', 'vowels', 'كِتَابٌ\u06D6']), 'كتاب\u06D6');
+    expect(await run(['arabic', '--strip-only=recitation', 'كِتَابٌ\u06D6']), 'كِتَابٌ');
+
+    final rawChanges = jsonDecode(await run(['greek', '--changes', 'ο λογος'])) as List<Object?>;
+    final parsedChanges = [
+      for (final item in rawChanges.cast<Map<String, Object?>>())
+        TextChange(item['start']! as int, item['end']! as int, item['text']! as String),
+    ];
+    expect(applyChanges('ο λογος', parsedChanges), 'ὁ λόγος');
+
+    final stripChanges =
+        jsonDecode(await run(['greek', '--strip-only', 'accents', '--changes', 'Ἐν ἀρχῇ'])) as List<Object?>;
+    final parsedStrips = [
+      for (final item in stripChanges.cast<Map<String, Object?>>())
+        TextChange(item['start']! as int, item['end']! as int, item['text']! as String),
+    ];
+    expect(applyChanges('Ἐν ἀρχῇ', parsedStrips), 'Ἐν ἀρχῃ');
 
     expect(await run(['beta', 'mh=nin a)/eide']), 'μῆνιν ἄειδε');
     expect(await run(['beta', '--to-beta', 'μῆνιν ἄειδε']), 'mh=nin a)/eide');
@@ -62,5 +84,11 @@ void main() {
     err.clear();
     expect(await cli.runCli(['arabic', '--rules', 'does_not_exist.cdr', 'كتاب'], out: out, err: err), 2);
     expect(err.toString(), contains('Rules file not found'));
+    err.clear();
+    expect(await cli.runCli(['hebrew', '--strip-only', 'vowels', 'שלום'], out: out, err: err), 2);
+    expect(err.toString(), contains('Unknown mark kind'));
+    err.clear();
+    expect(await cli.runCli(['beta', '--changes', 'lo/gos'], out: out, err: err), 2);
+    expect(err.toString(), contains('only valid for hebrew, greek, or arabic'));
   });
 }

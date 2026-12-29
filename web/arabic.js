@@ -1,6 +1,6 @@
 import { rhyme } from "./rhyme.js";
 import { exportUnicode } from "./export.js";
-import { compareMarks, inspectText, stats, stripMarks } from "./unicode.js";
+import { compareMarks, inspectText, reviewAdditions, stats, stripMarks } from "./unicode.js";
 
 const el = id => document.getElementById(id);
 const examples = {
@@ -100,6 +100,7 @@ function render() {
   const { marks } = stats(source, "arabic");
   el("counts").textContent = plural(count, "word") + " · " + plural(marks, "typed mark");
   el("strip-marks").disabled = !marks;
+  el("review").disabled = !source.trim();
   el("undo-draft").hidden = before[mode] === undefined;
   preview.classList.toggle("reference", reference);
   el("heading").textContent = verse ? (reference ? "Poetry Kitab · reference" : "Crisp Arud") : trial ? "Crisp Tashkeel Prose" : "Tashkeel Kitab · reference";
@@ -134,7 +135,7 @@ function select(next) {
   el("guide").textContent = verse ?
     "Enter vowelled classical verse, one line per bayt. Separate the halves with a spaced # or three spaces." :
     "Paste unvowelled Arabic. Review the suggested vowels below or prepare an editable copy.";
-  el("endings").hidden = el("convert").hidden = el("check-marks").hidden = verse;
+  el("endings").hidden = el("convert").hidden = el("check-marks").hidden = el("review").hidden = verse;
   el("draft").value = drafts[mode];
   render();
 }
@@ -294,6 +295,8 @@ function openDialog(kind, title, hint, value = "") {
   const isUrl = kind === "url";
   const isCss = kind === "css";
   const isCheck = kind === "check";
+  const isReview = kind === "review";
+  const isSource = kind === "source";
   const isLoading = kind === "loading";
   el("dialog-title").textContent = title;
   el("hint").textContent = hint;
@@ -303,10 +306,12 @@ function openDialog(kind, title, hint, value = "") {
   dialogText.lang = isUrl ? "en" : "ar";
   dialogText.classList.toggle("url", isUrl);
   dialogText.value = value;
+  el("suggestions").hidden = !isReview;
   el("inspection").hidden = !isInspect;
   el("mark-check").hidden = !isCheck;
   el("snippet").hidden = !isCss;
   el("snippet").textContent = isCss ? value : "";
+  el("save-dialog").hidden = !(isReview || isSource);
   el("copy-dialog").hidden = isCheck || isLoading;
   el("copy-dialog").textContent = isCss ? "Copy CSS" : isUrl ? "Copy link" : "Copy text";
   if (isInspect) paintInspection();
@@ -335,9 +340,18 @@ el("dismiss").onclick = () => modal.close();
 modal.onclose = () => {
   ++modalRequest;
   dialogText.value = "";
+  el("suggestions").replaceChildren();
   el("codes").replaceChildren();
   el("mark-differences").tBodies[0].replaceChildren();
   el("mark-score").textContent = "";
+};
+el("save-dialog").onclick = () => {
+  const url = URL.createObjectURL(new Blob([dialogText.value], { type: "text/plain;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = (el("font").value === "prose" ? "CrispTashkeelProse" : "TashkeelKitab") + ".txt";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
 };
 el("copy-dialog").onclick = async () => {
   const isCss = !el("snippet").hidden;
@@ -456,6 +470,103 @@ el("check-marks").onclick = async () => {
       }
     }
     table.hidden = false;
+  } catch (error) {
+    if (id === modalRequest && modal.open) el("hint").textContent = error.message;
+  }
+};
+
+el("review").onclick = async () => {
+  const id = ++modalRequest;
+  const source = drafts.prose;
+  const title = "Review additions";
+  openDialog("loading", title, "Looking for bare Arabic words on this device…");
+  try {
+    const normalized = source.replace(/[ \t\u00a0\u200f]+/g, " ");
+    const predicted = await exportUnicode(el("font").value, normalized, el("reduced").checked ? ["ss01"] : []);
+    if (id !== modalRequest || !modal.open) return;
+    const aligned = preserveSource(source, predicted);
+    const { changes, render: renderSelected } = reviewAdditions(source, aligned, "arabic");
+    if (!changes.length) return openDialog("source", title, "No additions to bare Arabic words were found.", source);
+    openDialog(
+      "review",
+      title,
+      "Select readings for the copy below (" + el("heading").textContent + (el("reduced").checked ? ", final vowels hidden" : "") +
+        "). Your draft and words with typed marks stay intact.",
+      source,
+    );
+    const make = (tag, text, cls) => {
+      const node = document.createElement(tag);
+      node.textContent = text;
+      if (cls) node.className = cls;
+      return node;
+    };
+    const selected = new Set();
+    const summary = make("p", "");
+    summary.role = "status";
+    const list = make("div", "");
+    const controls = make("div", "", "buttons");
+    const selectAll = make("button", "Select all", "btn");
+    const clearAll = make("button", "Clear", "btn");
+    const previous = make("button", "Previous", "btn");
+    const next = make("button", "Next", "btn");
+    const size = 6;
+    const paginated = changes.length > size;
+    previous.hidden = next.hidden = !paginated;
+    controls.append(selectAll, clearAll, previous, next);
+    let offset = 0;
+    const panel = el("suggestions");
+    panel.replaceChildren(summary, list, controls);
+    controls.hidden = changes.length <= 1;
+    function update() {
+      summary.textContent = (offset + 1) + "–" + Math.min(changes.length, offset + size) +
+        " of " + plural(changes.length, "suggestion") + " · " + selected.size + " selected";
+      selectAll.disabled = selected.size === changes.length;
+      clearAll.disabled = !selected.size;
+      dialogText.value = renderSelected(selected);
+    }
+    function page() {
+      list.replaceChildren();
+      for (const { position, word, guess, before, after } of changes.slice(offset, offset + size)) {
+        const label = make("label", "");
+        const box = make("input", "");
+        box.type = "checkbox";
+        box.checked = selected.has(position);
+        box.onchange = () => {
+          if (box.checked) selected.add(position);
+          else selected.delete(position);
+          update();
+        };
+        label.append(box, make("small", "Word " + position));
+        for (const value of [word, guess]) {
+          const reading = make("bdi", value);
+          reading.dir = "rtl";
+          reading.lang = "ar";
+          label.append(reading);
+        }
+        if (before || after) {
+          const context = make("span", before);
+          context.dir = "rtl";
+          context.lang = "ar";
+          context.append(make("strong", word), after);
+          label.append(context);
+        }
+        list.append(label);
+      }
+      previous.disabled = !offset;
+      next.disabled = offset + size >= changes.length;
+      update();
+    }
+    selectAll.onclick = () => {
+      for (const { position } of changes) selected.add(position);
+      page();
+    };
+    clearAll.onclick = () => {
+      selected.clear();
+      page();
+    };
+    previous.onclick = () => { offset -= size; page(); };
+    next.onclick = () => { offset += size; page(); };
+    page();
   } catch (error) {
     if (id === modalRequest && modal.open) el("hint").textContent = error.message;
   }

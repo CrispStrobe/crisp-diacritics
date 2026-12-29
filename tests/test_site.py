@@ -142,6 +142,21 @@ class PlaygroundSiteTest(unittest.TestCase):
         self.assertEqual(second.input_value("#draft"), "كَتب")
         second.click("#undo-draft")
         self.assertEqual(second.input_value("#draft"), "كتب")
+        second.fill("#draft", "عن  أَبَانَ  بن")
+        second.click("#review")
+        second.wait_for_selector("#suggestions input", timeout=30000)
+        self.assertEqual(second.input_value("#dialog-text"), "عن  أَبَانَ  بن")
+        self.assertEqual(second.locator("#suggestions input").count(), 2)
+        second.locator("#suggestions").get_by_role("button", name="Select all", exact=True).click()
+        self.assertIn("2 selected", second.inner_text("#suggestions"))
+        self.assertEqual(second.input_value("#dialog-text"), "عَنْ  أَبَانَ  بْنِ")
+        with second.expect_download() as downloaded:
+            second.click("#save-dialog")
+        self.assertEqual(downloaded.value.path().read_bytes(), "عَنْ  أَبَانَ  بْنِ".encode())
+        second.locator("#suggestions").get_by_role("button", name="Clear", exact=True).click()
+        self.assertEqual(second.input_value("#dialog-text"), "عن  أَبَانَ  بن")
+        self.assertFalse(second.eval_on_selector("#modal", "el => el.scrollWidth > el.clientWidth"))
+        second.click("#dismiss")
         self.assertFalse(second.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
 
     def test_verse_inspector(self):
@@ -417,6 +432,12 @@ class PlaygroundSiteTest(unittest.TestCase):
             self.assertTrue(page.locator("#suggestions input").first.is_checked())
             self.assertEqual(unicodedata.normalize("NFC", page.input_value("#result")),
                              unicodedata.normalize("NFC", text.replace(word, marked, 1)))
+            page.get_by_role("button", name="Select all", exact=True).click()
+            self.assertIn("7 selected", page.inner_text("#suggestions"))
+            self.assertEqual(unicodedata.normalize("NFC", page.input_value("#result")),
+                             unicodedata.normalize("NFC", text.replace(word, marked)))
+            page.get_by_role("button", name="Clear", exact=True).click()
+            self.assertEqual(page.input_value("#result"), text)
             self.assertTrue(page.eval_on_selector("#modal", "e => e.scrollWidth <= e.clientWidth"))
             page.click("#dismiss")
             self.assertEqual(page.input_value("#editor"), text)

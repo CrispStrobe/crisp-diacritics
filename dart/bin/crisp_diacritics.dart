@@ -16,21 +16,64 @@ Commands:
   latin    Convert Arabic typed in Latin letters (Arabizi) to Arabic script
 
 Options:
-  --reduced      Reduced marks (Hebrew no consonant dagesh, Greek no accents,
-                 Arabic no case endings)
-  --known-only   Hebrew: leave words outside the lexicon bare (ss03)
-  --bare-name    Hebrew: leave the Tetragrammaton bare (ss04)
-  --dots-only    Hebrew: dagesh/mappiq and shin/sin dots only (ss05)
-  --mishnah      Hebrew: prefer Kaufmann Mishnah readings (ss06)
-  --bare-words   Greek: complete bare words only (ss08)
-  --no-grave     Greek: keep acute in place of every grave (ss06)
-  --rules <path> Load a custom .cdr rules file (e.g. build/prose.cdr)
-  --strip        Remove diacritics instead of adding them
-  --to-beta      Beta: convert Unicode Greek back to Beta Code
-  -h, --help     Show this help message
+  --reduced            Reduced marks (Hebrew no consonant dagesh, Greek no
+                       accents, Arabic no case endings)
+  --known-only         Hebrew: leave words outside the lexicon bare (ss03)
+  --bare-name          Hebrew: leave the Tetragrammaton bare (ss04)
+  --dots-only          Hebrew: dagesh/mappiq and shin/sin dots only (ss05)
+  --mishnah            Hebrew: prefer Kaufmann Mishnah readings (ss06)
+  --bare-words         Greek: complete bare words only (ss08)
+  --no-grave           Greek: keep acute in place of every grave (ss06)
+  --rules <path>       Load a custom .cdr rules file (e.g. build/prose.cdr)
+  --strip              Remove all diacritics for the language
+  --strip-only <kinds> Remove comma-separated mark kinds:
+                       hebrew: points, cantillation (or accents)
+                       greek:  accents, breathings, other
+                       arabic: vowels, recitation
+  --changes            Emit UTF-16 TextChange spans as JSON instead of text
+  --to-beta            Beta: convert Unicode Greek back to Beta Code
+  -h, --help           Show this help message
 
 If no text arguments are given, reads UTF-8 lines from stdin.
 ''';
+
+const _stripKindMap = {
+  'hebrew': {
+    'points': MarkKind.hebrewPoints,
+    'cantillation': MarkKind.hebrewAccents,
+    'accents': MarkKind.hebrewAccents,
+  },
+  'greek': {'accents': MarkKind.greekAccents, 'breathings': MarkKind.greekBreathings, 'other': MarkKind.greekOther},
+  'arabic': {'vowels': MarkKind.arabicVowels, 'recitation': MarkKind.arabicRecitation},
+};
+
+Set<MarkKind>? _parseStripKinds(String command, String spec, StringSink err) {
+  final allowed = _stripKindMap[command];
+  if (allowed == null) {
+    err.writeln('--strip-only is only valid for hebrew, greek, or arabic');
+    return null;
+  }
+  final kinds = <MarkKind>{};
+  for (final raw in spec.split(',')) {
+    final name = raw.trim().toLowerCase();
+    if (name.isEmpty) continue;
+    final kind = allowed[name];
+    if (kind == null) {
+      err.writeln('Unknown mark kind for $command: $name (valid: ${allowed.keys.join(', ')})');
+      return null;
+    }
+    kinds.add(kind);
+  }
+  if (kinds.isEmpty) {
+    err.writeln('Missing mark kinds after --strip-only');
+    return null;
+  }
+  return kinds;
+}
+
+String _encodeChanges(List<TextChange> changes) => jsonEncode([
+  for (final c in changes) {'start': c.start, 'end': c.end, 'text': c.text},
+]);
 
 Future<Uint8List> _readAsset(String name) async {
   final uri = await Isolate.resolvePackageUri(Uri.parse('package:crisp_diacritics/assets/$name'));
@@ -63,6 +106,8 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
 
   var amount = Amount.full;
   var strip = false;
+  String? stripOnlySpec;
+  var emitChanges = false;
   var toBeta = false;
   String? rulesPath;
   final options = <MarkOption>{};
@@ -94,6 +139,24 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
       rulesPath = rest[++i];
       continue;
     }
+    if (parseFlags && arg.startsWith('--strip-only=')) {
+      stripOnlySpec = arg.substring('--strip-only='.length);
+      if (stripOnlySpec.isEmpty) {
+        stderrSink.writeln('Missing mark kinds after --strip-only=\n');
+        stderrSink.write(_usage);
+        return 2;
+      }
+      continue;
+    }
+    if (parseFlags && arg == '--strip-only') {
+      if (i + 1 >= rest.length) {
+        stderrSink.writeln('Missing mark kinds after --strip-only\n');
+        stderrSink.write(_usage);
+        return 2;
+      }
+      stripOnlySpec = rest[++i];
+      continue;
+    }
     if (parseFlags && arg.startsWith('-')) {
       switch (arg) {
         case '--reduced':
@@ -112,6 +175,8 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
           options.add(MarkOption.acuteForGrave);
         case '--strip':
           strip = true;
+        case '--changes':
+          emitChanges = true;
         case '--to-beta':
           toBeta = true;
         default:
@@ -125,19 +190,32 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
   }
 
   final String Function(String) transform;
-  if (command == 'beta') {
-    transform = toBeta ? greekToBetaCode : betaCodeToGreek;
-  } else if (command == 'latin') {
-    final reader = LatinToArabic.read(await _readAsset('arabic_words.xz'));
-    transform = reader.convert;
-  } else if (strip) {
-    final kinds = switch (command) {
-      'hebrew' => {MarkKind.hebrewPoints, MarkKind.hebrewAccents},
-      'greek' => {MarkKind.greekAccents, MarkKind.greekBreathings, MarkKind.greekOther},
-      'arabic' => {MarkKind.arabicVowels, MarkKind.arabicRecitation},
-      _ => const <MarkKind>{},
-    };
-    transform = (line) => withoutMarks(line, kinds);
+  if (command == 'beta' || command == 'latin') {
+    if (emitChanges || strip || stripOnlySpec != null) {
+      stderrSink.writeln('--strip, --strip-only, and --changes are only valid for hebrew, greek, or arabic');
+      return 2;
+    }
+    if (command == 'beta') {
+      transform = toBeta ? greekToBetaCode : betaCodeToGreek;
+    } else {
+      final reader = LatinToArabic.read(await _readAsset('arabic_words.xz'));
+      transform = reader.convert;
+    }
+  } else if (strip || stripOnlySpec != null) {
+    final Set<MarkKind> kinds;
+    if (stripOnlySpec != null) {
+      final parsed = _parseStripKinds(command, stripOnlySpec, stderrSink);
+      if (parsed == null) return 2;
+      kinds = parsed;
+    } else {
+      kinds = switch (command) {
+        'hebrew' => {MarkKind.hebrewPoints, MarkKind.hebrewAccents},
+        'greek' => {MarkKind.greekAccents, MarkKind.greekBreathings, MarkKind.greekOther},
+        'arabic' => {MarkKind.arabicVowels, MarkKind.arabicRecitation},
+        _ => const <MarkKind>{},
+      };
+    }
+    transform = emitChanges ? (line) => _encodeChanges(removalOf(line, kinds)) : (line) => withoutMarks(line, kinds);
   } else {
     final Uint8List bytes;
     if (rulesPath != null) {
@@ -151,7 +229,9 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
       bytes = await _readAsset('$command.cdr');
     }
     final diacritizer = Diacritizer.read(bytes);
-    transform = (line) => diacritizer.convert(line, amount: amount, options: options);
+    transform = emitChanges
+        ? (line) => _encodeChanges(diacritizer.changes(line, amount: amount, options: options))
+        : (line) => diacritizer.convert(line, amount: amount, options: options);
   }
 
   if (positional.isNotEmpty) {

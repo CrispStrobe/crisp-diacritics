@@ -624,16 +624,21 @@ $("review").onclick = async () => {
     summary.role = "status";
     const list = el("div", "");
     const controls = el("div", "", "buttons");
+    const selectAll = el("button", "Select all", "btn"), clearAll = el("button", "Clear", "btn");
     const previous = el("button", "Previous", "btn"), next = el("button", "Next", "btn");
     const panel = $("suggestions");
-    controls.append(previous, next);
     const size = 6;
+    const paginated = changes.length > size;
+    previous.hidden = next.hidden = !paginated;
+    controls.append(selectAll, clearAll, previous, next);
     let offset = 0;
     panel.replaceChildren(summary, list, controls);
-    controls.hidden = changes.length <= size;
+    controls.hidden = changes.length <= 1;
     function update() {
       summary.textContent = (offset + 1) + "–" + Math.min(changes.length, offset + size) +
         " of " + plural(changes.length, "suggestion") + " · " + selected.size + " selected";
+      selectAll.disabled = selected.size === changes.length;
+      clearAll.disabled = !selected.size;
       result.value = render(selected);
     }
     function page() {
@@ -667,6 +672,14 @@ $("review").onclick = async () => {
       next.disabled = offset + size >= changes.length;
       update();
     }
+    selectAll.onclick = () => {
+      for (const { position } of changes) selected.add(position);
+      page();
+    };
+    clearAll.onclick = () => {
+      selected.clear();
+      page();
+    };
     previous.onclick = () => { offset -= size; page(); };
     next.onclick = () => { offset += size; page(); };
     page();

@@ -84,6 +84,7 @@
     <div class="text-tools">
       <button id="inspect" aria-label="Inspect original Unicode" title="Inspect original Unicode"><span id="counts"></span></button>
       <button id="check-marks" aria-haspopup="dialog" title="Compare typed Arabic vowels with a fresh prediction on this device">Check marks</button>
+      <button id="review" aria-haspopup="dialog" title="Review proposed Arabic vowels word by word on this device">Review additions</button>
       <button id="keyboard-toggle" aria-expanded="false" aria-controls="keys" title="On-screen Arabic keyboard" aria-label="On-screen Arabic keyboard"><svg><use href="#icon-keyboard"/></svg></button>
     </div>
   </div>
@@ -166,6 +167,7 @@
   <dialog id="modal" aria-labelledby="dialog-title">
     <div class="row"><h2 id="dialog-title"></h2><button id="dismiss" class="icon" aria-label="Close"><svg><use href="#icon-close"/></svg></button></div>
     <p id="hint" role="status"></p>
+    <section id="suggestions" aria-label="Suggested marks" hidden></section>
     <textarea id="dialog-text" dir="rtl" lang="ar" rows="3" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
     <div id="inspection"><p id="summary"></p><div id="codes"></div></div>
     <div id="mark-check" hidden>
@@ -177,7 +179,10 @@
       </table>
     </div>
     <pre id="snippet" tabindex="0" hidden></pre>
-    <div class="buttons"><button class="btn primary" id="copy-dialog">Copy</button></div>
+    <div class="buttons">
+      <button class="btn" id="save-dialog" hidden>Save .txt</button>
+      <button class="btn primary" id="copy-dialog">Copy</button>
+    </div>
   </dialog>
 </body>
 </html>

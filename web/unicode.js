@@ -161,6 +161,8 @@ const enclitics = new Set("γε ειμι εισι εισιν εσμεν εστε
 
 // Rebuild from source offsets, never from the worker's normalized passage.
 export function reviewAdditions(source, prediction, language) {
+  const profile = Object.hasOwn(profiles, language) ? profiles[language] : null;
+  if (!profile) throw new RangeError("Expected hebrew, greek, or arabic");
   const words = [...source.matchAll(wordPattern)];
   const guesses = prediction.match(wordPattern) ?? [];
   const changes = [];
@@ -171,7 +173,7 @@ export function reviewAdditions(source, prediction, language) {
     const word = match[0], guess = guesses[i];
     const base = bare(word);
     if (base !== bare(guess)) throw new Error(error);
-    if (![...word].every(c => (language === "greek" ? greek : hebrew).script.test(c))) continue;
+    if (![...word].every(c => profile.script.test(c))) continue;
     if (word.normalize("NFD") !== base || guess.normalize("NFD") === base) continue;
     // Keep these editorial hints separate from the font rules. Automatically
     // treating του as enclitic would also suppress the article τοῦ.

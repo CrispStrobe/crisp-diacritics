@@ -159,3 +159,19 @@ test("context distinguishes possible labels and ambiguous του without changin
   assert.equal(changes[1].possibleLabel, true);
   assert.equal(render(new Set([2])), "ἕνεκά τοῦ, Η Γ");
 });
+
+test("Arabic review protects typed vowels, recitation signs and Latin while applying selected bare words", () => {
+  const source = "Note: عن  أَبَانَ، بن  قال\u06D6";
+  const prediction = "Note: عَنْ  أَبَانَ، بْنِ  قال\u06D6";
+  const { changes, render } = reviewAdditions(source, prediction, "arabic");
+  assert.deepEqual(changes.map(c => [c.position, c.word, c.guess]), [
+    [2, "عن", "عَنْ"],
+    [4, "بن", "بْنِ"],
+  ]);
+  assert.equal(changes[0].before, "Note: ");
+  assert.equal(changes[0].after, "  أَبَانَ");
+  assert.equal(render(new Set()), source);
+  assert.equal(render(new Set([2])), "Note: عَنْ  أَبَانَ، بن  قال\u06D6");
+  assert.equal(render(new Set([2, 4])), prediction);
+  assert.throws(() => reviewAdditions("كتاب", "كِتَابٌ", "latin"), RangeError);
+});
