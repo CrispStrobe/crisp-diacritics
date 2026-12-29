@@ -336,6 +336,7 @@ pre, #codes { max-height: 42dvh; overflow: auto }
 }
 
 .statusline .text-tools { flex-wrap: wrap }
+.surface.dropping { outline: 2px dashed var(--accent); outline-offset: -4px; background: var(--tint) }
 #suggestions { margin-bottom: 12px }
 #suggestions label {
   display: grid; grid-template-columns: auto 1fr 1fr 1fr; gap: 8px; align-items: center;

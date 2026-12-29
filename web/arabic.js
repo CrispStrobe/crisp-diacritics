@@ -7,6 +7,25 @@ const examples = {
   prose: "إنما الأعمال بالنيات وإنما لكل امرئ ما نوى",
   verse: "قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ # بِسِقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ",
 };
+const sampleLists = {
+  prose: [
+    ["Hadith · Intention", examples.prose],
+    ["Context · عن أبان بن", "عن أبان بن عثمان عن أبيه"],
+    ["Editorial · partial vowels", "عن أَبَانَ بن عثمان قال"],
+    ["Check · Vowelled hadith", "إِنَّمَا الأَعْمَالُ بِالنِّيَّاتِ وَإِنَّمَا لِكُلِّ امْرِئٍ مَا نَوَى"],
+    ["Modern prose", "ذهب الرجل إلى المدرسة في الصباح الباكر"],
+  ],
+  verse: [
+    ["Imruʾ al-Qays · Ṭawīl", examples.verse],
+    [
+      "Muʿallaqa · 3 lines (rawī)",
+      "قِفَا نَبْكِ مِنْ ذِكْرَى حَبِيبٍ وَمَنْزِلِ # بِسِقْطِ اللِّوَى بَيْنَ الدَّخُولِ فَحَوْمَلِ\n" +
+        "فَتُوضِحَ فَالْمِقْرَاةِ لَمْ يَعْفُ رَسْمُهَا # لِمَا نَسَجَتْهَا مِنْ جَنُوبٍ وَشَمْأَلِ\n" +
+        "تَرَى بَعَرَ الْآرَامِ فِي عَرَصَاتِهَا # وَقِيعَانِهَا كَأَنَّهُ حَبُّ فُلْفُلِ",
+    ],
+    ["al-Mutanabbī · Basīṭ", "عَلَى قَدْرِ أَهْلِ الْعَزْمِ تَأْتِي الْعَزَائِمُ # وَتَأْتِي عَلَى قَدْرِ الْكِرَامِ الْمَكَارِمُ"],
+  ],
+};
 const drafts = { ...examples };
 const before = { prose: undefined, verse: undefined };
 let mode = "prose";
@@ -102,6 +121,8 @@ function render() {
   el("strip-marks").disabled = el("remove-some").disabled = !marks;
   el("review").disabled = !source.trim();
   el("undo-draft").hidden = before[mode] === undefined;
+  const matchIdx = sampleLists[mode].findIndex(([, text]) => text === source);
+  el("arabic-sample").value = matchIdx >= 0 ? String(matchIdx) : "";
   preview.classList.toggle("reference", reference);
   el("heading").textContent = verse ? (reference ? "Poetry Kitab · reference" : "Crisp Arud") : trial ? "Crisp Tashkeel Prose" : "Tashkeel Kitab · reference";
   preview.classList.toggle("prose", trial);
@@ -136,6 +157,12 @@ function select(next) {
     "Enter vowelled classical verse, one line per bayt. Separate the halves with a spaced # or three spaces." :
     "Paste unvowelled Arabic. Review the suggested vowels below or prepare an editable copy.";
   el("endings").hidden = el("convert").hidden = el("check-marks").hidden = el("review").hidden = verse;
+  const picker = el("arabic-sample");
+  picker.replaceChildren(
+    new Option("Examples", ""),
+    ...sampleLists[mode].map(([title], i) => new Option(title, String(i))),
+  );
+  picker.options[0].disabled = true;
   el("draft").value = drafts[mode];
   render();
 }
@@ -146,16 +173,17 @@ for (const id of ["prose", "verse"]) el(id).onclick = () => {
 };
 el("clear").onclick = () => { replaceDraft(""); el("draft").focus(); };
 el("strip-marks").onclick = () => replaceDraft(stripMarks(el("draft").value, "arabic"));
+el("arabic-sample").onchange = e => {
+  const idx = Number(e.target.value);
+  if (Number.isInteger(idx) && sampleLists[mode][idx]) replaceDraft(sampleLists[mode][idx][1]);
+};
 el("remove-some").onchange = e => {
   const clean = stripMarks(el("draft").value, "arabic", e.target.value);
   e.target.value = "";
   if (el("draft").value === clean) el("status").textContent = "No matching marks in the original.";
   else replaceDraft(clean);
 };
-el("open-file").onclick = () => el("file-input").click();
-el("file-input").onchange = async e => {
-  const [file] = e.target.files ?? [];
-  e.target.value = "";
+async function loadLocalFile(file) {
   if (!file) return;
   try {
     const raw = (await file.text()).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
@@ -168,7 +196,29 @@ el("file-input").onchange = async e => {
   } catch {
     el("status").textContent = "Could not read that file.";
   }
+}
+el("open-file").onclick = () => el("file-input").click();
+el("file-input").onchange = async e => {
+  const [file] = e.target.files ?? [];
+  e.target.value = "";
+  await loadLocalFile(file);
 };
+const arabicSurface = document.querySelector(".surface");
+arabicSurface.addEventListener("dragover", e => {
+  if (!e.dataTransfer?.types?.includes("Files")) return;
+  e.preventDefault();
+  arabicSurface.classList.add("dropping");
+});
+arabicSurface.addEventListener("dragleave", e => {
+  if (e.target === arabicSurface || !arabicSurface.contains(e.relatedTarget)) arabicSurface.classList.remove("dropping");
+});
+arabicSurface.addEventListener("drop", async e => {
+  const [file] = e.dataTransfer?.files ?? [];
+  if (!file) return;
+  e.preventDefault();
+  arabicSurface.classList.remove("dropping");
+  await loadLocalFile(file);
+});
 el("undo-draft").onclick = () => {
   if (before[mode] === undefined) return;
   el("draft").value = before[mode];

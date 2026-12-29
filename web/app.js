@@ -2,7 +2,7 @@
 // the optional Dart worker. The preview itself uses the two OpenType fonts.
 import { fonts, initial, readLink, shareLink, palettes, features, embedCSS } from "./playground.js";
 import { reviewAdditions, compareMarks, inspectText, stats, stripMarks } from "./unicode.js";
-import { betaCodeToGreek, hasBetaCode } from "./beta.js";
+import { betaCodeToGreek, greekToBetaCode, hasBetaCode } from "./beta.js";
 import { reports, corpora } from "./reports.js";
 import { exportUnicode } from "./export.js";
 
@@ -110,10 +110,7 @@ $("from-beta").onclick = () => {
     notify("Converted Beta Code to Greek.");
   }
 };
-$("open-file").onclick = () => $("file-input").click();
-$("file-input").onchange = async e => {
-  const [file] = e.target.files ?? [];
-  e.target.value = "";
+async function loadLocalFile(file) {
   if (!file) return;
   try {
     const raw = (await file.text()).replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
@@ -126,7 +123,29 @@ $("file-input").onchange = async e => {
   } catch {
     notify("Could not read that file.");
   }
+}
+$("open-file").onclick = () => $("file-input").click();
+$("file-input").onchange = async e => {
+  const [file] = e.target.files ?? [];
+  e.target.value = "";
+  await loadLocalFile(file);
 };
+const surface = $("surface");
+surface.addEventListener("dragover", e => {
+  if (!e.dataTransfer?.types?.includes("Files")) return;
+  e.preventDefault();
+  surface.classList.add("dropping");
+});
+surface.addEventListener("dragleave", e => {
+  if (e.target === surface || !surface.contains(e.relatedTarget)) surface.classList.remove("dropping");
+});
+surface.addEventListener("drop", async e => {
+  const [file] = e.dataTransfer?.files ?? [];
+  if (!file) return;
+  e.preventDefault();
+  surface.classList.remove("dropping");
+  await loadLocalFile(file);
+});
 
 $("remove-some").onchange = e => {
   const clean = stripMarks(s.text, s.language, e.target.value);
@@ -478,6 +497,7 @@ function show(kind, title, hint, value = "") {
   $("inspection").hidden = !inspect;
   $("mark-check").hidden = !check;
   $("save").hidden = inspect || code || pending || check || kind === "url";
+  $("copy-beta").hidden = s.language !== "greek" || !(kind === "export" || kind === "review" || kind === "source");
   $("copy-result").hidden = pending || check;
   $("copy-result").querySelector("span").textContent = code ? "Copy CSS" : kind === "url" ? "Copy link" : "Copy text";
   result.hidden = code || pending || check;
@@ -595,6 +615,15 @@ $("copy-result").onclick = () => {
       window.getSelection().removeAllRanges();
       window.getSelection().addRange(range);
     } else result.select();
+  });
+};
+$("copy-beta").onclick = () => {
+  const beta = greekToBetaCode(result.value);
+  copy(beta, "Beta Code copied", () => {
+    result.value = beta;
+    result.dir = "ltr";
+    result.select();
+    $("hint").textContent = "Clipboard access is unavailable. Copy the selected Beta Code manually.";
   });
 };
 $("share").onclick = () => {

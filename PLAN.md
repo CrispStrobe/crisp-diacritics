@@ -65,6 +65,7 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
   - Added zero-dependency `web/beta.js` (`betaCodeToGreek`, `greekToBetaCode`, `hasBetaCode`) matching `dart/lib/src/beta_code.dart`, added **Beta → Greek** (`#from-beta`, with single-step Undo) to the Ancient Greek playground, and packaged it in `scripts/build-site.mjs` with Node unit tests (`tests/beta.test.mjs`).
   - Added selective mark stripping (`#remove-some`: `Vowels only` / `Recitation signs only`) alongside `#strip-marks` in `web/arabic.html` + `web/arabic.js`.
   - Added on-device **Open `.txt`** (`#open-file` / `#file-input`, 50,000-char guard, BOM/CRLF cleanup, single-step Undo, zero network calls) to both `web/index.html` and `web/arabic.html` with Playwright E2E and 320px zero-overflow coverage.
+- [x] 2026-12-29 Greek Copy Beta Code, drag-and-drop `.txt` & Arabic sample picker: added **Copy Beta Code** (`#copy-beta`) to Greek Export/Review modals in `web/index.html` + `web/app.js`; added drag-and-drop `.txt` loading (`.surface.dropping` CSS highlight, zero inline styles) to both playgrounds; added curated Prose & Verse sample picker (`#arabic-sample`, including `عن أبان بن`, partial editorial, vowelled Check marks, and 3-line Muʿallaqa rawī samples) to `web/arabic.html` + `web/arabic.js`.
 
 ## Priorities after the classical Arabic prose trial
 

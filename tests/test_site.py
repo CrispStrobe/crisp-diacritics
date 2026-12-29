@@ -169,6 +169,13 @@ class PlaygroundSiteTest(unittest.TestCase):
         self.assertEqual(second.input_value("#draft"), "عن أبان بن\nسطر")
         second.click("#undo-draft")
         self.assertEqual(second.input_value("#draft"), "كِتَابٌ\u06D6")
+        second.select_option("#arabic-sample", "1")
+        self.assertEqual(second.input_value("#draft"), "عن أبان بن عثمان عن أبيه")
+        second.click("#undo-draft")
+        self.assertEqual(second.input_value("#draft"), "كِتَابٌ\u06D6")
+        second.click("#verse")
+        second.select_option("#arabic-sample", "1")
+        self.assertEqual(len(second.input_value("#draft").splitlines()), 3)
         self.assertFalse(second.evaluate("document.documentElement.scrollWidth > window.innerWidth"))
 
     def test_verse_inspector(self):
@@ -436,6 +443,12 @@ class PlaygroundSiteTest(unittest.TestCase):
             self.assertEqual(unicodedata.normalize("NFC", converted), unicodedata.normalize("NFC", marked))
             page.click("#copy-result")
             self.assertEqual(page.evaluate("window.copied"), converted)
+            if language == "greek":
+                self.assertTrue(page.is_visible("#copy-beta"))
+                page.click("#copy-beta")
+                self.assertEqual(page.evaluate("window.copied"), "e)n a)rxh=| h)=n o( lo/gos")
+            else:
+                self.assertTrue(page.is_hidden("#copy-beta"))
             with page.expect_download() as downloaded:
                 page.click("#save")
             self.assertEqual(downloaded.value.path().read_bytes(), converted.encode())
