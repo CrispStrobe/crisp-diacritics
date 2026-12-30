@@ -101,6 +101,9 @@ void main() {
       tempDir.deleteSync(recursive: true);
     }
 
+    expect(await run(['--version']), 'crisp_diacritics 0.3.0');
+    expect(await run(['-V']), 'crisp_diacritics 0.3.0');
+
     final hebCheck = await run(['hebrew', '--check', 'בְּרֵאשִׁ֖ית בָּרָא אֱלֹהִים']);
     expect(hebCheck, contains('Exact matches: 3 / 3 (100.00%)'));
 
@@ -109,10 +112,24 @@ void main() {
     expect(grcJson['matches'], 5);
     expect(grcJson['differences'], isEmpty);
 
+    // Pitch-only excludes breathing-only words (Ἐν, ὁ) and scores ἀρχῇ, ἦν, λόγος.
+    final grcPitch =
+        jsonDecode(await run(['greek', '--check', '--pitch-only', '--json', 'Ἐν ἀρχῇ ἦν ὁ λόγος']))
+            as Map<String, Object?>;
+    expect(grcPitch['pitchOnly'], true);
+    expect(grcPitch['total'], 3);
+    expect(grcPitch['matches'], 3);
+    expect(grcPitch['differences'], isEmpty);
+
     final arbJson = jsonDecode(await run(['arabic', '--check', '--json', 'عَنْ أَبَانِ بْنِ'])) as Map<String, Object?>;
     expect(arbJson['total'], 3);
     expect(arbJson['matches'], lessThan(3));
     expect(arbJson['differences'], isNotEmpty);
+
+    // Standalone small waw (U+06E5) and recitation signs stay aligned and ignored.
+    final arbRec =
+        jsonDecode(await run(['arabic', '--check', '--json', 'بِسْمِ \u06E5 اللَّهِ\u06D6'])) as Map<String, Object?>;
+    expect(arbRec['total'], 2);
 
     final out = StringBuffer(), err = StringBuffer();
     expect(await cli.runCli(['arabic', '--rules'], out: out, err: err), 2);
@@ -129,6 +146,15 @@ void main() {
     err.clear();
     expect(await cli.runCli(['hebrew', '--json', 'שלום'], out: out, err: err), 2);
     expect(err.toString(), contains('--json is only valid with --check'));
+    err.clear();
+    expect(await cli.runCli(['hebrew', '--check', '--pitch-only', 'שָׁלוֹם'], out: out, err: err), 2);
+    expect(err.toString(), contains('--pitch-only is only valid with greek --check'));
+    err.clear();
+    expect(await cli.runCli(['greek', '--pitch-only', 'λόγος'], out: out, err: err), 2);
+    expect(err.toString(), contains('--pitch-only is only valid with greek --check'));
+    err.clear();
+    expect(await cli.runCli(['greek', '--check', '--pitch-only', '--bare-words', 'λόγος'], out: out, err: err), 2);
+    expect(err.toString(), contains('--pitch-only cannot be combined with --bare-words'));
     err.clear();
     expect(await cli.runCli(['hebrew', '--check', '--strip', 'שלום'], out: out, err: err), 2);
     expect(err.toString(), contains('--check cannot be combined'));

@@ -1,6 +1,6 @@
 ## Unreleased
 
-- Added CLI `--check` and `--json` offline mark-accuracy evaluator (strips marks, predicts locally with active options, and reports exact word matches and up to 20 sample diffs).
+- Added CLI `--check` (with optional `--json` and Greek `--pitch-only`) offline mark-accuracy evaluator and `-V`/`--version`, with word-alignment hardening for standalone Arabic recitation letters (`U+06E5`/`U+06E6`).
 
 ## 0.3.0 (2026-12-29)
 

@@ -79,6 +79,11 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
   - Added `--check` and `--json` offline word-accuracy evaluator to `dart/bin/crisp_diacritics.dart` (ignoring cantillation/meteg, Greek quantity, and Arabic recitation signs) with unit tests in `dart/test/cli_test.dart`.
   - Added **Copy original** (`#copy-draft`), **Read** view toggle (`#read-toggle` / `.surface.reading-only`), and `@media print` stylesheet to `web/arabic.html`, `web/arabic.css`, and `web/arabic.js`.
   - Added native C++17 `crisp-arud` regression suite (`tests/test_arud_cli.py`) and end-to-end Playwright SHA-256 + `adjudicate_review.mjs validate` test for `experiments/arabic-context/adjudicate_workbench.html`.
+- [x] 2026-12-30 Audit fixes, CI coverage & Dart CLI Greek pitch-only check:
+  - Fix mislabeled `"al-Mutanabbī · Basīṭ"` sample in `web/arabic.js` (replace *al-Ṭawīl* line with canonical *al-Basīṭ* `الْخَيْلُ وَاللَّيْلُ وَالْبَيْدَاءُ تَعْرِفُنِي...`), hide `#keyboard-toggle` when Arabic Read mode is active, and strip Arabic recitation signs before `exportUnicode()` in `#check-marks` so words carrying Quranic recitation signs are scored accurately.
+  - Wire `experiments/arabic-context/test_adjudicate_review.mjs` into `tests/arabic-context.test.mjs` so GitHub Actions CI (`node --test tests/*.test.mjs`) executes it on every PR and push.
+  - Add `--pitch-only` (Greek pitch-accent-only evaluation with `--check`/`--json` for GR-HQ-1 parity) and `-V`/`--version` to `dart/bin/crisp_diacritics.dart`, plus standalone recitation-letter alignment hardening (`U+06E5`/`U+06E6`) in `--check`.
+  - Cover all fixes and flags with Playwright E2E, Node, and Dart CLI regression tests and update `dart/README.md` / `dart/CHANGELOG.md`.
 
 ## Priorities after the classical Arabic prose trial
 

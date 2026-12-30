@@ -5,6 +5,8 @@ import 'dart:typed_data';
 
 import 'package:crisp_diacritics/crisp_diacritics.dart';
 
+const _version = '0.3.0';
+
 const _usage = '''
 Usage: dart run crisp_diacritics <command> [options] [text...]
 
@@ -32,10 +34,12 @@ Options:
                        arabic: vowels, recitation
   --changes            Emit UTF-16 TextChange spans as JSON instead of text
   --check              Strip marks, predict locally, and score exact word matches
+  --pitch-only         Greek --check: strip and score pitch accents only
   --json               Emit --check evaluation report as JSON
   -i, --input <path>   Read UTF-8 input from a file instead of stdin/args
   -o, --output <path>  Write UTF-8 output to a file instead of stdout
   --to-beta            Beta: convert Unicode Greek back to Beta Code
+  -V, --version        Show CLI version
   -h, --help           Show this help message
 
 If no text arguments or --input are given, reads UTF-8 lines from stdin.
@@ -98,11 +102,14 @@ Set<MarkKind> _allKindsFor(String command) => switch (command) {
   _ => const <MarkKind>{},
 };
 
-String _normalizeForCheck(String word, String command) {
+String _normalizeForCheck(String word, String command, {bool pitchOnly = false}) {
   final cleaned = switch (command) {
     'hebrew' => withoutMarks(word, {MarkKind.hebrewAccents}),
     'arabic' => withoutMarks(word, {MarkKind.arabicRecitation}),
-    'greek' => String.fromCharCodes(decompose(word).where((r) => r != 0x0304 && r != 0x0306)),
+    'greek' =>
+      pitchOnly
+          ? withoutMarks(word, {MarkKind.greekBreathings, MarkKind.greekOther})
+          : String.fromCharCodes(decompose(word).where((r) => r != 0x0304 && r != 0x0306)),
     _ => word,
   };
   return compose(cleaned);
@@ -113,29 +120,37 @@ Map<String, Object?> _evaluateCheck(
   List<String> lines,
   Diacritizer diacritizer,
   Amount amount,
-  Set<MarkOption> options,
-) {
+  Set<MarkOption> options, {
+  bool pitchOnly = false,
+}) {
   final allKinds = _allKindsFor(command);
+  final stripKinds = pitchOnly ? const {MarkKind.greekAccents} : allKinds;
   var total = 0;
   var matches = 0;
   var wordPos = 0;
   final diffs = <Map<String, Object?>>[];
 
   for (final line in lines) {
-    final bare = withoutMarks(line, allKinds);
+    final bare = withoutMarks(line, stripKinds);
     final predictedLine = diacritizer.convert(bare, amount: amount, options: options);
-    final origWords = [for (final m in _wordPattern.allMatches(line)) m[0]!];
-    final predWords = [for (final m in _wordPattern.allMatches(predictedLine)) m[0]!];
+    final origWords = [
+      for (final m in _wordPattern.allMatches(line))
+        if (withoutMarks(m[0]!, allKinds).isNotEmpty) m[0]!,
+    ];
+    final predWords = [
+      for (final m in _wordPattern.allMatches(predictedLine))
+        if (withoutMarks(m[0]!, allKinds).isNotEmpty) m[0]!,
+    ];
     final count = origWords.length < predWords.length ? origWords.length : predWords.length;
     for (var i = 0; i < count; i++) {
       wordPos++;
       final orig = origWords[i];
       final pred = predWords[i];
-      final origNorm = _normalizeForCheck(orig, command);
+      final origNorm = _normalizeForCheck(orig, command, pitchOnly: pitchOnly);
       final bareWord = compose(withoutMarks(origNorm, allKinds));
-      if (origNorm == bareWord) continue; // Ignore unmarked words.
+      if (origNorm == bareWord) continue; // Ignore unmarked (or breathing-only in pitchOnly) words.
       total++;
-      final predNorm = _normalizeForCheck(pred, command);
+      final predNorm = _normalizeForCheck(pred, command, pitchOnly: pitchOnly);
       if (origNorm == predNorm) {
         matches++;
       } else if (diffs.length < 20) {
@@ -144,7 +159,13 @@ Map<String, Object?> _evaluateCheck(
     }
   }
 
-  return {'total': total, 'matches': matches, 'accuracy': total == 0 ? 0.0 : matches / total, 'differences': diffs};
+  return {
+    'total': total,
+    'matches': matches,
+    'accuracy': total == 0 ? 0.0 : matches / total,
+    if (pitchOnly) 'pitchOnly': true,
+    'differences': diffs,
+  };
 }
 
 Future<Uint8List> _readAsset(String name) async {
@@ -168,6 +189,10 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
     stdoutSink.write(_usage);
     return 0;
   }
+  if (arguments.length == 1 && (arguments.first == '-V' || arguments.first == '--version')) {
+    stdoutSink.writeln('crisp_diacritics $_version');
+    return 0;
+  }
 
   final command = arguments.first;
   if (!const {'hebrew', 'greek', 'arabic', 'beta', 'latin'}.contains(command)) {
@@ -181,6 +206,7 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
   String? stripOnlySpec;
   var emitChanges = false;
   var checkMode = false;
+  var pitchOnly = false;
   var jsonMode = false;
   var toBeta = false;
   String? rulesPath;
@@ -291,6 +317,8 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
           emitChanges = true;
         case '--check':
           checkMode = true;
+        case '--pitch-only':
+          pitchOnly = true;
         case '--json':
           jsonMode = true;
         case '--to-beta':
@@ -307,6 +335,14 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
 
   if (jsonMode && !checkMode) {
     stderrSink.writeln('--json is only valid with --check');
+    return 2;
+  }
+  if (pitchOnly && (!checkMode || command != 'greek')) {
+    stderrSink.writeln('--pitch-only is only valid with greek --check');
+    return 2;
+  }
+  if (pitchOnly && options.contains(MarkOption.bareWordsOnly)) {
+    stderrSink.writeln('--pitch-only cannot be combined with --bare-words');
     return 2;
   }
   if (checkMode && (strip || stripOnlySpec != null || emitChanges)) {
@@ -354,7 +390,7 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
     }
     final diacritizer = Diacritizer.read(bytes);
     final lines = await readAllLines();
-    final report = _evaluateCheck(command, lines, diacritizer, amount, options);
+    final report = _evaluateCheck(command, lines, diacritizer, amount, options, pitchOnly: pitchOnly);
     final fileBuffer = outputPath == null ? null : StringBuffer();
     final sink = fileBuffer ?? stdoutSink;
     if (jsonMode) {

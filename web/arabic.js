@@ -24,7 +24,7 @@ const sampleLists = {
         "فَتُوضِحَ فَالْمِقْرَاةِ لَمْ يَعْفُ رَسْمُهَا # لِمَا نَسَجَتْهَا مِنْ جَنُوبٍ وَشَمْأَلِ\n" +
         "تَرَى بَعَرَ الْآرَامِ فِي عَرَصَاتِهَا # وَقِيعَانِهَا كَأَنَّهُ حَبُّ فُلْفُلِ",
     ],
-    ["al-Mutanabbī · Basīṭ", "عَلَى قَدْرِ أَهْلِ الْعَزْمِ تَأْتِي الْعَزَائِمُ # وَتَأْتِي عَلَى قَدْرِ الْكِرَامِ الْمَكَارِمُ"],
+    ["al-Mutanabbī · Basīṭ", "الْخَيْلُ وَاللَّيْلُ وَالْبَيْدَاءُ تَعْرِفُنِي # وَالسَّيْفُ وَالرُّمْحُ وَالْقِرْطَاسُ وَالْقَلَمُ"],
   ],
 };
 const drafts = { ...examples };
@@ -231,6 +231,7 @@ const arabicSurface = document.querySelector(".surface");
 el("read-toggle").onclick = () => {
   const reading = arabicSurface.classList.toggle("reading-only");
   el("read-toggle").setAttribute("aria-pressed", String(reading));
+  el("keyboard-toggle").hidden = reading;
   if (reading) {
     el("keys").hidden = true;
     el("keyboard-toggle").setAttribute("aria-expanded", "false");
@@ -554,8 +555,8 @@ el("check-marks").onclick = async () => {
   table.tBodies[0].replaceChildren();
   el("mark-score").textContent = "";
   const instructions = "Paste vowelled Arabic prose (or copy an editable result here) to compare against a fresh local prediction.";
-  const bare = stripMarks(source, "arabic", "vowels");
-  if (bare === source) return openDialog("check", "Check marks", instructions);
+  if (stripMarks(source, "arabic", "vowels") === source) return openDialog("check", "Check marks", instructions);
+  const bare = stripMarks(source, "arabic");
   openDialog("loading", "Check marks", "Predicting vowels from an unmarked copy on this device…");
   try {
     const normalized = bare.replace(/[ \t\u00a0\u200f]+/g, " ");
