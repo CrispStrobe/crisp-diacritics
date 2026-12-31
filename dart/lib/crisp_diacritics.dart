@@ -10,3 +10,4 @@ export 'src/latin_arabic_rules.dart' show arabicPunctuation;
 export 'src/marks.dart' hide isPitchAccent;
 export 'src/palette.dart';
 export 'src/unicode.dart' show compose, decompose, isMark;
+export 'src/latin_marks.dart';

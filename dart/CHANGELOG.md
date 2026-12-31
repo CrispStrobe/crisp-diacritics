@@ -1,5 +1,6 @@
 ## Unreleased
 
+- Added `latinMarkChanges` to validate reversible UTF-16 edits from a Latin analyzer, protecting existing marks and case.
 - Added CLI `--check` (with optional `--json` and Greek `--pitch-only`) offline mark-accuracy evaluator and `-V`/`--version`, with word-alignment hardening for standalone Arabic recitation letters (`U+06E5`/`U+06E6`).
 
 ## 0.3.0 (2026-12-29)
