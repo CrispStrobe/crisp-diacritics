@@ -116,3 +116,20 @@ Omit the flag for the original spelling convention. [Speech results](speech.md#w
 The [connected kasra experiment](kasra.md) compares three research rules against retained predictions. All training and evaluation runs remain opt-in.
 
 The [breakdown by context](kasra-context.md) compares precision and recall with and without repeated phrase weighting.
+
+## Sequence, dense, residual trials & AR-HQ-20h5 adjudication workbench
+
+Subsequent evaluation-only studies (none promoted to production defaults):
+
+- [Shared masked word/context encoder & dense commentary review](sequence.md) (`AR-HQ-20g`): identified 78 exact human-review verse/span anchors (including 29 outside explicit brackets); unknown blanks remain unknown.
+- [Dense publisher-edited joint-mark trial](dense.md) (`AR-HQ-20h1`): 9 Hallberg editions + 15 CC-BY Global ASP stories; calibrated policy empty, individual domains regress.
+- [Pooled classical/dense and scholarly TEI trial](pooled.md) (`AR-HQ-20h2`): showed sparse-mark calibration can admit biased blank insertions; added conservative deployment preflight.
+- [Observed-mark KEEP/replacement residual](residual.md) (`AR-HQ-20h4`): no blank prediction or insertion; independent tests regressed slightly vs frozen combined, no promotion.
+
+To adjudicate the 78 pinned `AR-HQ-20h5` human-review anchors offline before treating blank positions as confirmed negatives, use the fail-closed CLI and browser workbench (both verified in CI via `tests/arabic-context.test.mjs` and `tests/test_site.py`):
+
+```sh
+node adjudicate_review.mjs summary
+node adjudicate_review.mjs validate decisions.json
+# Or open adjudicate_workbench.html locally (SHA-256 span verification + JSON export)
+```

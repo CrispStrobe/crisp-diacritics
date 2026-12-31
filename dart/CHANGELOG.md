@@ -1,4 +1,4 @@
-## Unreleased
+## 0.3.2 (2026-12-31)
 
 - Updated `greek.cdr` to **Polytonic Gentium 6.108** (`GR-GUARD-2`): modal `ἂν ᾖ` now runs after `Pass 2B` next-bigrams so learned `ἡ` + feminine-noun/genitive bigrams (`εἴη ἂν ἡ ψυχή`) take priority while preserving `ἂν ᾖ` elsewhere (`ἕως ἂν ᾖ`) and `ἐὰν ᾖ`.
 

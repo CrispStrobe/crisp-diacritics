@@ -178,16 +178,16 @@ python3 -m http.server 8000 --directory build
 
 ---
 
-## New default-reading benchmarks · 26–28 December 2026
+## New default-reading benchmarks · 26–31 December 2026
 
-The [paired report](dist/benchmark_defaults.json) lists the exact font hashes, edition hashes, sources, gains and losses for each work. We used HarfBuzz with default features on bare input and counted exact word matches. A single wrong mark loses the word. See the [breakdown by reading](PLAN.md#paired-reading-changes-grouped-by-prediction) for the 14 Greek losses and the earlier 2.007 diagnostic that led to 2.008.
+The [paired report](dist/benchmark_defaults.json) lists the exact font hashes, edition hashes, sources, gains and losses for each work. We used HarfBuzz with default features on bare input and counted exact word matches. A single wrong mark loses the word. See the [breakdown by reading](PLAN.md#paired-reading-changes-grouped-by-prediction), the [Greek guard study](experiments/greek-guards/report.md) (`6.107 → 6.108`), and the [Greek pitch-only error taxonomy](experiments/greek-pitch/report.md) (`GR-HQ-1`).
 
 | Sample | Scored words | Previous | Current | Net correct |
 |---|---:|---:|---:|---:|
-| Greek, ten additional works (6.105 → 6.107) | 151,369 | 145,807 (96.326%) | 145,915 (96.397%) | +108 |
+| Greek, ten additional works (6.105 → 6.108) | 151,369 | 145,807 (96.326%) | 145,917 (96.398%) | +110 |
 | Hebrew, eight complete commentaries (2.006 → 2.008) | 372,258 | 326,841 (87.800%) | 327,028 (87.850%) | +187 |
 
-**Greek 6.105 → 6.107.** We tested punctuation after οὐ, elision in ἆρ’ and conditional ᾖ (6.106; default mode unchanged in 6.107). The new rules corrected 122 words and introduced 14 errors. The ten [CrispFolio Vetera Novis texts](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/5548ba48f4e478774f2b653d4da217c8554c94e6) are Aristotle’s *De mundo*, *Politics* and *Rhetoric* and the Platonic *Alcibiades I*, *Hippias Major*, *Hipparchus*, *Hippias Minor*, *Menexenus*, *Minos* and *Theages*. We excluded sentences with unresolved combining marks after NFC or pitch removal. UD Perseus scored 93.52% and PROIEL 96.38%.
+**Greek 6.105 → 6.108.** We tested punctuation after οὐ, elision in ἆρ’ and conditional ᾖ (6.106; boundary-aware `ss08` in 6.107), then moved modal `ἂν ᾖ` after `Pass 2B` next-bigrams in **6.108** so learned `ἡ` + feminine-noun/genitive bigrams (`εἴη ἂν ἡ ψυχή`) take priority. Across the ten [CrispFolio Vetera Novis texts](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/5548ba48f4e478774f2b653d4da217c8554c94e6) (Aristotle’s *De mundo*, *Politics* and *Rhetoric* and the Platonic *Alcibiades I*, *Hippias Major*, *Hipparchus*, *Hippias Minor*, *Menexenus*, *Minos* and *Theages*), 6.108 corrected 120 words and introduced 10 errors (`+110` net vs 6.105; cutting losses from 14 in 6.107 to 10). We excluded sentences with unresolved combining marks after NFC or pitch removal. UD Perseus scored 93.52% and PROIEL 96.38%.
 
 **Hebrew 2.006 → 2.008.** We tested construct forms such as לְשׁוֹן הַכָּתוּב and fixed phrases including עַל מְנָת across [eight CC0 editions](https://huggingface.co/datasets/cstr/crispfolio-sources/commit/2e6d641fd030eb4ae9c2b1310571420bce3fb36f). In 2.008 we removed demonstrative זה from the ענין / בענין construct overrides while keeping all six noun-construct rules (`עִנְיַן הַדָּבָר`, `עִנְיַן הַכָּתוּב`, `עִנְיַן הַמִּצְוָה`, `עִנְיַן הַפָּרָשָׁה`, `בְּעִנְיַן הַמִּצְוָה`, `בְּעִנְיַן הַפָּרָשָׁה`), cutting total losses on the eight commentaries from 27 down to 6 (+19 net vs 2.007) and adding +129 exact word matches with 0 regressions across the 86 Sefaria works.
 
@@ -596,10 +596,14 @@ git show 22dc600:dist/PolytonicGentium.ttf > data/old-grc.ttf
 python scripts/eval_greek_works.py --download --jobs 3 --baseline data/old-grc.ttf > data/greek-works.json
 python scripts/eval_greek_tei.py --download --baseline data/old-grc.ttf > data/greek-tei.json
 python scripts/eval_greek_readers.py --download --jobs 3 --baseline data/old-grc.ttf > data/greek-readers.json
+python scripts/eval_greek_guards.py --json experiments/greek-guards/report.json --md experiments/greek-guards/report.md
+python scripts/eval_greek_pitch_errors.py --jobs 4 --json experiments/greek-pitch/report.json --md experiments/greek-pitch/report.md
 python scripts/eval_hebrew_works.py --download --out data/hebrew-works.json
 python scripts/eval_hebrew_works.py --mishnah --out data/mishnah.json
 python scripts/eval_hebrew_works.py --only mishnah-kelim --top 8 --out data/kelim.json
 ```
+
+**Greek pitch-only error breakdown (`GR-HQ-1`).** Across 37 Greek editions (516,553 scored words; 181,377 words retaining non-pitch marks and needing pitch recovery; **0** supplied-mark conflicts on 221,443 words), `Polytonic Gentium 6.108` reaches `95.453%` bare exact, `95.459%` pitch-removed exact, and `92.272%` on the retained-mark subset (`167,360 / 181,377`). Of the `23,459` pitch-removed mismatches, `49.2%` are missing pitch accents (`39.9%` in enclitic contexts, led by `ἐστι`/`ἐστιν`/`εἰσι`, `ὃ`/`ὅ`, `εἴ`, and `οὔ`), `18.1%` wrong syllable, `11.6%` grave-vs-acute only, `8.4%` non-pitch differences on bare words, `6.8%` acute-vs-circumflex, `3.3%` enclitic double-accent, and `2.7%` spurious pitch; see [`experiments/greek-pitch/report.md`](experiments/greek-pitch/report.md).
 
 ## Known Limits
 

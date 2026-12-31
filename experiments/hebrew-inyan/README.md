@@ -1,7 +1,9 @@
 # Testing ענין before זה
 
-The released construct override predicts patah under the yod before זה.
-This trial removes that override for ענין and בענין while leaving the six noun rules intact.
+> **Status:** Promoted in **Niqqud Noto 2.008** (`3167d059...`): removing `זה` from the `ענין` / `בענין` construct overrides while retaining all six noun-construct rules improved the eight paired commentaries by `+19` net vs `2.007` (`+193 / -6`, net `+187` vs `2.006`) and gained `+129 / 0` regressions across the 86 Sefaria works, with WLC (`23,213/23,213`) and all 18 Mishnah tractates unchanged.
+
+The earlier `2.007` construct override predicted patah under the yod before זה.
+This trial removed that override for ענין and בענין while leaving the six noun rules intact.
 It falls back to the existing model, so these source counts alone cannot predict font accuracy.
 
 Across the first 13 editions in the pinned CrispFolio Sefaria collection, six contained the target pair.

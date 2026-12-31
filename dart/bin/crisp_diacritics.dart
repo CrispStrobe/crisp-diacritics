@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:crisp_diacritics/crisp_diacritics.dart';
 
-const _version = '0.3.1';
+const _version = '0.3.2';
 
 const _usage = '''
 Usage: dart run crisp_diacritics <command> [options] [text...]
