@@ -48,6 +48,8 @@ void main() {
       ('το εν τω κοσμω', 'τὸ ἐν τῷ κόσμῳ'),
       ('η γαρ γνωσις', 'ἡ γὰρ γνῶσις'),
       ('εστιν η ουκ εστιν', 'ἐστιν ἢ οὐκ ἔστιν'),
+      ('ειη αν η ψυχη', 'εἴη ἂν ἡ ψυχή'),
+      ('εως αν η', 'ἕως ἂν ᾖ'),
     ]) {
       expect(compose(greek.convert(source)), expected);
       expect(compose(greek.convert(String.fromCharCodes(decompose(source)))), expected);

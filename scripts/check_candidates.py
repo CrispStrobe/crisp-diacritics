@@ -24,7 +24,7 @@ def check(family):
         shape, mapping = H.shape_to_vocalized, H.build_glyph_to_niqqud(tt)
     elif family == 'PolytonicGentium':
         samples = [('ου,', 'οὔ,'), ('αρ’ ου', 'ἆρ’ οὐ'), ('εαν η', 'ἐὰν ᾖ'),
-                   ('ου λογος', 'οὐ λόγος')]
+                   ('ειη αν η ψυχη', 'εἴη ἂν ἡ ψυχή'), ('ου λογος', 'οὐ λόγος')]
         shape, mapping = G.shape_to_polytonic, G.build_glyph_to_char(tt)
     else:
         new = load(path)

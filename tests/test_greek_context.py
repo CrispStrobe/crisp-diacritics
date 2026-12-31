@@ -186,6 +186,17 @@ class GreekContextTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(self.shape(text, ss08=True), expected)
 
+    def test_modal_an_eta_respects_learned_article_next_bigrams(self):
+        cases = [
+            ("ειη αν η ψυχη", "εἴη ἂν ἡ ψυχή"),
+            ("ειη αν η σωφροσυνη", "εἴη ἂν ἡ σωφροσύνη"),
+            ("εαν η", "ἐὰν ᾖ"),
+            ("εως αν η", "ἕως ἂν ᾖ"),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                self.assertEqual(self.shape(text), expected)
+
 
 if __name__ == "__main__":
     unittest.main()

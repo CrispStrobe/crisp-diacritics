@@ -132,6 +132,14 @@ def load_corpus_groups(data_dir):
     if sblgnt.exists():
         groups.append(("sblgnt", "SBLGNT New Testament (data/sblgnt_verses.tsv)", [("sblgnt", load_tsv_sentences(sblgnt))]))
 
+    perseus_test = data_dir / "greek_perseus_test.txt"
+    if perseus_test.exists():
+        groups.append((
+            "perseus_test",
+            "Held-out Perseus Greek test split (data/greek_perseus_test.txt)",
+            [("greek_perseus_test", load_plain_sentences(perseus_test))],
+        ))
+
     return groups
 
 
@@ -192,7 +200,7 @@ def spell_word(letters, marks):
     return unicodedata.normalize("NFC", "".join(c + m for c, m in zip(letters, marks, strict=True)))
 
 
-def evaluate_group(name, description, work_list, shape):
+def evaluate_group(name, description, work_list, shape, compare_shape=None, ss08_base=None, ss08_cand=None):
     ar_by_boundary = defaultdict(Counter)
     ar_by_cap = defaultdict(Counter)
     ar_pred = defaultdict(Counter)
@@ -207,6 +215,9 @@ def evaluate_group(name, description, work_list, shape):
     an_wins_prev = Counter()
     an_wins_after = Counter()
     an_non_subj_forms = Counter()
+
+    cand_counts = Counter()
+    cand_transitions = Counter()
 
     per_work_ar = {}
     per_work_an = {}
@@ -226,6 +237,32 @@ def evaluate_group(name, description, work_list, shape):
                 continue
             bare = G.strip_diacritics(gold)
             predicted = shape(bare, words)
+            if compare_shape is not None:
+                cand_pred = compare_shape(bare, words)
+                for (letters, wanted), old_m, new_m in zip(words, predicted, cand_pred, strict=True):
+                    if old_m != new_m:
+                        cand_counts["changed"] += 1
+                        old_ok = old_m == wanted
+                        new_ok = new_m == wanted
+                        if new_ok and not old_ok:
+                            cand_counts["gains"] += 1
+                        elif old_ok and not new_ok:
+                            cand_counts["losses"] += 1
+                        else:
+                            cand_counts["changed_errors"] += 1
+                        cand_transitions[(
+                            spell_word(letters, old_m),
+                            spell_word(letters, new_m),
+                            spell_word(letters, wanted),
+                        )] += 1
+                if ss08_base is not None and ss08_cand is not None:
+                    base_intact = ss08_base(gold, words)
+                    cand_intact = ss08_cand(gold, words)
+                    for (_, wanted), old_i, new_i in zip(words, base_intact, cand_intact, strict=True):
+                        if old_i != new_i:
+                            cand_counts["ss08_diffs"] += 1
+                            if old_i == wanted and new_i != wanted:
+                                cand_counts["ss08_regressions"] += 1
             # Align WORD_RE matches to extract_greek_words only when counts match
             matches = list(WORD_RE.finditer(gold))
             aligned = len(matches) == len(words)
@@ -338,6 +375,25 @@ def evaluate_group(name, description, work_list, shape):
             ],
             "works_with_sites": len(per_work_an),
         },
+        **(
+            {
+                "candidate_diff": {
+                    "changed": cand_counts["changed"],
+                    "gains": cand_counts["gains"],
+                    "losses": cand_counts["losses"],
+                    "changed_errors": cand_counts["changed_errors"],
+                    "net": cand_counts["gains"] - cand_counts["losses"],
+                    "ss08_diffs": cand_counts["ss08_diffs"],
+                    "ss08_regressions": cand_counts["ss08_regressions"],
+                    "top_transitions": [
+                        {"old": o, "new": n, "ref": r, "count": c}
+                        for (o, n, r), c in cand_transitions.most_common(12)
+                    ],
+                }
+            }
+            if compare_shape is not None
+            else {}
+        ),
     }
 
 
@@ -439,31 +495,71 @@ def render_markdown(report):
         for g in report["groups"] if g["name"] != "defaults_dev"
     )
 
+    heading = "## 4. Verdict" if report.get("candidate") else "## 4. Verdict (diagnostic baseline)"
     lines += [
         "",
-        "## 4. Verdict (keep `6.107` defaults unchanged)",
+        heading,
         "",
         f"- **Do not restrict `ἆρ’` to clause-initial only:** on the unseen corpora, mid-clause elided `αρ’` before the target words is **{unseen_ar_mid_circ} `ἆρ’` vs {unseen_ar_mid_acute} `ἄρ’`** (and comma-preceded is exclusively `ἆρ’`). Restricting `short_rule(\"ἆρ\", ...)` to start/stop/comma would cause a net loss of **{unseen_ar_policy_b:+d}** words on unseen works.",
-        f"- **Unconditional `ἂν ᾖ` is noisy on unseen prose ({unseen_an_sub} `ᾖ` vs {unseen_an_non} non-subjunctive):** losses are dominated by feminine article `ἡ` and conjunction `ἤ`/`ἢ` after a potential optative or past indicative (e.g. `εἴη ἂν ἡ ...`: 17 losses, 0 wins; elided `δʼ`/`τʼ ἂν η`: 30 losses vs 13 wins), whereas relative/subordinating `ὃ ἂν ᾖ` (26–3), `ἕως ἂν ᾖ` (9–3), and `, ἂν ᾖ` (15–3) are strongly subjunctive. Keep `PolytonicGentium.ttf` `6.107` defaults unchanged until a scoped optative/article guard is validated on fresh held-out editions.",
+        f"- **Order modal `ἂν ᾖ` after `Pass 2B` next-bigrams (`Polytonic Gentium 6.108`):** unconditional `ἂν ᾖ` before `Pass 2B` overrides learned `ἡ` + feminine-noun/genitive bigrams (`189` `ἡ` vs `11` `ᾖ` on `greek_perseus_train.txt`, 94.5%). Moving `ἂν ᾖ` to `Pass 2B-2` immediately after `st_p2b_eta` lets learned `ἡ` bigrams fire first (e.g. `εἴη ἂν ἡ ψυχή`) while preserving `ἂν ᾖ` elsewhere (`ἕως ἂν ᾖ`, `ὃ ἂν ᾖ`) and keeping `ἐὰν ᾖ`, SBLGNT, UD tests, and `ss08` intact controls unchanged.",
         "",
     ]
+    if report.get("candidate"):
+        lines += [
+            "## 5. Candidate HarfBuzz Comparison",
+            "",
+            f"- **Candidate:** `{report['candidate']}` (`sha256: {report['candidate_sha256'][:16]}…`)",
+            "",
+            "| Corpus group | Changed | Gains | Losses | Changed errors | Net | `ss08` regressions |",
+            "|---|---:|---:|---:|---:|---:|---:|",
+        ]
+        tot_g = tot_l = tot_ce = tot_ch = tot_sr = 0
+        for g in report["groups"]:
+            cd = g.get("candidate_diff", {})
+            ch, gn, ls, ce, sr = (
+                cd.get("changed", 0),
+                cd.get("gains", 0),
+                cd.get("losses", 0),
+                cd.get("changed_errors", 0),
+                cd.get("ss08_regressions", 0),
+            )
+            tot_ch += ch
+            tot_g += gn
+            tot_l += ls
+            tot_ce += ce
+            tot_sr += sr
+            lines.append(f"| `{g['name']}` | {ch} | +{gn} | -{ls} | {ce} | {gn - ls:+d} | {sr} |")
+        lines.append(f"| **Total** | **{tot_ch}** | **+{tot_g}** | **-{tot_l}** | **{tot_ce}** | **{tot_g - tot_l:+d}** | **{tot_sr}** |")
+        lines.append("")
+
     return "\n".join(lines)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--font", type=Path, default=ROOT / "dist/PolytonicGentium.ttf")
+    parser.add_argument("--compare", type=Path, help="Optional candidate TTF to compare against --font via HarfBuzz")
     parser.add_argument("--data", type=Path, default=ROOT / "data")
     parser.add_argument("--json", type=Path, dest="json_out")
     parser.add_argument("--md", type=Path, dest="md_out")
     args = parser.parse_args()
 
     digest, shape = works.shaper(args.font)
+    compare_digest = compare_shape = ss08_base = ss08_cand = None
+    if args.compare:
+        import eval_greek_partial as partial
+        compare_digest, compare_shape = works.shaper(args.compare)
+        ss08_base = partial.shaper(args.font, script="Grek", features={"ss08": True})[1]
+        ss08_cand = partial.shaper(args.compare, script="Grek", features={"ss08": True})[1]
     groups = load_corpus_groups(args.data)
-    results = [evaluate_group(name, desc, wl, shape) for name, desc, wl in groups]
+    results = [
+        evaluate_group(name, desc, wl, shape, compare_shape, ss08_base, ss08_cand)
+        for name, desc, wl in groups
+    ]
     report = {
         "font": str(args.font.relative_to(ROOT)) if args.font.is_relative_to(ROOT) else str(args.font),
         "font_sha256": digest,
+        **({"candidate": str(args.compare), "candidate_sha256": compare_digest} if args.compare else {}),
         "method": "scripts/eval_greek_guards.py",
         "groups": results,
     }

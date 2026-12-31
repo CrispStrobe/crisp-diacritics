@@ -1,6 +1,8 @@
 {
-  "font": "dist/PolytonicGentium.ttf",
+  "font": "/tmp/greek-6.107.ttf",
   "font_sha256": "871f36442c46d6a685f76a6113142322fd6425857d021904e8e1be6663e917bc",
+  "candidate": "dist/PolytonicGentium.ttf",
+  "candidate_sha256": "31dcf62c3d29ca7b9f6c84f4028db7caa57da814ab71a5110560d0db0a5c480a",
   "method": "scripts/eval_greek_guards.py",
   "groups": [
     {
@@ -400,6 +402,29 @@
           }
         ],
         "works_with_sites": 4
+      },
+      "candidate_diff": {
+        "changed": 6,
+        "gains": 4,
+        "losses": 2,
+        "changed_errors": 0,
+        "net": 2,
+        "ss08_diffs": 0,
+        "ss08_regressions": 0,
+        "top_transitions": [
+          {
+            "old": "ᾖ",
+            "new": "ἡ",
+            "ref": "ἡ",
+            "count": 4
+          },
+          {
+            "old": "ᾖ",
+            "new": "ἡ",
+            "ref": "ᾖ",
+            "count": 2
+          }
+        ]
       }
     },
     {
@@ -930,6 +955,53 @@
           }
         ],
         "works_with_sites": 31
+      },
+      "candidate_diff": {
+        "changed": 35,
+        "gains": 26,
+        "losses": 8,
+        "changed_errors": 1,
+        "net": 18,
+        "ss08_diffs": 0,
+        "ss08_regressions": 0,
+        "top_transitions": [
+          {
+            "old": "ᾖ",
+            "new": "ἡ",
+            "ref": "ἡ",
+            "count": 25
+          },
+          {
+            "old": "ᾖ",
+            "new": "ἡ",
+            "ref": "ᾖ",
+            "count": 6
+          },
+          {
+            "old": "ᾖ",
+            "new": "ἡ",
+            "ref": "ἢ",
+            "count": 1
+          },
+          {
+            "old": "ᾖ",
+            "new": "ἥ",
+            "ref": "ᾖ",
+            "count": 1
+          },
+          {
+            "old": "ᾖ",
+            "new": "ἥ",
+            "ref": "ἥ",
+            "count": 1
+          },
+          {
+            "old": "ᾖ",
+            "new": "ἦ",
+            "ref": "ᾖ",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -1438,6 +1510,35 @@
           }
         ],
         "works_with_sites": 15
+      },
+      "candidate_diff": {
+        "changed": 41,
+        "gains": 38,
+        "losses": 3,
+        "changed_errors": 0,
+        "net": 35,
+        "ss08_diffs": 0,
+        "ss08_regressions": 0,
+        "top_transitions": [
+          {
+            "old": "ᾖ",
+            "new": "ἡ",
+            "ref": "ἡ",
+            "count": 37
+          },
+          {
+            "old": "ᾖ",
+            "new": "ἡ",
+            "ref": "ᾖ",
+            "count": 3
+          },
+          {
+            "old": "ᾖ",
+            "new": "ἥ",
+            "ref": "ἥ",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -1534,6 +1635,23 @@
           }
         ],
         "works_with_sites": 2
+      },
+      "candidate_diff": {
+        "changed": 1,
+        "gains": 1,
+        "losses": 0,
+        "changed_errors": 0,
+        "net": 1,
+        "ss08_diffs": 0,
+        "ss08_regressions": 0,
+        "top_transitions": [
+          {
+            "old": "ᾖ",
+            "new": "ἡ",
+            "ref": "ἡ",
+            "count": 1
+          }
+        ]
       }
     },
     {
@@ -1579,6 +1697,16 @@
         "an_non_subjunctive_top_after": [],
         "an_non_subjunctive_top_triples": [],
         "works_with_sites": 1
+      },
+      "candidate_diff": {
+        "changed": 0,
+        "gains": 0,
+        "losses": 0,
+        "changed_errors": 0,
+        "net": 0,
+        "ss08_diffs": 0,
+        "ss08_regressions": 0,
+        "top_transitions": []
       }
     },
     {
@@ -1626,6 +1754,484 @@
         "an_non_subjunctive_top_after": [],
         "an_non_subjunctive_top_triples": [],
         "works_with_sites": 1
+      },
+      "candidate_diff": {
+        "changed": 0,
+        "gains": 0,
+        "losses": 0,
+        "changed_errors": 0,
+        "net": 0,
+        "ss08_diffs": 0,
+        "ss08_regressions": 0,
+        "top_transitions": []
+      }
+    },
+    {
+      "name": "perseus_test",
+      "description": "Held-out Perseus Greek test split (data/greek_perseus_test.txt)",
+      "works_count": 1,
+      "sentences_scanned": 48792,
+      "ar_elided": {
+        "totals": {
+          "ἆρ": 48,
+          "ἄρ": 1
+        },
+        "by_boundary": {
+          "comma": {
+            "ἆρ": 7
+          },
+          "start": {
+            "ἆρ": 39
+          },
+          "strong_stop": {
+            "ἆρ": 2
+          },
+          "word": {
+            "ἄρ": 1
+          }
+        },
+        "by_capitalization": {
+          "lower": {
+            "ἆρ": 42,
+            "ἄρ": 1
+          },
+          "upper": {
+            "ἆρ": 6
+          }
+        },
+        "current_predictions": {
+          "comma": {
+            "ἆρ->ἆρ": 7
+          },
+          "start": {
+            "ἆρ->ἆρ": 39
+          },
+          "strong_stop": {
+            "ἆρ->ἆρ": 2
+          },
+          "word": {
+            "ἄρ->ἆρ": 1
+          }
+        },
+        "simulated_policies": {
+          "start_and_strong_stop_only": {
+            "gains_on_ar_acute": 1,
+            "losses_on_ar_circ": 7,
+            "net": -6
+          },
+          "start_strong_stop_and_comma": {
+            "gains_on_ar_acute": 1,
+            "losses_on_ar_circ": 0,
+            "net": 1
+          }
+        },
+        "mid_clause_samples": [
+          {
+            "work": "greek_perseus_test",
+            "boundary": "word",
+            "next": "αν",
+            "ref": "ἄρ",
+            "got": "ἆρ"
+          }
+        ],
+        "works_with_sites": 1
+      },
+      "an_eta": {
+        "by_trigger": {
+          "αν": {
+            "ἤ": 8,
+            "ᾖ": 29,
+            "ἡ": 10,
+            "ῃ": 1,
+            "ᾗ": 1
+          },
+          "εαν": {
+            "ᾖ": 16,
+            "ἡ": 9
+          }
+        },
+        "current_predictions": {
+          "αν": {
+            "ᾖ->ᾖ": 29,
+            "ἡ->ᾖ": 10,
+            "ἤ->ᾖ": 8,
+            "ῃ->ᾖ": 1,
+            "ᾗ->ᾖ": 1
+          },
+          "εαν": {
+            "ᾖ->ᾖ": 16,
+            "ἡ->ᾖ": 8,
+            "ἡ->ἡ": 1
+          }
+        },
+        "an_non_subjunctive_forms": {
+          "ἤ": 8,
+          "ἡ": 10,
+          "ῃ": 1,
+          "ᾗ": 1
+        },
+        "an_subjunctive_top_prev": [
+          [
+            "<,>",
+            6
+          ],
+          [
+            "οπως",
+            4
+          ],
+          [
+            "ος",
+            3
+          ],
+          [
+            "<ʼ>",
+            3
+          ],
+          [
+            "μεν",
+            2
+          ],
+          [
+            "τι",
+            2
+          ],
+          [
+            "<’>",
+            2
+          ],
+          [
+            "οποιος",
+            2
+          ],
+          [
+            "οσον",
+            1
+          ],
+          [
+            "ως",
+            1
+          ],
+          [
+            "οποιοις",
+            1
+          ],
+          [
+            "ουδε",
+            1
+          ],
+          [
+            "οποια",
+            1
+          ]
+        ],
+        "an_non_subjunctive_top_prev": [
+          [
+            "<ʼ>",
+            3
+          ],
+          [
+            "γαρ",
+            2
+          ],
+          [
+            "οπως",
+            2
+          ],
+          [
+            "μαλλον",
+            1
+          ],
+          [
+            "αυτη",
+            1
+          ],
+          [
+            "καθοτι",
+            1
+          ],
+          [
+            "ηπερ",
+            1
+          ],
+          [
+            "αχρις",
+            1
+          ],
+          [
+            "πως",
+            1
+          ],
+          [
+            "εχοι",
+            1
+          ],
+          [
+            "ηλικα",
+            1
+          ],
+          [
+            "τις",
+            1
+          ],
+          [
+            "αλλως",
+            1
+          ],
+          [
+            "προσηκοι",
+            1
+          ],
+          [
+            "μεχρις",
+            1
+          ]
+        ],
+        "an_subjunctive_top_after": [
+          [
+            "δυνατον",
+            8
+          ],
+          [
+            "λεπτοτερον",
+            2
+          ],
+          [
+            "<P:,>",
+            2
+          ],
+          [
+            "<P:.>",
+            2
+          ],
+          [
+            "αθανατος",
+            1
+          ],
+          [
+            "γλυκυ",
+            1
+          ],
+          [
+            "χρεια",
+            1
+          ],
+          [
+            "παντελως",
+            1
+          ],
+          [
+            "φαυλον",
+            1
+          ],
+          [
+            "παντων",
+            1
+          ],
+          [
+            "μετριον",
+            1
+          ],
+          [
+            "πραγμασιν",
+            1
+          ],
+          [
+            "τις",
+            1
+          ],
+          [
+            "κενα",
+            1
+          ],
+          [
+            "περιβλεπτος",
+            1
+          ]
+        ],
+        "an_non_subjunctive_top_after": [
+          [
+            "της",
+            2
+          ],
+          [
+            "ταυτ",
+            1
+          ],
+          [
+            "σκεψις",
+            1
+          ],
+          [
+            "διαπλαστικη",
+            1
+          ],
+          [
+            "χρεια",
+            1
+          ],
+          [
+            "φυσις",
+            1
+          ],
+          [
+            "μεταληψις",
+            1
+          ],
+          [
+            "θεοις",
+            1
+          ],
+          [
+            "συνταξις",
+            1
+          ],
+          [
+            "τοιαυτη",
+            1
+          ],
+          [
+            "το",
+            1
+          ],
+          [
+            "γυλιππος",
+            1
+          ],
+          [
+            "<P:.>",
+            1
+          ],
+          [
+            "υφ",
+            1
+          ],
+          [
+            "αριστη",
+            1
+          ]
+        ],
+        "an_non_subjunctive_top_triples": [
+          {
+            "prev": "μαλλον",
+            "ref": "ἤ",
+            "after": "ταυτ",
+            "count": 1
+          },
+          {
+            "prev": "αυτη",
+            "ref": "ἡ",
+            "after": "σκεψις",
+            "count": 1
+          },
+          {
+            "prev": "<ʼ>",
+            "ref": "ἡ",
+            "after": "διαπλαστικη",
+            "count": 1
+          },
+          {
+            "prev": "καθοτι",
+            "ref": "ἡ",
+            "after": "χρεια",
+            "count": 1
+          },
+          {
+            "prev": "ηπερ",
+            "ref": "ἡ",
+            "after": "της",
+            "count": 1
+          },
+          {
+            "prev": "<ʼ>",
+            "ref": "ἡ",
+            "after": "φυσις",
+            "count": 1
+          },
+          {
+            "prev": "αχρις",
+            "ref": "ἡ",
+            "after": "μεταληψις",
+            "count": 1
+          },
+          {
+            "prev": "πως",
+            "ref": "ἤ",
+            "after": "θεοις",
+            "count": 1
+          },
+          {
+            "prev": "γαρ",
+            "ref": "ἡ",
+            "after": "συνταξις",
+            "count": 1
+          },
+          {
+            "prev": "εχοι",
+            "ref": "ἡ",
+            "after": "τοιαυτη",
+            "count": 1
+          },
+          {
+            "prev": "γαρ",
+            "ref": "ἤ",
+            "after": "το",
+            "count": 1
+          },
+          {
+            "prev": "οπως",
+            "ref": "ἤ",
+            "after": "γυλιππος",
+            "count": 1
+          },
+          {
+            "prev": "ηλικα",
+            "ref": "ῃ",
+            "after": "<P:.>",
+            "count": 1
+          },
+          {
+            "prev": "οπως",
+            "ref": "ἤ",
+            "after": "υφ",
+            "count": 1
+          },
+          {
+            "prev": "τις",
+            "ref": "ἤ",
+            "after": "αριστη",
+            "count": 1
+          }
+        ],
+        "works_with_sites": 1
+      },
+      "candidate_diff": {
+        "changed": 7,
+        "gains": 5,
+        "losses": 1,
+        "changed_errors": 1,
+        "net": 4,
+        "ss08_diffs": 0,
+        "ss08_regressions": 0,
+        "top_transitions": [
+          {
+            "old": "ᾖ",
+            "new": "ἡ",
+            "ref": "ἡ",
+            "count": 5
+          },
+          {
+            "old": "ᾖ",
+            "new": "ἡ",
+            "ref": "ᾖ",
+            "count": 1
+          },
+          {
+            "old": "ᾖ",
+            "new": "ἡ",
+            "ref": "ἢ",
+            "count": 1
+          }
+        ]
       }
     }
   ]

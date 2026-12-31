@@ -451,24 +451,24 @@ Earlier evaluations of Project Ben-Yehuda and Sefaria were not repeated for this
 - In 77 unpointed Rabbinic works from Sefaria, the lexicon knows `95.6%` of the words of the Tosefta, `95.8%` of the Midrashim and `95.6%` of codes, minor tractates and philosophy. The rest is pointed by its letters and endings, which often goes wrong.
 - Training passages sharing 5 consecutive words with any held-out test passage are removed from training (`19%` of classical, `1.7%` of literary, and `197` modern segments) to prevent cross-collection leakage.
 
-### 2. Ancient Greek — Polytonic Gentium 6.107
+### 2. Ancient Greek — Polytonic Gentium 6.108
 
 Use [Complete bare words only](https://crispstrobe.github.io/crisp-diacritics/#greek?flags=bare&text=ἁ%20ἀγαθος%2C%20ανθρωπος) when transcribing a mixed edition. For example, `ἁ ἀγαθος, ανθρωπος` becomes `ἁ ἀγαθος, ἄνθρωπος`. The default still restores missing pitch. The guard recognizes precomposed marked vowels and rho after shaping normalization. It does not recognize every standalone combining mark. Unmarked words adjacent to protected words can still acquire accents.
 
-**What changed in 6.105–6.107.** In bare-only mode (`ss08`), 6.105 kept diagram labels such as `τῷ Ζ Η Θ Ι` intact and distinguished `ἕνεκά του` (preceding double accent) from `περὶ του` → `περὶ τοῦ`. [Try the two readings](https://crispstrobe.github.io/crisp-diacritics/#greek?flags=bare&text=ἕνεκά%20του%2C%20περὶ%20του). In **6.107**, protected words expose their word-start/word-end boundaries to adjacent bare words so neighboring bigrams, enclitic checks, and live acute-to-grave conversion still fire (`καλος ἄνθρωπος` → `καλὸς ἄνθρωπος`, `καλος ἐστιν` → `καλός ἐστιν`, `Η μὲν` → `Ἡ μὲν`, `Η γὰρ` → `Ἢ γὰρ`). Default accent prediction is unchanged from 6.106.
+**What changed in 6.105–6.108.** In bare-only mode (`ss08`), 6.105 kept diagram labels such as `τῷ Ζ Η Θ Ι` intact and distinguished `ἕνεκά του` (preceding double accent) from `περὶ του` → `περὶ τοῦ`. [Try the two readings](https://crispstrobe.github.io/crisp-diacritics/#greek?flags=bare&text=ἕνεκά%20του%2C%20περὶ%20του). In **6.107**, protected words expose their word-start/word-end boundaries to adjacent bare words so neighboring bigrams, enclitic checks, and live acute-to-grave conversion still fire (`καλος ἄνθρωπος` → `καλὸς ἄνθρωπος`, `καλος ἐστιν` → `καλός ἐστιν`, `Η μὲν` → `Ἡ μὲν`, `Η γὰρ` → `Ἢ γὰρ`). In **6.108**, modal `ἂν ᾖ` runs after `Pass 2B` next-bigrams so learned `ἡ` + feminine-noun/genitive bigrams (e.g. `εἴη ἂν ἡ ψυχή`) take priority while preserving `ἂν ᾖ` elsewhere (`ἕως ἂν ᾖ`) and `ἐὰν ᾖ` (`+60` net exact words across 91 evaluated Greek works, `0` SBLGNT/UD/`ss08` regressions; see [`experiments/greek-guards/report.md`](experiments/greek-guards/report.md)).
 
-| [Intact editions](dist/benchmark_greek_intact.json) | Words | Already marked | Changes, default | Changes, ss08 6.104 | Changes, ss08 6.107 |
+| [Intact editions](dist/benchmark_greek_intact.json) | Words | Already marked | Changes, default | Changes, ss08 6.104 | Changes, ss08 6.108 |
 |---|---:|---:|---:|---:|---:|
 | [20 development readings](https://crispstrobe.github.io/crisp-diacritics/#greek?works=development) | 253,576 | 243,379 | 370 | 85 | 65 |
 | [10 earlier comparisons](https://crispstrobe.github.io/crisp-diacritics/#greek?works=intact) | 219,138 | 211,535 | 321 | 67 | 48 |
 | [10 fresh readings](https://crispstrobe.github.io/crisp-diacritics/#greek?works=fresh) | 241,871 | 230,591 | 290 | 62 | 31 |
 | **40 readings** | **714,585** | **685,505** | **981** | **214** | **144** |
 
-Across all 40 readings, `ss08` in 6.107 matched 70 more words than 6.104 with **0** regressions and **0** already marked words changed. Fewer changes mean closer agreement with the source. These figures do not measure recovery from bare input.
+Across all 40 readings, `ss08` in 6.108 matched 70 more words than 6.104 with **0** regressions and **0** already marked words changed. Fewer changes mean closer agreement with the source. These figures do not measure recovery from bare input.
 
 The first 30 texts informed the rules. The fresh comparison includes *Prior Analytics*, *Meteorology*, *On Indivisible Lines*, Ammonius on *De interpretatione* and six Platonic dialogues. We used these ten to check the candidate before correcting a label-sequence regression in the earlier texts. Their totals were unchanged by that correction. Older training data may overlap.
 
-**Masked controls on the ten fresh texts.** `ss08` in 6.107 preserved **3,249/3,249 (100%)** recovery of `τοῦ` after stripping that form, and raised recovery of stripped isolated marked capitals (`Ἡ Ὁ Ὦ Ἢ Ἤ`) from **24/60 (40.0%)** in 6.104/6.106 to **58/60 (96.67%)** (+34). Each control strips one class at a time and retains surrounding text.
+**Masked controls on the ten fresh texts.** `ss08` in 6.108 preserved **3,249/3,249 (100%)** recovery of `τοῦ` after stripping that form, and raised recovery of stripped isolated marked capitals (`Ἡ Ὁ Ὦ Ἢ Ἤ`) from **24/60 (40.0%)** in 6.104/6.106 to **58/60 (96.67%)** (+34). Each control strips one class at a time and retains surrounding text.
 
 **Browser export in 6.105.** The Dart web build agreed with HarfBuzz on 1,000/1,000 inputs in ss08 mode after NFC normalization. We sampled 25 passages per fresh work and tested each intact, with pitch removed, in decomposed form and without marks. This measures agreement between implementations, independent of whether the reading is correct.
 
@@ -479,7 +479,7 @@ git show d55f00b:dist/PolytonicGentium.ttf > /tmp/PolytonicGentium-6.104.ttf
 python scripts/audit_greek_editions.py --baseline /tmp/PolytonicGentium-6.104.ttf --download --jobs 2
 ```
 
-Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with 160,314 rule entries, 179 lookups and 6,919 glyphs. Training includes the SBLGNT, Byzantine New Testament, Swete Septuagint, Perseus and Universal Dependencies. The reduced comparison ignores pitch accents.
+Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with 160,314 rule entries, 180 lookups and 6,919 glyphs. Training includes the SBLGNT, Byzantine New Testament, Swete Septuagint, Perseus and Universal Dependencies. The reduced comparison ignores pitch accents.
 
 | Bare input | Words | Exact letters | Exact words | Words, reduced |
 |---|---:|---:|---:|---:|
@@ -514,18 +514,18 @@ The playground lists [57 Greek readings](https://crispstrobe.github.io/crisp-dia
 
 ### Greek
 
-| Author or edition | Readings | Words | Bare | Pitch removed | Partial subset, 6.102 → 6.106 |
+| Author or edition | Readings | Words | Bare | Pitch removed | Partial subset, 6.102 → 6.108 |
 |---|---:|---:|---:|---:|---:|
 | Plato | 15 | 283,429 | 95.89% | 95.84% | 87.06% → 93.40% |
-| Aristotle | 13 | 331,837 | 95.77% | 95.71% | 86.21% → 92.33% |
+| Aristotle | 13 | 331,837 | 95.78% | 95.71% | 86.21% → 92.33% |
 | Pseudo-Dionysius | 3 | 36,437 | 90.37% | 91.28% | 83.41% → 85.98% |
 | Proclus | 3 | 216,873 | 92.55% | 93.19% | 87.80% → 90.50% |
 | Swete, apocrypha and related texts | 16 | 104,324 | 94.85% | 95.37% | 93.24% → 94.26% |
 | Other Greek prose | 7 | 86,343 | 96.03% | 95.94% | 90.41% → 93.58% |
 
-Across 1,059,243 words, bare input yielded 1,005,083 matches, 1,595 more than 6.102. Removing only pitch yielded 1,006,932 matches, up from 988,948. Among the 380,942 words with both a retained mark and a missing pitch accent, 351,958 matched, up from 333,987. There were 0 conflicts on 466,196 words retaining marks.
+Across 1,059,243 words, bare input yielded 1,005,124 matches, 1,636 more than 6.102 (+41 over 6.107). Removing only pitch yielded 1,006,932 matches, up from 988,948. Among the 380,942 words with both a retained mark and a missing pitch accent, 351,958 matched, up from 333,987. There were 0 conflicts on 466,196 words retaining marks.
 
-We set aside [20 additional works](https://crispstrobe.github.io/crisp-diacritics/#greek?works=readers) for the comparison with 6.102. The [report](dist/benchmark_greek_readers.json) covers seven Plato dialogues, six Aristotle works and texts attributed to Albinus, Alcinous, Ammonius, Dexippus, Macarius, Plutarch and Porphyry. Of 91,133 partially marked words, 84,563 matched, up from 79,718 (87.47% → 92.79%). Bare input gained 417 matches in 253,576 words. Original model training may overlap these works. Six CC BY-SA Vetera Novis texts were used for evaluation only.
+We set aside [20 additional works](https://crispstrobe.github.io/crisp-diacritics/#greek?works=readers) for the comparison with 6.102. The [report](dist/benchmark_greek_readers.json) covers seven Plato dialogues, six Aristotle works and texts attributed to Albinus, Alcinous, Ammonius, Dexippus, Macarius, Plutarch and Porphyry. Of 91,133 partially marked words, 84,563 matched, up from 79,718 (87.47% → 92.79%). Bare input gained 422 matches in 253,576 words (+5 over 6.107). Original model training may overlap these works. Six CC BY-SA Vetera Novis texts were used for evaluation only.
 
 The evaluation counts breathings, diaeresis, subscript and pitch, including words with no marks. Multi-letter capitals and vowel quantity are outside the comparison. Fifteen sentences with residual combining characters after NFC were excluded. The Vetera Novis comparison reads Greek edition paragraphs and omits headings and notes.
 

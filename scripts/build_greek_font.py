@@ -1747,8 +1747,7 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
         short_la[g] = stop + 1
     for word in ("ου", "ουκ", "ουχ", "ουν", "αν", "εστι", "εστιν"):
         short_rule("ἆρ", after=[stop + 1, *next_word_la_classes(word)])
-    for word in ("αν", "εαν"):
-        short_rule("ᾖ", before=prev_word_bt_classes(word))
+    short_rule("ᾖ", before=prev_word_bt_classes("εαν"))
 
     # ἡ δ᾽ as for ἡ δέ. Carry the model's article evidence across postpositive
     # γάρ, e.g. ἡ γὰρ ψυχή. Do not assume every η γαρ starts a noun phrase.
@@ -1822,7 +1821,17 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
         st_p2b_eta = build_chunked_chain_subtables(gmap, word_inp_cls, {}, frozen_next_la_cls, p2b_eta_buckets)
         ccmp_main_indices.append(len(lookups))
         lookups.append(wrap_extension_lookup(st_p2b_eta, flags=IGNORE_MARKS))
-    total_rules += len(model["next_bigrams"])
+    # Modal ἂν ᾖ runs after next-bigrams so learned ἡ + feminine-noun/genitive
+    # bigrams (e.g. εἴη ἂν ἡ ψυχή) take priority over subjunctive ᾖ.
+    an_eta_buckets = defaultdict(list)
+    an_word, an_marks, _ = parse_greek_word("ᾖ")
+    an_c0, an_tail = word_input_classes(an_word)
+    an_acts = [(i, diac_lk_idx[d]) for i, d in enumerate(an_marks)]
+    an_eta_buckets[an_c0].append((prev_word_bt_classes("αν"), an_tail, [], an_acts))
+    st_an_eta = build_chunked_chain_subtables(gmap, word_inp_cls, prev_bt_cls, {}, an_eta_buckets)
+    ccmp_main_indices.append(len(lookups))
+    lookups.append(wrap_extension_lookup(st_an_eta, flags=IGNORE_MARKS))
+    total_rules += len(model["next_bigrams"]) + 1
     print(f"  {'Pass 2B (Next Bigrams)':26s}: {len(model['next_bigrams']):6,} rules -> {len(st_p2b):3d} subtables")
 
     # ------------------------------------------------------------------

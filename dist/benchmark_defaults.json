@@ -1,7 +1,7 @@
 {
   "greek": {
     "baseline_sha256": "d42c7810a69d16e2ce864db5c904254339b91df78c4155d6b9a9f1ecdd0dff51",
-    "font_sha256": "871f36442c46d6a685f76a6113142322fd6425857d021904e8e1be6663e917bc",
+    "font_sha256": "31dcf62c3d29ca7b9f6c84f4028db7caa57da814ab71a5110560d0db0a5c480a",
     "works": {
       "0bf013e31c8c11c1f08492a646a427583367f03ad301a81362c981ff3db97980": {
         "file": "aristotelis-de-mundo.xml",
@@ -12,7 +12,6 @@
           "gains": 0,
           "losses": 0
         },
-        "license": "CC-BY-SA-4.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/aristotle/works/aristotelis-de-mundo/vetera-novis/grc-tei.xml"
       },
       "a952b66f280c4eccbe98f0c86a33c82fc3db37e2afdc4bc78ed801babb8c3203": {
@@ -20,11 +19,10 @@
         "counts": {
           "words": 65499,
           "before": 63525,
-          "after": 63531,
+          "after": 63533,
           "gains": 10,
-          "losses": 4
+          "losses": 2
         },
-        "license": "CC-BY-SA-4.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/aristotle/works/aristotelis-politica/vetera-novis/grc-tei.xml"
       },
       "8e0261ca79ace67b16329d6f4897648493ff699ec626ae291853730c7d76d72f": {
@@ -33,10 +31,9 @@
           "words": 43174,
           "before": 41440,
           "after": 41468,
-          "gains": 32,
-          "losses": 4
+          "gains": 30,
+          "losses": 2
         },
-        "license": "CC-BY-SA-4.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/aristotle/works/aristotelis-rhetorica/vetera-novis/grc-tei.xml"
       },
       "a3f04854a329343e1566883a4f78c5c945f1ed01ce6cb363aff8938b55b3d5a2": {
@@ -48,7 +45,6 @@
           "gains": 41,
           "losses": 3
         },
-        "license": "CC-BY-SA-4.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-alcibiades-1/vetera-novis/grc-tei.xml"
       },
       "08a7e8ffc5460eba1ca9c80554ce87aaea1ac447ba548970c5ecade0f4268061": {
@@ -60,7 +56,6 @@
           "gains": 22,
           "losses": 2
         },
-        "license": "CC-BY-SA-4.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-greater-hippias/vetera-novis/grc-tei.xml"
       },
       "8aa2b74673ce9c37c40ffa9a45d138362f22062875043d4b02c37cbcf0ffd579": {
@@ -72,7 +67,6 @@
           "gains": 3,
           "losses": 0
         },
-        "license": "CC-BY-SA-4.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-hipparchus/vetera-novis/grc-tei.xml"
       },
       "4fd94e1a0c678912cb07916a80de201f6696a9b79a0df7f174aef6661c38c8b0": {
@@ -84,7 +78,6 @@
           "gains": 5,
           "losses": 1
         },
-        "license": "CC-BY-SA-4.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-lesser-hippias/vetera-novis/grc-tei.xml"
       },
       "858981be4940124f6c83ff56318c04810270f959da721285b637d75bb150ee15": {
@@ -96,7 +89,6 @@
           "gains": 0,
           "losses": 0
         },
-        "license": "CC-BY-SA-4.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-menexenus/vetera-novis/grc-tei.xml"
       },
       "34633c318019c0d27a96abe07bcd7a851df7813b0e9f89f31bca0f25d934108e": {
@@ -108,7 +100,6 @@
           "gains": 6,
           "losses": 0
         },
-        "license": "CC-BY-SA-4.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-minos/vetera-novis/grc-tei.xml"
       },
       "d39a1976d2bdfd5a9a78bdc59e99d318a5216f2fce23f080ddaec5a5d1bdad40": {
@@ -120,7 +111,6 @@
           "gains": 3,
           "losses": 0
         },
-        "license": "CC-BY-SA-4.0",
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-theages/vetera-novis/grc-tei.xml"
       }
     }
