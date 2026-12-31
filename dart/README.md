@@ -8,6 +8,7 @@ The rules of the [Crisp Diacritics](../README.md) fonts for Dart, and what else 
 - **`KeyboardLayout` / `KeyboardComposer`** type Arabic, Persian (ISIRI 9147), Urdu, Ottoman, Hebrew (SI 1452, phonetic), Biblical Hebrew with cantillation (Tiro, SIL), polytonic Greek (dead keys or Beta Code), Syriac and Coptic, on any physical keyboard or on one drawn on the screen.
 - **`paletteFor`** lists marks, signs and transliteration letters with their names.
 - **`betaCodeToGreek` / `greekToBetaCode`** convert `mh=nin a)/eide` to μῆνιν ἄειδε and back.
+- **`latinMarkChanges` / `reverseLatinMarkChanges` / `withoutLatinMacrons`** validate and reverse UTF-16 Latin vowel-length edits from `crisp_language` without mutating case, non-BMP offsets, or existing marks, and strip Latin macrons without touching accents, breves, or Greek macrons.
 
 ```dart
 import 'dart:io';

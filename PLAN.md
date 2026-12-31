@@ -84,6 +84,11 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
   - Wire `experiments/arabic-context/test_adjudicate_review.mjs` into `tests/arabic-context.test.mjs` so GitHub Actions CI (`node --test tests/*.test.mjs`) executes it on every PR and push.
   - Add `--pitch-only` (Greek pitch-accent-only evaluation with `--check`/`--json` for GR-HQ-1 parity) and `-V`/`--version` to `dart/bin/crisp_diacritics.dart`, plus standalone recitation-letter alignment hardening (`U+06E5`/`U+06E6`) in `--check`.
   - Cover all fixes and flags with Playwright E2E, Node, and Dart CLI regression tests and update `dart/README.md` / `dart/CHANGELOG.md`.
+- [x] 2026-12-31 Audit `7385acb` (`latin_marks.dart`), unblock Pages CI & complete reversible Latin macron API:
+  - Fix CI run `52915818413` formatting failure in `dart/test/latin_marks_test.dart` and sort `dart/lib/crisp_diacritics.dart` exports.
+  - Harden `dart/lib/src/latin_marks.dart`: hoist `_combining` RegExp, include offending span offsets in `ArgumentError` messages, and add `reverseLatinMarkChanges`, `latinMacronRemovals`, and `withoutLatinMacrons` (stripping only Latin macrons while preserving accents, breves, Greek macrons, and non-Latin scripts).
+  - Expand `dart/test/latin_marks_test.dart` across all 12 Latin vowels (`aeiouyAEIOUY`), invalid/out-of-order/negative/multi-unit spans, combining macron/breve guards, reversal round-trips, and selective stripping; update `dart/README.md` and `dart/CHANGELOG.md`.
+  - Re-run all Dart, build/CSP, Node, Python/HarfBuzz/`crisp-arud`, and Playwright suites and confirm GitHub Pages CI returns to green.
 
 ## Priorities after the classical Arabic prose trial
 
