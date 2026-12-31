@@ -88,7 +88,17 @@ Keep training and downloads out of ordinary CI. Use one consolidated verificatio
   - Fix CI run `52915818413` formatting failure in `dart/test/latin_marks_test.dart` and sort `dart/lib/crisp_diacritics.dart` exports.
   - Harden `dart/lib/src/latin_marks.dart`: hoist `_combining` RegExp, include offending span offsets in `ArgumentError` messages, and add `reverseLatinMarkChanges`, `latinMacronRemovals`, and `withoutLatinMacrons` (stripping only Latin macrons while preserving accents, breves, Greek macrons, and non-Latin scripts).
   - Expand `dart/test/latin_marks_test.dart` across all 12 Latin vowels (`aeiouyAEIOUY`), invalid/out-of-order/negative/multi-unit spans, combining macron/breve guards, reversal round-trips, and selective stripping; update `dart/README.md` and `dart/CHANGELOG.md`.
-  - Re-run all Dart, build/CSP, Node, Python/HarfBuzz/`crisp-arud`, and Playwright suites and confirm GitHub Pages CI returns to green.
+  - Re-run all Dart, build/CSP, Node, Python/HarfBuzz/`crisp-arud`, and Playwright suites and confirm GitHub Pages CI returns to green (run `52988776124` passed).
+
+### Active lane claims (2026-12-31)
+
+| Lane | Owner / Scope | Files | Status |
+|---|---|---|---|
+| `GR-GUARD-1` | Greek unseen-work evaluation of clause-initial `ἆρ’` and modal `ἂν ᾖ` guards across `data/defaults/`, `data/greek-readers/`, `data/greek-works/`, `data/greek-tei/`, Perseus/PROIEL tests, and SBLGNT | `scripts/eval_greek_guards.py`, `tests/test_greek_guards.py`, `experiments/greek-guards/*` (candidate font only if unseen gates pass) | `claimed` |
+| `CD-LATIN-031` | CLI Latin macron stripping (`latin --strip`, `--changes`, `-i`/`-o`) via `withoutLatinMacrons` / `latinMacronRemovals` and `crisp_diacritics` `0.3.1` release prep | `dart/bin/crisp_diacritics.dart`, `dart/test/cli_test.dart`, `dart/pubspec.yaml`, `dart/README.md`, `dart/CHANGELOG.md` | `claimed` |
+
+- [ ] `GR-GUARD-1`: Quantify elided `ἆρʼ` vs `ἄρʼ` (clause-initial vs mid-clause) and `ἂν η` (`ᾖ` vs `ἤ`/`ἢ`/`ἡ` by preceding article/conjunction/pronoun context) on development and unseen Greek editions; publish reproducible JSON/Markdown report under `experiments/greek-guards/` with unit tests, and evaluate whether narrowing `scripts/build_greek_font.py` short rules clears all unseen-work and Scripture/intact non-regression gates before touching defaults.
+- [ ] `CD-LATIN-031`: Add `latin --strip` (with optional `--changes` JSON spans and `-i`/`-o` UTF-8 file I/O) to `dart/bin/crisp_diacritics.dart`, add CLI regression tests in `dart/test/cli_test.dart`, prepare `0.3.1` metadata/changelog, and verify Dart, Node, Python/HarfBuzz/`crisp-arud`, and Playwright CI suites.
 
 ## Priorities after the classical Arabic prose trial
 
