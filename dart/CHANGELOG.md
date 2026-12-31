@@ -1,6 +1,7 @@
-## Unreleased
+## 0.3.1 (2026-12-31)
 
 - Added `latinMarkChanges`, `reverseLatinMarkChanges`, `latinMacronRemovals`, and `withoutLatinMacrons` to validate, reverse, and selectively strip Latin vowel macrons while protecting existing marks, accents, breves, Greek macrons, and case.
+- Added `latin --strip` (with optional `--changes` JSON spans and `-i`/`-o` file I/O) to `bin/crisp_diacritics.dart` for selective Latin macron removal.
 - Added CLI `--check` (with optional `--json` and Greek `--pitch-only`) offline mark-accuracy evaluator and `-V`/`--version`, with word-alignment hardening for standalone Arabic recitation letters (`U+06E5`/`U+06E6`).
 
 ## 0.3.0 (2026-12-29)

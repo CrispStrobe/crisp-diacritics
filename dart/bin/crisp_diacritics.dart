@@ -5,7 +5,7 @@ import 'dart:typed_data';
 
 import 'package:crisp_diacritics/crisp_diacritics.dart';
 
-const _version = '0.3.0';
+const _version = '0.3.1';
 
 const _usage = '''
 Usage: dart run crisp_diacritics <command> [options] [text...]
@@ -15,7 +15,8 @@ Commands:
   greek    Add Ancient Greek polytonic diacritics (or strip with --strip)
   arabic   Add Arabic tashkeel via Tashkeel Kitab rules (or strip with --strip)
   beta     Convert Greek Beta Code (e.g. mh=nin a)/eide) to Unicode
-  latin    Convert Arabic typed in Latin letters (Arabizi) to Arabic script
+  latin    Convert Arabic typed in Latin letters (Arabizi) to Arabic script,
+           or strip Latin vowel macrons with --strip
 
 Options:
   --reduced            Reduced marks (Hebrew no consonant dagesh, Greek no
@@ -27,7 +28,8 @@ Options:
   --bare-words         Greek: complete bare words only (ss08)
   --no-grave           Greek: keep acute in place of every grave (ss06)
   --rules <path>       Load a custom .cdr rules file (e.g. build/prose.cdr)
-  --strip              Remove all diacritics for the language
+  --strip              Remove all diacritics for the language (or Latin vowel
+                       macrons on latin, preserving accents and Greek macrons)
   --strip-only <kinds> Remove comma-separated mark kinds:
                        hebrew: points, cantillation (or accents)
                        greek:  accents, breathings, other
@@ -411,13 +413,22 @@ Future<int> runCli(List<String> arguments, {StringSink? out, StringSink? err, St
   }
 
   final String Function(String) transform;
-  if (command == 'beta' || command == 'latin') {
+  if (command == 'beta') {
     if (emitChanges || strip || stripOnlySpec != null) {
       stderrSink.writeln('--strip, --strip-only, and --changes are only valid for hebrew, greek, or arabic');
       return 2;
     }
-    if (command == 'beta') {
-      transform = toBeta ? greekToBetaCode : betaCodeToGreek;
+    transform = toBeta ? greekToBetaCode : betaCodeToGreek;
+  } else if (command == 'latin') {
+    if (stripOnlySpec != null) {
+      stderrSink.writeln('--strip-only is only valid for hebrew, greek, or arabic');
+      return 2;
+    }
+    if (strip) {
+      transform = emitChanges ? (line) => _encodeChanges(latinMacronRemovals(line)) : withoutLatinMacrons;
+    } else if (emitChanges) {
+      stderrSink.writeln('--changes on latin requires --strip');
+      return 2;
     } else {
       final reader = LatinToArabic.read(await _readAsset('arabic_words.xz'));
       transform = reader.convert;

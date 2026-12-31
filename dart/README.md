@@ -63,9 +63,10 @@ dart run crisp_diacritics arabic --reduced "ذهب الرجل إلى المدر�
 dart run crisp_diacritics arabic --rules ../build/prose.cdr "عن أبان بن"
 dart run crisp_diacritics beta "mh=nin a)/eide"
 dart run crisp_diacritics latin "mar7aba keef 7alak"
+dart run crisp_diacritics latin --strip "Āvā, café, ᾱ"
 ```
 
-Pass `--strip` to remove all marks for the language, `--strip-only <kinds>` to remove specific mark kinds (`points`/`cantillation`, `accents`/`breathings`/`other`, `vowels`/`recitation`), `--changes` to emit JSON `TextChange` spans, `--check` (optionally with `--json`, or `--pitch-only` for Greek pitch-accent recovery) to strip marks and score exact word matches offline, `--rules <path>` to load a custom `.cdr` pack (such as `prose.cdr` exported via `python scripts/export_dart_rules.py --prose-output build/prose.cdr`), `-i`/`--input <path>` and `-o`/`--output <path>` for UTF-8 file I/O, `-V`/`--version` for the CLI version, or pipe UTF-8 lines on stdin.
+Pass `--strip` to remove all marks for the language (or Latin vowel macrons on `latin`, preserving accents, breves, and Greek macrons), `--strip-only <kinds>` to remove specific mark kinds (`points`/`cantillation`, `accents`/`breathings`/`other`, `vowels`/`recitation`), `--changes` to emit JSON `TextChange` spans, `--check` (optionally with `--json`, or `--pitch-only` for Greek pitch-accent recovery) to strip marks and score exact word matches offline, `--rules <path>` to load a custom `.cdr` pack (such as `prose.cdr` exported via `python scripts/export_dart_rules.py --prose-output build/prose.cdr`), `-i`/`--input <path>` and `-o`/`--output <path>` for UTF-8 file I/O, `-V`/`--version` for the CLI version, or pipe UTF-8 lines on stdin.
 
 ## Development
 

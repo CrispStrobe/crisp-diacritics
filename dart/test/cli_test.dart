@@ -101,8 +101,16 @@ void main() {
       tempDir.deleteSync(recursive: true);
     }
 
-    expect(await run(['--version']), 'crisp_diacritics 0.3.0');
-    expect(await run(['-V']), 'crisp_diacritics 0.3.0');
+    expect(await run(['--version']), 'crisp_diacritics 0.3.1');
+    expect(await run(['-V']), 'crisp_diacritics 0.3.1');
+
+    expect(await run(['latin', '--strip', '📜 Āvā, café, ă, ᾱ, a\u0304.']), '📜 Ava, café, ă, ᾱ, a.');
+    final latinStripChanges = jsonDecode(await run(['latin', '--strip', '--changes', 'Āvā, café, ᾱ'])) as List<Object?>;
+    final parsedLatinStrips = [
+      for (final item in latinStripChanges.cast<Map<String, Object?>>())
+        TextChange(item['start']! as int, item['end']! as int, item['text']! as String),
+    ];
+    expect(applyChanges('Āvā, café, ᾱ', parsedLatinStrips), 'Ava, café, ᾱ');
 
     final hebCheck = await run(['hebrew', '--check', 'בְּרֵאשִׁ֖ית בָּרָא אֱלֹהִים']);
     expect(hebCheck, contains('Exact matches: 3 / 3 (100.00%)'));
@@ -143,6 +151,12 @@ void main() {
     err.clear();
     expect(await cli.runCli(['beta', '--changes', 'lo/gos'], out: out, err: err), 2);
     expect(err.toString(), contains('only valid for hebrew, greek, or arabic'));
+    err.clear();
+    expect(await cli.runCli(['latin', '--changes', 'mar7aba'], out: out, err: err), 2);
+    expect(err.toString(), contains('--changes on latin requires --strip'));
+    err.clear();
+    expect(await cli.runCli(['latin', '--strip-only', 'macrons', 'Āvā'], out: out, err: err), 2);
+    expect(err.toString(), contains('--strip-only is only valid'));
     err.clear();
     expect(await cli.runCli(['hebrew', '--json', 'שלום'], out: out, err: err), 2);
     expect(err.toString(), contains('--json is only valid with --check'));
