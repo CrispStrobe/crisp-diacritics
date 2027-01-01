@@ -601,9 +601,12 @@ python scripts/eval_greek_pitch_errors.py --jobs 4 --json experiments/greek-pitc
 python scripts/eval_hebrew_works.py --download --out data/hebrew-works.json
 python scripts/eval_hebrew_works.py --mishnah --out data/mishnah.json
 python scripts/eval_hebrew_works.py --only mishnah-kelim --top 8 --out data/kelim.json
+python scripts/eval_hebrew_errors.py --json experiments/hebrew-errors/report.json --md experiments/hebrew-errors/report.md
 ```
 
 **Greek pitch-only error breakdown (`GR-HQ-1`–`GR-HQ-3`).** Across 37 Greek editions (516,553 scored words; 181,377 words retaining non-pitch marks and needing pitch recovery; **0** supplied-mark conflicts on 221,443 words), `Polytonic Gentium 6.110` reaches `95.562%` bare exact (`+0.109%` over `6.109`), `96.141%` pitch-removed exact (`+0.204%` over `6.109`, `+0.682%` over `6.108`), and `94.054%` on the retained-mark subset (`170,593 / 181,377`, up from `93.708%` in `6.109` and `92.272%` in `6.108`; `6.109 → 6.110` `+1,089` gains vs `31` losses = `97.23%` precision). Of the `19,932` remaining pitch-removed mismatches (down from `23,459` in `6.108`), `41.2%` are missing pitch accents (`31.6%` in enclitic contexts), `22.1%` wrong syllable, `11.2%` grave-vs-acute only, `9.8%` non-pitch differences on bare words, `7.9%` acute-vs-circumflex, `3.9%` enclitic double-accent, and `3.8%` spurious pitch; see [`experiments/greek-pitch/report.md`](experiments/greek-pitch/report.md).
+
+**Hebrew niqqud error breakdown (`HEB-HQ-1`).** Across 11 Hebrew evaluation sources (564,208 pointed words: 8 CC0 Sefaria commentaries plus held-out classical, modern, and Dicta sets), `Niqqud Noto 2.008` reaches `86.178%` exact (`88.497%` reduced `ss01`, `94.174%` exact letters, `88.270%` on `ss03` in-vocabulary words, `3.11%` OOV rate). Across the `77,986` word mismatches, `82.2%` (`64,125`) are in-vocabulary (`ss03`-known) words and `17.8%` (`13,861`) are OOV; by primary category, `66.4%` are stem/homograph differences, `16.8%` dagesh-only, `7.2%` kamatz/patach-only, `6.1%` proclitic prefix-only, `1.5%` suffix-only, `1.3%` tzere/segol-only, and `0.6%` shin/sin-only; see [`experiments/hebrew-errors/report.md`](experiments/hebrew-errors/report.md).
 
 ## Known Limits
 
