@@ -321,6 +321,26 @@ void main() {
     );
   });
 
+  test(
+    'Smyth §175/§183e/§185 proclitic ἐκ, elided θ’/μ’/ῥ’, enclitic chains, anastrophe, and syntactic guards (6.115)',
+    () {
+      expect(
+        greek.convert(
+          'ἐκ τε. ἐκ γε. ἐκ θ’. ἐκ τινων. ἀνθρωπος θ’ ὁς. δωκε μ’. εἰ ῥ’. ἀνθρωπος μευ. Μενελεῳ τε. εἰ τις γ’. εἰ τινι τις. η σαρξ μου εστιν.',
+        ),
+        'ἔκ τε. ἔκ γε. ἔκ θ’. ἐκ τινων. ἄνθρωπός θ’ ὅς. δῶκέ μ’. εἴ ῥ’. ἄνθρωπός μευ. Μενέλεῴ τε. εἴ τίς γ’. εἴ τινί τις. ἡ σάρξ μου ἐστίν.',
+      );
+      expect(
+        greek.convert(
+          'περι. περι, περι; περι... παρα. μετα. ἀπο, ὑπο. περι του. Πῃ. . πῃ δε. Ἀρ’. ἠ μαλα. ὁτι εἰσιν. οἰδ’ ὁ λεγω.',
+        ),
+        'πέρι. πέρι, πέρι; περί... πάρα. μέτα. ἄπο, ὕπο. περὶ τοῦ. Πῇ. . πῇ δέ. Ἆρ’. ἦ μάλα. ὅτι εἰσίν. οἶδ’ ὃ λέγω.',
+      );
+      expect(greek.convert('ἐκ τε περι. Πῃ ἠ μαλα', amount: Amount.reduced), 'ἐκ τε περι. Πῃ ἠ μαλα');
+      expect(greek.convert('ἐκ τε πῃ δε ἠ μαλα', options: {MarkOption.bareWordsOnly}), 'ἐκ τε πῃ δὲ ἠ μάλα');
+    },
+  );
+
   test('a file that holds no rules', () {
     expect(() => Diacritizer.read(utf8.encode('nothing')), throwsFormatException);
   });

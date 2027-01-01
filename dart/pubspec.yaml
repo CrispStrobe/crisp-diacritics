@@ -3,7 +3,7 @@ description: >-
   Points for Hebrew, accents for Ancient Greek and vowel signs for Arabic written into the text, by the rules of the
   Crisp Diacritics and Tashkeel Kitab fonts; removal of such marks; Arabic typed in Latin letters; and keyboard layouts
   for Arabic, Persian, Hebrew, Greek, Syriac and Coptic. Pure Dart.
-version: 0.3.10
+version: 0.3.11
 publish_to: none
 repository: https://github.com/CrispStrobe/crisp-diacritics
 

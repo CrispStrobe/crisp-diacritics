@@ -480,6 +480,62 @@ class GreekContextTest(unittest.TestCase):
         self.assertEqual(self.shape("λογῳ ἐστιν ἠ δ’ ὁς ὁ γ’ ἀνηρ τιμᾳς", ss02=True), "λογῳ ἐστιν ἠ δ’ ὁς ὁ γ’ ἀνηρ τιμᾳς")
         self.assertEqual(self.shape("λογῳ ἐστιν ἠ δ’ ὁς ὁ γ’ ἀνηρ τιμᾳς", ss08=True), "λογῳ ἐστιν ἠ δ’ ὁς ὁ γ’ ἀνηρ τιμᾳς")
 
+    def test_gr_hq8_proclitic_ek_enclitic_chains_anastrophe_and_syntactic_guards(self):
+        cases = [
+            # Scoped proclitic ἐκ -> ἔκ before τε/γε/τ’/θ’/γ’ (keeps ἐκ τινῶν orthotone)
+            ("ἐκ τε", "ἔκ τε"),
+            ("ἐκ γε", "ἔκ γε"),
+            ("ἐκ θ’", "ἔκ θ’"),
+            ("εκ τε", "ἔκ τε"),
+            ("ἐκ τινων", "ἐκ τινων"),
+            # Elided enclitics θ’, μ’, ῥ’ and Ionic enclitic μευ
+            ("ἀνθρωπος θ’ ὁς", "ἄνθρωπός θ’ ὅς"),
+            ("πραγματα θ’ ἁ", "πράγματά θ’ ἅ"),
+            ("εἰ θ’", "εἴ θ’"),
+            ("δωκε μ’", "δῶκέ μ’"),
+            ("εἰ μ’", "εἴ μ’"),
+            ("εἰ ῥ’", "εἴ ῥ’"),
+            ("ἀνθρωπος μευ", "ἄνθρωπός μευ"),
+            ("και μευ", "καί μευ"),
+            # Pass 4C throwback across retained iota subscript
+            ("Μενελεῳ τε", "Μενέλεῴ τε"),
+            # Pass 4C-3 Smyth §185 enclitic chains (guarded against accented followers)
+            ("εἰ τις γ’", "εἴ τίς γ’"),
+            ("εἰ τις θ’", "εἴ τίς θ’"),
+            ("εἰ τις εἰσιν", "εἴ τίς εἰσιν"),
+            ("εἰ τινι τις", "εἴ τινί τις"),
+            ("εἰ  τις  γ’", "εἴ  τίς  γ’"),
+            ("η σαρξ μου εστιν", "ἡ σάρξ μου ἐστίν"),
+            # Pass 4B-3 Smyth §175 preposition anastrophe before punctuation (guarded against ..)
+            ("περι.", "πέρι."),
+            ("περι,", "πέρι,"),
+            ("περι;", "πέρι;"),
+            ("περι...", "περί..."),
+            ("παρα.", "πάρα."),
+            ("μετα.", "μέτα."),
+            ("ἀπο,", "ἄπο,"),
+            ("απο,", "ἄπο,"),
+            ("ὑπο.", "ὕπο."),
+            ("υπο.", "ὕπο."),
+            ("περι του", "περὶ τοῦ"),
+            # High-purity syntactic triggers: Πῇ/πῇ, Ἆρ’, ἦ μάλα, ὅτι εἰσί(ν), οἶδ’ ὅ
+            ("Πῃ", "Πῇ"),
+            (". πῃ", ". πῇ"),
+            (", πῃ", ", πῇ"),
+            ("πῃ δε", "πῇ δέ"),
+            ("πῃ δη", "πῇ δή"),
+            ("Ἀρ’", "Ἆρ’"),
+            ("ἠ μαλα", "ἦ μάλα"),
+            ("ὁτι εἰσιν", "ὅτι εἰσίν"),
+            ("οἰδ’ ὁ", "οἶδ’ ὅ"),
+            ("οἰδ’ ὁ λεγω", "οἶδ’ ὃ λέγω"),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                self.assertEqual(self.shape(text), expected)
+        self.assertEqual(self.shape("ἐκ τε περι. Πῃ ἠ μαλα", ss02=True), "ἐκ τε περι. Πῃ ἠ μαλα")
+        self.assertEqual(self.shape("ἐκ τε πῃ δε ἠ μαλα", ss08=True), "ἐκ τε πῃ δὲ ἠ μάλα")
+
 
 if __name__ == "__main__":
     unittest.main()

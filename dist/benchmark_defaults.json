@@ -1,7 +1,7 @@
 {
   "greek": {
     "baseline_sha256": "d42c7810a69d16e2ce864db5c904254339b91df78c4155d6b9a9f1ecdd0dff51",
-    "font_sha256": "1f4c49637bc73c3419a490142fb513df5ddd552556e9b5fe81b79fb60da203a4",
+    "font_sha256": "373d85250e918d57dbcd773b6789eb6f10fca98b30bf80ad77e6d93f602a1618",
     "works": {
       "0bf013e31c8c11c1f08492a646a427583367f03ad301a81362c981ff3db97980": {
         "file": "aristotelis-de-mundo.xml",
@@ -19,8 +19,8 @@
         "counts": {
           "words": 65499,
           "before": 63525,
-          "after": 63647,
-          "gains": 132,
+          "after": 63653,
+          "gains": 138,
           "losses": 10
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/aristotle/works/aristotelis-politica/vetera-novis/grc-tei.xml"
@@ -30,8 +30,8 @@
         "counts": {
           "words": 43174,
           "before": 41440,
-          "after": 41532,
-          "gains": 101,
+          "after": 41534,
+          "gains": 103,
           "losses": 9
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/aristotle/works/aristotelis-rhetorica/vetera-novis/grc-tei.xml"
@@ -41,8 +41,8 @@
         "counts": {
           "words": 10272,
           "before": 9791,
-          "after": 9862,
-          "gains": 76,
+          "after": 9865,
+          "gains": 79,
           "losses": 5
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-alcibiades-1/vetera-novis/grc-tei.xml"
@@ -52,8 +52,8 @@
         "counts": {
           "words": 8454,
           "before": 8097,
-          "after": 8157,
-          "gains": 63,
+          "after": 8159,
+          "gains": 65,
           "losses": 3
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-greater-hippias/vetera-novis/grc-tei.xml"

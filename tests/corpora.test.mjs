@@ -5,7 +5,7 @@ import { readCorpora } from "../scripts/corpora.mjs";
 test("the Greek overview weights words equally across different work lengths", () => {
   const { greek } = readCorpora();
   assert.equal(greek.plato.rows.length, 15);
-  assert.deepEqual(greek.overview.rows[0].slice(-2), ["87.06%", "96.27%"]);
+  assert.deepEqual(greek.overview.rows[0].slice(-2), ["87.06%", "96.31%"]);
   assert.equal(greek.aristotle.rows.length, 13);
   assert.equal(greek.dionysius.rows.length, 3);
   assert.equal(greek.proclus.rows.length, 3);
