@@ -1584,6 +1584,23 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     guard_input[UL[4][GREEK_UP.index("Ε")]] = guard_cap_E4
     guard_input[UL[5][GREEK_UP.index("Ε")]] = guard_cap_E5
     guard_la = {cmap[ord(c)]: 1 for c in ",.;:!?··;" if ord(c) in cmap}
+    guard_la.update({g: 2 for g in space_glyphs})
+    guard_la.update({g: 3 for g in extra_space.values()})
+    guard_la.update({g: 4 for g in apostrophes})
+    guard_la[L[1][LOW_TO_IDX["δ"]]] = 5
+    guard_la[L[3][LOW_TO_IDX["μ"]]] = 6
+    guard_la[A[LOW_TO_IDX["η"]]] = 7
+    for ch in ("ή", "ὴ"):
+        if ord(ch) in cmap:
+            guard_la[cmap[ord(ch)]] = 7
+    guard_la[A[LOW_TO_IDX["ε"]]] = 8
+    for ch in ("έ", "ὲ"):
+        if ord(ch) in cmap:
+            guard_la[cmap[ord(ch)]] = 8
+    guard_la[E[LOW_TO_IDX["ν"]]] = 9
+    guard_la[typed["\u0314"]] = 10
+    guard_la[L[2][LOW_TO_IDX["ρ"]]] = 11
+    guard_la[E[LOW_TO_IDX["α"]]] = 12
     # A supplied breathing can disambiguate e.g. ἑν (one) from ἐν (in).
     # Write only the missing pitch. The grave and enclitic passes still apply.
     for form in ("ὦ", "ἤ", "ἅ", "ἕν", "ᾖ", "ᾗ", "ᾧ", "ᾇ", "ἦν", "ἥν", "ὧν", "ὤν", "αὖ", "εὖ", "οὗ",
@@ -1607,10 +1624,32 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
                 seq.append(guard_input[typed[base_m]])
             actions.append((len(seq), diac_lk_idx["".join(m for m in d if m in PITCH_ACCENTS)]))
             seq.append(cls_i)
+        if form == "ἤ":
+            # Train-verified ἦ formulas: ἦ δ’ (99.75%), ἦ μήν (99.53%), ἦ μέν (100%), ἦ ῥα (97.99%).
+            e_circ = [(1, diac_lk_idx["\u0342"])]
+            for extra in range(3):
+                sp = [2] + [3] * extra
+                typed_guard[seq[0]].append(([], seq[1:], sp + [5, 4], e_circ))
+                typed_guard[seq[0]].append(([], seq[1:], sp + [6, 7, 9], e_circ))
+                typed_guard[seq[0]].append(([], seq[1:], sp + [6, 8, 9], e_circ))
+                typed_guard[seq[0]].append(([], seq[1:], sp + [11, 12], e_circ))
+                typed_guard[seq[0]].append(([], seq[1:], sp + [10, 11, 12], e_circ))
         if form == "οὐ":
             # Smyth §180a: οὐ before punctuation is accented οὔ.
             ou_accent = [(0, diac_lk_idx[""]), (2, diac_lk_idx["\u0301"])]
             typed_guard[seq[0]].append(([], seq[1:], [1], ou_accent))
+        if form in ("εἰσι", "εἰσιν"):
+            # Smyth §187a: εἰσί(ν) is accented at clause start (punct 100%, cap 100%) and after ὡς (96.2%).
+            eisi_oxy = [*actions[:3], (actions[3][0], diac_lk_idx["\u0301"]), *actions[4:]]
+            w0, w_tail = word_input_classes("ως")
+            for extra in range(3):
+                pad = [guard_space + 1] * extra + [guard_space]
+                typed_guard[seq[0]].append((pad + [guard_punct], seq[1:], [], eisi_oxy))
+                for breathing in ([], [guard_input[typed["\u0314"]]]):
+                    typed_guard[seq[0]].append((pad + [w_tail[0], w0, *breathing], seq[1:], [], eisi_oxy))
+            typed_guard[seq[0]].append(([guard_punct], seq[1:], [], eisi_oxy))
+            cap_e = guard_cap_E4 if form == "εἰσι" else guard_cap_E5
+            typed_guard[cap_e].append(([], seq[1:], [], eisi_oxy))
         if form in ("ἐστι", "ἐστιν"):
             # Smyth §187b: ἔστι(ν) is orthotone after οὐκ, εἰ, καί, ὡς (even with explicit breathing).
             o, uk = word_input_classes("ουκ")
@@ -2132,12 +2171,19 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     # PASS 5B-0: Tag spaces directly before Ancient Greek enclitics [IgnoreMarks]
     # ------------------------------------------------------------------
     encl_inp = {g: 1 for g in space_glyphs}
+    encl_la_cls = dict(frozen_next_la_cls)
+    encl_apos = max(encl_la_cls.values()) + 1
+    for g in apostrophes:
+        encl_la_cls[g] = encl_apos
     encl_rules = {1: []}
     for ew in sorted(ENCLITICS, key=lambda s: (-len(s), s)):
         # Lookahead without leading space class!
         la = next_word_la_classes(ew)[1:]
         encl_rules[1].append(([], [], la, [(0, sp_to_encl_idx)]))
-    st_5b0 = make_chain_fmt2_subtable(gmap, encl_inp, {}, frozen_next_la_cls, encl_rules, space_glyphs)
+    # Elided enclitics γ’ (γε) and τ’ (τε): 98.8% throwback and 96-100% proclitic acute on train.
+    for ch in ("γ", "τ"):
+        encl_rules[1].append(([], [], [2 + LOW_TO_IDX[ch], encl_apos], [(0, sp_to_encl_idx)]))
+    st_5b0 = make_chain_fmt2_subtable(gmap, encl_inp, {}, encl_la_cls, encl_rules, space_glyphs)
     ccmp_main_indices.append(len(lookups))
     lookups.append(wrap_extension_lookup([st_5b0], flags=IGNORE_MARKS))
 
@@ -2189,6 +2235,7 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
         + [([], [], [8], [(0, encl_to_sp_idx)])]
         + [([], [], [7, 2], [(0, encl_to_sp_idx)])]
         + [([], [], [10, 7, 2], [(0, encl_to_sp_idx)])]
+        + [([], [], [7, 10, 3, 3, 3, 2], [(0, encl_to_sp_idx)])]
         + [([], [], la + [4], []) for la in asks_chain if len(la) > 1]
         + [([], [], [9] + [3] * n + [2], [(0, encl_to_sp_idx)]) for n in range(0, 3)]
         + [([], [], [c0] + [3] * (n - 1) + [2], [(0, asks_idx)]) for c0 in let_c for n in range(1, 4)]
@@ -2348,6 +2395,31 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
         gmap, {circumflex_marker: 1}, p4b2_proi_bt, {},
         {1: [([1, 2, 3, 4], [], [], [(0, circ_to_acute_idx)])]},
         [circumflex_marker],
+    )], flags=0))
+
+    # PASS 4B-2a-coda: Subscript + final ς/ν (-ᾷς/-ᾷν/-ῇν/-ῷς/-ῷν: 99.6% circumflex on train; excludes -ῃς)
+    p4b2coda_inp = {
+        DM[LOW_TO_IDX["α"]]: 1,
+        DM[LOW_TO_IDX["ω"]]: 1,
+        DM[LOW_TO_IDX["η"]]: 2,
+        **{mg: 3 for mg in unlocked_acute_markers},
+    }
+    p4b2coda_bt = {g: 1 for g in in_word if in_word[g] == 1}
+    p4b2coda_bt.update({g: 1 for g in (*typed.values(), *unaccented, *LM, *LE)})
+    p4b2coda_bt[typed["\u0345"]] = 2
+    for g in (*accent_markers, *accented):
+        p4b2coda_bt[g] = 4
+    p4b2coda_la = {DE[LOW_TO_IDX["ς"]]: 1, DE[LOW_TO_IDX["ν"]]: 2}
+    p4b2coda_guard = [([2] + [1] * n + [4], [3], [], []) for n in range(1, 14)]
+    p4b2coda_rules = {
+        1: p4b2coda_guard
+        + [([2], [3], [1], [(1, acute_to_circ_idx)]), ([2], [3], [2], [(1, acute_to_circ_idx)])],
+        2: p4b2coda_guard
+        + [([2], [3], [2], [(1, acute_to_circ_idx)])],
+    }
+    add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, p4b2coda_inp, p4b2coda_bt, p4b2coda_la, p4b2coda_rules,
+        [DM[LOW_TO_IDX["α"]], DM[LOW_TO_IDX["ω"]], DM[LOW_TO_IDX["η"]]],
     )], flags=0))
 
     # ------------------------------------------------------------------
@@ -2533,9 +2605,9 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
             p4c1_rules[1].append((sp_after + [p4c1_apos] + p_rev, [], [], [(0, rel_add_acute_idx)]))
 
     # B. Following syntactic triggers for isolated ὁ/Ὁ (train >= 95.8%):
-    #    comma (95.8%), ἂν (97.9%), ἐστι(ν) (100%), λέγω (100%), δεῖ (100%), βούλεται (100%), σύ (100%)
+    #    comma (95.8%), ἂν (97.9%), ἐστι(ν) (100%), λέγω (100%), δεῖ (100%), βούλεται (100%), σύ (100%), οἱ (100%)
     p4c1_rules[1].append(([], [], [p4c1_comma], [(0, rel_add_acute_idx)]))
-    for nxt_w in ("αν", "εστιν", "εστι", "λεγω", "δει", "βουλεται", "συ"):
+    for nxt_w in ("αν", "εστιν", "εστι", "λεγω", "δει", "βουλεται", "συ", "οι"):
         p4c1_rules[1].append(([], [], [p4c1_sp] + _la_word(nxt_w), [(0, rel_add_acute_idx)]))
 
     # C. Following syntactic triggers for οἱ/αἱ (train: οἳ ἂν 100%, οἳ δὴ 97.5%, αἳ δὴ 91.4%):
@@ -2698,17 +2770,32 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     p4d_extra = 12
     for g in extra_space.values():
         p4d_bt[g] = p4d_extra
+    p4d_sub = 13
+    p4d_bt[typed["\u0345"]] = p4d_sub
+    p4d_bt[BLANK_MARK] = 9
 
     # Paroxytone backtrack patterns (reading order before enclitic space):
-    #   ACUTE + 0..3 consonants + 1 unaccented vowel nucleus + 0..2 final consonants + space
+    #   ACUTE + 0..3 consonants + optional typed_sub (for -ᾳ/-ῃ/-ῳ) + 1 unaccented vowel nucleus
+    #   + optional non-accent mark (subscript marker or BLANK_MARK) + 0..2 final consonants + space
     paroxytone_bts = []
     for c_mid in range(4):
         for nuc in b_nuclei:
-            for c_end in range(3):
-                seq_fwd = [ACUTE] + [b_cons] * c_mid + nuc + [b_cons] * c_end + [p4d_sp]
-                paroxytone_bts.append(seq_fwd[::-1])
-    # Smyth §187c: after an elided word (with or without space after apostrophe).
-    paroxytone_bts.extend(([p4d_apos], [p4d_sp, p4d_apos], [p4d_extra, p4d_sp, p4d_apos]))
+            is_sub_v = nuc in ([b_ao], [b_long])
+            sub_opts = ([], [p4d_sub]) if is_sub_v else ([],)
+            mark_opts = ([], [9]) if is_sub_v else ([],)
+            for opt_sub in sub_opts:
+                for opt_mark in mark_opts:
+                    for c_end in range(3):
+                        if opt_mark and c_end > 0:
+                            continue
+                        base_fwd = [ACUTE] + [b_cons] * c_mid + opt_sub + nuc + opt_mark + [b_cons] * c_end + [p4d_sp]
+                        for extra in range(3):
+                            paroxytone_bts.append((base_fwd + [p4d_extra] * extra)[::-1])
+    # Smyth §187c: after an elided word (with or without space after apostrophe) for ἐστι(ν)/εἰσι(ν).
+    esti_eisi_bts = list(paroxytone_bts) + [[p4d_apos], [p4d_sp, p4d_apos], [p4d_extra, p4d_sp, p4d_apos]]
+
+    add_circ_idx = len(lookups)
+    lookups.append(make_mult_lookup({g: [g, circumflex_marker] for g in finals}, flags=0))
 
     p4d_inp = {}
     def _p4d_cls(g):
@@ -2716,12 +2803,26 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
             p4d_inp[g] = len(p4d_inp) + 1
         return p4d_inp[g]
 
+    p4d_la = {mg: 1 for mg in accent_markers}
     p4d_rules = defaultdict(list)
-    for form_w, v_pos, acc_pos in (
-        ("εστι", 0, 3),
-        ("εστιν", 0, 3),
-        ("εισι", 1, 3),
-        ("εισιν", 1, 3),
+    for form_w, v_pos, acc_pos, act_idx, bts in (
+        ("εστι", 0, 3, add_acute_idx, esti_eisi_bts),
+        ("εστιν", 0, 3, add_acute_idx, esti_eisi_bts),
+        ("εισι", 1, 3, add_acute_idx, esti_eisi_bts),
+        ("εισιν", 1, 3, add_acute_idx, esti_eisi_bts),
+        # Smyth §183c: disyllabic enclitics after a paroxytone (98.8%–100.0% on train).
+        ("τινος", None, 3, add_acute_idx, paroxytone_bts),
+        ("τινι", None, 3, add_acute_idx, paroxytone_bts),
+        ("τινα", None, 3, add_acute_idx, paroxytone_bts),
+        ("τινες", None, 3, add_acute_idx, paroxytone_bts),
+        ("τινων", None, 3, add_circ_idx, paroxytone_bts),
+        ("τινας", None, 3, add_acute_idx, paroxytone_bts),
+        ("ποτε", None, 3, add_acute_idx, paroxytone_bts),
+        ("ποθεν", None, 3, add_acute_idx, paroxytone_bts),
+        ("φησι", None, 3, add_acute_idx, paroxytone_bts),
+        ("φησιν", None, 3, add_acute_idx, paroxytone_bts),
+        ("φασι", None, 3, add_acute_idx, paroxytone_bts),
+        ("φασιν", None, 3, add_acute_idx, paroxytone_bts),
     ):
         n = len(form_w)
         glyphs = [DL[n][LOW_TO_IDX[form_w[0]]]] + [
@@ -2729,13 +2830,19 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
             for idx, ch in enumerate(form_w[1:], 1)
         ]
         seq_g = list(glyphs)
-        seq_g.insert(v_pos, typed["\u0313"])
+        if v_pos is not None:
+            seq_g.insert(v_pos, typed["\u0313"])
+            target_idx = acc_pos + 1
+        else:
+            target_idx = acc_pos
         seq_c = [_p4d_cls(g) for g in seq_g]
-        target_idx = acc_pos + 1
-        for bt in paroxytone_bts:
-            p4d_rules[seq_c[0]].append((bt, seq_c[1:], [], [(target_idx, add_acute_idx)]))
+        # Never double-accent a vowel-final enclitic that already carries an accent marker.
+        if acc_pos == n - 1:
+            p4d_rules[seq_c[0]].append(([], seq_c[1:], [1], []))
+        for bt in bts:
+            p4d_rules[seq_c[0]].append((bt, seq_c[1:], [], [(target_idx, act_idx)]))
     add_main(wrap_extension_lookup(
-        build_chunked_chain_subtables(gmap, p4d_inp, p4d_bt, {}, p4d_rules), flags=0
+        build_chunked_chain_subtables(gmap, p4d_inp, p4d_bt, p4d_la, p4d_rules), flags=0
     ))
 
     # ------------------------------------------------------------------

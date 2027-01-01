@@ -1,5 +1,5 @@
 {
-  "font_sha256": "691f3e078881ff9fb6d1f6e1ea9cdae803a45b3b89510595b29cb7b048172c06",
+  "font_sha256": "1f4c49637bc73c3419a490142fb513df5ddd552556e9b5fe81b79fb60da203a4",
   "sources": "benchmark_greek_readers.json",
   "revision": "5548ba48f4e478774f2b653d4da217c8554c94e6",
   "features": [
@@ -189,7 +189,7 @@
     "meno": {
       "words": 9703,
       "marked": 9215,
-      "default_changes": 17,
+      "default_changes": 18,
       "guarded_changes": 1,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
@@ -590,7 +590,7 @@
     "plato-epinomis": {
       "words": 6316,
       "marked": 5954,
-      "default_changes": 10,
+      "default_changes": 11,
       "guarded_changes": 1,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
@@ -650,7 +650,7 @@
     "plato-protagoras": {
       "words": 17546,
       "marked": 16721,
-      "default_changes": 32,
+      "default_changes": 33,
       "guarded_changes": 2,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
