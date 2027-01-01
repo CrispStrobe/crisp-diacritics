@@ -1,7 +1,7 @@
 {
   "greek": {
     "baseline_sha256": "d42c7810a69d16e2ce864db5c904254339b91df78c4155d6b9a9f1ecdd0dff51",
-    "font_sha256": "e4e136cb5b5a8925b7ef25b71a0420ca0fc5674e0f5b8b894ec4eaf917550cad",
+    "font_sha256": "de0d0dbca6a81bfd794b226cb164a63f51d778161720490e203b7aadf15d2112",
     "works": {
       "0bf013e31c8c11c1f08492a646a427583367f03ad301a81362c981ff3db97980": {
         "file": "aristotelis-de-mundo.xml",

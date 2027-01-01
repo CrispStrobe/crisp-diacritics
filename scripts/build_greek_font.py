@@ -1586,8 +1586,10 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     guard_la = {cmap[ord(c)]: 1 for c in ",.;:!?··;" if ord(c) in cmap}
     # A supplied breathing can disambiguate e.g. ἑν (one) from ἐν (in).
     # Write only the missing pitch. The grave and enclitic passes still apply.
-    for form in ("ὦ", "ἤ", "ἅ", "ἕν", "ᾖ", "ᾗ", "ᾧ", "ἦν", "ἥν", "ὧν", "αὖ", "εὖ", "οὗ",
-                 "ἕξ", "ἥδε", "αὕτη", "αὐτή", "ταὐτά", "αὐταί", "ἑκάστη", "ὁρᾷ", "ἐᾷ", "μιᾷ",
+    for form in ("ὦ", "ἤ", "ἅ", "ἕν", "ᾖ", "ᾗ", "ᾧ", "ᾇ", "ἦν", "ἥν", "ὧν", "ὤν", "αὖ", "εὖ", "οὗ",
+                 "ἕξ", "ἥδε", "οὖς", "πρῴ", "ἑήν", "πάϊς", "εἰδῇ", "ἥπερ", "ἤπερ", "ἐρεῖς",
+                 "αὕτη", "αὐτή", "ταὐτά", "αὐταί", "ἑκάστη", "ὁρᾷ", "ἐᾷ", "μιᾷ",
+                 "παιδιᾷ", "οὐδεμιᾷ", "μηδεμιᾷ",
                  "ἐν", "ἐκ", "ἐξ", "εἰς", "οὐ", "οὐκ", "οὐχ", "ὡς", "εἰμι", "ἐστι", "ἐστιν",
                  "ἐσμεν", "ἐστε", "ἐστον", "εἰσι", "εἰσιν"):
         word, marks, _ = parse_greek_word(form)
@@ -2208,13 +2210,21 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     ))
 
     # ------------------------------------------------------------------
-    # PASS 4B-2: Word-final iota-subscript acute -> circumflex [flags=0]
-    #   Smyth §214/§216: word-final accented -ᾳ/-ῃ/-ῳ takes circumflex
-    #   (-ᾷ/-ῇ/-ῷ; 99.9%+ on train). Fixes pitch-removed dative singulars
-    #   (e.g. ψυχῃ, πολλῃ, ἀρετῃ, ἀρχῃ, καλῃ) where Pass 3 applies the bare
-    #   nominative acute. Runs before Pass 4C so enclitic throwback is untouched.
+    # PASS 4B-2: Long final iota-subscript (-ᾳ/-ῃ/-ῳ) phonological laws [flags=0]
+    #   4B-2a (Smyth §214/§216): word-final acute on -ᾳ/-ῃ/-ῳ -> circumflex
+    #     (-ᾷ/-ῇ/-ῷ; 99.9%+ on train; excludes Attic πρῴ/πρῲ).
+    #   4B-2b (Smyth §176): penult circumflex before -ᾳ/-ῃ/-ῳ -> acute
+    #     (μοῖρᾳ -> μοίρᾳ, θεῖᾳ -> θείᾳ, οἰκεῖᾳ -> οἰκείᾳ; 99.999% on train).
+    #   4B-2c (Smyth §163): antepenult acute before -ᾳ/-ῃ/-ῳ -> penult acute
+    #     (ἕτερᾳ -> ἑτέρᾳ, δεύτερᾳ -> δευτέρᾳ, ἐνέργειᾳ -> ἐνεργείᾳ; 99.9%+ on
+    #     train; excludes Attic 2nd-decl -εῳ such as Μενέλεῳ/ἵλεῳ and Ἅιδᾳ/Ἅιδῃ).
+    #   All run before Pass 4C so enclitic throwback is untouched.
     # ------------------------------------------------------------------
     acute_marker, circumflex_marker = diac_to_marker["\u0301"], diac_to_marker["\u0342"]
+    add_acute_idx = len(lookups)
+    finals = [g for i, ch in enumerate(GREEK_LOW) if ch in GREEK_VOWELS for g in (DM[i], DE[i])]
+    lookups.append(make_mult_lookup({g: [g, acute_marker] for g in finals}, flags=0))
+
     unlocked_acute_markers = [
         mg for d, mg in diac_to_marker.items()
         if mg and not d.startswith(LOCK_PREFIX) and "\u0301" in d
@@ -2229,21 +2239,88 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
         p4b2_bt[DE[LOW_TO_IDX[ch]]] = 3
     for g in (*accent_markers, *accented):
         p4b2_bt[g] = 4
+    p4b2_bt[DM[LOW_TO_IDX["ρ"]]] = 5
+    p4b2_bt[DL[3][LOW_TO_IDX["π"]]] = 6
+    p4b2_bt[UDL[3][GREEK_UP.index("Π")]] = 6
     p4b2_rules = {
-        1: [([3, 2] + [1] * n + [4], [], [], []) for n in range(1, 14)]
+        1: [([3, 2, 5, 6], [], [], [])]  # Attic πρῴ / πρῲ stays acute/grave
+        + [([3, 2] + [1] * n + [4], [], [], []) for n in range(1, 14)]
+        + [([3, 2, 5] + [1] * n + [4], [], [], []) for n in range(0, 13)]
         + [([3, 2], [], [], [(0, acute_to_circ_idx)])]
     }
     add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
         gmap, p4b2_inp, p4b2_bt, {}, p4b2_rules, unlocked_acute_markers,
     )], flags=0))
 
+    # PASS 4B-2b (Smyth §176): Penult circumflex -> acute before typed_sub + DE[α/η/ω]
+    circ_to_acute_map = {}
+    for d, mg in diac_to_marker.items():
+        if not mg or d.startswith(LOCK_PREFIX) or "\u0342" not in d:
+            continue
+        ac_d = d.replace("\u0342", "\u0301")
+        circ_to_acute_map[mg] = diac_to_marker.get(ac_d) or acute_marker
+    circ_to_acute_idx = len(lookups)
+    lookups.append(make_single_lookup(circ_to_acute_map, flags=0))
+    p4b2b_inp = {mg: 1 for mg in circ_to_acute_map}
+    p4b2b_la = {DM[i]: 1 for i, ch in enumerate(GREEK_LOW) if ch not in GREEK_VOWELS}
+    p4b2b_la[typed["\u0345"]] = 2
+    for ch in ("α", "η", "ω"):
+        p4b2b_la[DE[LOW_TO_IDX[ch]]] = 3
+    p4b2b_rules = {1: [([], [], [1] * c + [2, 3], [(0, circ_to_acute_idx)]) for c in range(4)]}
+    add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, p4b2b_inp, {}, p4b2b_la, p4b2b_rules, list(circ_to_acute_map.keys()),
+    )], flags=0))
+
+    # PASS 4B-2c (Smyth §163): Antepenult acute -> penult acute before typed_sub + DE[α/η/ω]
+    P_ACC, P_CONS, P_AO, P_EPS, P_LONG, P_IOTA, P_UPS = range(1, 8)
+    p4b2c_inp = {mg: P_ACC for mg in unlocked_acute_markers}
+    for i, ch in enumerate(GREEK_LOW):
+        if ch not in GREEK_VOWELS:
+            p4b2c_inp[DM[i]] = P_CONS
+        elif ch in "αο":
+            p4b2c_inp[DM[i]] = P_AO
+        elif ch == "ε":
+            p4b2c_inp[DM[i]] = P_EPS
+        elif ch in "ηω":
+            p4b2c_inp[DM[i]] = P_LONG
+        elif ch == "ι":
+            p4b2c_inp[DM[i]] = P_IOTA
+        else:
+            p4b2c_inp[DM[i]] = P_UPS
+    L_CONS, L_SUB, L_END_AH, L_END_OM = 1, 2, 3, 4
+    p4b2c_la = {DM[i]: L_CONS for i, ch in enumerate(GREEK_LOW) if ch not in GREEK_VOWELS}
+    p4b2c_la[typed["\u0345"]] = L_SUB
+    p4b2c_la[DE[LOW_TO_IDX["α"]]] = L_END_AH
+    p4b2c_la[DE[LOW_TO_IDX["η"]]] = L_END_AH
+    p4b2c_la[DE[LOW_TO_IDX["ω"]]] = L_END_OM
+    p_nuclei = (
+        [[v, w] for v in (P_AO, P_EPS, P_LONG) for w in (P_IOTA, P_UPS)]
+        + [[P_UPS, P_IOTA]]
+        + [[v] for v in (P_AO, P_EPS, P_LONG, P_IOTA, P_UPS)]
+    )
+    p4b2c_rules = {P_ACC: []}
+    for c1 in range(4):
+        for nuc in p_nuclei:
+            # Guard adscript ι / hiatus immediately after antepenult vowel (e.g. Ἅιδᾳ / Ἅιδῃ).
+            if c1 == 0 and nuc[0] in (P_IOTA, P_UPS):
+                continue
+            inp_tail = [P_CONS] * c1 + nuc
+            penult_idx = len(inp_tail)
+            acts = [(0, drop_accent_idx), (penult_idx, add_acute_idx)]
+            for c2 in range(4):
+                for end_c in (L_END_AH, L_END_OM):
+                    # Preserve Attic 2nd-declension -εῳ (Μενέλεῳ, ἵλεῳ, ἀξιόχρεῳ, ἄνεῳ).
+                    if end_c == L_END_OM and c2 == 0 and nuc == [P_EPS]:
+                        continue
+                    p4b2c_rules[P_ACC].append(([], inp_tail, [L_CONS] * c2 + [L_SUB, end_c], acts))
+    add_main(wrap_extension_lookup(
+        build_chunked_chain_subtables(gmap, p4b2c_inp, {}, p4b2c_la, p4b2c_rules), flags=0
+    ))
+
     # ------------------------------------------------------------------
     # PASS 4C: Second accent before an enclitic [flags=0]
     #   An acute on the third syllable from the end or a circumflex on the second calls for one more on the last.
     # ------------------------------------------------------------------
-    add_acute_idx = len(lookups)
-    finals = [g for i, ch in enumerate(GREEK_LOW) if ch in GREEK_VOWELS for g in (DM[i], DE[i])]
-    lookups.append(make_mult_lookup({g: [g, acute_marker] for g in finals}, flags=0))
     CIRC, ACUTE = 1, 2
     before_cls = {}
     for d, mg in diac_to_marker.items():
@@ -2721,8 +2798,10 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     keep_pitch_idx = len(lookups)
     lookups.append(make_single_lookup(pitch_only))
     add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
-        gmap, {g: 1 for g in marker_glyphs}, {g: 1 for g in typed.values()}, {},
-        {1: [([0, 1], [], [], [(0, keep_pitch_idx)])]}, marker_glyphs,
+        gmap, {g: 1 for g in marker_glyphs}, {g: 1 for g in typed.values()},
+        {typed["\u0313"]: 1, typed["\u0314"]: 1},
+        {1: [([0, 1], [], [], [(0, keep_pitch_idx)]), ([], [], [1], [(0, keep_pitch_idx)])]},
+        marker_glyphs,
     )]))
 
     cleanup_map = {temp: s for mapping in (enclitic_space, question_space, extra_space) for s, temp in mapping.items()}

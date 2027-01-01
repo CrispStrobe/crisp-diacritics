@@ -256,6 +256,20 @@ void main() {
     expect(greek.convert('ψυχῃ αὑτη εἰ. δ’ ἐστιν', options: {MarkOption.bareWordsOnly}), 'ψυχῃ αὑτη εἰ. δ’ ἐστιν');
   });
 
+  test('Smyth §163/§176 iota-subscript limitation, double-breathing guard, and retained forms (6.112)', () {
+    expect(
+      greek.convert('ἑτερᾳ. ετερᾳ. δευτερᾳ. ἐνεργειᾳ. ἀλλοτριᾳ. θαλασσᾳ. μοιρᾳ. θειᾳ. οἰκειᾳ. οἱᾳ. οἱῳ.'),
+      'ἑτέρᾳ. ἑτέρᾳ. δευτέρᾳ. ἐνεργείᾳ. ἀλλοτρίᾳ. θαλάσσᾳ. μοίρᾳ. θείᾳ. οἰκείᾳ. οἵᾳ. οἵῳ.',
+    );
+    expect(
+      greek.convert('Μενελεῳ. ἱλεῳ. Ἁιδᾳ. ὠν δε. ὠν. ᾁ. οὐς. οὑς. ἡπερ. ἠπερ. οὐδεμιᾳ. παϊς. ἐρεις. πρῳ δε. εἰδῃ.'),
+      'Μενέλεῳ. ἵλεῳ. Ἅιδᾳ. ὢν δέ. ὤν. ᾇ. οὖς. οὕς. ἥπερ. ἤπερ. οὐδεμιᾷ. πάϊς. ἐρεῖς. πρῲ δέ. εἰδῇ.',
+    );
+    expect(greek.convert('ὠν δε πρῳ δε', options: {MarkOption.acuteForGrave}), 'ὤν δέ πρῴ δέ');
+    expect(greek.convert('ἑτερᾳ μοιρᾳ οἱῳ ὠν πρῳ', amount: Amount.reduced), 'ἑτερᾳ μοιρᾳ οἱῳ ὠν πρῳ');
+    expect(greek.convert('ἑτερᾳ μοιρᾳ οἱῳ ὠν πρῳ', options: {MarkOption.bareWordsOnly}), 'ἑτερᾳ μοιρᾳ οἱῳ ὠν πρῳ');
+  });
+
   test('a file that holds no rules', () {
     expect(() => Diacritizer.read(utf8.encode('nothing')), throwsFormatException);
   });

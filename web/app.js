@@ -442,7 +442,7 @@ function route() {
   else activate(drafts[parsed?.language || "hebrew"]);
   $("corpus").replaceChildren(...Object.entries(corpora[s.language]).map(([id, group]) => new Option(group.label, id)));
   const greek = s.language === "greek";
-  $("data-files").replaceChildren(greek ? "Polytonic Gentium 6.111 · " : "Niqqud Noto 2.010 · ");
+  $("data-files").replaceChildren(greek ? "Polytonic Gentium 6.112 · " : "Niqqud Noto 2.010 · ");
   const files = greek
     ? [["greek_works", "Greek readings"], ["greek_tei", "Vetera Novis"], ["greek_readers", "20 additional works"], ["greek_intact", "Intact editions"]]
     : [["hebrew_works", "All Hebrew texts"], ["mishnah", "Mishnah option"]];

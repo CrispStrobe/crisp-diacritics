@@ -579,7 +579,7 @@ class PlaygroundSiteTest(unittest.TestCase):
         self.assertEqual(page.locator("#work-results tbody tr:visible").count(), 1)
         self.assertIn("huggingface.co", page.get_attribute("#work-results tbody tr:visible a", "href"))
         page.select_option("#corpus", "fresh")
-        self.assertIn("6.111", page.inner_text("#work-results"))
+        self.assertIn("6.112", page.inner_text("#work-results"))
         self.assertEqual(page.locator("#work-results tbody tr").count(), 10)
         page.select_option("#corpus", "swete")
         self.assertEqual(page.input_value("#work-filter"), "")

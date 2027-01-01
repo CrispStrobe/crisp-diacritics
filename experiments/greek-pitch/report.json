@@ -1,6 +1,6 @@
 {
   "font": "dist/PolytonicGentium.ttf",
-  "font_sha256": "e4e136cb5b5a8925b7ef25b71a0420ca0fc5674e0f5b8b894ec4eaf917550cad",
+  "font_sha256": "de0d0dbca6a81bfd794b226cb164a63f51d778161720490e203b7aadf15d2112",
   "method": "scripts/eval_greek_pitch_errors.py",
   "groups": [
     {
@@ -9,27 +9,27 @@
       "words": 87582,
       "bare_exact": 81407,
       "bare_pct": 92.949,
-      "partial_exact": 82491,
-      "partial_pct": 94.187,
+      "partial_exact": 82551,
+      "partial_pct": 94.256,
       "both_words": 30266,
-      "both_exact": 27424,
-      "both_pct": 90.61,
+      "both_exact": 27484,
+      "both_pct": 90.808,
       "supplied_words": 37555,
       "supplied_conflicts": 0,
-      "pitch_errors": 5091,
+      "pitch_errors": 5031,
       "categories": {
-        "grave_acute_only": 801,
+        "grave_acute_only": 807,
         "missing_pitch": 2044,
         "spurious_pitch": 161,
-        "wrong_syllable": 1202,
+        "wrong_syllable": 1178,
         "enclitic_double_accent": 147,
-        "pitch_kind_only": 353,
+        "pitch_kind_only": 311,
         "non_pitch_change": 383
       },
       "flags": {
         "enclitic_context": 909,
-        "in_both_subset": 2842,
-        "before_punctuation": 1524
+        "in_both_subset": 2782,
+        "before_punctuation": 1510
       },
       "top_errors": [
         {
@@ -88,9 +88,9 @@
           "count": 24
         },
         {
-          "reference": "ὢν",
-          "prediction": "ὦν",
-          "count": 23
+          "reference": "αἰτίων",
+          "prediction": "αἰτιῶν",
+          "count": 21
         }
       ]
     },
@@ -100,27 +100,27 @@
       "words": 253576,
       "bare_exact": 243314,
       "bare_pct": 95.953,
-      "partial_exact": 245238,
-      "partial_pct": 96.712,
+      "partial_exact": 245374,
+      "partial_pct": 96.765,
       "both_words": 91133,
-      "both_exact": 86935,
-      "both_pct": 95.394,
+      "both_exact": 87071,
+      "both_pct": 95.543,
       "supplied_words": 110875,
       "supplied_conflicts": 0,
-      "pitch_errors": 8338,
+      "pitch_errors": 8202,
       "categories": {
-        "grave_acute_only": 831,
-        "wrong_syllable": 2001,
-        "missing_pitch": 3396,
-        "non_pitch_change": 764,
-        "pitch_kind_only": 577,
+        "grave_acute_only": 830,
+        "wrong_syllable": 1926,
+        "missing_pitch": 3397,
+        "non_pitch_change": 760,
+        "pitch_kind_only": 520,
         "spurious_pitch": 396,
         "enclitic_double_accent": 373
       },
       "flags": {
-        "enclitic_context": 3092,
-        "in_both_subset": 4198,
-        "before_punctuation": 1527
+        "enclitic_context": 3090,
+        "in_both_subset": 4062,
+        "before_punctuation": 1501
       },
       "top_errors": [
         {
@@ -191,27 +191,27 @@
       "words": 151369,
       "bare_exact": 146085,
       "bare_pct": 96.509,
-      "partial_exact": 147038,
-      "partial_pct": 97.139,
+      "partial_exact": 147098,
+      "partial_pct": 97.178,
       "both_words": 51305,
-      "both_exact": 49129,
-      "both_pct": 95.759,
+      "both_exact": 49189,
+      "both_pct": 95.876,
       "supplied_words": 62292,
       "supplied_conflicts": 0,
-      "pitch_errors": 4331,
+      "pitch_errors": 4271,
       "categories": {
-        "pitch_kind_only": 303,
+        "pitch_kind_only": 264,
         "missing_pitch": 1836,
         "grave_acute_only": 443,
-        "non_pitch_change": 475,
-        "wrong_syllable": 903,
-        "enclitic_double_accent": 211,
+        "non_pitch_change": 473,
+        "wrong_syllable": 883,
+        "enclitic_double_accent": 212,
         "spurious_pitch": 160
       },
       "flags": {
-        "before_punctuation": 773,
-        "in_both_subset": 2176,
-        "enclitic_context": 1678
+        "before_punctuation": 758,
+        "in_both_subset": 2116,
+        "enclitic_context": 1675
       },
       "top_errors": [
         {
@@ -282,26 +282,26 @@
       "words": 24026,
       "bare_exact": 22857,
       "bare_pct": 95.134,
-      "partial_exact": 22990,
-      "partial_pct": 95.688,
+      "partial_exact": 22988,
+      "partial_pct": 95.68,
       "both_words": 8673,
-      "both_exact": 8212,
-      "both_pct": 94.685,
+      "both_exact": 8210,
+      "both_pct": 94.662,
       "supplied_words": 10721,
       "supplied_conflicts": 0,
-      "pitch_errors": 1036,
+      "pitch_errors": 1038,
       "categories": {
-        "wrong_syllable": 255,
+        "wrong_syllable": 253,
         "missing_pitch": 389,
-        "pitch_kind_only": 66,
+        "pitch_kind_only": 70,
         "spurious_pitch": 41,
         "non_pitch_change": 88,
         "enclitic_double_accent": 40,
         "grave_acute_only": 157
       },
       "flags": {
-        "before_punctuation": 132,
-        "in_both_subset": 461,
+        "before_punctuation": 131,
+        "in_both_subset": 463,
         "enclitic_context": 220
       },
       "top_errors": [
@@ -309,6 +309,11 @@
           "reference": "οἳ",
           "prediction": "οἱ",
           "count": 17
+        },
+        {
+          "reference": "ὦν",
+          "prediction": "ὢν",
+          "count": 13
         },
         {
           "reference": "φησιν",
@@ -341,11 +346,6 @@
           "count": 8
         },
         {
-          "reference": "ὢν",
-          "prediction": "ὦν",
-          "count": 7
-        },
-        {
           "reference": "καὶ",
           "prediction": "καί",
           "count": 7
@@ -373,27 +373,27 @@
     "words": 516553,
     "bare_exact": 493663,
     "bare_pct": 95.569,
-    "partial_exact": 497757,
-    "partial_pct": 96.361,
+    "partial_exact": 498011,
+    "partial_pct": 96.41,
     "both_words": 181377,
-    "both_exact": 171700,
-    "both_pct": 94.665,
+    "both_exact": 171954,
+    "both_pct": 94.805,
     "supplied_words": 221443,
     "supplied_conflicts": 0,
-    "pitch_errors": 18796,
+    "pitch_errors": 18542,
     "categories": {
-      "grave_acute_only": 2232,
-      "missing_pitch": 7665,
+      "grave_acute_only": 2237,
+      "missing_pitch": 7666,
       "spurious_pitch": 758,
-      "wrong_syllable": 4361,
-      "enclitic_double_accent": 771,
-      "pitch_kind_only": 1299,
-      "non_pitch_change": 1710
+      "wrong_syllable": 4240,
+      "enclitic_double_accent": 772,
+      "pitch_kind_only": 1165,
+      "non_pitch_change": 1704
     },
     "flags": {
-      "enclitic_context": 5899,
-      "in_both_subset": 9677,
-      "before_punctuation": 3956
+      "enclitic_context": 5894,
+      "in_both_subset": 9423,
+      "before_punctuation": 3900
     },
     "top_errors": [
       {
@@ -559,11 +559,6 @@
         "count": 79
       },
       {
-        "reference": "ὢν",
-        "prediction": "ὦν",
-        "count": 75
-      },
-      {
         "reference": "εἰσὶν",
         "prediction": "εἰσιν",
         "count": 68
@@ -572,6 +567,11 @@
         "reference": "ἆρ",
         "prediction": "ἄρ",
         "count": 67
+      },
+      {
+        "reference": "εἷς",
+        "prediction": "εἱς",
+        "count": 62
       }
     ]
   }

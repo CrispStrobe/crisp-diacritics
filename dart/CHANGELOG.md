@@ -1,3 +1,7 @@
+## 0.3.8 (2027-01-01)
+
+- Updated `greek.cdr` to **Polytonic Gentium 6.112** (`GR-HQ-5`): added Smyth §176 (`Pass 4B-2b`, penult circumflex → acute before long final `-ᾳ`/`-ῃ`/`-ῳ`, `99.999%` on train: `μοῖρᾳ → μοίρᾳ`, `θεῖᾳ → θείᾳ`, `οἰκεῖᾳ → οἰκείᾳ`, `οἷᾳ → οἵᾳ`), Smyth §163 (`Pass 4B-2c`, antepenult → penult acute shift before long final `-ᾳ`/`-ῃ`/`-ῳ`, `99.9%+` on train: `ἕτερᾳ → ἑτέρᾳ`, `δεύτερᾳ → δευτέρᾳ`, `ἐνέργειᾳ → ἐνεργείᾳ`, `ἀλλότριᾳ → ἀλλοτρίᾳ`, preserving Attic `-εῳ` such as `Μενέλεῳ`/`ἵλεῳ` and `Ἅιδᾳ`/`Ἅιδῃ`), initial-diphthong double-breathing guard in `Pass 5A` (`οἱῳ → οἵῳ`), and 13 train-verified retained-mark `typed_guard` forms (`ὤν`, `ᾇ`, `οὖς`, `ἥπερ`, `ἤπερ`, `οὐδεμιᾷ`, `μηδεμιᾷ`, `πάϊς`, `ἐρεῖς`, `ἑήν`, `πρῴ`, `εἰδῇ`, `παιδιᾷ`).
+
 ## 0.3.7 (2027-01-01)
 
 - Updated `greek.cdr` to **Polytonic Gentium 6.111** (`GR-HQ-4`): added train-verified (`greek_perseus_train.txt`) word-final iota-subscript acute → circumflex conversion (`Pass 4B-2`, Smyth §214/§216, fixing pitch-removed dative singulars such as `ψυχῃ → ψυχῇ`, `πολλῃ → πολλῇ`, `ἀρετῃ → ἀρετῇ` before `Pass 4C` enclitic throwback), 11 retained-mark `typed_guard` forms including multi-mark words (`ὧν`, `αὕτη`, `αὐτή`, `ταὐτά`, `ἕξ`, `ἥδε`, `αὐταί`, `ἑκάστη`, `ὁρᾷ`, `ἐᾷ`, `μιᾷ`), `εἶ` before strong punctuation (`. ; ; · · ! ?`, guarded against scholarly ellipses `..` such as `Καὶ εἰ...`), Smyth §187c elision retention (`apostrophe` + `ἐστι(ν)`/`εἰσι(ν)` in `Pass 4D`), and uppercase-start interrogative `Τί`/`Τίς`/`Τίνα`.
