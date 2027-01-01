@@ -1,5 +1,5 @@
 {
-  "font_sha256": "02ec713bc7b85b961cf927a835dc85314fe28fddb6033fac979aea4779737fc9",
+  "font_sha256": "4c6c4fea99e490c9726c2e6f61e7ba83a1030ff4859972ea3e1f2257e981356f",
   "method": "scripts/eval_hebrew_works.py",
   "sefaria_index": "Sefaria/Sefaria-Export@b271cadec2cb978599a7742a7626eefc37a41cfa",
   "mishnah_excluded": [

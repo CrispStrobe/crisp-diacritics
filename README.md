@@ -1,6 +1,6 @@
 # Crisp Diacritics
 
-**Niqqud Noto 2.009** adds Hebrew vowel points as you type. **Polytonic Gentium 6.110** supplies Ancient Greek breathings, accents and iota subscripts. Both work through OpenType alone, so the source text stays searchable and ordinary copy preserves what you typed. Use **Export with marks** in the playground or the Dart package when you want Unicode diacritics in the text itself.
+**Niqqud Noto 2.010** adds Hebrew vowel points as you type. **Polytonic Gentium 6.110** supplies Ancient Greek breathings, accents and iota subscripts. Both work through OpenType alone, so the source text stays searchable and ordinary copy preserves what you typed. Use **Export with marks** in the playground or the Dart package when you want Unicode diacritics in the text itself.
 
 The [Arabic playground](https://crispstrobe.github.io/crisp-diacritics/arabic.html) opens with **Crisp Tashkeel Prose 0.200** for vowel suggestions. Switch to [**Crisp Arud 1.001**](https://crispstrobe.github.io/crisp-diacritics/arabic.html#verse) to scan vowelled classical verse. The work of **iEasyBooks** inspired both fonts and provided their starting points. We extended [Tashkeel Kitab](https://github.com/ieasybooks/tashkeel-kitab) for prose and adapted [Poetry Kitab](https://github.com/ieasybooks/poetry-kitab) for verse. You can compare the original fonts in the same editor.
 
@@ -180,28 +180,28 @@ python3 -m http.server 8000 --directory build
 
 ## New default-reading benchmarks · 26 December 2026 – 1 January 2027
 
-The [paired report](dist/benchmark_defaults.json) lists the exact font hashes, edition hashes, sources, gains and losses for each work. We used HarfBuzz with default features on bare input and counted exact word matches. A single wrong mark loses the word. See the [breakdown by reading](PLAN.md#paired-reading-changes-grouped-by-prediction), the [Greek guard study](experiments/greek-guards/report.md) (`6.107 → 6.108`), the [Greek pitch-only error study](experiments/greek-pitch/report.md) (`GR-HQ-1`–`GR-HQ-3`, `6.108 → 6.110`), and the [Hebrew niqqud error study](experiments/hebrew-errors/report.md) (`HEB-HQ-1`–`HEB-HQ-2`, `2.008 → 2.009`).
+The [paired report](dist/benchmark_defaults.json) lists the exact font hashes, edition hashes, sources, gains and losses for each work. We used HarfBuzz with default features on bare input and counted exact word matches. A single wrong mark loses the word. See the [breakdown by reading](PLAN.md#paired-reading-changes-grouped-by-prediction), the [Greek guard study](experiments/greek-guards/report.md) (`6.107 → 6.108`), the [Greek pitch-only error study](experiments/greek-pitch/report.md) (`GR-HQ-1`–`GR-HQ-3`, `6.108 → 6.110`), and the [Hebrew niqqud error study](experiments/hebrew-errors/report.md) (`HEB-HQ-1`–`HEB-HQ-3`, `2.008 → 2.010`).
 
 | Sample | Scored words | Previous | Current | Net correct |
 |---|---:|---:|---:|---:|
 | Greek, ten additional works (6.105 → 6.110) | 151,369 | 145,807 (96.326%) | 146,081 (96.507%) | +274 |
-| Hebrew, eight complete commentaries (2.006 → 2.009) | 372,258 | 326,841 (87.800%) | 328,153 (88.152%) | +1,312 |
+| Hebrew, eight complete commentaries (2.006 → 2.010) | 372,258 | 326,841 (87.800%) | 328,402 (88.219%) | +1,561 |
 
 **Greek 6.105 → 6.110.** We tested punctuation after οὐ, elision in ἆρ’ and conditional ᾖ (6.106; boundary-aware `ss08` in 6.107), moved modal `ἂν ᾖ` after `Pass 2B` next-bigrams in **6.108**, added obligatory partial-word phonological rules in **6.109**, and added train-verified orthotone `ἔστι(ν)` triggers (capitalized `Ἔστι(ν)`, clause-starting punctuation, elided `ἀλλ’`/`οὐδ’`/`οὔτ’`), high-precision syntactic relative `ὃ`/`οἳ`/`αἳ` rules (`Pass 4C-1`), and targeted `Pass 5B-0` space restoration before circumflexes (`πῶς`, `νῦν`, `σοῦ`, `τινῶν`), orthotone `ἔστι(ν)`, and non-chain `σέ`/`σοί` in **6.110**. Across the ten [CrispFolio Vetera Novis texts](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/5548ba48f4e478774f2b653d4da217c8554c94e6) (Aristotle’s *De mundo*, *Politics* and *Rhetoric* and the Platonic *Alcibiades I*, *Hippias Major*, *Hipparchus*, *Hippias Minor*, *Menexenus*, *Minos* and *Theages*), 6.110 corrected 300 words and introduced 26 errors (`+274` net vs 6.105; `+163` net over 6.109). We excluded sentences with unresolved combining marks after NFC or pitch removal. UD Perseus scored 93.24% exact (`93.61%` grave-agnostic) and PROIEL 96.39%.
 
-**Hebrew 2.006 → 2.009.** Across [eight CC0 editions](https://huggingface.co/datasets/cstr/crispfolio-sources/commit/2e6d641fd030eb4ae9c2b1310571420bce3fb36f), 2.007–2.008 added construct forms (`לְשׁוֹן הַכָּתוּב`, `עַל מְנָת`, and six noun-construct `עִנְיַן`/`בְּעִנְיַן` rules without demonstrative `זה`). In **2.009** (`HEB-HQ-2`), we added `Pass 4H` phonological holam (`U+05B9`) restoration before shin dot (`U+05C1`) on non-mater consonants (fixing 48 literary-coalescence forms such as `משה` → `מֹשֶׁה`, `שלש` → `שָׁלֹשׁ`, `בשלשה` → `בִּשְׁלֹשָׁה`, `השלשים` → `הַשְּׁלֹשִׁים`, `לרכש` → `לִרְכֹּשׁ`, with `0` exceptions in WLC and full preservation of manual marks, abbreviations, and `ss01`–`ss06`) plus 10 zero-conflict rabbinic collocations (`והוא`/`דרך אמרו` → `אָמְרוֹ`, `דרך אמרם`/`אמרם זכרונם` → `אָמְרָם`, `למה הצרך`/`הצרך לומר/...` → `הֻצְרַךְ`, `הערב רב` → `הָעֵרֶב`, `מאמר הכתוב/...` → `מַאֲמַר`, `עון העגל` → `עֲוֹן`, `הוה ליה` → `הֲוָה`, `הדא הוא` → `הֲדָא`, `ועין מה/שם` → `וְעַיֵּן`). Against 2.008, 2.009 gained `+1,131 / −6` on the 8 commentaries (`99.47%` precision; 2 of 6 are edition typos missing holam on `משֶׁה`), `+1,041` net exact (`+995` screened) across the 86 Sefaria works with zero genuine regressions, and `+2` net on the 18 Mishnah tractates (`ss06`).
+**Hebrew 2.006 → 2.010.** Across [eight CC0 editions](https://huggingface.co/datasets/cstr/crispfolio-sources/commit/2e6d641fd030eb4ae9c2b1310571420bce3fb36f), 2.007–2.008 added construct forms (`לְשׁוֹן הַכָּתוּב`, `עַל מְנָת`, and six noun-construct `עִנְיַן`/`בְּעִנְיַן` rules without demonstrative `זה`). In **2.009** (`HEB-HQ-2`), we added `Pass 4H` phonological holam (`U+05B9`) restoration before shin dot (`U+05C1`) on non-mater consonants (fixing 48 literary-coalescence forms such as `משה` → `מֹשֶׁה`, `שלש` → `שָׁלֹשׁ`, `בשלשה` → `בִּשְׁלֹשָׁה`, `השלשים` → `הַשְּׁלֹשִׁים`, `לרכש` → `לִרְכֹּשׁ`, with `0` exceptions in WLC and full preservation of manual marks, abbreviations, and `ss01`–`ss06`) plus 10 zero-conflict rabbinic collocations (`+1,131 / −6`, `99.47%` precision). In **2.010** (`HEB-HQ-3`), we added 14 further training-verified zero-conflict rabbinic collocation families (`ויש מפרשים` → `מְפָרְשִׁים`, `והנכון בעיני` → `בְּעֵינַי`, `קאי על` → `קָאֵי`, `כמבאר למעלה` → `כַּמְבֹאָר`, `פרש הכתוב` → `פֵּרֵשׁ`, `דקדק`/`ודקדק לומר` → `דִּקְדֵּק`, `ספר הכתוב` → `סִפֵּר`, `משמע לן` → `מַשְׁמַע`, `שכר העולם` → `שְׂכַר`, `כפל לומר` → `כָּפַל`, `היינו דכתיב` → `הַיְינוּ`, `ויש דרש` → `דְּרָשׁ`, `טעם אמרו` → `אָמְרוֹ`, plus unambiguous `לְשׁוֹן`/`עִנְיַן`/`בְּעִנְיַן` constructs), adding **`+249 / 0`** (`100.00%` precision) on the 8 commentaries and `+51` exact / `+51` screened across the 86 Sefaria works with zero regressions anywhere (`2.008 → 2.010`: `+1,092` exact / `+1,046` screened across 86 works, `+2` net on 18 Mishnah tractates `ss06`).
 
 | Commentary | Words | Corrected | Newly wrong |
 |---|---:|---:|---:|
-| Kli Yakar on Exodus | 80,407 | 426 | 4 |
-| Or HaChaim on Leviticus | 80,641 | 625 | 5 |
-| Radak on Genesis | 85,806 | 98 | 2 |
-| Ramban on Genesis | 85,857 | 91 | 0 |
-| Rashi on Amos | 3,698 | 1 | 0 |
-| Rashi on Job | 19,075 | 11 | 1 |
+| Kli Yakar on Exodus | 80,407 | 490 | 4 |
+| Or HaChaim on Leviticus | 80,641 | 701 | 5 |
+| Radak on Genesis | 85,806 | 145 | 2 |
+| Ramban on Genesis | 85,857 | 148 | 0 |
+| Rashi on Amos | 3,698 | 2 | 0 |
+| Rashi on Job | 19,075 | 15 | 1 |
 | Rashi on Jonah | 725 | 1 | 0 |
 | Sforno on Deuteronomy | 16,049 | 71 | 0 |
-| **Total** | **372,258** | **1,324** | **12** |
+| **Total** | **372,258** | **1,573** | **12** |
 
 The other seven Hebrew works and all ten Greek works were separate from rule development. Quotation and earlier training overlap remain possible. Both fonts retained 7,927/7,927 SBLGNT and 23,213/23,213 canonical WLC verses. Both scripture checks include training material.
 
@@ -431,18 +431,18 @@ Removing U+200F and collapsing horizontal spaces before shaping gained 485 exact
 
 These evaluations shape the compiled TTFs with HarfBuzz. Scripture results measure reproduction of training editions. The other sets test generalization with the caveats below. The [Hebrew](dist/benchmark_hebrew.json) and [Greek](dist/benchmark_greek.json) reports include timings, which depend on machine and load.
 
-### 1. Biblical & Classical Hebrew — Niqqud Noto 2.009
+### 1. Biblical & Classical Hebrew — Niqqud Noto 2.010
 
-Built on [Noto Serif Hebrew](base/OFL-notoserifhebrew.txt) (SIL OFL 1.1) with 447,171 compiled rule entries, 125 lookups and 1,067 glyphs. The lexicon combines Tanakh, rabbinic, literary and modern Hebrew. The reduced comparison ignores dagesh except dots on vav.
+Built on [Noto Serif Hebrew](base/OFL-notoserifhebrew.txt) (SIL OFL 1.1) with 447,245 compiled rule entries, 125 lookups and 1,067 glyphs. The lexicon combines Tanakh, rabbinic, literary and modern Hebrew. The reduced comparison ignores dagesh except dots on vav.
 
 | Corpus | Words | Exact letters | Exact words | Words, reduced |
 |---|---:|---:|---:|---:|
 | WLC Tanakh | 305,517 | 99.9996% | 99.9984% | — |
 | Modern Hebrew | 20,694 | 93.45% | 83.69% | 84.90% |
-| Classical and rabbinic Hebrew | 166,292 | 93.33% | 83.01% | 87.69% |
+| Classical and rabbinic Hebrew | 166,292 | 93.33% | 83.02% | 87.69% |
 | Dicta | 5,798 | 90.62% | 76.13% | 77.44% |
 
-Against 2.008, exact words rose on all three held-out sets (`+0.01` on classical and modern Hebrew, `+0.10` on Dicta), `+1,125` net across the eight CC0 commentaries, `+1,041` net across the 86 Sefaria works (`+995` screened), and `+2` net across the 18 Mishnah tractates (`ss06`). The font reproduced all 23,213 canonical WLC verses and 23,208 individual printed instances. Five instances have identical consonants but different readings. In a separate consistency check, replacing eligible spaces with U+2010 or U+2011 preserved the readings of all 287 test passages for each hyphen, up from 106 on `6e77804`.
+Against 2.008, exact words rose on all three held-out sets (`+0.02` on classical Hebrew, `+0.01` on modern Hebrew, `+0.10` on Dicta), `+1,374` net across the eight CC0 commentaries (`+249 / 0` over 2.009), `+1,092` net across the 86 Sefaria works (`+1,046` screened; `+51` exact / `+51` screened over 2.009 with `0` regressed works), and `+2` net across the 18 Mishnah tractates (`ss06`). The font reproduced all 23,213 canonical WLC verses and 23,208 individual printed instances. Five instances have identical consonants but different readings. In a separate consistency check, replacing eligible spaces with U+2010 or U+2011 preserved the readings of all 287 test passages for each hyphen, up from 106 on `6e77804`.
 
 Earlier evaluations of Project Ben-Yehuda and Sefaria were not repeated for this build.
 
@@ -606,7 +606,7 @@ python scripts/eval_hebrew_errors.py --json experiments/hebrew-errors/report.jso
 
 **Greek pitch-only error breakdown (`GR-HQ-1`–`GR-HQ-3`).** Across 37 Greek editions (516,553 scored words; 181,377 words retaining non-pitch marks and needing pitch recovery; **0** supplied-mark conflicts on 221,443 words), `Polytonic Gentium 6.110` reaches `95.562%` bare exact (`+0.109%` over `6.109`), `96.141%` pitch-removed exact (`+0.204%` over `6.109`, `+0.682%` over `6.108`), and `94.054%` on the retained-mark subset (`170,593 / 181,377`, up from `93.708%` in `6.109` and `92.272%` in `6.108`; `6.109 → 6.110` `+1,089` gains vs `31` losses = `97.23%` precision). Of the `19,932` remaining pitch-removed mismatches (down from `23,459` in `6.108`), `41.2%` are missing pitch accents (`31.6%` in enclitic contexts), `22.1%` wrong syllable, `11.2%` grave-vs-acute only, `9.8%` non-pitch differences on bare words, `7.9%` acute-vs-circumflex, `3.9%` enclitic double-accent, and `3.8%` spurious pitch; see [`experiments/greek-pitch/report.md`](experiments/greek-pitch/report.md).
 
-**Hebrew niqqud error breakdown (`HEB-HQ-1`–`HEB-HQ-2`).** Across 11 Hebrew evaluation sources (564,208 pointed words: 8 CC0 Sefaria commentaries plus held-out classical, modern, and Dicta sets), `Niqqud Noto 2.009` reaches `86.382%` exact (`+0.204%` over `2.008`, cutting mismatches from `77,986 → 76,836`, `-1,150`), `88.701%` reduced (`ss01`), `94.239%` exact letters, and `88.480%` on `ss03` in-vocabulary words (`3.11%` OOV rate), improving every corpus group (`commentaries_8` `87.850% → 88.152%`, `classical_test` `83.035% → 83.045%`, `modern_test` `83.883% → 83.898%`, `dicta_test` `76.558% → 76.665%`). Across the `76,836` remaining word mismatches, `82.0%` (`62,975`) are in-vocabulary (`ss03`-known) words and `18.0%` (`13,861`) are OOV; by primary category, `66.8%` are stem/homograph differences, `17.0%` dagesh-only, `7.3%` kamatz/patach-only, `5.6%` proclitic prefix-only, `1.3%` suffix-only, `1.3%` tzere/segol-only, and `0.6%` shin/sin-only; see [`experiments/hebrew-errors/report.md`](experiments/hebrew-errors/report.md).
+**Hebrew niqqud error breakdown (`HEB-HQ-1`–`HEB-HQ-3`).** Across 11 Hebrew evaluation sources (564,208 pointed words: 8 CC0 Sefaria commentaries plus held-out classical, modern, and Dicta sets), `Niqqud Noto 2.010` reaches `86.426%` exact (`+0.248%` over `2.008`, cutting mismatches from `77,986 → 76,585`, `−1,401`), `88.745%` reduced (`ss01`), `94.263%` exact letters, and `88.526%` on `ss03` in-vocabulary words (`3.11%` OOV rate), improving every corpus group (`commentaries_8` `87.850% → 88.219%`, `classical_test` `83.035% → 83.046%`, `modern_test` `83.883% → 83.898%`, `dicta_test` `76.558% → 76.665%`). Across the `76,585` remaining word mismatches, `81.9%` (`62,724`) are in-vocabulary (`ss03`-known) words and `18.1%` (`13,861`) are OOV; by primary category, `66.8%` are stem/homograph differences, `17.1%` dagesh-only, `7.3%` kamatz/patach-only, `5.6%` proclitic prefix-only, `1.2%` suffix-only, `1.3%` tzere/segol-only, and `0.6%` shin/sin-only; see [`experiments/hebrew-errors/report.md`](experiments/hebrew-errors/report.md).
 
 ## Known Limits
 

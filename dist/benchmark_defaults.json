@@ -117,15 +117,15 @@
   },
   "hebrew": {
     "baseline_sha256": "1220b783a1218aaa3385b902e2c7a81e4fefd7de11e94f7400576d68cdaddb41",
-    "font_sha256": "02ec713bc7b85b961cf927a835dc85314fe28fddb6033fac979aea4779737fc9",
+    "font_sha256": "4c6c4fea99e490c9726c2e6f61e7ba83a1030ff4859972ea3e1f2257e981356f",
     "works": {
       "3f0ab138a1c07e9b372b01a3685cdc137c0c1f048fb9d0d4b16d04c21caa1b46": {
         "file": "kli-yakar-on-exodus.json",
         "counts": {
           "words": 80407,
           "before": 71427,
-          "after": 71849,
-          "gains": 426,
+          "after": 71913,
+          "gains": 490,
           "losses": 4
         },
         "license": "CC0-1.0",
@@ -136,8 +136,8 @@
         "counts": {
           "words": 80641,
           "before": 69577,
-          "after": 70197,
-          "gains": 625,
+          "after": 70273,
+          "gains": 701,
           "losses": 5
         },
         "license": "CC0-1.0",
@@ -148,8 +148,8 @@
         "counts": {
           "words": 85806,
           "before": 75499,
-          "after": 75595,
-          "gains": 98,
+          "after": 75642,
+          "gains": 145,
           "losses": 2
         },
         "license": "CC0-1.0",
@@ -160,8 +160,8 @@
         "counts": {
           "words": 85857,
           "before": 76273,
-          "after": 76364,
-          "gains": 91,
+          "after": 76421,
+          "gains": 148,
           "losses": 0
         },
         "license": "CC0-1.0",
@@ -172,8 +172,8 @@
         "counts": {
           "words": 3698,
           "before": 3094,
-          "after": 3095,
-          "gains": 1,
+          "after": 3096,
+          "gains": 2,
           "losses": 0
         },
         "license": "CC0-1.0",
@@ -184,8 +184,8 @@
         "counts": {
           "words": 19075,
           "before": 16259,
-          "after": 16269,
-          "gains": 11,
+          "after": 16273,
+          "gains": 15,
           "losses": 1
         },
         "license": "CC0-1.0",

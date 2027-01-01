@@ -1,6 +1,6 @@
 # Hebrew Niqqud Error Study (`HEB-HQ-1`)
 
-- **Font:** `dist/NiqqudNoto.ttf` (`sha256: 02ec713bc7b85b96…`)
+- **Font:** `dist/NiqqudNoto.ttf` (`sha256: 4c6c4fea99e490c9…`)
 - **Method:** `scripts/eval_hebrew_errors.py` (reusing `eval_hebrew_font.py` / `eval_hebrew_works.py` normalization)
 - **Scope:** 11 sources (564,208 pointed words; 546,678 in-vocabulary under `ss03`, 17,530 OOV).
 
@@ -8,51 +8,51 @@
 
 | Corpus group | Sources | Marked words | Exact words | Reduced (`ss01`) | Exact letters | In-vocab (`ss03`) exact | OOV rate | OOV exact |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| `commentaries_8` | 8 | 372,258 | 88.152% | 89.492% | 94.754% | 89.797% | 2.45% | 22.571% |
-| `classical_test` | 1 | 165,899 | 83.045% | 87.730% | 93.349% | 85.429% | 3.56% | 18.376% |
+| `commentaries_8` | 8 | 372,258 | 88.219% | 89.559% | 94.790% | 89.866% | 2.45% | 22.571% |
+| `classical_test` | 1 | 165,899 | 83.046% | 87.731% | 93.350% | 85.430% | 3.56% | 18.376% |
 | `modern_test` | 1 | 20,420 | 83.898% | 85.113% | 93.544% | 89.383% | 8.21% | 22.600% |
 | `dicta_test` | 1 | 5,631 | 76.665% | 77.997% | 90.879% | 87.066% | 15.01% | 17.751% |
-| **Total** | **11** | **564,208** | **86.382%** | **88.701%** | **94.239%** | **88.480%** | **3.11%** | **20.930%** |
+| **Total** | **11** | **564,208** | **86.426%** | **88.745%** | **94.263%** | **88.526%** | **3.11%** | **20.930%** |
 
 ## 2. Mutually Exclusive Primary Error Taxonomy
 
-Across all **76,836** word mismatches (`marked - exact`):
+Across all **76,585** word mismatches (`marked - exact`):
 
 | Error category | Count | Share | In-vocab (`ss03`) | OOV (`ss03`) | Notes |
 |---|---:|---:|---:|---:|---|
 | `missing_niqqud` | 20 | 0.0% | 0 | 20 | Predicted word left completely unpointed (e.g. long/skipped form) |
-| `dagesh_only` | 13,085 | 17.0% | 12,362 | 723 | Differs only in non-shuruq dagesh/mappiq (matches under ss01 reduced) |
+| `dagesh_only` | 13,086 | 17.1% | 12,363 | 723 | Differs only in non-shuruq dagesh/mappiq (matches under ss01 reduced) |
 | `shin_sin_only` | 495 | 0.6% | 462 | 33 | Differs only in shin/sin dot (U+05C1 vs U+05C2) |
-| `kamatz_patach_only` | 5,575 | 7.3% | 5,227 | 348 | Differs only in kamatz/patach/hataf-patach vowel length |
-| `tzere_segol_only` | 1,022 | 1.3% | 939 | 83 | Differs only in tzere/segol/hataf-segol vowel length |
-| `prefix_only` | 4,330 | 5.6% | 3,672 | 658 | Differs only on initial proclitic prefix letter (ב/כ/ל/מ/ה/ו/ש) |
-| `suffix_only` | 977 | 1.3% | 781 | 196 | Differs only on the final letter (construct/pronominal/pausal ending) |
-| `stem_or_homograph` | 51,332 | 66.8% | 39,532 | 11,800 | Other internal vowel/pattern mismatch (homograph, binyan, or OOV stem) |
+| `kamatz_patach_only` | 5,571 | 7.3% | 5,223 | 348 | Differs only in kamatz/patach/hataf-patach vowel length |
+| `tzere_segol_only` | 1,020 | 1.3% | 937 | 83 | Differs only in tzere/segol/hataf-segol vowel length |
+| `prefix_only` | 4,309 | 5.6% | 3,651 | 658 | Differs only on initial proclitic prefix letter (ב/כ/ל/מ/ה/ו/ש) |
+| `suffix_only` | 956 | 1.2% | 760 | 196 | Differs only on the final letter (construct/pronominal/pausal ending) |
+| `stem_or_homograph` | 51,128 | 66.8% | 39,328 | 11,800 | Other internal vowel/pattern mismatch (homograph, binyan, or OOV stem) |
 
 ### Cross-cutting structural flags (non-exclusive)
 
-- **In-vocabulary (`ss03`-known word, disambiguation/context error):** **62,975** (82.0%)
-- **Out-of-vocabulary (`ss03`-bare word, char-ngram fallback):** **13,861** (18.0%)
-- **Starts with proclitic prefix (`ב/כ/ל/מ/ה/ו/ש`, len ≥ 3):** **51,176** (66.6%)
-- **Short word (2–3 consonants):** **16,574** (21.6%)
-- **Matches in `ss01` reduced mode (non-shuruq dagesh only):** **13,085** (17.0%)
+- **In-vocabulary (`ss03`-known word, disambiguation/context error):** **62,724** (81.9%)
+- **Out-of-vocabulary (`ss03`-bare word, char-ngram fallback):** **13,861** (18.1%)
+- **Starts with proclitic prefix (`ב/כ/ל/מ/ה/ו/ש`, len ≥ 3):** **51,041** (66.6%)
+- **Short word (2–3 consonants):** **16,471** (21.5%)
+- **Matches in `ss01` reduced mode (non-shuruq dagesh only):** **13,086** (17.1%)
 
 ## 3. Top In-Vocabulary Mismatches (`ss03`-Known Words)
 
 | Base | Reference | Prediction | Count |
 |---|---|---|---:|
-| `לשון` | `לְשׁוֹן` | `לָשׁוֹן` | 628 |
+| `לשון` | `לְשׁוֹן` | `לָשׁוֹן` | 622 |
 | `מה` | `מָה` | `מַה` | 320 |
 | `שם` | `שֵׁם` | `שָׁם` | 234 |
 | `גם` | `גַּם` | `גַם` | 221 |
-| `פרש` | `פֵּרֵשׁ` | `פָּרַשׂ` | 203 |
 | `יובל` | `יוּבַל` | `יוֹבֵל` | 181 |
+| `פרש` | `פֵּרֵשׁ` | `פָּרַשׂ` | 178 |
 | `גם` | `גַם` | `גַּם` | 178 |
-| `ענין` | `עִנְיַן` | `עִנְיָן` | 167 |
-| `אמרו` | `אָמְרוֹ` | `אָמְרוּ` | 149 |
+| `ענין` | `עִנְיַן` | `עִנְיָן` | 164 |
 | `הילדים` | `הַיְּלָדִים` | `הַיְלָדִים` | 149 |
 | `גדולה` | `גְּדוֹלָה` | `גְדוֹלָה` | 132 |
 | `כאמרו` | `כְּאָמְרוֹ` | `כְאָמְרוֹ` | 131 |
+| `אמרו` | `אָמְרוֹ` | `אָמְרוּ` | 128 |
 | `לך` | `לָךְ` | `לְךָ` | 121 |
 | `ואמרו` | `וְאָמְרוֹ` | `וְאָמְרוּ` | 117 |
 | `שלי` | `שֶׁלִי` | `שֶׁלִּי` | 115 |
@@ -61,11 +61,11 @@ Across all **76,836** word mismatches (`marked - exact`):
 | `בפסוק` | `בְּפָסוּק` | `בַּפָּסוּק` | 111 |
 | `כל` | `כָּל` | `כָל` | 108 |
 | `בלבד` | `בִּלְבַד` | `בִּלְבָד` | 106 |
-| `היינו` | `הַיְינוּ` | `הָיִינוּ` | 105 |
 | `כן` | `כֵן` | `כֵּן` | 103 |
+| `היינו` | `הַיְינוּ` | `הָיִינוּ` | 102 |
 | `הקברניט` | `הַקְּבַרְנִיט` | `הַקְבַרְנִיט` | 99 |
-| `בעיני` | `בְּעֵינַי` | `בְּעֵינֵי` | 93 |
 | `אונקלוס` | `אוּנְקְלוֹס` | `אוֹנְקְלוֹס` | 92 |
+| `שלו` | `שֶׁלוֹ` | `שֶׁלּוֹ` | 86 |
 
 ## 4. Top In-Vocabulary Contextual Bigram Error Candidates
 
@@ -90,9 +90,9 @@ Across all **76,836** word mismatches (`marked - exact`):
 | `על` | `תנאי` | `תְּנַאי` | `תְּנָאי` | 23 |
 | `ומה` | `שאמר` | `שֶׁאָמַר` | `שֶּׁאָמַר` | 23 |
 | `זום` | `זום` | `זוּם` | `זוֹם` | 23 |
-| `ויש` | `דרש` | `דְּרָשׁ` | `דָּרַשׁ` | 22 |
 | `לשון` | `הרע` | `הָרָע` | `הָרַע` | 21 |
-| `ויש` | `מפרשים` | `מְפָרְשִׁים` | `מִפְרָשִׂים` | 21 |
+| `מקדש` | `וקדשיו` | `וְקָדָשָׁיו` | `וּקְדָשָׁיו` | 21 |
+| `יצר` | `הרע` | `הָרַע` | `הָרָע` | 20 |
 
 ### Following word (`word + next`)
 
@@ -109,12 +109,12 @@ Across all **76,836** word mismatches (`marked - exact`):
 | `גם` | `הוא` | `גַּם` | `גַם` | 15 |
 | `גבעת` | `המשקפת` | `גִבְעַת` | `גִּבְעַת` | 15 |
 | `גו` | `גו` | `גּוּ` | `גֵּו` | 15 |
-| `קאי` | `על` | `קָאֵי` | `קַאִי` | 14 |
-| `כמבאר` | `למעלה` | `כַּמְבֹאָר` | `כִּמְבֹאָר` | 14 |
 | `פרש` | `על` | `פֵּרֵשׁ` | `פָּרַשׂ` | 14 |
-| `ודקדק` | `לומר` | `וְדִקְדֵּק` | `וְדִקְדַּק` | 14 |
 | `תלכו` | `פרוש` | `תֵּלֵכוּ` | `תֵּלְכוּ` | 14 |
-| `ספר` | `הכתוב` | `סִפֵּר` | `סֵפֶר` | 14 |
-| `משמע` | `לן` | `מַשְׁמַע` | `מִשְּׁמֹעַ` | 13 |
-| `שכר` | `העולם` | `שְׂכַר` | `שָׂכָר` | 13 |
-| `דקדק` | `לומר` | `דִּקְדֵּק` | `דִקְדַּק` | 13 |
+| `וטעמו` | `של` | `וְטַעֲמוֹ` | `וְטַעְמוֹ` | 12 |
+| `חס` | `ושלום` | `חָס` | `חַס` | 12 |
+| `את` | `כל` | `אֵת` | `אֶת` | 12 |
+| `כל` | `אשר` | `כֹּל` | `כָּל` | 12 |
+| `תנאי` | `הוא` | `תְּנַאי` | `תְּנָאי` | 12 |
+| `נאמר` | `כי` | `נֹאמַר` | `נֶאֱמַר` | 12 |
+| `גם` | `הוא` | `גַם` | `גַּם` | 12 |
