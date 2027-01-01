@@ -1,3 +1,7 @@
+## 0.3.3 (2026-12-31)
+
+- Updated `greek.cdr` to **Polytonic Gentium 6.109** (`GR-HQ-2`): added partial-word obligatory Ancient Greek phonological rules — `οὔ` before explicit punctuation (Smyth §180a), orthotone `ἔστι(ν)` after `εἰ`, `καί`, and `ὡς` alongside `οὐκ` (Smyth §187b), proclitic acute before an unaccented enclitic (`εἰ`, `οὐ`, `ὡς`, `ἐν`, `εἰς`, `ὁ`, `ἡ`, `οἱ`, `αἱ`, Smyth §183e) with `MultipleSubst` marker output for exact HarfBuzz/Dart/`ss02` parity, disyllabic enclitic `ἐστί(ν)` / `εἰσί(ν)` accent retention after paroxytone words (Smyth §183c), and circumflex/precomposed-accent recognition in `Pass 5B-0`.
+
 ## 0.3.2 (2026-12-31)
 
 - Updated `greek.cdr` to **Polytonic Gentium 6.108** (`GR-GUARD-2`): modal `ἂν ᾖ` now runs after `Pass 2B` next-bigrams so learned `ἡ` + feminine-noun/genitive bigrams (`εἴη ἂν ἡ ψυχή`) take priority while preserving `ἂν ᾖ` elsewhere (`ἕως ἂν ᾖ`) and `ἐὰν ᾖ`.

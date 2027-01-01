@@ -162,6 +162,24 @@ void main() {
     expect(hebrew.convert(''), '');
   });
 
+  test('partial-word Greek phonological rules (6.109)', () {
+    expect(
+      greek.convert('οὐ, εἰ τις οὐ πω ὡς φησι ὁ γε ἡ τε οἱ τε αἱ τε ἐν τινι εἰς τι'),
+      'οὔ, εἴ τις οὔ πω ὥς φησι ὅ γε ἥ τε οἵ τε αἵ τε ἔν τινι εἴς τι',
+    );
+    expect(
+      greek.convert('λογος ἐστιν ἀγαθος. λογος ἐστιν. λογοι εἰσιν ἀληθεις.'),
+      'λόγος ἐστὶν ἀγαθός. λόγος ἐστίν. λόγοι εἰσὶν ἀληθεῖς.',
+    );
+    expect(
+      greek.convert('εἰ ἐστιν ὁ θεος. ὡς ἐστιν ἀγαθον. οὐκ ἐστιν ἀγαθον.'),
+      'εἰ ἔστιν ὁ θεός. ὡς ἔστιν ἀγαθόν. οὐκ ἔστιν ἀγαθόν.',
+    );
+    expect(greek.convert('ὡς νῦν γε'), 'ὡς νῦν γε');
+    expect(greek.convert('εἰ τις ὁ γε λογος ἐστιν', amount: Amount.reduced), 'εἰ τις ὁ γε λογος ἐστιν');
+    expect(greek.convert('εἰ τις ὁ γε λογος ἐστιν', options: {MarkOption.bareWordsOnly}), 'εἰ τις ὁ γε λόγος ἐστιν');
+  });
+
   test('a file that holds no rules', () {
     expect(() => Diacritizer.read(utf8.encode('nothing')), throwsFormatException);
   });

@@ -1,5 +1,5 @@
 {
-  "font_sha256": "31dcf62c3d29ca7b9f6c84f4028db7caa57da814ab71a5110560d0db0a5c480a",
+  "font_sha256": "fdbe3e311d9eeff347d4631f32ada4c801519d61e241c068e043b6eec5e8e42e",
   "sources": "benchmark_greek_readers.json",
   "revision": "5548ba48f4e478774f2b653d4da217c8554c94e6",
   "features": [
@@ -33,7 +33,7 @@
     "ammonius-in-categorias": {
       "words": 27896,
       "marked": 27220,
-      "default_changes": 53,
+      "default_changes": 54,
       "guarded_changes": 4,
       "marked_changes": 0,
       "bare_enclitic_changes": 1,
@@ -45,7 +45,7 @@
     "apo": {
       "words": 22670,
       "marked": 21119,
-      "default_changes": 34,
+      "default_changes": 35,
       "guarded_changes": 1,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
@@ -117,7 +117,7 @@
     "dexippus-in-categorias": {
       "words": 22291,
       "marked": 21620,
-      "default_changes": 46,
+      "default_changes": 47,
       "guarded_changes": 28,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
@@ -323,7 +323,7 @@
     "alexander-de-sensu": {
       "words": 50634,
       "marked": 48890,
-      "default_changes": 83,
+      "default_changes": 84,
       "guarded_changes": 2,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
@@ -419,7 +419,7 @@
     "porphyry-in-categorias": {
       "words": 30631,
       "marked": 29852,
-      "default_changes": 43,
+      "default_changes": 44,
       "guarded_changes": 17,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
@@ -431,7 +431,7 @@
     "syrianus-in-metaphysica": {
       "words": 74920,
       "marked": 73012,
-      "default_changes": 70,
+      "default_changes": 71,
       "guarded_changes": 3,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
@@ -665,7 +665,7 @@
     "plato-statesman": {
       "words": 16977,
       "marked": 16202,
-      "default_changes": 21,
+      "default_changes": 22,
       "guarded_changes": 2,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,

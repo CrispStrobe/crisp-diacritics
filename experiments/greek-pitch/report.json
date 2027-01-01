@@ -1,35 +1,35 @@
 {
   "font": "dist/PolytonicGentium.ttf",
-  "font_sha256": "31dcf62c3d29ca7b9f6c84f4028db7caa57da814ab71a5110560d0db0a5c480a",
+  "font_sha256": "fdbe3e311d9eeff347d4631f32ada4c801519d61e241c068e043b6eec5e8e42e",
   "method": "scripts/eval_greek_pitch_errors.py",
   "groups": [
     {
       "name": "greek_tei",
       "works": 5,
       "words": 87582,
-      "bare_exact": 81309,
-      "bare_pct": 92.838,
-      "partial_exact": 81884,
-      "partial_pct": 93.494,
+      "bare_exact": 81308,
+      "bare_pct": 92.836,
+      "partial_exact": 82218,
+      "partial_pct": 93.875,
       "both_words": 30266,
-      "both_exact": 26862,
-      "both_pct": 88.753,
+      "both_exact": 27231,
+      "both_pct": 89.972,
       "supplied_words": 37555,
       "supplied_conflicts": 0,
-      "pitch_errors": 5698,
+      "pitch_errors": 5364,
       "categories": {
-        "missing_pitch": 2550,
-        "grave_acute_only": 848,
-        "spurious_pitch": 125,
-        "wrong_syllable": 1196,
+        "grave_acute_only": 880,
+        "missing_pitch": 2128,
+        "spurious_pitch": 160,
+        "wrong_syllable": 1217,
         "enclitic_double_accent": 148,
         "pitch_kind_only": 402,
         "non_pitch_change": 429
       },
       "flags": {
-        "enclitic_context": 1364,
-        "in_both_subset": 3404,
-        "before_punctuation": 1603
+        "enclitic_context": 1037,
+        "in_both_subset": 3035,
+        "before_punctuation": 1546
       },
       "top_errors": [
         {
@@ -38,34 +38,24 @@
           "count": 117
         },
         {
-          "reference": "ἔστιν",
-          "prediction": "ἐστιν",
-          "count": 107
+          "reference": "ὃ",
+          "prediction": "ὁ",
+          "count": 81
         },
         {
           "reference": "ἔστι",
           "prediction": "ἐστι",
-          "count": 106
-        },
-        {
-          "reference": "ἐστὶν",
-          "prediction": "ἐστιν",
-          "count": 104
-        },
-        {
-          "reference": "ἐστὶ",
-          "prediction": "ἐστι",
-          "count": 86
-        },
-        {
-          "reference": "ὃ",
-          "prediction": "ὁ",
-          "count": 84
+          "count": 73
         },
         {
           "reference": "δὲ",
           "prediction": "δέ",
           "count": 53
+        },
+        {
+          "reference": "ἔστιν",
+          "prediction": "ἐστιν",
+          "count": 51
         },
         {
           "reference": "ὑπερούσιον",
@@ -78,19 +68,29 @@
           "count": 36
         },
         {
-          "reference": "ἐστίν",
-          "prediction": "ἐστιν",
-          "count": 35
-        },
-        {
           "reference": "γὰρ",
           "prediction": "γάρ",
           "count": 31
         },
         {
-          "reference": "ὅ",
-          "prediction": "ὁ",
-          "count": 31
+          "reference": "ἀγαθὸν",
+          "prediction": "ἀγαθόν",
+          "count": 25
+        },
+        {
+          "reference": "ὂν",
+          "prediction": "ὄν",
+          "count": 25
+        },
+        {
+          "reference": "ποτὲ",
+          "prediction": "ποτε",
+          "count": 24
+        },
+        {
+          "reference": "ὢν",
+          "prediction": "ὦν",
+          "count": 23
         }
       ]
     },
@@ -100,73 +100,48 @@
       "words": 253576,
       "bare_exact": 242991,
       "bare_pct": 95.826,
-      "partial_exact": 242689,
-      "partial_pct": 95.707,
+      "partial_exact": 244011,
+      "partial_pct": 96.228,
       "both_words": 91133,
-      "both_exact": 84563,
-      "both_pct": 92.791,
+      "both_exact": 85950,
+      "both_pct": 94.313,
       "supplied_words": 110875,
       "supplied_conflicts": 0,
-      "pitch_errors": 10887,
+      "pitch_errors": 9565,
       "categories": {
-        "missing_pitch": 5569,
-        "grave_acute_only": 1098,
+        "grave_acute_only": 1110,
+        "missing_pitch": 4079,
         "non_pitch_change": 893,
         "pitch_kind_only": 742,
-        "wrong_syllable": 1874,
-        "spurious_pitch": 334,
+        "wrong_syllable": 1967,
+        "spurious_pitch": 397,
         "enclitic_double_accent": 377
       },
       "flags": {
-        "enclitic_context": 4939,
-        "before_punctuation": 2037,
-        "in_both_subset": 6570
+        "enclitic_context": 3814,
+        "in_both_subset": 5183,
+        "before_punctuation": 1641
       },
       "top_errors": [
         {
-          "reference": "ἔστι",
-          "prediction": "ἐστι",
-          "count": 528
-        },
-        {
           "reference": "ὃ",
           "prediction": "ὁ",
-          "count": 489
+          "count": 478
+        },
+        {
+          "reference": "ἔστι",
+          "prediction": "ἐστι",
+          "count": 428
         },
         {
           "reference": "ἔστιν",
           "prediction": "ἐστιν",
-          "count": 364
-        },
-        {
-          "reference": "ἐστὶ",
-          "prediction": "ἐστι",
-          "count": 256
-        },
-        {
-          "reference": "ἐστὶν",
-          "prediction": "ἐστιν",
-          "count": 240
-        },
-        {
-          "reference": "οὔ",
-          "prediction": "οὐ",
-          "count": 240
+          "count": 258
         },
         {
           "reference": "καὶ",
           "prediction": "καί",
           "count": 232
-        },
-        {
-          "reference": "εἴ",
-          "prediction": "εἰ",
-          "count": 214
-        },
-        {
-          "reference": "ἐστίν",
-          "prediction": "ἐστιν",
-          "count": 178
         },
         {
           "reference": "τὸ",
@@ -179,9 +154,34 @@
           "count": 118
         },
         {
+          "reference": "ἐστὶ",
+          "prediction": "ἐστι",
+          "count": 103
+        },
+        {
           "reference": "τι",
           "prediction": "τί",
           "count": 96
+        },
+        {
+          "reference": "ἐστὶν",
+          "prediction": "ἐστιν",
+          "count": 89
+        },
+        {
+          "reference": "ἢ",
+          "prediction": "ἤ",
+          "count": 84
+        },
+        {
+          "reference": "δὲ",
+          "prediction": "δέ",
+          "count": 71
+        },
+        {
+          "reference": "αὕτη",
+          "prediction": "αὑτῇ",
+          "count": 68
         }
       ]
     },
@@ -189,45 +189,40 @@
       "name": "paired_10",
       "works": 10,
       "words": 151369,
-      "bare_exact": 145917,
-      "bare_pct": 96.398,
-      "partial_exact": 145630,
-      "partial_pct": 96.209,
+      "bare_exact": 145918,
+      "bare_pct": 96.399,
+      "partial_exact": 146380,
+      "partial_pct": 96.704,
       "both_words": 51305,
-      "both_exact": 47817,
-      "both_pct": 93.201,
+      "both_exact": 48598,
+      "both_pct": 94.724,
       "supplied_words": 62292,
       "supplied_conflicts": 0,
-      "pitch_errors": 5739,
+      "pitch_errors": 4989,
       "categories": {
         "non_pitch_change": 543,
         "pitch_kind_only": 367,
-        "missing_pitch": 2971,
-        "grave_acute_only": 608,
-        "wrong_syllable": 905,
-        "enclitic_double_accent": 216,
-        "spurious_pitch": 129
+        "missing_pitch": 2152,
+        "grave_acute_only": 610,
+        "wrong_syllable": 943,
+        "enclitic_double_accent": 214,
+        "spurious_pitch": 160
       },
       "flags": {
-        "in_both_subset": 3488,
-        "before_punctuation": 1088,
-        "enclitic_context": 2757
+        "in_both_subset": 2707,
+        "before_punctuation": 837,
+        "enclitic_context": 2101
       },
       "top_errors": [
         {
           "reference": "ἔστι",
           "prediction": "ἐστι",
-          "count": 238
+          "count": 219
         },
         {
           "reference": "ὃ",
           "prediction": "ὁ",
-          "count": 209
-        },
-        {
-          "reference": "ἐστὶν",
-          "prediction": "ἐστιν",
-          "count": 182
+          "count": 207
         },
         {
           "reference": "καὶ",
@@ -235,44 +230,49 @@
           "count": 174
         },
         {
-          "reference": "ἐστίν",
-          "prediction": "ἐστιν",
-          "count": 158
-        },
-        {
           "reference": "ἔστιν",
           "prediction": "ἐστιν",
-          "count": 144
+          "count": 113
         },
         {
-          "reference": "εἴ",
-          "prediction": "εἰ",
-          "count": 141
+          "reference": "ἐστὶν",
+          "prediction": "ἐστιν",
+          "count": 110
         },
         {
           "reference": "ἐστὶ",
           "prediction": "ἐστι",
-          "count": 120
+          "count": 52
         },
         {
-          "reference": "οὔ",
-          "prediction": "οὐ",
-          "count": 114
+          "reference": "τί",
+          "prediction": "τι",
+          "count": 52
         },
         {
-          "reference": "ὅ",
-          "prediction": "ὁ",
-          "count": 76
+          "reference": "τι",
+          "prediction": "τί",
+          "count": 48
         },
         {
-          "reference": "εἰσὶν",
-          "prediction": "εἰσιν",
-          "count": 55
+          "reference": "ἦ",
+          "prediction": "ἢ",
+          "count": 48
         },
         {
-          "reference": "εἰσὶ",
-          "prediction": "εἰσι",
-          "count": 54
+          "reference": "δὲ",
+          "prediction": "δέ",
+          "count": 43
+        },
+        {
+          "reference": "ἢ",
+          "prediction": "ἤ",
+          "count": 43
+        },
+        {
+          "reference": "αὕτη",
+          "prediction": "αὑτῇ",
+          "count": 41
         }
       ]
     },
@@ -282,27 +282,27 @@
       "words": 24026,
       "bare_exact": 22848,
       "bare_pct": 95.097,
-      "partial_exact": 22891,
-      "partial_pct": 95.276,
+      "partial_exact": 22957,
+      "partial_pct": 95.551,
       "both_words": 8673,
-      "both_exact": 8118,
-      "both_pct": 93.601,
+      "both_exact": 8185,
+      "both_pct": 94.373,
       "supplied_words": 10721,
       "supplied_conflicts": 0,
-      "pitch_errors": 1135,
+      "pitch_errors": 1069,
       "categories": {
         "wrong_syllable": 261,
-        "missing_pitch": 461,
+        "missing_pitch": 392,
         "pitch_kind_only": 73,
-        "spurious_pitch": 40,
+        "spurious_pitch": 41,
         "non_pitch_change": 96,
         "enclitic_double_accent": 40,
-        "grave_acute_only": 164
+        "grave_acute_only": 166
       },
       "flags": {
         "before_punctuation": 132,
-        "in_both_subset": 555,
-        "enclitic_context": 296
+        "in_both_subset": 488,
+        "enclitic_context": 230
       },
       "top_errors": [
         {
@@ -311,19 +311,9 @@
           "count": 17
         },
         {
-          "reference": "ὥς",
-          "prediction": "ὡς",
-          "count": 15
-        },
-        {
           "reference": "ὃ",
           "prediction": "ὁ",
           "count": 12
-        },
-        {
-          "reference": "εἰσὶ",
-          "prediction": "εἰσι",
-          "count": 11
         },
         {
           "reference": "φησιν",
@@ -351,19 +341,29 @@
           "count": 10
         },
         {
-          "reference": "ἐστὶν",
-          "prediction": "ἐστιν",
-          "count": 9
-        },
-        {
           "reference": "φησιν",
           "prediction": "φησίν",
           "count": 8
         },
         {
-          "reference": "ἐστίν",
-          "prediction": "ἐστιν",
-          "count": 8
+          "reference": "ὢν",
+          "prediction": "ὦν",
+          "count": 7
+        },
+        {
+          "reference": "ἐγώ",
+          "prediction": "ἐγὼ",
+          "count": 7
+        },
+        {
+          "reference": "τί",
+          "prediction": "τι",
+          "count": 6
+        },
+        {
+          "reference": "δὲ",
+          "prediction": "δέ",
+          "count": 6
         }
       ]
     }
@@ -373,48 +373,38 @@
     "words": 516553,
     "bare_exact": 493065,
     "bare_pct": 95.453,
-    "partial_exact": 493094,
-    "partial_pct": 95.459,
+    "partial_exact": 495566,
+    "partial_pct": 95.937,
     "both_words": 181377,
-    "both_exact": 167360,
-    "both_pct": 92.272,
+    "both_exact": 169964,
+    "both_pct": 93.708,
     "supplied_words": 221443,
     "supplied_conflicts": 0,
-    "pitch_errors": 23459,
+    "pitch_errors": 20987,
     "categories": {
-      "missing_pitch": 11551,
-      "grave_acute_only": 2718,
-      "spurious_pitch": 628,
-      "wrong_syllable": 4236,
-      "enclitic_double_accent": 781,
+      "grave_acute_only": 2766,
+      "missing_pitch": 8751,
+      "spurious_pitch": 758,
+      "wrong_syllable": 4388,
+      "enclitic_double_accent": 779,
       "pitch_kind_only": 1584,
       "non_pitch_change": 1961
     },
     "flags": {
-      "enclitic_context": 9356,
-      "in_both_subset": 14017,
-      "before_punctuation": 4860
+      "enclitic_context": 7182,
+      "in_both_subset": 11413,
+      "before_punctuation": 4156
     },
     "top_errors": [
       {
-        "reference": "ἔστι",
-        "prediction": "ἐστι",
-        "count": 879
-      },
-      {
         "reference": "ὃ",
         "prediction": "ὁ",
-        "count": 794
+        "count": 778
       },
       {
-        "reference": "ἔστιν",
-        "prediction": "ἐστιν",
-        "count": 617
-      },
-      {
-        "reference": "ἐστὶν",
-        "prediction": "ἐστιν",
-        "count": 535
+        "reference": "ἔστι",
+        "prediction": "ἐστι",
+        "count": 725
       },
       {
         "reference": "καὶ",
@@ -422,29 +412,14 @@
         "count": 534
       },
       {
-        "reference": "ἐστὶ",
-        "prediction": "ἐστι",
-        "count": 469
-      },
-      {
-        "reference": "εἴ",
-        "prediction": "εἰ",
-        "count": 381
-      },
-      {
-        "reference": "ἐστίν",
+        "reference": "ἔστιν",
         "prediction": "ἐστιν",
-        "count": 379
+        "count": 424
       },
       {
-        "reference": "οὔ",
-        "prediction": "οὐ",
-        "count": 366
-      },
-      {
-        "reference": "ὅ",
-        "prediction": "ὁ",
-        "count": 190
+        "reference": "ἐστὶν",
+        "prediction": "ἐστιν",
+        "count": 217
       },
       {
         "reference": "τί",
@@ -457,6 +432,11 @@
         "count": 173
       },
       {
+        "reference": "ἐστὶ",
+        "prediction": "ἐστι",
+        "count": 172
+      },
+      {
         "reference": "τι",
         "prediction": "τί",
         "count": 163
@@ -467,24 +447,9 @@
         "count": 160
       },
       {
-        "reference": "εἰσὶ",
-        "prediction": "εἰσι",
-        "count": 160
-      },
-      {
-        "reference": "εἰσὶν",
-        "prediction": "εἰσιν",
-        "count": 155
-      },
-      {
         "reference": "ἢ",
         "prediction": "ἤ",
         "count": 136
-      },
-      {
-        "reference": "ἐστί",
-        "prediction": "ἐστι",
-        "count": 135
       },
       {
         "reference": "αὕτη",
@@ -492,66 +457,71 @@
         "count": 131
       },
       {
+        "reference": "εἰσὶ",
+        "prediction": "εἰσι",
+        "count": 110
+      },
+      {
         "reference": "ἦ",
         "prediction": "ἢ",
         "count": 109
+      },
+      {
+        "reference": "ὁτὲ",
+        "prediction": "ὅτε",
+        "count": 103
+      },
+      {
+        "reference": "γὰρ",
+        "prediction": "γάρ",
+        "count": 97
+      },
+      {
+        "reference": "εἶ",
+        "prediction": "εἰ",
+        "count": 97
+      },
+      {
+        "reference": "τίς",
+        "prediction": "τις",
+        "count": 96
+      },
+      {
+        "reference": "εἰσὶν",
+        "prediction": "εἰσιν",
+        "count": 90
+      },
+      {
+        "reference": "οἳ",
+        "prediction": "οἱ",
+        "count": 90
       }
     ],
     "top_both_errors": [
       {
-        "reference": "ἔστι",
-        "prediction": "ἐστι",
-        "count": 879
-      },
-      {
         "reference": "ὃ",
         "prediction": "ὁ",
-        "count": 794
+        "count": 778
+      },
+      {
+        "reference": "ἔστι",
+        "prediction": "ἐστι",
+        "count": 725
       },
       {
         "reference": "ἔστιν",
         "prediction": "ἐστιν",
-        "count": 617
+        "count": 424
       },
       {
         "reference": "ἐστὶν",
         "prediction": "ἐστιν",
-        "count": 535
+        "count": 217
       },
       {
         "reference": "ἐστὶ",
         "prediction": "ἐστι",
-        "count": 469
-      },
-      {
-        "reference": "εἴ",
-        "prediction": "εἰ",
-        "count": 381
-      },
-      {
-        "reference": "ἐστίν",
-        "prediction": "ἐστιν",
-        "count": 379
-      },
-      {
-        "reference": "οὔ",
-        "prediction": "οὐ",
-        "count": 366
-      },
-      {
-        "reference": "ὅ",
-        "prediction": "ὁ",
-        "count": 190
-      },
-      {
-        "reference": "εἰσὶ",
-        "prediction": "εἰσι",
-        "count": 160
-      },
-      {
-        "reference": "εἰσὶν",
-        "prediction": "εἰσιν",
-        "count": 155
+        "count": 172
       },
       {
         "reference": "ἢ",
@@ -559,19 +529,49 @@
         "count": 136
       },
       {
-        "reference": "ἐστί",
-        "prediction": "ἐστι",
-        "count": 135
-      },
-      {
         "reference": "αὕτη",
         "prediction": "αὑτῇ",
         "count": 131
       },
       {
+        "reference": "εἰσὶ",
+        "prediction": "εἰσι",
+        "count": 110
+      },
+      {
         "reference": "ἦ",
         "prediction": "ἢ",
         "count": 109
+      },
+      {
+        "reference": "ὁτὲ",
+        "prediction": "ὅτε",
+        "count": 103
+      },
+      {
+        "reference": "εἶ",
+        "prediction": "εἰ",
+        "count": 97
+      },
+      {
+        "reference": "εἰσὶν",
+        "prediction": "εἰσιν",
+        "count": 90
+      },
+      {
+        "reference": "οἳ",
+        "prediction": "οἱ",
+        "count": 90
+      },
+      {
+        "reference": "ἆρα",
+        "prediction": "ἄρα",
+        "count": 89
+      },
+      {
+        "reference": "ἐστίν",
+        "prediction": "ἐστιν",
+        "count": 83
       }
     ]
   }

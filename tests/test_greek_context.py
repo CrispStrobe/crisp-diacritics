@@ -197,6 +197,35 @@ class GreekContextTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(self.shape(text), expected)
 
+    def test_partial_word_phonological_rules(self):
+        cases = [
+            ("οὐ,", "οὔ,"),
+            ("οὐ.", "οὔ."),
+            ("εἰ τις", "εἴ τις"),
+            ("οὐ πω", "οὔ πω"),
+            ("ὡς φησι", "ὥς φησι"),
+            ("ὁ γε", "ὅ γε"),
+            ("ἡ τε", "ἥ τε"),
+            ("οἱ τε", "οἵ τε"),
+            ("αἱ τε", "αἵ τε"),
+            ("ἐν τινι", "ἔν τινι"),
+            ("εἰς τι", "εἴς τι"),
+            ("λογος ἐστιν ἀγαθος.", "λόγος ἐστὶν ἀγαθός."),
+            ("λογος ἐστιν.", "λόγος ἐστίν."),
+            ("λογοι εἰσιν ἀληθεις.", "λόγοι εἰσὶν ἀληθεῖς."),
+            ("εἰ ἐστιν ὁ θεος.", "εἰ ἔστιν ὁ θεός."),
+            ("ὡς ἐστιν ἀγαθον.", "ὡς ἔστιν ἀγαθόν."),
+            ("οὐκ ἐστιν ἀγαθον.", "οὐκ ἔστιν ἀγαθόν."),
+            ("ὡς νῦν γε", "ὡς νῦν γε"),
+            ("εἰ ἔστιν ὁ θεός.", "εἰ ἔστιν ὁ θεός."),
+            ("οὐκ ἔστιν ἀγαθόν.", "οὐκ ἔστιν ἀγαθόν."),
+        ]
+        for text, expected in cases:
+            with self.subTest(text=text):
+                self.assertEqual(self.shape(text), expected)
+        self.assertEqual(self.shape("εἰ τις ὁ γε λογος ἐστιν", ss02=True), "εἰ τις ὁ γε λογος ἐστιν")
+        self.assertEqual(self.shape("εἰ τις ὁ γε λογος ἐστιν", ss08=True), "εἰ τις ὁ γε λόγος ἐστιν")
+
 
 if __name__ == "__main__":
     unittest.main()
