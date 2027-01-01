@@ -1,7 +1,7 @@
 {
   "greek": {
     "baseline_sha256": "d42c7810a69d16e2ce864db5c904254339b91df78c4155d6b9a9f1ecdd0dff51",
-    "font_sha256": "390e8b3130bec36f2e269dcfc71fe88085ca7db4f733cafa594e743a0cf0d075",
+    "font_sha256": "e4e136cb5b5a8925b7ef25b71a0420ca0fc5674e0f5b8b894ec4eaf917550cad",
     "works": {
       "0bf013e31c8c11c1f08492a646a427583367f03ad301a81362c981ff3db97980": {
         "file": "aristotelis-de-mundo.xml",
@@ -19,8 +19,8 @@
         "counts": {
           "words": 65499,
           "before": 63525,
-          "after": 63588,
-          "gains": 69,
+          "after": 63589,
+          "gains": 70,
           "losses": 6
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/aristotle/works/aristotelis-politica/vetera-novis/grc-tei.xml"
@@ -41,8 +41,8 @@
         "counts": {
           "words": 10272,
           "before": 9791,
-          "after": 9848,
-          "gains": 62,
+          "after": 9851,
+          "gains": 65,
           "losses": 5
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-alcibiades-1/vetera-novis/grc-tei.xml"

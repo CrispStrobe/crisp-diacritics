@@ -238,6 +238,24 @@ void main() {
     expect(greek.convert('καθ’ ὁ λογος οἱ δη', options: {MarkOption.bareWordsOnly}), 'καθ’ ὁ λόγος οἱ δή');
   });
 
+  test('iota-subscript circumflex, retained-mark forms, elision retention, and capitalized interrogatives (6.111)', () {
+    expect(
+      greek.convert('ψυχῃ δε πολλῃ ἀρετῃ μιᾳ ὡν αὑτη αὐτη δε ταὐτα δε ἑξ ἡδε αὐται δε ἑκαστη ὁρᾳ ἐᾳ'),
+      'ψυχῇ δὲ πολλῇ ἀρετῇ μιᾷ ὧν αὕτη αὐτὴ δὲ ταὐτὰ δὲ ἓξ ἥδε αὐταὶ δὲ ἑκάστη ὁρᾷ ἐᾷ',
+    );
+    expect(
+      greek.convert('αὑτῃ αὐτῃ ἑκαστῃ ὁρα. ἐα. εἰ. εἰ; εἰ, εἰ... ει. ει...'),
+      'αὑτῇ αὐτῇ ἑκάστῃ ὅρα. ἔα. εἶ. εἶ; εἰ, εἰ... εἶ. εἰ...',
+    );
+    expect(
+      greek.convert('δ’ ἐστιν ὁ λογος. δ’ εἰσιν. ἀλλ’ ἐστιν. ἀλλ’ εἰσιν. Τι. Τις. Τινα. τι. τις. τινα.'),
+      'δ’ ἐστὶν ὁ λόγος. δ’ εἰσίν. ἀλλ’ ἔστιν. ἀλλ’ εἰσίν. Τί. Τίς. Τίνα. τι. τις. τινα.',
+    );
+    expect(greek.convert('δ’ ἐστιν ὁ λογος αὐτη δε', options: {MarkOption.acuteForGrave}), 'δ’ ἐστίν ὁ λόγος αὐτή δέ');
+    expect(greek.convert('ψυχῃ αὑτη εἰ. δ’ ἐστιν Τις', amount: Amount.reduced), 'ψυχῃ αὑτη εἰ. δ’ ἐστιν Τις');
+    expect(greek.convert('ψυχῃ αὑτη εἰ. δ’ ἐστιν', options: {MarkOption.bareWordsOnly}), 'ψυχῃ αὑτη εἰ. δ’ ἐστιν');
+  });
+
   test('a file that holds no rules', () {
     expect(() => Diacritizer.read(utf8.encode('nothing')), throwsFormatException);
   });

@@ -1,5 +1,5 @@
 {
-  "font_sha256": "390e8b3130bec36f2e269dcfc71fe88085ca7db4f733cafa594e743a0cf0d075",
+  "font_sha256": "e4e136cb5b5a8925b7ef25b71a0420ca0fc5674e0f5b8b894ec4eaf917550cad",
   "sources": "benchmark_greek_readers.json",
   "revision": "5548ba48f4e478774f2b653d4da217c8554c94e6",
   "features": [
@@ -213,7 +213,7 @@
     "sophist": {
       "words": 16035,
       "marked": 15131,
-      "default_changes": 24,
+      "default_changes": 25,
       "guarded_changes": 1,
       "marked_changes": 0,
       "bare_enclitic_changes": 1,
@@ -650,7 +650,7 @@
     "plato-protagoras": {
       "words": 17546,
       "marked": 16721,
-      "default_changes": 31,
+      "default_changes": 32,
       "guarded_changes": 2,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,
