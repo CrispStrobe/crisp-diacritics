@@ -1,7 +1,7 @@
 {
   "greek": {
     "baseline_sha256": "d42c7810a69d16e2ce864db5c904254339b91df78c4155d6b9a9f1ecdd0dff51",
-    "font_sha256": "fdbe3e311d9eeff347d4631f32ada4c801519d61e241c068e043b6eec5e8e42e",
+    "font_sha256": "390e8b3130bec36f2e269dcfc71fe88085ca7db4f733cafa594e743a0cf0d075",
     "works": {
       "0bf013e31c8c11c1f08492a646a427583367f03ad301a81362c981ff3db97980": {
         "file": "aristotelis-de-mundo.xml",
@@ -9,8 +9,8 @@
           "words": 6441,
           "before": 6115,
           "after": 6116,
-          "gains": 1,
-          "losses": 0
+          "gains": 3,
+          "losses": 2
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/aristotle/works/aristotelis-de-mundo/vetera-novis/grc-tei.xml"
       },
@@ -19,9 +19,9 @@
         "counts": {
           "words": 65499,
           "before": 63525,
-          "after": 63532,
-          "gains": 10,
-          "losses": 3
+          "after": 63588,
+          "gains": 69,
+          "losses": 6
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/aristotle/works/aristotelis-politica/vetera-novis/grc-tei.xml"
       },
@@ -30,9 +30,9 @@
         "counts": {
           "words": 43174,
           "before": 41440,
-          "after": 41468,
-          "gains": 30,
-          "losses": 2
+          "after": 41505,
+          "gains": 72,
+          "losses": 7
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/aristotle/works/aristotelis-rhetorica/vetera-novis/grc-tei.xml"
       },
@@ -41,9 +41,9 @@
         "counts": {
           "words": 10272,
           "before": 9791,
-          "after": 9829,
-          "gains": 41,
-          "losses": 3
+          "after": 9848,
+          "gains": 62,
+          "losses": 5
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-alcibiades-1/vetera-novis/grc-tei.xml"
       },
@@ -52,9 +52,9 @@
         "counts": {
           "words": 8454,
           "before": 8097,
-          "after": 8117,
-          "gains": 22,
-          "losses": 2
+          "after": 8138,
+          "gains": 44,
+          "losses": 3
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-greater-hippias/vetera-novis/grc-tei.xml"
       },
@@ -63,8 +63,8 @@
         "counts": {
           "words": 2241,
           "before": 2168,
-          "after": 2171,
-          "gains": 3,
+          "after": 2172,
+          "gains": 4,
           "losses": 0
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-hipparchus/vetera-novis/grc-tei.xml"
@@ -74,9 +74,9 @@
         "counts": {
           "words": 4186,
           "before": 4022,
-          "after": 4027,
-          "gains": 6,
-          "losses": 1
+          "after": 4039,
+          "gains": 19,
+          "losses": 2
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-lesser-hippias/vetera-novis/grc-tei.xml"
       },
@@ -85,8 +85,8 @@
         "counts": {
           "words": 4810,
           "before": 4642,
-          "after": 4642,
-          "gains": 0,
+          "after": 4645,
+          "gains": 3,
           "losses": 0
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-menexenus/vetera-novis/grc-tei.xml"
@@ -107,9 +107,9 @@
         "counts": {
           "words": 3465,
           "before": 3289,
-          "after": 3292,
-          "gains": 3,
-          "losses": 0
+          "after": 3306,
+          "gains": 18,
+          "losses": 1
         },
         "url": "https://huggingface.co/datasets/cstr/crispfolio-sources/resolve/5548ba48f4e478774f2b653d4da217c8554c94e6/authors/plato/works/plato-theages/vetera-novis/grc-tei.xml"
       }

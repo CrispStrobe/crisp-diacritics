@@ -1,3 +1,7 @@
+## 0.3.4 (2026-12-31)
+
+- Updated `greek.cdr` to **Polytonic Gentium 6.110** (`GR-HQ-3`): added train-verified (`greek_perseus_train.txt`) orthotone `ἔστι(ν)` triggers (capitalized `Ἔστι(ν)`, clause-starting punctuation, elided `ἀλλ’`/`οὐδ’`/`οὔτ’`), high-precision relative `ὃ`/`ὅ` and `οἳ`/`αἳ` rules (`Pass 4C-1` with exact word-start/word-end boundaries and `MultipleSubst` + `Pass 5C` acute/grave ligation for exact HarfBuzz/Dart/`ss02`/`ss06`/`ss08` parity), and targeted `Pass 5B-0` space restoration before circumflexes (`πῶς`, `νῦν`, `σοῦ`, `τινῶν`), orthotone `ἔστι(ν)`, and non-chain `σέ`/`σοί` so preceding oxytones flip to grave (`καὶ ἔστιν`, `καὶ πῶς`, `ἢ πῶς`, `τὸ νῦν`) while preserving acute before ambiguous `τί`/`τίς`/`πότε` and enclitic chains.
+
 ## 0.3.3 (2026-12-31)
 
 - Updated `greek.cdr` to **Polytonic Gentium 6.109** (`GR-HQ-2`): added partial-word obligatory Ancient Greek phonological rules — `οὔ` before explicit punctuation (Smyth §180a), orthotone `ἔστι(ν)` after `εἰ`, `καί`, and `ὡς` alongside `οὐκ` (Smyth §187b), proclitic acute before an unaccented enclitic (`εἰ`, `οὐ`, `ὡς`, `ἐν`, `εἰς`, `ὁ`, `ἡ`, `οἱ`, `αἱ`, Smyth §183e) with `MultipleSubst` marker output for exact HarfBuzz/Dart/`ss02` parity, disyllabic enclitic `ἐστί(ν)` / `εἰσί(ν)` accent retention after paroxytone words (Smyth §183c), and circumflex/precomposed-accent recognition in `Pass 5B-0`.

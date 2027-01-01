@@ -1572,6 +1572,17 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     guard_bt.update({g: guard_space + 1 for g in extra_space.values()})
     guard_ei_iota = guard_space + 2
     guard_bt[cmap[ord("ἰ")]] = guard_ei_iota
+    guard_punct = guard_space + 3
+    for ch in ",.;:!?··;(—–":
+        if ord(ch) in cmap:
+            guard_bt[cmap[ord(ch)]] = guard_punct
+    guard_apos = guard_space + 4
+    for g in apostrophes:
+        guard_bt[g] = guard_apos
+    guard_cap_E4 = max(guard_input.values()) + 1
+    guard_cap_E5 = guard_cap_E4 + 1
+    guard_input[UL[4][GREEK_UP.index("Ε")]] = guard_cap_E4
+    guard_input[UL[5][GREEK_UP.index("Ε")]] = guard_cap_E5
     guard_la = {cmap[ord(c)]: 1 for c in ",.;:!?··;" if ord(c) in cmap}
     # A supplied breathing can disambiguate e.g. ἑν (one) from ἐν (in).
     # Write only the missing pitch. The grave and enclitic passes still apply.
@@ -1605,6 +1616,25 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
                 for breathing in ([], [guard_input[typed["\u0314"]]]):
                     typed_guard[seq[0]].append((pad + [w_tail[0], w0, *breathing], seq[1:], [], initial))
                 typed_guard[seq[0]].append((pad + [guard_ei_iota, e0], seq[1:], [], initial))
+                # Clause-starting punctuation + 0..2 spaces
+                typed_guard[seq[0]].append((pad + [guard_punct], seq[1:], [], initial))
+            # Punctuation immediately before (e.g. (ἔστιν or —ἔστιν without space)
+            typed_guard[seq[0]].append(([guard_punct], seq[1:], [], initial))
+            # Elided ἀλλ’, οὐδ’, οὔτ’ (with or without space after apostrophe)
+            for el_w, el_b_pos in (("αλλ", 0), ("ουδ", 1), ("ουτ", 1)):
+                ec0, etail = word_input_classes(el_w)
+                eb_cls = guard_input[typed["\u0313"]]
+                for breathing in ([], [eb_cls]):
+                    # reading order of elided word: [ec0, *etail] with optional typed breathing before vowel at el_b_pos
+                    el_fwd = [ec0] + etail
+                    if breathing:
+                        el_fwd.insert(el_b_pos, breathing[0])
+                    el_rev = el_fwd[::-1]
+                    typed_guard[seq[0]].append(([guard_apos] + el_rev, seq[1:], [], initial))
+                    typed_guard[seq[0]].append(([guard_space, guard_apos] + el_rev, seq[1:], [], initial))
+            # Capitalized Ἔστι(ν) is 98.8% orthotone on train
+            cap_e = guard_cap_E4 if form == "ἐστι" else guard_cap_E5
+            typed_guard[seq[0]].append(([], [cap_e, *seq[2:]], [], initial))
         typed_guard[seq[0]].append(([], seq[1:], [], actions))
     add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
         gmap, guard_input, guard_bt, guard_la, typed_guard, [g for g, c in guard_input.items() if c in typed_guard],
@@ -2087,6 +2117,8 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     # An enclitic that has an accent although no other enclitic follows is none (τίς, ποῦ, πῶς).
     asks_idx = len(lookups)
     lookups.append(make_single_lookup({enclitic_space[s]: question_space[s] for s in space_glyphs}))
+    encl_to_sp_idx = len(lookups)
+    lookups.append(make_single_lookup({enclitic_space[s]: s for s in space_glyphs}))
     circ_markers = [mg for d, mg in diac_to_marker.items() if mg and "\u0342" in d]
     circ_accented = [g for g, (_, d, _) in precomp_to_base_info.items() if "\u0342" in d]
     noncirc_accent_markers = [mg for mg in accent_markers if mg not in circ_markers]
@@ -2100,12 +2132,41 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     asks_la.update({g: 4 for g in enclitic_space.values()})
     asks_la.update({g: 5 for g in extra_space.values()})
     asks_la.update({g: 6 for g in circ_markers + circ_accented + user_circ_marks})
-    asks = [[3] * n + [2] + [3] * m for n in range(1, 4) for m in range(3)]
-    # Circumflex (class 6) is never an enclitic-thrown accent (e.g. νῦν γε, τινῶν ἐστι, πῶς),
-    # so always flip enclitic_space -> question_space regardless of any following enclitic.
-    asks_rules = {1: [([], [], [3] * n + [6], [(0, asks_idx)]) for n in range(0, 5)]
-                  + [([], [], la + [4], []) for la in asks if len(la) > 1]
-                  + [([], [], [3] * n + [2], [(0, asks_idx)]) for n in range(0, 4)]}
+    # Class 7: initial ε of ἔστι(ν) (DL4/DL5/L4/L5/UDL4/UDL5/UL4/UL5[ε])
+    # Class 8: precomposed accented ἔ/Ἔ (always orthotone)
+    # Class 9: initial σ of σέ/σοί (DL2/DL3/L2/L3/UDL2/UDL3/UL2/UL3[σ])
+    # Class 10: typed breathing before initial ε (for partial ἔστι(ν))
+    idx_e, idx_E = LOW_TO_IDX["ε"], GREEK_UP.index("Ε")
+    idx_s, idx_S = LOW_TO_IDX["σ"], GREEK_UP.index("Σ")
+    for k in (4, 5):
+        for g in (L[k][idx_e], DL[k][idx_e], UL[k][idx_E], UDL[k][idx_E]):
+            asks_la[g] = 7
+    for ch in ("ἔ", "Ἔ"):
+        if ord(ch) in cmap:
+            asks_la[cmap[ord(ch)]] = 8
+    for k in (2, 3):
+        for g in (L[k][idx_s], DL[k][idx_s], UL[k][idx_S], UDL[k][idx_S]):
+            asks_la[g] = 9
+    asks_la[typed["\u0313"]] = 10
+    # Include classes 3, 7, 9, 10 as letter prefixes for circumflex & enclitic chains
+    let_c = (3, 7, 9, 10)
+    asks_chain = [[c0] + [3] * (n - 1) + [2] + [3] * m for c0 in let_c for n in range(1, 4) for m in range(3)]
+    # 1) Circumflex (class 6: πῶς, νῦν, σοῦ, σφῶν, τινῶν, ποῦ, ποῖ) is never enclitic-thrown -> restore space_glyphs (allows grave).
+    # 2) Orthotone ἔστι(ν) (precomp ἔ [8] or [10?, 7, 2]) -> restore space_glyphs (allows grave: καὶ ἔστιν).
+    # 3) Enclitic chain (acute followed by another enclitic [4]) -> keep enclitic_space!
+    # 4) Orthotone σέ/σοί ([9, 3, 2] or [9, 3, 3, 2] or [9, 2] or [9, 3, 2] without trailing [4]) -> restore space_glyphs (ἐπὶ σέ, καὶ σοί).
+    # 5) Other acute interrogatives (τί, τίς, τίνα, τίνος, πότε) -> question_space (blocks enclitic throwback, keeps acute to avoid enclitic-default losses).
+    asks_rules = {1: (
+        [([], [], [c0] + [3] * (n - 1) + [6], [(0, encl_to_sp_idx)]) for c0 in let_c for n in range(1, 5)]
+        + [([], [], [6], [(0, encl_to_sp_idx)])]
+        + [([], [], [8], [(0, encl_to_sp_idx)])]
+        + [([], [], [7, 2], [(0, encl_to_sp_idx)])]
+        + [([], [], [10, 7, 2], [(0, encl_to_sp_idx)])]
+        + [([], [], la + [4], []) for la in asks_chain if len(la) > 1]
+        + [([], [], [9] + [3] * n + [2], [(0, encl_to_sp_idx)]) for n in range(0, 3)]
+        + [([], [], [c0] + [3] * (n - 1) + [2], [(0, asks_idx)]) for c0 in let_c for n in range(1, 4)]
+        + [([], [], [2], [(0, asks_idx)])]
+    )}
     add_main(wrap_extension_lookup(
         [make_chain_fmt2_subtable(
             gmap, {g: 1 for g in enclitic_space.values()}, {}, asks_la,
@@ -2176,6 +2237,155 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
                         second_accent[cls].append((way[::-1], [], la, [(0, add_acute_idx)]))
     add_main(wrap_extension_lookup(
         build_chunked_chain_subtables(gmap, final_inp, before_cls, final_la, second_accent), flags=0
+    ))
+
+    # ------------------------------------------------------------------
+    # PASS 4C-1: High-precision syntactic relative ὃ/ὅ and οἳ/αἳ [flags=IGNORE_MARKS]
+    #   Runs BEFORE Pass 4C-2 (enclitic proclitics) and Pass 5B-1 (acute->grave).
+    #   Uses exact word-start length classes (backtrack) and word-end classes (lookahead)
+    #   so prefix/suffix false matches (e.g. ὁ ἄνθρωπος, ἄνδρες ὁ) are impossible.
+    #   Appends acute_marker via MultipleSubst so Pass 5B-1 flips it to grave before
+    #   non-enclitic words while preserving acute before comma/enclitics and keeping
+    #   exact HarfBuzz/Dart/ss02/ss06 parity.
+    # ------------------------------------------------------------------
+    rel_precomp_pairs = (
+        ("ὁ", "ὅ", "ὃ"),
+        ("Ὁ", "Ὅ", "Ὃ"),
+        ("ἱ", "ἵ", "ἳ"),
+    )
+    rel_add_acute_idx = len(lookups)
+    lookups.append(make_mult_lookup(
+        {cmap[ord(a)]: [cmap[ord(a)], acute_marker] for a, _, _ in rel_precomp_pairs},
+        flags=0,
+    ))
+
+    # Lookahead classes: 1..25 = non-end letter, 31..55 = word-end letter (E/DE/LE)
+    p4c1_la = {}
+    for i, ch in enumerate(GREEK_LOW):
+        mid_id, end_id = 1 + i, 31 + i
+        for g in (A[i], DM[i], LM[i]):
+            p4c1_la[g] = mid_id
+        for k in range(1, 10):
+            p4c1_la[L[k][i]] = mid_id
+        for k in range(2, 10):
+            p4c1_la[DL[k][i]] = mid_id
+        for g in (E[i], DE[i], LE[i], DSE[i]):
+            p4c1_la[g] = end_id
+    for j, uch in enumerate(GREEK_UP):
+        mid_id = 1 + UP_TO_LOW_IDX[uch]
+        for g in (U[j], UDSE[j]):
+            p4c1_la[g] = mid_id
+        for k in range(1, 10):
+            p4c1_la[UL[k][j]] = mid_id
+        for k in range(2, 10):
+            p4c1_la[UDL[k][j]] = mid_id
+    for pg, (b, _, is_up) in precomp_to_base_info.items():
+        li = UP_TO_LOW_IDX[b] if is_up else LOW_TO_IDX[b]
+        p4c1_la[pg] = 1 + li
+    p4c1_la[elided_sigma] = p4c1_la[done_elided_sigma] = 31 + LOW_TO_IDX["σ"]
+
+    p4c1_sp = 26
+    for g in (*space_glyphs, *question_space.values(), *enclitic_space.values()):
+        p4c1_la[g] = p4c1_sp
+    p4c1_apos = 27
+    for g in apostrophes:
+        p4c1_la[g] = p4c1_apos
+    p4c1_comma = 28
+    if ord(",") in cmap:
+        p4c1_la[cmap[ord(",")]] = p4c1_comma
+
+    # Backtrack classes: 1..25 = any letter, plus dedicated word-start length classes for preps & οἱ/αἱ
+    p4c1_bt = {}
+    for i, ch in enumerate(GREEK_LOW):
+        c_id = 1 + i
+        for g in (A[i], E[i], DM[i], DE[i], DSE[i], LM[i], LE[i]):
+            p4c1_bt[g] = c_id
+        for k in range(1, 10):
+            p4c1_bt[L[k][i]] = c_id
+        for k in range(2, 10):
+            p4c1_bt[DL[k][i]] = c_id
+    for j, uch in enumerate(GREEK_UP):
+        c_id = 1 + UP_TO_LOW_IDX[uch]
+        for g in (U[j], UDSE[j]):
+            p4c1_bt[g] = c_id
+        for k in range(1, 10):
+            p4c1_bt[UL[k][j]] = c_id
+        for k in range(2, 10):
+            p4c1_bt[UDL[k][j]] = c_id
+    for pg, (b, _, is_up) in precomp_to_base_info.items():
+        li = UP_TO_LOW_IDX[b] if is_up else LOW_TO_IDX[b]
+        p4c1_bt[pg] = 1 + li
+    p4c1_bt[elided_sigma] = p4c1_bt[done_elided_sigma] = 1 + LOW_TO_IDX["σ"]
+    for g in (*space_glyphs, *question_space.values(), *enclitic_space.values()):
+        p4c1_bt[g] = p4c1_sp
+    for g in apostrophes:
+        p4c1_bt[g] = p4c1_apos
+
+    # Dedicated exact-length word-start classes for backtrack words
+    next_bt_id = 30
+    bt_start_cls = {}
+    for ch, length in (("π", 4), ("ε", 2), ("κ", 3), ("δ", 2), ("π", 3), ("μ", 3)):
+        cid = next_bt_id
+        next_bt_id += 1
+        bt_start_cls[(ch, length)] = cid
+        li = LOW_TO_IDX[ch]
+        for g in (L[length][li], DL[length][li]):
+            p4c1_bt[g] = cid
+        up = ch.upper()
+        if up in GREEK_UP:
+            ui = GREEK_UP.index(up)
+            for g in (UL[length][ui], UDL[length][ui]):
+                p4c1_bt[g] = cid
+    # Word-start ο/α of length 2 for οἱ/αἱ
+    p4c1_oi_start = next_bt_id
+    next_bt_id += 1
+    for ch in ("ο", "α"):
+        li = LOW_TO_IDX[ch]
+        ui = GREEK_UP.index(ch.upper())
+        for g in (L[2][li], DL[2][li], UL[2][ui], UDL[2][ui]):
+            p4c1_bt[g] = p4c1_oi_start
+
+    def _bt_word_rev(w):
+        first = bt_start_cls[(w[0], len(w))]
+        return ([first] + [1 + LOW_TO_IDX[ch] for ch in w[1:]])[::-1]
+
+    def _la_word(w):
+        return [1 + LOW_TO_IDX[ch] for ch in w[:-1]] + [31 + LOW_TO_IDX[w[-1]]]
+
+    p4c1_inp = {cmap[ord("ὁ")]: 1, cmap[ord("Ὁ")]: 1, cmap[ord("ἱ")]: 2}
+    p4c1_rules = {1: [], 2: []}
+    # Reject non-isolated ὁ/Ὁ (any letter class immediately before or after)
+    bt_letter_ids = (*range(1, 26), *bt_start_cls.values(), p4c1_oi_start)
+    la_letter_ids = (*range(1, 26), *range(31, 56))
+    for c_let in bt_letter_ids:
+        p4c1_rules[1].append(([c_let], [], [], []))
+    for c_let in la_letter_ids:
+        p4c1_rules[1].append(([], [], [c_let], []))
+    for c_let in la_letter_ids:
+        p4c1_rules[2].append(([], [], [c_let], []))
+
+    # A. Accusative prepositions before isolated ὁ/Ὁ (train >= 96%):
+    #    πρὸς (100%), ἐς (100%), ἐφ’ (100%), παρ’ (100%), μεθ’ (100%), καθ’ (97.6%), δι’ (96.2%)
+    for prep in ("προς", "ες"):
+        p4c1_rules[1].append(([p4c1_sp] + _bt_word_rev(prep), [], [], [(0, rel_add_acute_idx)]))
+    for prep in ("καθ", "δι", "εφ", "παρ", "μεθ"):
+        p_rev = _bt_word_rev(prep)
+        for sp_after in ([], [p4c1_sp]):
+            p4c1_rules[1].append((sp_after + [p4c1_apos] + p_rev, [], [], [(0, rel_add_acute_idx)]))
+
+    # B. Following syntactic triggers for isolated ὁ/Ὁ (train >= 95.8%):
+    #    comma (95.8%), ἂν (97.9%), ἐστι(ν) (100%), λέγω (100%), δεῖ (100%), βούλεται (100%), σύ (100%)
+    p4c1_rules[1].append(([], [], [p4c1_comma], [(0, rel_add_acute_idx)]))
+    for nxt_w in ("αν", "εστιν", "εστι", "λεγω", "δει", "βουλεται", "συ"):
+        p4c1_rules[1].append(([], [], [p4c1_sp] + _la_word(nxt_w), [(0, rel_add_acute_idx)]))
+
+    # C. Following syntactic triggers for οἱ/αἱ (train: οἳ ἂν 100%, οἳ δὴ 97.5%, αἳ δὴ 91.4%):
+    for nxt_w in ("αν", "δη"):
+        p4c1_rules[2].append(([p4c1_oi_start], [], [p4c1_sp] + _la_word(nxt_w), [(0, rel_add_acute_idx)]))
+
+    add_main(wrap_extension_lookup(
+        build_chunked_chain_subtables(gmap, p4c1_inp, p4c1_bt, p4c1_la, p4c1_rules),
+        flags=IGNORE_MARKS,
     ))
 
     # ------------------------------------------------------------------
@@ -2505,8 +2715,11 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
                 # Capital Ω + circumflex has no precomposed intermediate,
                 # but the complete Ω + smooth + circumflex (Ὦ) does.
                 restore[typed[d]].append(([base, diac_to_marker[pitch]], cmap[ord(combined)]))
+    grave_marker = diac_to_marker["\u0300"]
     for a, b in precomp_proc_pairs:
         restore[cmap[ord(a)]].append(([acute_marker], cmap[ord(b)]))
+    for a, _, gr_b in rel_precomp_pairs:
+        restore[cmap[ord(a)]].append(([grave_marker], cmap[ord(gr_b)]))
     ccmp_main_indices.append(len(lookups))
     lookups.append(make_lig_lookup(restore))
 

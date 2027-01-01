@@ -1,5 +1,5 @@
 {
-  "font_sha256": "fdbe3e311d9eeff347d4631f32ada4c801519d61e241c068e043b6eec5e8e42e",
+  "font_sha256": "390e8b3130bec36f2e269dcfc71fe88085ca7db4f733cafa594e743a0cf0d075",
   "sources": "benchmark_greek_readers.json",
   "revision": "5548ba48f4e478774f2b653d4da217c8554c94e6",
   "features": [
@@ -419,7 +419,7 @@
     "porphyry-in-categorias": {
       "words": 30631,
       "marked": 29852,
-      "default_changes": 44,
+      "default_changes": 45,
       "guarded_changes": 17,
       "marked_changes": 0,
       "bare_enclitic_changes": 0,

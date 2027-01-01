@@ -180,6 +180,25 @@ void main() {
     expect(greek.convert('εἰ τις ὁ γε λογος ἐστιν', options: {MarkOption.bareWordsOnly}), 'εἰ τις ὁ γε λόγος ἐστιν');
   });
 
+  test('orthotone esti, relative ho/hoi, and grave before circumflex/esti (6.110)', () {
+    expect(
+      greek.convert('και ἐστιν ἀγαθον. και πως; ἠ πως; το νυν ειναι. Ἐστιν ἀγαθον. λογος, ἐστιν. ἀλλ’ ἐστιν.'),
+      'καὶ ἔστιν ἀγαθόν. καὶ πῶς; ἢ πῶς; τὸ νῦν εἶναι. Ἔστιν ἀγαθόν. λόγος, ἔστιν. ἀλλ’ ἔστιν.',
+    );
+    expect(
+      greek.convert(
+        'καθ’ ὁ λεγει. καθ’ ὁ τι. δι’ ὁ γινεται. προς ὁ βλεπει. ὁ ἀν ῃ. ὁ λεγω. οἱ ἀν ὠσιν. οἱ δη λεγουσιν. ὁ ἀνθρωπος.',
+      ),
+      'καθ’ ὃ λέγει. καθ’ ὅ τι. δι’ ὃ γίνεται. πρὸς ὃ βλέπει. ὃ ἂν ῃ. ὃ λέγω. οἳ ἂν ὦσιν. οἳ δὴ λέγουσιν. ὁ ἄνθρωπος.',
+    );
+    expect(
+      greek.convert('καθ’ ὁ λεγει. οἱ δη λεγουσιν.', options: {MarkOption.acuteForGrave}),
+      'καθ’ ὅ λέγει. οἵ δή λέγουσιν.',
+    );
+    expect(greek.convert('καθ’ ὁ λεγει. οἱ δη λεγουσιν.', amount: Amount.reduced), 'καθ’ ὁ λεγει. οἱ δη λεγουσιν.');
+    expect(greek.convert('καθ’ ὁ λογος οἱ δη', options: {MarkOption.bareWordsOnly}), 'καθ’ ὁ λόγος οἱ δή');
+  });
+
   test('a file that holds no rules', () {
     expect(() => Diacritizer.read(utf8.encode('nothing')), throwsFormatException);
   });

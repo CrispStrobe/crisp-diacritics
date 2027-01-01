@@ -101,8 +101,8 @@ void main() {
       tempDir.deleteSync(recursive: true);
     }
 
-    expect(await run(['--version']), 'crisp_diacritics 0.3.3');
-    expect(await run(['-V']), 'crisp_diacritics 0.3.3');
+    expect(await run(['--version']), 'crisp_diacritics 0.3.4');
+    expect(await run(['-V']), 'crisp_diacritics 0.3.4');
 
     expect(await run(['latin', '--strip', '📜 Āvā, café, ă, ᾱ, a\u0304.']), '📜 Ava, café, ă, ᾱ, a.');
     final latinStripChanges = jsonDecode(await run(['latin', '--strip', '--changes', 'Āvā, café, ᾱ'])) as List<Object?>;

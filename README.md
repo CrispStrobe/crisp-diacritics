@@ -180,14 +180,14 @@ python3 -m http.server 8000 --directory build
 
 ## New default-reading benchmarks · 26–31 December 2026
 
-The [paired report](dist/benchmark_defaults.json) lists the exact font hashes, edition hashes, sources, gains and losses for each work. We used HarfBuzz with default features on bare input and counted exact word matches. A single wrong mark loses the word. See the [breakdown by reading](PLAN.md#paired-reading-changes-grouped-by-prediction), the [Greek guard study](experiments/greek-guards/report.md) (`6.107 → 6.108`), and the [Greek pitch-only error study](experiments/greek-pitch/report.md) (`GR-HQ-1` / `GR-HQ-2`, `6.108 → 6.109`).
+The [paired report](dist/benchmark_defaults.json) lists the exact font hashes, edition hashes, sources, gains and losses for each work. We used HarfBuzz with default features on bare input and counted exact word matches. A single wrong mark loses the word. See the [breakdown by reading](PLAN.md#paired-reading-changes-grouped-by-prediction), the [Greek guard study](experiments/greek-guards/report.md) (`6.107 → 6.108`), and the [Greek pitch-only error study](experiments/greek-pitch/report.md) (`GR-HQ-1`–`GR-HQ-3`, `6.108 → 6.110`).
 
 | Sample | Scored words | Previous | Current | Net correct |
 |---|---:|---:|---:|---:|
-| Greek, ten additional works (6.105 → 6.109) | 151,369 | 145,807 (96.326%) | 145,918 (96.399%) | +111 |
+| Greek, ten additional works (6.105 → 6.110) | 151,369 | 145,807 (96.326%) | 146,081 (96.507%) | +274 |
 | Hebrew, eight complete commentaries (2.006 → 2.008) | 372,258 | 326,841 (87.800%) | 327,028 (87.850%) | +187 |
 
-**Greek 6.105 → 6.109.** We tested punctuation after οὐ, elision in ἆρ’ and conditional ᾖ (6.106; boundary-aware `ss08` in 6.107), moved modal `ἂν ᾖ` after `Pass 2B` next-bigrams in **6.108**, and added obligatory partial-word Ancient Greek phonological rules plus circumflex/precomposed-accent `Pass 5B-0` recognition in **6.109** (`οὔ` before punctuation, orthotone `ἔστι(ν)` after `εἰ`/`καί`/`ὡς`, proclitic acutes before unaccented enclitics, and paroxytone + disyllabic `ἐστί(ν)`/`εἰσί(ν)` retention). Across the ten [CrispFolio Vetera Novis texts](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/5548ba48f4e478774f2b653d4da217c8554c94e6) (Aristotle’s *De mundo*, *Politics* and *Rhetoric* and the Platonic *Alcibiades I*, *Hippias Major*, *Hipparchus*, *Hippias Minor*, *Menexenus*, *Minos* and *Theages*), 6.109 corrected 122 words and introduced 11 errors (`+111` net vs 6.105). We excluded sentences with unresolved combining marks after NFC or pitch removal. UD Perseus scored 93.18% exact (`93.61%` grave-agnostic) and PROIEL 96.38%.
+**Greek 6.105 → 6.110.** We tested punctuation after οὐ, elision in ἆρ’ and conditional ᾖ (6.106; boundary-aware `ss08` in 6.107), moved modal `ἂν ᾖ` after `Pass 2B` next-bigrams in **6.108**, added obligatory partial-word phonological rules in **6.109**, and added train-verified orthotone `ἔστι(ν)` triggers (capitalized `Ἔστι(ν)`, clause-starting punctuation, elided `ἀλλ’`/`οὐδ’`/`οὔτ’`), high-precision syntactic relative `ὃ`/`οἳ`/`αἳ` rules (`Pass 4C-1`), and targeted `Pass 5B-0` space restoration before circumflexes (`πῶς`, `νῦν`, `σοῦ`, `τινῶν`), orthotone `ἔστι(ν)`, and non-chain `σέ`/`σοί` in **6.110**. Across the ten [CrispFolio Vetera Novis texts](https://huggingface.co/datasets/cstr/crispfolio-sources/tree/5548ba48f4e478774f2b653d4da217c8554c94e6) (Aristotle’s *De mundo*, *Politics* and *Rhetoric* and the Platonic *Alcibiades I*, *Hippias Major*, *Hipparchus*, *Hippias Minor*, *Menexenus*, *Minos* and *Theages*), 6.110 corrected 300 words and introduced 26 errors (`+274` net vs 6.105; `+163` net over 6.109). We excluded sentences with unresolved combining marks after NFC or pitch removal. UD Perseus scored 93.24% exact (`93.61%` grave-agnostic) and PROIEL 96.39%.
 
 **Hebrew 2.006 → 2.008.** We tested construct forms such as לְשׁוֹן הַכָּתוּב and fixed phrases including עַל מְנָת across [eight CC0 editions](https://huggingface.co/datasets/cstr/crispfolio-sources/commit/2e6d641fd030eb4ae9c2b1310571420bce3fb36f). In 2.008 we removed demonstrative זה from the ענין / בענין construct overrides while keeping all six noun-construct rules (`עִנְיַן הַדָּבָר`, `עִנְיַן הַכָּתוּב`, `עִנְיַן הַמִּצְוָה`, `עִנְיַן הַפָּרָשָׁה`, `בְּעִנְיַן הַמִּצְוָה`, `בְּעִנְיַן הַפָּרָשָׁה`), cutting total losses on the eight commentaries from 27 down to 6 (+19 net vs 2.007) and adding +129 exact word matches with 0 regressions across the 86 Sefaria works.
 
@@ -451,24 +451,24 @@ Earlier evaluations of Project Ben-Yehuda and Sefaria were not repeated for this
 - In 77 unpointed Rabbinic works from Sefaria, the lexicon knows `95.6%` of the words of the Tosefta, `95.8%` of the Midrashim and `95.6%` of codes, minor tractates and philosophy. The rest is pointed by its letters and endings, which often goes wrong.
 - Training passages sharing 5 consecutive words with any held-out test passage are removed from training (`19%` of classical, `1.7%` of literary, and `197` modern segments) to prevent cross-collection leakage.
 
-### 2. Ancient Greek — Polytonic Gentium 6.109
+### 2. Ancient Greek — Polytonic Gentium 6.110
 
 Use [Complete bare words only](https://crispstrobe.github.io/crisp-diacritics/#greek?flags=bare&text=ἁ%20ἀγαθος%2C%20ανθρωπος) when transcribing a mixed edition. For example, `ἁ ἀγαθος, ανθρωπος` becomes `ἁ ἀγαθος, ἄνθρωπος`. The default still restores missing pitch. The guard recognizes precomposed marked vowels and rho after shaping normalization. It does not recognize every standalone combining mark. Unmarked words adjacent to protected words can still acquire accents.
 
-**What changed in 6.105–6.109.** In bare-only mode (`ss08`), 6.105 kept diagram labels such as `τῷ Ζ Η Θ Ι` intact and distinguished `ἕνεκά του` (preceding double accent) from `περὶ του` → `περὶ τοῦ`. [Try the two readings](https://crispstrobe.github.io/crisp-diacritics/#greek?flags=bare&text=ἕνεκά%20του%2C%20περὶ%20του). In **6.107**, protected words expose their word-start/word-end boundaries to adjacent bare words so neighboring bigrams, enclitic checks, and live acute-to-grave conversion still fire (`καλος ἄνθρωπος` → `καλὸς ἄνθρωπος`, `καλος ἐστιν` → `καλός ἐστιν`, `Η μὲν` → `Ἡ μὲν`, `Η γὰρ` → `Ἢ γὰρ`). In **6.108**, modal `ἂν ᾖ` runs after `Pass 2B` next-bigrams so learned `ἡ` + feminine-noun/genitive bigrams (e.g. `εἴη ἂν ἡ ψυχή`) take priority while preserving `ἂν ᾖ` elsewhere (`ἕως ἂν ᾖ`) and `ἐὰν ᾖ` (`+60` net exact words across 91 evaluated Greek works, `0` SBLGNT/UD/`ss08` regressions; see [`experiments/greek-guards/report.md`](experiments/greek-guards/report.md)). In **6.109**, partial-word pitch recovery adds obligatory Ancient Greek phonological rules (`οὔ` before punctuation, orthotone `ἔστι(ν)` after `εἰ`/`καί`/`ὡς`, proclitic acutes on `εἰ`/`οὐ`/`ὡς`/`ἐν`/`εἰς`/`ὁ`/`ἡ`/`οἱ`/`αἱ` before unaccented enclitics, and disyllabic `ἐστί(ν)`/`εἰσί(ν)` accent retention after paroxytones) alongside circumflex/precomposed-accent recognition in `Pass 5B-0`, lifting pitch-removed exactness across the 37 `GR-HQ-1` editions from `95.459%` to `95.937%` (`+2,630 / −135`, `95.12%` precision, **0** supplied-mark conflicts; see [`experiments/greek-pitch/report.md`](experiments/greek-pitch/report.md)).
+**What changed in 6.105–6.110.** In bare-only mode (`ss08`), 6.105 kept diagram labels such as `τῷ Ζ Η Θ Ι` intact and distinguished `ἕνεκά του` (preceding double accent) from `περὶ του` → `περὶ τοῦ`. [Try the two readings](https://crispstrobe.github.io/crisp-diacritics/#greek?flags=bare&text=ἕνεκά%20του%2C%20περὶ%20του). In **6.107**, protected words expose their word-start/word-end boundaries to adjacent bare words so neighboring bigrams, enclitic checks, and live acute-to-grave conversion still fire (`καλος ἄνθρωπος` → `καλὸς ἄνθρωπος`, `καλος ἐστιν` → `καλός ἐστιν`, `Η μὲν` → `Ἡ μὲν`, `Η γὰρ` → `Ἢ γὰρ`). In **6.108**, modal `ἂν ᾖ` runs after `Pass 2B` next-bigrams (`+60` net across 91 Greek works; [`experiments/greek-guards/report.md`](experiments/greek-guards/report.md)). In **6.109**, partial-word pitch recovery added obligatory Ancient Greek phonological rules (`οὔ` before punctuation, orthotone `ἔστι(ν)` after `εἰ`/`καί`/`ὡς`, proclitic acutes before unaccented enclitics, paroxytone + disyllabic `ἐστί(ν)`/`εἰσί(ν)` retention, and `Pass 5B-0` circumflex/precomposed-accent recognition: `+2,630 / −135`, `95.12%` precision). In **6.110**, train-verified `GR-HQ-3` rules add orthotone `ἔστι(ν)` after clause-starting punctuation, capitalized `Ἔστι(ν)`, and elided `ἀλλ’`/`οὐδ’`/`οὔτ’`, exact-boundary syntactic relative `ὃ`/`οἳ`/`αἳ` rules (`Pass 4C-1`, `MultipleSubst` + `Pass 5C` acute/grave ligation), and targeted `Pass 5B-0` space restoration before circumflexes (`πῶς`, `νῦν`, `σοῦ`, `τινῶν`), orthotone `ἔστι(ν)`, and non-chain `σέ`/`σοί` so preceding oxytones flip to grave (`καὶ ἔστιν`, `καὶ πῶς`, `ἢ πῶς`, `τὸ νῦν`) without disturbing ambiguous `τί`/`τίς`/`πότε` (`+1,089 / −31`, `97.23%` pitch-only precision, `+163` net bare words on the 10 paired works, **0** regressions across SBLGNT, UD Perseus/PROIEL, and 40 `ss08` intact editions; [`experiments/greek-pitch/report.md`](experiments/greek-pitch/report.md)).
 
-| [Intact editions](dist/benchmark_greek_intact.json) | Words | Already marked | Changes, default | Changes, ss08 6.104 | Changes, ss08 6.109 |
+| [Intact editions](dist/benchmark_greek_intact.json) | Words | Already marked | Changes, default | Changes, ss08 6.104 | Changes, ss08 6.110 |
 |---|---:|---:|---:|---:|---:|
 | [20 development readings](https://crispstrobe.github.io/crisp-diacritics/#greek?works=development) | 253,576 | 243,379 | 373 | 85 | 65 |
-| [10 earlier comparisons](https://crispstrobe.github.io/crisp-diacritics/#greek?works=intact) | 219,138 | 211,535 | 324 | 67 | 48 |
+| [10 earlier comparisons](https://crispstrobe.github.io/crisp-diacritics/#greek?works=intact) | 219,138 | 211,535 | 325 | 67 | 48 |
 | [10 fresh readings](https://crispstrobe.github.io/crisp-diacritics/#greek?works=fresh) | 241,871 | 230,591 | 291 | 62 | 31 |
-| **40 readings** | **714,585** | **685,505** | **988** | **214** | **144** |
+| **40 readings** | **714,585** | **685,505** | **989** | **214** | **144** |
 
-Across all 40 readings, `ss08` in 6.109 matched 70 more words than 6.104 with **0** regressions and **0** already marked words changed. Fewer changes mean closer agreement with the source. These figures do not measure recovery from bare input.
+Across all 40 readings, `ss08` in 6.110 matched 70 more words than 6.104 with **0** regressions and **0** already marked words changed. Fewer changes mean closer agreement with the source. These figures do not measure recovery from bare input.
 
 The first 30 texts informed the rules. The fresh comparison includes *Prior Analytics*, *Meteorology*, *On Indivisible Lines*, Ammonius on *De interpretatione* and six Platonic dialogues. We used these ten to check the candidate before correcting a label-sequence regression in the earlier texts. Their totals were unchanged by that correction. Older training data may overlap.
 
-**Masked controls on the ten fresh texts.** `ss08` in 6.109 preserved **3,249/3,249 (100%)** recovery of `τοῦ` after stripping that form, and raised recovery of stripped isolated marked capitals (`Ἡ Ὁ Ὦ Ἢ Ἤ`) from **24/60 (40.0%)** in 6.104/6.106 to **58/60 (96.67%)** (+34). Each control strips one class at a time and retains surrounding text.
+**Masked controls on the ten fresh texts.** `ss08` in 6.110 preserved **3,249/3,249 (100%)** recovery of `τοῦ` after stripping that form, and raised recovery of stripped isolated marked capitals (`Ἡ Ὁ Ὦ Ἢ Ἤ`) from **24/60 (40.0%)** in 6.104/6.106 to **58/60 (96.67%)** (+34). Each control strips one class at a time and retains surrounding text.
 
 **Browser export in 6.105.** The Dart web build agreed with HarfBuzz on 1,000/1,000 inputs in ss08 mode after NFC normalization. We sampled 25 passages per fresh work and tested each intact, with pitch removed, in decomposed form and without marks. This measures agreement between implementations, independent of whether the reading is correct.
 
@@ -479,14 +479,14 @@ git show d55f00b:dist/PolytonicGentium.ttf > /tmp/PolytonicGentium-6.104.ttf
 python scripts/audit_greek_editions.py --baseline /tmp/PolytonicGentium-6.104.ttf --download --jobs 2
 ```
 
-Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with 160,314 rule entries, 185 lookups and 6,919 glyphs. Training includes the SBLGNT, Byzantine New Testament, Swete Septuagint, Perseus and Universal Dependencies. The reduced comparison ignores pitch accents.
+Built on [Gentium Plus](base/OFL-gentiumplus.txt) (SIL OFL 1.1) with 160,314 rule entries, 188 lookups and 6,919 glyphs. Training includes the SBLGNT, Byzantine New Testament, Swete Septuagint, Perseus and Universal Dependencies. The reduced comparison ignores pitch accents.
 
 | Bare input | Words | Exact letters | Exact words | Words, reduced |
 |---|---:|---:|---:|---:|
 | SBLGNT (all 7,927 verses exact) | 137,554 | 100% | 100% | — |
-| UD PROIEL (Herodotus) | 13,314 | 99.13% | 96.38% | 99.18% |
-| UD Perseus (Athenaeus) | 18,599 | 98.35% | 93.18% | 97.99% |
-| Perseus held-out works | 62,555 | 98.68% | 94.36% | 98.61% |
+| UD PROIEL (Herodotus) | 13,314 | 99.13% | 96.39% | 99.18% |
+| UD Perseus (Athenaeus) | 18,599 | 98.36% | 93.24% | 97.99% |
+| Perseus held-out works | 62,555 | 98.69% | 94.40% | 98.61% |
 
 #### Completing partially marked Greek
 
@@ -514,18 +514,18 @@ The playground lists [57 Greek readings](https://crispstrobe.github.io/crisp-dia
 
 ### Greek
 
-| Author or edition | Readings | Words | Bare | Pitch removed | Partial subset, 6.102 → 6.109 |
+| Author or edition | Readings | Words | Bare | Pitch removed | Partial subset, 6.102 → 6.110 |
 |---|---:|---:|---:|---:|---:|
-| Plato | 15 | 283,429 | 95.89% | 96.37% | 87.06% → 94.76% |
-| Aristotle | 13 | 331,837 | 95.78% | 96.26% | 86.21% → 93.95% |
-| Pseudo-Dionysius | 3 | 36,437 | 90.37% | 91.47% | 83.41% → 86.66% |
-| Proclus | 3 | 216,873 | 92.55% | 93.51% | 87.80% → 91.63% |
-| Swete, apocrypha and related texts | 16 | 104,324 | 94.85% | 95.47% | 93.24% → 94.57% |
-| Other Greek prose | 7 | 86,343 | 96.03% | 96.38% | 90.41% → 94.97% |
+| Plato | 15 | 283,429 | 96.05% | 96.63% | 87.06% → 95.18% |
+| Aristotle | 13 | 331,837 | 95.92% | 96.50% | 86.21% → 94.31% |
+| Pseudo-Dionysius | 3 | 36,437 | 90.48% | 91.65% | 83.41% → 86.92% |
+| Proclus | 3 | 216,873 | 92.61% | 93.61% | 87.80% → 91.79% |
+| Swete, apocrypha and related texts | 16 | 104,324 | 94.93% | 95.58% | 93.24% → 94.66% |
+| Other Greek prose | 7 | 86,343 | 96.10% | 96.51% | 90.41% → 95.24% |
 
-Across 1,059,243 words, bare input yielded 1,005,124 matches, 1,636 more than 6.102 (+41 over 6.107). Removing only pitch yielded 1,011,525 matches, up from 988,948 in 6.102 (+4,593 over 6.108). Among the 380,942 words with both a retained mark and a missing pitch accent, 356,801 matched (93.66%), up from 333,987 in 6.102 (+4,843 over 6.108). There were 0 conflicts on 466,196 words retaining marks.
+Across 1,059,243 words, bare input yielded 1,006,337 matches, 2,849 more than 6.102 (+1,213 over 6.109). Removing only pitch yielded 1,013,533 matches, up from 988,948 in 6.102 (+2,008 over 6.109). Among the 380,942 words with both a retained mark and a missing pitch accent, 357,973 matched (93.97%), up from 333,987 in 6.102 (+1,172 over 6.109). There were 0 conflicts on 466,196 words retaining marks.
 
-We set aside [20 additional works](https://crispstrobe.github.io/crisp-diacritics/#greek?works=readers) for the comparison with 6.102. The [report](dist/benchmark_greek_readers.json) covers seven Plato dialogues, six Aristotle works and texts attributed to Albinus, Alcinous, Ammonius, Dexippus, Macarius, Plutarch and Porphyry. Of 91,133 partially marked words, 85,950 matched, up from 79,718 in 6.102 (87.47% → 94.31%, +1,387 over 6.108). Bare input gained 422 matches in 253,576 words (+5 over 6.107). Original model training may overlap these works. Six CC BY-SA Vetera Novis texts were used for evaluation only.
+We set aside [20 additional works](https://crispstrobe.github.io/crisp-diacritics/#greek?works=readers) for the comparison with 6.102. The [report](dist/benchmark_greek_readers.json) covers seven Plato dialogues, six Aristotle works and texts attributed to Albinus, Alcinous, Ammonius, Dexippus, Macarius, Plutarch and Porphyry. Of 91,133 partially marked words, 86,350 matched, up from 79,718 in 6.102 (87.47% → 94.75%, +400 over 6.109). Bare input gained 718 matches in 253,576 words (+296 over 6.109). Original model training may overlap these works. Six CC BY-SA Vetera Novis texts were used for evaluation only.
 
 The evaluation counts breathings, diaeresis, subscript and pitch, including words with no marks. Multi-letter capitals and vowel quantity are outside the comparison. Fifteen sentences with residual combining characters after NFC were excluded. The Vetera Novis comparison reads Greek edition paragraphs and omits headings and notes.
 
@@ -603,7 +603,7 @@ python scripts/eval_hebrew_works.py --mishnah --out data/mishnah.json
 python scripts/eval_hebrew_works.py --only mishnah-kelim --top 8 --out data/kelim.json
 ```
 
-**Greek pitch-only error breakdown (`GR-HQ-1` / `GR-HQ-2`).** Across 37 Greek editions (516,553 scored words; 181,377 words retaining non-pitch marks and needing pitch recovery; **0** supplied-mark conflicts on 221,443 words), `Polytonic Gentium 6.109` reaches `95.453%` bare exact, `95.937%` pitch-removed exact (`+0.478%` over `6.108`), and `93.708%` on the retained-mark subset (`169,964 / 181,377`, up from `92.272%` / `167,360` in `6.108`; `+2,630` gains vs `135` losses = `95.12%` precision). Of the `20,987` remaining pitch-removed mismatches (down from `23,459`), `41.7%` are missing pitch accents (`34.2%` in enclitic contexts), `20.9%` wrong syllable, `13.2%` grave-vs-acute only, `9.3%` non-pitch differences on bare words, `7.5%` acute-vs-circumflex, `3.7%` enclitic double-accent, and `3.6%` spurious pitch; see [`experiments/greek-pitch/report.md`](experiments/greek-pitch/report.md).
+**Greek pitch-only error breakdown (`GR-HQ-1`–`GR-HQ-3`).** Across 37 Greek editions (516,553 scored words; 181,377 words retaining non-pitch marks and needing pitch recovery; **0** supplied-mark conflicts on 221,443 words), `Polytonic Gentium 6.110` reaches `95.562%` bare exact (`+0.109%` over `6.109`), `96.141%` pitch-removed exact (`+0.204%` over `6.109`, `+0.682%` over `6.108`), and `94.054%` on the retained-mark subset (`170,593 / 181,377`, up from `93.708%` in `6.109` and `92.272%` in `6.108`; `6.109 → 6.110` `+1,089` gains vs `31` losses = `97.23%` precision). Of the `19,932` remaining pitch-removed mismatches (down from `23,459` in `6.108`), `41.2%` are missing pitch accents (`31.6%` in enclitic contexts), `22.1%` wrong syllable, `11.2%` grave-vs-acute only, `9.8%` non-pitch differences on bare words, `7.9%` acute-vs-circumflex, `3.9%` enclitic double-accent, and `3.8%` spurious pitch; see [`experiments/greek-pitch/report.md`](experiments/greek-pitch/report.md).
 
 ## Known Limits
 
