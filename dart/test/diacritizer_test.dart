@@ -270,6 +270,30 @@ void main() {
     expect(greek.convert('ἑτερᾳ μοιρᾳ οἱῳ ὠν πρῳ', options: {MarkOption.bareWordsOnly}), 'ἑτερᾳ μοιρᾳ οἱῳ ὠν πρῳ');
   });
 
+  test('conflicting-breathing/subscript bigram guards and Smyth §183a paroxytone fix (6.113)', () {
+    expect(
+      greek.convert(
+        'δε εἱς. και εἱς. Εἱς δε. αὐτῃ δε. αὑτῃ δε. και ἠδε. ἠδε και. οἱδε δε. το οὑς. οὑς δε. αὑται τε. οὐκ ἑνι. ὡς ἑνι των.',
+      ),
+      'δὲ εἷς. καὶ εἷς. Εἷς δέ. αὐτῇ δέ. αὑτῇ δέ. καὶ ἠδέ. ἠδὲ καί. οἵδε δέ. τὸ οὕς. οὓς δέ. αὗταί τε. οὐκ ἑνί. ὡς ἑνὶ τῶν.',
+    );
+    expect(
+      greek.convert(
+        'ἑτερᾳ τε. μεν ἐνεργειᾳ ἐστιν. κᾀτ’. κᾀτα τε. ἐρωτᾳ. και ἐρωτᾳς ὠ. ἀπαντᾳ. ἑκτος. ἐπαινῳ. αἰρει. και αἱρει το. εὑρεθῃ. ὁρῳ. ἐᾳς. ἐᾳν. ἀφελῃ. ἐϋ. υἱεϊ. Πρῳ δε.',
+      ),
+      'ἑτέρᾳ τε. μὲν ἐνεργείᾳ ἐστιν. κᾆτ’. κᾆτά τε. ἐρωτᾷ. καὶ ἐρωτᾷς ὦ. ἀπαντᾷ. ἕκτος. ἐπαίνῳ. αἴρει. καὶ αἱρεῖ τό. εὑρεθῇ. ὅρῳ. ἐᾷς. ἐᾷν. ἀφέλῃ. ἐΰ. υἱέϊ. Πρῲ δέ.',
+    );
+    expect(
+      greek.convert('ἠδε και οὑς δε ὡς ἑνι των', options: {MarkOption.acuteForGrave}),
+      'ἠδέ καί οὕς δέ ὡς ἑνί τῶν',
+    );
+    expect(greek.convert('δε εἱς αὐτῃ δε ἑτερᾳ τε ἐρωτᾳ', amount: Amount.reduced), 'δε εἱς αὐτῃ δε ἑτερᾳ τε ἐρωτᾳ');
+    expect(
+      greek.convert('δε εἱς αὐτῃ δε ἑτερᾳ τε ἐρωτᾳ', options: {MarkOption.bareWordsOnly}),
+      'δὲ εἱς αὐτῃ δὲ ἑτερᾳ τε ἐρωτᾳ',
+    );
+  });
+
   test('a file that holds no rules', () {
     expect(() => Diacritizer.read(utf8.encode('nothing')), throwsFormatException);
   });

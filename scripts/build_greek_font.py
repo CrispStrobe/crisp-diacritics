@@ -1587,9 +1587,14 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     # A supplied breathing can disambiguate e.g. ἑν (one) from ἐν (in).
     # Write only the missing pitch. The grave and enclitic passes still apply.
     for form in ("ὦ", "ἤ", "ἅ", "ἕν", "ᾖ", "ᾗ", "ᾧ", "ᾇ", "ἦν", "ἥν", "ὧν", "ὤν", "αὖ", "εὖ", "οὗ",
+                 "εἷς", "οὕς", "ἑνί", "ἠδέ", "οἵδε", "αἵδε", "ὅδε", "αὗται", "αὐτῇ", "αὑτῇ",
                  "ἕξ", "ἥδε", "οὖς", "πρῴ", "ἑήν", "πάϊς", "εἰδῇ", "ἥπερ", "ἤπερ", "ἐρεῖς",
                  "αὕτη", "αὐτή", "ταὐτά", "αὐταί", "ἑκάστη", "ὁρᾷ", "ἐᾷ", "μιᾷ",
                  "παιδιᾷ", "οὐδεμιᾷ", "μηδεμιᾷ",
+                 "κᾆτ", "κᾆτα", "ἐρωτᾷ", "ἐρωτᾷς", "ἀπαντᾷ", "ἕκτος", "ἐπαίνῳ",
+                 "αἴρει", "αἴρειν", "αἱρεῖ", "αἱρεῖν", "αἱροῦσι", "αἱροῦσιν",
+                 "ἡδεῖς", "εὑρεθῇ", "ἀπόρῳ", "ἀδίκῳ", "ὅρῳ", "ὄκνῳ", "ἐᾷς", "ἐᾷν",
+                 "ἀφέλῃς", "ἀφέλῃ", "ἀξίῳ", "ἑῇ", "ἱστῷ", "ἱκανῷ", "ἐΰ", "ἐύ", "υἱέϊ",
                  "ἐν", "ἐκ", "ἐξ", "εἰς", "οὐ", "οὐκ", "οὐχ", "ὡς", "εἰμι", "ἐστι", "ἐστιν",
                  "ἐσμεν", "ἐστε", "ἐστον", "εἰσι", "εἰσιν"):
         word, marks, _ = parse_greek_word(form)
@@ -2211,14 +2216,18 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
 
     # ------------------------------------------------------------------
     # PASS 4B-2: Long final iota-subscript (-ᾳ/-ῃ/-ῳ) phonological laws [flags=0]
-    #   4B-2a (Smyth §214/§216): word-final acute on -ᾳ/-ῃ/-ῳ -> circumflex
-    #     (-ᾷ/-ῇ/-ῷ; 99.9%+ on train; excludes Attic πρῴ/πρῲ).
     #   4B-2b (Smyth §176): penult circumflex before -ᾳ/-ῃ/-ῳ -> acute
     #     (μοῖρᾳ -> μοίρᾳ, θεῖᾳ -> θείᾳ, οἰκεῖᾳ -> οἰκείᾳ; 99.999% on train).
     #   4B-2c (Smyth §163): antepenult acute before -ᾳ/-ῃ/-ῳ -> penult acute
     #     (ἕτερᾳ -> ἑτέρᾳ, δεύτερᾳ -> δευτέρᾳ, ἐνέργειᾳ -> ἐνεργείᾳ; 99.9%+ on
     #     train; excludes Attic 2nd-decl -εῳ such as Μενέλεῳ/ἵλεῳ and Ἅιδᾳ/Ἅιδῃ).
-    #   All run before Pass 4C so enclitic throwback is untouched.
+    #   4B-2d (Smyth §183a): drop any stale enclitic-throwback acute on -ᾳ/-ῃ/-ῳ
+    #     when a penult acute immediately precedes (fixes ἑτερᾳ τε -> ἑτέρᾳ τε
+    #     and ἐνεργειᾳ ἐστιν -> ἐνεργείᾳ ἐστίν while preserving Μενέλεῴ τε).
+    #   4B-2a (Smyth §214/§216): word-final acute on -ᾳ/-ῃ/-ῳ -> circumflex
+    #     (-ᾷ/-ῇ/-ῷ; 99.9%+ on train; excludes earlier-accented words including
+    #     those containing ρ, followed by a 1-rule restore for Attic πρῴ/πρῲ).
+    #   All run before Pass 4C/4D so enclitic throwback and Smyth §183c apply cleanly.
     # ------------------------------------------------------------------
     acute_marker, circumflex_marker = diac_to_marker["\u0301"], diac_to_marker["\u0342"]
     add_acute_idx = len(lookups)
@@ -2229,28 +2238,6 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
         mg for d, mg in diac_to_marker.items()
         if mg and not d.startswith(LOCK_PREFIX) and "\u0301" in d
     ]
-    acute_to_circ_idx = len(lookups)
-    lookups.append(make_single_lookup({mg: circumflex_marker for mg in unlocked_acute_markers}, flags=0))
-    p4b2_inp = {mg: 1 for mg in unlocked_acute_markers}
-    p4b2_bt = {g: 1 for g in in_word if in_word[g] == 1}
-    p4b2_bt.update({g: 1 for g in (*typed.values(), *unaccented, *LM, *LE)})
-    p4b2_bt[typed["\u0345"]] = 2
-    for ch in ("α", "η", "ω"):
-        p4b2_bt[DE[LOW_TO_IDX[ch]]] = 3
-    for g in (*accent_markers, *accented):
-        p4b2_bt[g] = 4
-    p4b2_bt[DM[LOW_TO_IDX["ρ"]]] = 5
-    p4b2_bt[DL[3][LOW_TO_IDX["π"]]] = 6
-    p4b2_bt[UDL[3][GREEK_UP.index("Π")]] = 6
-    p4b2_rules = {
-        1: [([3, 2, 5, 6], [], [], [])]  # Attic πρῴ / πρῲ stays acute/grave
-        + [([3, 2] + [1] * n + [4], [], [], []) for n in range(1, 14)]
-        + [([3, 2, 5] + [1] * n + [4], [], [], []) for n in range(0, 13)]
-        + [([3, 2], [], [], [(0, acute_to_circ_idx)])]
-    }
-    add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
-        gmap, p4b2_inp, p4b2_bt, {}, p4b2_rules, unlocked_acute_markers,
-    )], flags=0))
 
     # PASS 4B-2b (Smyth §176): Penult circumflex -> acute before typed_sub + DE[α/η/ω]
     circ_to_acute_map = {}
@@ -2316,6 +2303,52 @@ def _compile_ttf(base_font_path: Path, model: dict, out_ttf: Path, family: str):
     add_main(wrap_extension_lookup(
         build_chunked_chain_subtables(gmap, p4b2c_inp, {}, p4b2c_la, p4b2c_rules), flags=0
     ))
+
+    # PASS 4B-2d (Smyth §183a): Drop stale final enclitic-throwback acute on -ᾳ/-ῃ/-ῳ after a penult acute
+    p4b2d_inp = {mg: 1 for mg in unlocked_acute_markers}
+    p4b2d_bt = {DM[i]: 1 for i, ch in enumerate(GREEK_LOW) if ch not in GREEK_VOWELS}
+    p4b2d_bt[typed["\u0345"]] = 2
+    for ch in ("α", "η", "ω"):
+        p4b2d_bt[DE[LOW_TO_IDX[ch]]] = 3
+    for mg in (*accent_markers, *accented):
+        p4b2d_bt[mg] = 4
+    p4b2d_rules = {1: [([3, 2] + [1] * c + [4], [], [], [(0, drop_accent_idx)]) for c in range(4)]}
+    add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, p4b2d_inp, p4b2d_bt, {}, p4b2d_rules, unlocked_acute_markers,
+    )], flags=0))
+
+    # PASS 4B-2a (Smyth §214/§216): Word-final acute on -ᾳ/-ῃ/-ῳ -> circumflex (-ᾷ/-ῇ/-ῷ)
+    acute_to_circ_idx = len(lookups)
+    lookups.append(make_single_lookup({mg: circumflex_marker for mg in unlocked_acute_markers}, flags=0))
+    p4b2_inp = {mg: 1 for mg in unlocked_acute_markers}
+    p4b2_bt = {g: 1 for g in in_word if in_word[g] == 1}
+    p4b2_bt.update({g: 1 for g in (*typed.values(), *unaccented, *LM, *LE)})
+    p4b2_bt[typed["\u0345"]] = 2
+    for ch in ("α", "η", "ω"):
+        p4b2_bt[DE[LOW_TO_IDX[ch]]] = 3
+    for g in (*accent_markers, *accented):
+        p4b2_bt[g] = 4
+    p4b2_rules = {
+        1: [([3, 2] + [1] * n + [4], [], [], []) for n in range(1, 14)]
+        + [([3, 2], [], [], [(0, acute_to_circ_idx)])]
+    }
+    add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, p4b2_inp, p4b2_bt, {}, p4b2_rules, unlocked_acute_markers,
+    )], flags=0))
+
+    # PASS 4B-2a-fix: Preserve Attic πρῴ / Πρῴ (acute/grave, never circumflex) without splitting DM[ρ]
+    p4b2_proi_bt = {
+        DE[LOW_TO_IDX["ω"]]: 1,
+        typed["\u0345"]: 2,
+        DM[LOW_TO_IDX["ρ"]]: 3,
+        DL[3][LOW_TO_IDX["π"]]: 4,
+        UDL[3][GREEK_UP.index("Π")]: 4,
+    }
+    add_main(wrap_extension_lookup([make_chain_fmt2_subtable(
+        gmap, {circumflex_marker: 1}, p4b2_proi_bt, {},
+        {1: [([1, 2, 3, 4], [], [], [(0, circ_to_acute_idx)])]},
+        [circumflex_marker],
+    )], flags=0))
 
     # ------------------------------------------------------------------
     # PASS 4C: Second accent before an enclitic [flags=0]
