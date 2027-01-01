@@ -189,9 +189,18 @@ def rabbinic_rules(*, inyan_trial=False):
         ("מְנָת", "על", ""),
         ("פְּרָס", "לקבל", ""),
         ("יִתְבָּרַךְ", "האל השם", ""),
-        ("לְשׁוֹן", "", "חכמים הקודש הקדש הכתוב הפסוק התורה בני רבים יחיד נקבה זכר מקרא ארמי יון עברי המשנה הגמרא התרגום ברכה כבוד"),
+        ("לְשׁוֹן", "", "חכמים הקודש הקדש הכתוב הפסוק התורה בני רבים יחיד נקבה זכר מקרא ארמי יון עברי המשנה הגמרא התרגום ברכה כבוד רבותינו המדרש שבח גנאי שבועה"),
         ("עִנְיַן", "", "הדבר הכתוב המצוה הפרשה"),
         ("בְּעִנְיַן", "", "המצוה הפרשה"),
+        ("אָמְרוֹ", "והוא דרך", ""),
+        ("אָמְרָם", "דרך", "זכרונם"),
+        ("הֻצְרַךְ", "למה", "לומר לכתוב לפרש להזכיר להביא"),
+        ("הָעֵרֶב", "", "רב"),
+        ("מַאֲמַר", "", "הכתוב חכמים רבותינו החכם"),
+        ("עֲוֹן", "", "העגל"),
+        ("הֲוָה", "", "ליה"),
+        ("הֲדָא", "", "הוא"),
+        ("וְעַיֵּן", "", "מה שם"),
     ):
         word, marks = parse_word(pointed)
         for left in preceding.split():
@@ -1429,6 +1438,39 @@ def compile_font(base_font_path: Path, model: dict, out_ttf: Path, out_woff2: Pa
     ng_rule_cnt = sum(len(v) for v in char_tables.values())
     total_rules += ng_rule_cnt
     print(f"  {'Pass 4  (CharNG)':26s}: {ng_rule_cnt:6,} rules -> {tot_ng_st + 1:3d} subtables")
+
+    # ------------------------------------------------------------------
+    # PASS 4H: Restore holam (U+05B9) omitted before shin dot (U+05C1) [flags=0]
+    #   Literary/Masoretic coalescence drops holam before שׁ (משֶׁה -> מֹשֶׁה,
+    #   שָׁלשׁ -> שָׁלֹשׁ, בִּשְׁלשָׁה -> בִּשְׁלֹשָׁה, לִרְכּשׁ -> לִרְכֹּשׁ).
+    #   Runs with flags=0 so any existing vowel, sheva, or cantillation mark
+    #   blocks it, and abbreviations / ss03 unknown words (lacking uni05C1) stay bare.
+    # ------------------------------------------------------------------
+    holam_glyph = cmap[0x05B9]
+    dagesh_glyph = cmap[0x05BC]
+    shin_dot_glyph = cmap[0x05C1]
+    holam_base_glyphs = []
+    for ch in "בגדזחטכלמנסעפצקרת":
+        idx = LETTER_TO_IDX[ch]
+        holam_base_glyphs.append(DM[idx])
+        for k in range(2, 10):
+            holam_base_glyphs.append(DL[k][idx])
+    shin_done_glyphs = [DM[shin], DE[shin], ME[shin]]
+    add_holam_idx = len(lookups)
+    add_holam_map = {g: [g, holam_glyph] for g in holam_base_glyphs}
+    add_holam_map[dagesh_glyph] = [dagesh_glyph, holam_glyph]
+    lookups.append(make_mult_lookup(add_holam_map, flags=0))
+    p4h_inp = {**{g: 1 for g in holam_base_glyphs}, dagesh_glyph: 2}
+    p4h_bt = {g: 1 for g in holam_base_glyphs}
+    p4h_la = {**{g: 1 for g in shin_done_glyphs}, shin_dot_glyph: 2}
+    p4h_rules = {
+        1: [([], [], [1, 2], [(0, add_holam_idx)])],
+        2: [([1], [], [1, 2], [(0, add_holam_idx)])],
+    }
+    add_main(wrap_extension_lookup(
+        [make_chain_fmt2_subtable(gmap, p4h_inp, p4h_bt, p4h_la, p4h_rules, [*holam_base_glyphs, dagesh_glyph])],
+        flags=0,
+    ))
 
     # ------------------------------------------------------------------
     # PASS 5: Cleanup — revert all temporary glyphs back to nominal

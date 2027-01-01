@@ -20,7 +20,7 @@ test("the Greek overview weights words equally across different work lengths", (
 test("known-only output for unpointed Hebrew has a separate denominator", () => {
   const { hebrew } = readCorpora();
   assert.equal(hebrew.mishnah.rows.length, 61);
-  assert.deepEqual(hebrew.overview.rows[0], ["Mishnah · default", "180,705", "78.25%", "91.49%", "76.94%"]);
+  assert.deepEqual(hebrew.overview.rows[0], ["Mishnah · default", "180,705", "78.31%", "91.51%", "77.02%"]);
   assert.equal(hebrew.medieval_unpointed.headers.at(-1), "Coverage");
   assert.doesNotMatch(hebrew.medieval_unpointed.headers.join(" "), /Exact/);
   assert.equal(hebrew.overview.rows.length, 7);

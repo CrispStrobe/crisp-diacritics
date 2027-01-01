@@ -36,6 +36,33 @@ void main() {
     expect(compose(hebrew.convert('רַבי', options: {m})), contains('רַ'));
   });
 
+  test('Niqqud Noto 2.009 restores holam before shin and resolves rabbinic collocations', () {
+    for (final (source, expected) in [
+      ('משה', 'מֹשֶׁה'),
+      ('במשה', 'בְּמֹשֶׁה'),
+      ('שלש', 'שָׁלֹשׁ'),
+      ('בשלשה', 'בִּשְׁלֹשָׁה'),
+      ('השלשים', 'הַשְּׁלֹשִׁים'),
+      ('לרכש', 'לִרְכֹּשׁ'),
+      ('מַשה', 'מַשֶׁה'),
+      ('והוא אמרו', 'וְהוּא אָמְרוֹ'),
+      ('דרך אמרם', 'דֶּרֶךְ אָמְרָם'),
+      ('אמרם זכרונם', 'אָמְרָם זִכְרוֹנָם'),
+      ('הצרך לומר', 'הֻצְרַךְ לוֹמַר'),
+      ('למה הצרך', 'לָמָּה הֻצְרַךְ'),
+      ('הערב רב', 'הָעֵרֶב רַב'),
+      ('מאמר הכתוב', 'מַאֲמַר הַכָּתוּב'),
+      ('עון העגל', 'עֲוֹן הָעֵגֶל'),
+      ('הוה ליה', 'הֲוָה לֵיהּ'),
+      ('הדא הוא', 'הֲדָא הוּא'),
+      ('ועין מה', 'וְעַיֵּן מַה'),
+    ]) {
+      expect(compose(hebrew.convert(source)), compose(expected));
+    }
+    expect(compose(hebrew.convert('משה', amount: Amount.reduced)), compose('מֹשֶׁה'));
+    expect(compose(hebrew.convert('משה', options: {MarkOption.dageshAndShinOnly})), compose('משׁה'));
+  });
+
   test('short Greek forms preserve the selected breathing and resolve in context', () {
     for (final (source, expected) in [
       ('Ὠ ανδρες', 'Ὦ ἄνδρες'),

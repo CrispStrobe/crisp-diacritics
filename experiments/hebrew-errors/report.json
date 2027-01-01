@@ -1,20 +1,20 @@
 {
   "font": "dist/NiqqudNoto.ttf",
-  "font_sha256": "3167d0596801dfa2e31e5dfdb30720f2e4b29b8097054c9dca78b176aa43b4ec",
+  "font_sha256": "02ec713bc7b85b961cf927a835dc85314fe28fddb6033fac979aea4779737fc9",
   "works_count": 11,
   "total": {
     "marked": 564208,
-    "exact": 486222,
-    "exact_pct": 86.178,
-    "mismatches": 77986,
+    "exact": 487372,
+    "exact_pct": 86.382,
+    "mismatches": 76836,
     "letters": 2248928,
-    "exact_letters": 2117904,
-    "exact_letters_pct": 94.174,
-    "reduced_exact": 499307,
-    "reduced_exact_pct": 88.497,
+    "exact_letters": 2119376,
+    "exact_letters_pct": 94.239,
+    "reduced_exact": 500457,
+    "reduced_exact_pct": 88.701,
     "invocab_words": 546678,
-    "invocab_exact": 482553,
-    "invocab_exact_pct": 88.27,
+    "invocab_exact": 483703,
+    "invocab_exact_pct": 88.48,
     "oov_words": 17530,
     "oov_exact": 3669,
     "oov_exact_pct": 20.93,
@@ -25,17 +25,17 @@
     "commentaries_8": {
       "works": 8,
       "marked": 372258,
-      "exact": 327028,
-      "exact_pct": 87.85,
-      "mismatches": 45230,
+      "exact": 328153,
+      "exact_pct": 88.152,
+      "mismatches": 44105,
       "letters": 1459898,
-      "exact_letters": 1381882,
-      "exact_letters_pct": 94.656,
-      "reduced_exact": 332017,
-      "reduced_exact_pct": 89.19,
+      "exact_letters": 1383319,
+      "exact_letters_pct": 94.754,
+      "reduced_exact": 333142,
+      "reduced_exact_pct": 89.492,
       "invocab_words": 363149,
-      "invocab_exact": 324972,
-      "invocab_exact_pct": 89.487,
+      "invocab_exact": 326097,
+      "invocab_exact_pct": 89.797,
       "oov_words": 9109,
       "oov_exact": 2056,
       "oov_exact_pct": 22.571,
@@ -44,28 +44,28 @@
       "categories": {
         "missing_niqqud": 1,
         "dagesh_only": 4989,
-        "shin_sin_only": 235,
-        "kamatz_patach_only": 3508,
-        "tzere_segol_only": 671,
-        "prefix_only": 3309,
-        "suffix_only": 893,
-        "stem_or_homograph": 31624
+        "shin_sin_only": 236,
+        "kamatz_patach_only": 3455,
+        "tzere_segol_only": 644,
+        "prefix_only": 2858,
+        "suffix_only": 696,
+        "stem_or_homograph": 31226
       }
     },
     "classical_test": {
       "works": 1,
       "marked": 165899,
-      "exact": 137754,
-      "exact_pct": 83.035,
-      "mismatches": 28145,
+      "exact": 137770,
+      "exact_pct": 83.045,
+      "mismatches": 28129,
       "letters": 669460,
-      "exact_letters": 624906,
-      "exact_letters_pct": 93.345,
-      "reduced_exact": 145527,
-      "reduced_exact_pct": 87.72,
+      "exact_letters": 624932,
+      "exact_letters_pct": 93.349,
+      "reduced_exact": 145543,
+      "reduced_exact_pct": 87.73,
       "invocab_words": 160000,
-      "invocab_exact": 136670,
-      "invocab_exact_pct": 85.419,
+      "invocab_exact": 136686,
+      "invocab_exact_pct": 85.429,
       "oov_words": 5899,
       "oov_exact": 1084,
       "oov_exact_pct": 18.376,
@@ -74,28 +74,28 @@
       "categories": {
         "missing_niqqud": 16,
         "dagesh_only": 7773,
-        "shin_sin_only": 244,
+        "shin_sin_only": 250,
         "kamatz_patach_only": 1798,
         "tzere_segol_only": 317,
         "prefix_only": 1244,
         "suffix_only": 246,
-        "stem_or_homograph": 16507
+        "stem_or_homograph": 16485
       }
     },
     "modern_test": {
       "works": 1,
       "marked": 20420,
-      "exact": 17129,
-      "exact_pct": 83.883,
-      "mismatches": 3291,
+      "exact": 17132,
+      "exact_pct": 83.898,
+      "mismatches": 3288,
       "letters": 92337,
-      "exact_letters": 86373,
-      "exact_letters_pct": 93.541,
-      "reduced_exact": 17377,
-      "reduced_exact_pct": 85.098,
+      "exact_letters": 86376,
+      "exact_letters_pct": 93.544,
+      "reduced_exact": 17380,
+      "reduced_exact_pct": 85.113,
       "invocab_words": 18743,
-      "invocab_exact": 16750,
-      "invocab_exact_pct": 89.367,
+      "invocab_exact": 16753,
+      "invocab_exact_pct": 89.383,
       "oov_words": 1677,
       "oov_exact": 379,
       "oov_exact_pct": 22.6,
@@ -107,7 +107,7 @@
         "shin_sin_only": 6,
         "kamatz_patach_only": 223,
         "tzere_segol_only": 35,
-        "prefix_only": 185,
+        "prefix_only": 182,
         "suffix_only": 29,
         "stem_or_homograph": 2562
       }
@@ -115,17 +115,17 @@
     "dicta_test": {
       "works": 1,
       "marked": 5631,
-      "exact": 4311,
-      "exact_pct": 76.558,
-      "mismatches": 1320,
+      "exact": 4317,
+      "exact_pct": 76.665,
+      "mismatches": 1314,
       "letters": 27233,
-      "exact_letters": 24743,
-      "exact_letters_pct": 90.857,
-      "reduced_exact": 4386,
-      "reduced_exact_pct": 77.89,
+      "exact_letters": 24749,
+      "exact_letters_pct": 90.879,
+      "reduced_exact": 4392,
+      "reduced_exact_pct": 77.997,
       "invocab_words": 4786,
-      "invocab_exact": 4161,
-      "invocab_exact_pct": 86.941,
+      "invocab_exact": 4167,
+      "invocab_exact_pct": 87.066,
       "oov_words": 845,
       "oov_exact": 150,
       "oov_exact_pct": 17.751,
@@ -137,7 +137,7 @@
         "shin_sin_only": 3,
         "kamatz_patach_only": 99,
         "tzere_segol_only": 26,
-        "prefix_only": 52,
+        "prefix_only": 46,
         "suffix_only": 6,
         "stem_or_homograph": 1059
       }
@@ -152,84 +152,74 @@
     },
     "dagesh_only": {
       "count": 13085,
-      "share_pct": 16.779,
+      "share_pct": 17.03,
       "invocab": 12362,
       "oov": 723
     },
     "shin_sin_only": {
-      "count": 488,
-      "share_pct": 0.626,
-      "invocab": 455,
+      "count": 495,
+      "share_pct": 0.644,
+      "invocab": 462,
       "oov": 33
     },
     "kamatz_patach_only": {
-      "count": 5628,
-      "share_pct": 7.217,
-      "invocab": 5280,
+      "count": 5575,
+      "share_pct": 7.256,
+      "invocab": 5227,
       "oov": 348
     },
     "tzere_segol_only": {
-      "count": 1049,
-      "share_pct": 1.345,
-      "invocab": 966,
+      "count": 1022,
+      "share_pct": 1.33,
+      "invocab": 939,
       "oov": 83
     },
     "prefix_only": {
-      "count": 4790,
-      "share_pct": 6.142,
-      "invocab": 4132,
+      "count": 4330,
+      "share_pct": 5.635,
+      "invocab": 3672,
       "oov": 658
     },
     "suffix_only": {
-      "count": 1174,
-      "share_pct": 1.505,
-      "invocab": 978,
+      "count": 977,
+      "share_pct": 1.272,
+      "invocab": 781,
       "oov": 196
     },
     "stem_or_homograph": {
-      "count": 51752,
-      "share_pct": 66.361,
-      "invocab": 39952,
+      "count": 51332,
+      "share_pct": 66.807,
+      "invocab": 39532,
       "oov": 11800
     }
   },
   "flags": {
     "invocab_ss03": {
-      "count": 64125,
-      "share_pct": 82.226
+      "count": 62975,
+      "share_pct": 81.96
     },
     "oov_ss03": {
       "count": 13861,
-      "share_pct": 17.774
+      "share_pct": 18.04
     },
     "reduced_matches": {
       "count": 13085,
-      "share_pct": 16.779
+      "share_pct": 17.03
     },
     "short_word_2_3": {
-      "count": 17202,
-      "share_pct": 22.058
+      "count": 16574,
+      "share_pct": 21.571
     },
     "starts_with_proclitic": {
-      "count": 52009,
-      "share_pct": 66.69
+      "count": 51176,
+      "share_pct": 66.604
     }
   },
   "top_mismatches_all": [
     {
       "gold": "לְשׁוֹן",
       "pred": "לָשׁוֹן",
-      "count": 632
-    },
-    {
-      "gold": "מֹשֶׁה",
-      "pred": "משֶׁה",
-      "count": 482
-    },
-    {
-      "gold": "אָמְרוֹ",
-      "pred": "אָמְרוּ",
-      "count": 350
+      "count": 628
     },
     {
       "gold": "מָה",
@@ -272,6 +262,11 @@
       "count": 167
     },
     {
+      "gold": "אָמְרוֹ",
+      "pred": "אָמְרוּ",
+      "count": 149
+    },
+    {
       "gold": "הַיְּלָדִים",
       "pred": "הַיְלָדִים",
       "count": 149
@@ -285,11 +280,6 @@
       "gold": "כְּאָמְרוֹ",
       "pred": "כְאָמְרוֹ",
       "count": 131
-    },
-    {
-      "gold": "הֻצְרַךְ",
-      "pred": "הַצֹּרֶךְ",
-      "count": 129
     },
     {
       "gold": "לָךְ",
@@ -322,11 +312,6 @@
       "count": 111
     },
     {
-      "gold": "שָׁלֹשׁ",
-      "pred": "שָׁלשׁ",
-      "count": 110
-    },
-    {
       "gold": "כָּל",
       "pred": "כָל",
       "count": 108
@@ -352,11 +337,6 @@
       "count": 99
     },
     {
-      "gold": "אָמְרָם",
-      "pred": "אֲמָרָם",
-      "count": 98
-    },
-    {
       "gold": "בְּעֵינַי",
       "pred": "בְּעֵינֵי",
       "count": 93
@@ -365,6 +345,26 @@
       "gold": "אוּנְקְלוֹס",
       "pred": "אוֹנְקְלוֹס",
       "count": 92
+    },
+    {
+      "gold": "שֶׁלוֹ",
+      "pred": "שֶׁלּוֹ",
+      "count": 86
+    },
+    {
+      "gold": "בְּעִנְיַן",
+      "pred": "בְּעִנְיָן",
+      "count": 83
+    },
+    {
+      "gold": "בִּבְרֵאשִׁית",
+      "pred": "בִּבְרִאשִׁית",
+      "count": 83
+    },
+    {
+      "gold": "אַל",
+      "pred": "אֶל",
+      "count": 83
     }
   ],
   "top_mismatches_invocab": [
@@ -372,19 +372,7 @@
       "base": "לשון",
       "gold": "לְשׁוֹן",
       "pred": "לָשׁוֹן",
-      "count": 632
-    },
-    {
-      "base": "משה",
-      "gold": "מֹשֶׁה",
-      "pred": "משֶׁה",
-      "count": 482
-    },
-    {
-      "base": "אמרו",
-      "gold": "אָמְרוֹ",
-      "pred": "אָמְרוּ",
-      "count": 350
+      "count": 628
     },
     {
       "base": "מה",
@@ -429,6 +417,12 @@
       "count": 167
     },
     {
+      "base": "אמרו",
+      "gold": "אָמְרוֹ",
+      "pred": "אָמְרוּ",
+      "count": 149
+    },
+    {
       "base": "הילדים",
       "gold": "הַיְּלָדִים",
       "pred": "הַיְלָדִים",
@@ -445,12 +439,6 @@
       "gold": "כְּאָמְרוֹ",
       "pred": "כְאָמְרוֹ",
       "count": 131
-    },
-    {
-      "base": "הצרך",
-      "gold": "הֻצְרַךְ",
-      "pred": "הַצֹּרֶךְ",
-      "count": 129
     },
     {
       "base": "לך",
@@ -489,12 +477,6 @@
       "count": 111
     },
     {
-      "base": "שלש",
-      "gold": "שָׁלֹשׁ",
-      "pred": "שָׁלשׁ",
-      "count": 110
-    },
-    {
       "base": "כל",
       "gold": "כָּל",
       "pred": "כָל",
@@ -525,12 +507,6 @@
       "count": 99
     },
     {
-      "base": "אמרם",
-      "gold": "אָמְרָם",
-      "pred": "אֲמָרָם",
-      "count": 98
-    },
-    {
       "base": "בעיני",
       "gold": "בְּעֵינַי",
       "pred": "בְּעֵינֵי",
@@ -547,16 +523,36 @@
       "gold": "שֶׁלוֹ",
       "pred": "שֶׁלּוֹ",
       "count": 86
+    },
+    {
+      "base": "בענין",
+      "gold": "בְּעִנְיַן",
+      "pred": "בְּעִנְיָן",
+      "count": 83
+    },
+    {
+      "base": "אל",
+      "gold": "אַל",
+      "pred": "אֶל",
+      "count": 83
+    },
+    {
+      "base": "ביום",
+      "gold": "בַּיּוֹם",
+      "pred": "בְּיוֹם",
+      "count": 82
+    },
+    {
+      "base": "עשו",
+      "gold": "עֵשָׂו",
+      "pred": "עָשׂוּ",
+      "count": 80
     }
   ],
   "top_invocab_base_errors": [
     {
       "base": "לשון",
-      "count": 644
-    },
-    {
-      "base": "משה",
-      "count": 485
+      "count": 640
     },
     {
       "base": "מה",
@@ -565,10 +561,6 @@
     {
       "base": "גם",
       "count": 399
-    },
-    {
-      "base": "אמרו",
-      "count": 359
     },
     {
       "base": "דבר",
@@ -603,6 +595,10 @@
       "count": 169
     },
     {
+      "base": "אמרו",
+      "count": 162
+    },
+    {
       "base": "כן",
       "count": 160
     },
@@ -627,10 +623,6 @@
       "count": 145
     },
     {
-      "base": "שלש",
-      "count": 143
-    },
-    {
       "base": "גדולה",
       "count": 140
     },
@@ -639,26 +631,27 @@
       "count": 136
     },
     {
-      "base": "הצרך",
-      "count": 129
-    },
-    {
       "base": "זכר",
       "count": 127
     },
     {
       "base": "בענין",
       "count": 120
+    },
+    {
+      "base": "ואמרו",
+      "count": 120
+    },
+    {
+      "base": "שלי",
+      "count": 119
+    },
+    {
+      "base": "הנה",
+      "count": 112
     }
   ],
   "top_prev_bigrams_invocab": [
-    {
-      "prev": "והוא",
-      "base": "אמרו",
-      "gold": "אָמְרוֹ",
-      "pred": "אָמְרוּ",
-      "count": 141
-    },
     {
       "prev": "כי",
       "base": "גם",
@@ -667,39 +660,11 @@
       "count": 97
     },
     {
-      "prev": "דרך",
-      "base": "אמרם",
-      "gold": "אָמְרָם",
-      "pred": "אֲמָרָם",
-      "count": 93
-    },
-    {
       "prev": "כי",
       "base": "כל",
       "gold": "כָּל",
       "pred": "כָל",
       "count": 72
-    },
-    {
-      "prev": "דרך",
-      "base": "אמרו",
-      "gold": "אָמְרוֹ",
-      "pred": "אָמְרוּ",
-      "count": 60
-    },
-    {
-      "prev": "והוא",
-      "base": "מאמר",
-      "gold": "מַאֲמַר",
-      "pred": "מַאֲמָר",
-      "count": 44
-    },
-    {
-      "prev": "של",
-      "base": "משה",
-      "gold": "מֹשֶׁה",
-      "pred": "משֶׁה",
-      "count": 42
     },
     {
       "prev": "כי",
@@ -730,13 +695,6 @@
       "count": 35
     },
     {
-      "prev": "למה",
-      "base": "הצרך",
-      "gold": "הֻצְרַךְ",
-      "pred": "הַצֹּרֶךְ",
-      "count": 33
-    },
-    {
       "prev": "מה",
       "base": "שאמר",
       "gold": "שֶּׁאָמַר",
@@ -751,6 +709,13 @@
       "count": 30
     },
     {
+      "prev": "והוא",
+      "base": "מאמר",
+      "gold": "מַאֲמַר",
+      "pred": "מַאֲמָר",
+      "count": 29
+    },
+    {
       "prev": "קל",
       "base": "וחמר",
       "gold": "וָחֹמֶר",
@@ -762,13 +727,6 @@
       "base": "שפרש",
       "gold": "שֶׁפֵּרֵשׁ",
       "pred": "שֶׁפֵּרַשׁ",
-      "count": 26
-    },
-    {
-      "prev": "אל",
-      "base": "משה",
-      "gold": "מֹשֶׁה",
-      "pred": "משֶׁה",
       "count": 26
     },
     {
@@ -790,13 +748,6 @@
       "base": "מה",
       "gold": "מָה",
       "pred": "מַה",
-      "count": 24
-    },
-    {
-      "prev": "אמר",
-      "base": "משה",
-      "gold": "מֹשֶׁה",
-      "pred": "משֶׁה",
       "count": 24
     },
     {
@@ -826,6 +777,55 @@
       "gold": "דְּרָשׁ",
       "pred": "דָּרַשׁ",
       "count": 22
+    },
+    {
+      "prev": "לשון",
+      "base": "הרע",
+      "gold": "הָרָע",
+      "pred": "הָרַע",
+      "count": 21
+    },
+    {
+      "prev": "ויש",
+      "base": "מפרשים",
+      "gold": "מְפָרְשִׁים",
+      "pred": "מִפְרָשִׂים",
+      "count": 21
+    },
+    {
+      "prev": "טעם",
+      "base": "אמרו",
+      "gold": "אָמְרוֹ",
+      "pred": "אָמְרוּ",
+      "count": 21
+    },
+    {
+      "prev": "מקדש",
+      "base": "וקדשיו",
+      "gold": "וְקָדָשָׁיו",
+      "pred": "וּקְדָשָׁיו",
+      "count": 21
+    },
+    {
+      "prev": "יצר",
+      "base": "הרע",
+      "gold": "הָרַע",
+      "pred": "הָרָע",
+      "count": 20
+    },
+    {
+      "prev": "אלא",
+      "base": "לשון",
+      "gold": "לְשׁוֹן",
+      "pred": "לָשׁוֹן",
+      "count": 20
+    },
+    {
+      "prev": "והנכון",
+      "base": "בעיני",
+      "gold": "בְּעֵינַי",
+      "pred": "בְּעֵינֵי",
+      "count": 20
     }
   ],
   "top_next_bigrams_invocab": [
@@ -835,20 +835,6 @@
       "gold": "לְשׁוֹן",
       "pred": "לָשׁוֹן",
       "count": 144
-    },
-    {
-      "base": "אמרם",
-      "next": "זכרונם",
-      "gold": "אָמְרָם",
-      "pred": "אֲמָרָם",
-      "count": 69
-    },
-    {
-      "base": "הצרך",
-      "next": "לומר",
-      "gold": "הֻצְרַךְ",
-      "pred": "הַצֹּרֶךְ",
-      "count": 51
     },
     {
       "base": "אונקלוס",
@@ -872,32 +858,11 @@
       "count": 39
     },
     {
-      "base": "הערב",
-      "next": "רב",
-      "gold": "הָעֵרֶב",
-      "pred": "הָעֶרֶב",
-      "count": 27
-    },
-    {
-      "base": "שלש",
-      "next": "שנים",
-      "gold": "שָׁלֹשׁ",
-      "pred": "שָׁלשׁ",
-      "count": 26
-    },
-    {
       "base": "מה",
       "next": "שאמר",
       "gold": "מָה",
       "pred": "מַה",
       "count": 23
-    },
-    {
-      "base": "משה",
-      "next": "כי",
-      "gold": "מֹשֶׁה",
-      "pred": "משֶׁה",
-      "count": 22
     },
     {
       "base": "כענין",
@@ -907,59 +872,10 @@
       "count": 21
     },
     {
-      "base": "משה",
-      "next": "ואהרן",
-      "gold": "מֹשֶׁה",
-      "pred": "משֶׁה",
-      "count": 20
-    },
-    {
-      "base": "ועין",
-      "next": "מה",
-      "gold": "וְעַיֵּן",
-      "pred": "וְעֵין",
-      "count": 20
-    },
-    {
-      "base": "הוה",
-      "next": "ליה",
-      "gold": "הֲוָה",
-      "pred": "הֹוֶה",
-      "count": 18
-    },
-    {
-      "base": "משה",
-      "next": "רבינו",
-      "gold": "מֹשֶׁה",
-      "pred": "משֶׁה",
-      "count": 18
-    },
-    {
-      "base": "עון",
-      "next": "העגל",
-      "gold": "עֲוֹן",
-      "pred": "עָוֹן",
-      "count": 18
-    },
-    {
-      "base": "הדא",
-      "next": "הוא",
-      "gold": "הֲדָא",
-      "pred": "הָדָא",
-      "count": 18
-    },
-    {
       "base": "בא",
       "next": "הכתוב",
       "gold": "בָּא",
       "pred": "בָא",
-      "count": 17
-    },
-    {
-      "base": "מאמר",
-      "next": "הכתוב",
-      "gold": "מַאֲמַר",
-      "pred": "מַאֲמָר",
       "count": 17
     },
     {
@@ -1003,6 +919,90 @@
       "gold": "כַּמְבֹאָר",
       "pred": "כִּמְבֹאָר",
       "count": 14
+    },
+    {
+      "base": "פרש",
+      "next": "על",
+      "gold": "פֵּרֵשׁ",
+      "pred": "פָּרַשׂ",
+      "count": 14
+    },
+    {
+      "base": "ודקדק",
+      "next": "לומר",
+      "gold": "וְדִקְדֵּק",
+      "pred": "וְדִקְדַּק",
+      "count": 14
+    },
+    {
+      "base": "תלכו",
+      "next": "פרוש",
+      "gold": "תֵּלֵכוּ",
+      "pred": "תֵּלְכוּ",
+      "count": 14
+    },
+    {
+      "base": "ספר",
+      "next": "הכתוב",
+      "gold": "סִפֵּר",
+      "pred": "סֵפֶר",
+      "count": 14
+    },
+    {
+      "base": "משמע",
+      "next": "לן",
+      "gold": "מַשְׁמַע",
+      "pred": "מִשְּׁמֹעַ",
+      "count": 13
+    },
+    {
+      "base": "שכר",
+      "next": "העולם",
+      "gold": "שְׂכַר",
+      "pred": "שָׂכָר",
+      "count": 13
+    },
+    {
+      "base": "דקדק",
+      "next": "לומר",
+      "gold": "דִּקְדֵּק",
+      "pred": "דִקְדַּק",
+      "count": 13
+    },
+    {
+      "base": "וטעמו",
+      "next": "של",
+      "gold": "וְטַעֲמוֹ",
+      "pred": "וְטַעְמוֹ",
+      "count": 12
+    },
+    {
+      "base": "חס",
+      "next": "ושלום",
+      "gold": "חָס",
+      "pred": "חַס",
+      "count": 12
+    },
+    {
+      "base": "את",
+      "next": "כל",
+      "gold": "אֵת",
+      "pred": "אֶת",
+      "count": 12
+    },
+    {
+      "base": "כל",
+      "next": "אשר",
+      "gold": "כֹּל",
+      "pred": "כָּל",
+      "count": 12
+    },
+    {
+      "base": "כפל",
+      "next": "לומר",
+      "gold": "כָּפַל",
+      "pred": "כֵּפֶל",
+      "count": 12
     }
   ],
   "per_work": [
@@ -1010,17 +1010,17 @@
       "group": "commentaries_8",
       "key": "kli-yakar-on-exodus",
       "marked": 80407,
-      "exact": 71448,
-      "exact_pct": 88.858,
-      "mismatches": 8959,
+      "exact": 71849,
+      "exact_pct": 89.357,
+      "mismatches": 8558,
       "letters": 309081,
-      "exact_letters": 294052,
-      "exact_letters_pct": 95.138,
-      "reduced_exact": 72628,
-      "reduced_exact_pct": 90.325,
+      "exact_letters": 294503,
+      "exact_letters_pct": 95.283,
+      "reduced_exact": 73029,
+      "reduced_exact_pct": 90.824,
       "invocab_words": 78784,
-      "invocab_exact": 71107,
-      "invocab_exact_pct": 90.256,
+      "invocab_exact": 71508,
+      "invocab_exact_pct": 90.765,
       "oov_words": 1623,
       "oov_exact": 341,
       "oov_exact_pct": 21.01,
@@ -1031,17 +1031,17 @@
       "group": "commentaries_8",
       "key": "or-hachaim-on-leviticus",
       "marked": 80641,
-      "exact": 69628,
-      "exact_pct": 86.343,
-      "mismatches": 11013,
+      "exact": 70197,
+      "exact_pct": 87.049,
+      "mismatches": 10444,
       "letters": 320025,
-      "exact_letters": 300974,
-      "exact_letters_pct": 94.047,
-      "reduced_exact": 70554,
-      "reduced_exact_pct": 87.491,
+      "exact_letters": 301770,
+      "exact_letters_pct": 94.296,
+      "reduced_exact": 71123,
+      "reduced_exact_pct": 88.197,
       "invocab_words": 78048,
-      "invocab_exact": 68995,
-      "invocab_exact_pct": 88.401,
+      "invocab_exact": 69564,
+      "invocab_exact_pct": 89.13,
       "oov_words": 2593,
       "oov_exact": 633,
       "oov_exact_pct": 24.412,
@@ -1052,17 +1052,17 @@
       "group": "commentaries_8",
       "key": "radak-on-genesis",
       "marked": 85806,
-      "exact": 75538,
-      "exact_pct": 88.033,
-      "mismatches": 10268,
+      "exact": 75595,
+      "exact_pct": 88.1,
+      "mismatches": 10211,
       "letters": 333192,
-      "exact_letters": 315225,
-      "exact_letters_pct": 94.608,
-      "reduced_exact": 76761,
-      "reduced_exact_pct": 89.459,
+      "exact_letters": 315295,
+      "exact_letters_pct": 94.629,
+      "reduced_exact": 76818,
+      "reduced_exact_pct": 89.525,
       "invocab_words": 83947,
-      "invocab_exact": 75124,
-      "invocab_exact_pct": 89.49,
+      "invocab_exact": 75181,
+      "invocab_exact_pct": 89.558,
       "oov_words": 1859,
       "oov_exact": 414,
       "oov_exact_pct": 22.27,
@@ -1073,17 +1073,17 @@
       "group": "commentaries_8",
       "key": "ramban-on-genesis",
       "marked": 85857,
-      "exact": 76289,
-      "exact_pct": 88.856,
-      "mismatches": 9568,
+      "exact": 76364,
+      "exact_pct": 88.943,
+      "mismatches": 9493,
       "letters": 338009,
-      "exact_letters": 321320,
-      "exact_letters_pct": 95.063,
-      "reduced_exact": 77257,
-      "reduced_exact_pct": 89.983,
+      "exact_letters": 321415,
+      "exact_letters_pct": 95.091,
+      "reduced_exact": 77332,
+      "reduced_exact_pct": 90.071,
       "invocab_words": 84100,
-      "invocab_exact": 75910,
-      "invocab_exact_pct": 90.262,
+      "invocab_exact": 75985,
+      "invocab_exact_pct": 90.351,
       "oov_words": 1757,
       "oov_exact": 379,
       "oov_exact_pct": 21.571,
@@ -1094,17 +1094,17 @@
       "group": "commentaries_8",
       "key": "rashi-on-amos",
       "marked": 3698,
-      "exact": 3094,
-      "exact_pct": 83.667,
-      "mismatches": 604,
+      "exact": 3095,
+      "exact_pct": 83.694,
+      "mismatches": 603,
       "letters": 15293,
-      "exact_letters": 14212,
-      "exact_letters_pct": 92.931,
-      "reduced_exact": 3162,
-      "reduced_exact_pct": 85.506,
+      "exact_letters": 14213,
+      "exact_letters_pct": 92.938,
+      "reduced_exact": 3163,
+      "reduced_exact_pct": 85.533,
       "invocab_words": 3475,
-      "invocab_exact": 3054,
-      "invocab_exact_pct": 87.885,
+      "invocab_exact": 3055,
+      "invocab_exact_pct": 87.914,
       "oov_words": 223,
       "oov_exact": 40,
       "oov_exact_pct": 17.937,
@@ -1115,17 +1115,17 @@
       "group": "commentaries_8",
       "key": "rashi-on-job",
       "marked": 19075,
-      "exact": 16263,
-      "exact_pct": 85.258,
-      "mismatches": 2812,
+      "exact": 16269,
+      "exact_pct": 85.29,
+      "mismatches": 2806,
       "letters": 76474,
-      "exact_letters": 71588,
-      "exact_letters_pct": 93.611,
-      "reduced_exact": 16539,
-      "reduced_exact_pct": 86.705,
+      "exact_letters": 71594,
+      "exact_letters_pct": 93.619,
+      "reduced_exact": 16545,
+      "reduced_exact_pct": 86.737,
       "invocab_words": 18409,
-      "invocab_exact": 16128,
-      "invocab_exact_pct": 87.609,
+      "invocab_exact": 16134,
+      "invocab_exact_pct": 87.642,
       "oov_words": 666,
       "oov_exact": 135,
       "oov_exact_pct": 20.27,
@@ -1157,17 +1157,17 @@
       "group": "commentaries_8",
       "key": "sforno-on-deuteronomy",
       "marked": 16049,
-      "exact": 14144,
-      "exact_pct": 88.13,
-      "mismatches": 1905,
+      "exact": 14160,
+      "exact_pct": 88.23,
+      "mismatches": 1889,
       "letters": 64912,
-      "exact_letters": 61774,
-      "exact_letters_pct": 95.166,
-      "reduced_exact": 14476,
-      "reduced_exact_pct": 90.199,
+      "exact_letters": 61792,
+      "exact_letters_pct": 95.193,
+      "reduced_exact": 14492,
+      "reduced_exact_pct": 90.298,
       "invocab_words": 15681,
-      "invocab_exact": 14041,
-      "invocab_exact_pct": 89.541,
+      "invocab_exact": 14057,
+      "invocab_exact_pct": 89.644,
       "oov_words": 368,
       "oov_exact": 103,
       "oov_exact_pct": 27.989,
@@ -1178,17 +1178,17 @@
       "group": "classical_test",
       "key": "hebrew_classical_test",
       "marked": 165899,
-      "exact": 137754,
-      "exact_pct": 83.035,
-      "mismatches": 28145,
+      "exact": 137770,
+      "exact_pct": 83.045,
+      "mismatches": 28129,
       "letters": 669460,
-      "exact_letters": 624906,
-      "exact_letters_pct": 93.345,
-      "reduced_exact": 145527,
-      "reduced_exact_pct": 87.72,
+      "exact_letters": 624932,
+      "exact_letters_pct": 93.349,
+      "reduced_exact": 145543,
+      "reduced_exact_pct": 87.73,
       "invocab_words": 160000,
-      "invocab_exact": 136670,
-      "invocab_exact_pct": 85.419,
+      "invocab_exact": 136686,
+      "invocab_exact_pct": 85.429,
       "oov_words": 5899,
       "oov_exact": 1084,
       "oov_exact_pct": 18.376,
@@ -1199,17 +1199,17 @@
       "group": "modern_test",
       "key": "hebrew_modern_test",
       "marked": 20420,
-      "exact": 17129,
-      "exact_pct": 83.883,
-      "mismatches": 3291,
+      "exact": 17132,
+      "exact_pct": 83.898,
+      "mismatches": 3288,
       "letters": 92337,
-      "exact_letters": 86373,
-      "exact_letters_pct": 93.541,
-      "reduced_exact": 17377,
-      "reduced_exact_pct": 85.098,
+      "exact_letters": 86376,
+      "exact_letters_pct": 93.544,
+      "reduced_exact": 17380,
+      "reduced_exact_pct": 85.113,
       "invocab_words": 18743,
-      "invocab_exact": 16750,
-      "invocab_exact_pct": 89.367,
+      "invocab_exact": 16753,
+      "invocab_exact_pct": 89.383,
       "oov_words": 1677,
       "oov_exact": 379,
       "oov_exact_pct": 22.6,
@@ -1220,17 +1220,17 @@
       "group": "dicta_test",
       "key": "hebrew_dicta_test",
       "marked": 5631,
-      "exact": 4311,
-      "exact_pct": 76.558,
-      "mismatches": 1320,
+      "exact": 4317,
+      "exact_pct": 76.665,
+      "mismatches": 1314,
       "letters": 27233,
-      "exact_letters": 24743,
-      "exact_letters_pct": 90.857,
-      "reduced_exact": 4386,
-      "reduced_exact_pct": 77.89,
+      "exact_letters": 24749,
+      "exact_letters_pct": 90.879,
+      "reduced_exact": 4392,
+      "reduced_exact_pct": 77.997,
       "invocab_words": 4786,
-      "invocab_exact": 4161,
-      "invocab_exact_pct": 86.941,
+      "invocab_exact": 4167,
+      "invocab_exact_pct": 87.066,
       "oov_words": 845,
       "oov_exact": 150,
       "oov_exact_pct": 17.751,

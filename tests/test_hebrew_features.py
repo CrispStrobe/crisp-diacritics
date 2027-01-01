@@ -43,6 +43,37 @@ class HebrewFeatureTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(self.shape(text), nfc(expected))
 
+    def test_holam_before_shin_and_commentary_collocations(self):
+        for text, expected, opts in (
+            ("משה", "מֹשֶׁה", {}),
+            ("במשה", "בְּמֹשֶׁה", {}),
+            ("שלש", "שָׁלֹשׁ", {}),
+            ("בשלשה", "בִּשְׁלֹשָׁה", {}),
+            ("לשלשה", "לִשְׁלֹשָׁה", {}),
+            ("השלשים", "הַשְּׁלֹשִׁים", {}),
+            ("לרכש", "לִרְכֹּשׁ", {}),
+            ("יכבש", "יִכְבֹּשׁ", {}),
+            ("מַשה", "מַשֶׁה", {}),
+            ("משה", "מֹשֶׁה", {"ss01": True}),
+            ("משה", "משה", {"ss02": True}),
+            ("משה", "משׁה", {"ss05": True}),
+            ("והוא אמרו", "וְהוּא אָמְרוֹ", {}),
+            ("דרך אמרו", "דֶּרֶךְ אָמְרוֹ", {}),
+            ("דרך אמרם", "דֶּרֶךְ אָמְרָם", {}),
+            ("אמרם זכרונם", "אָמְרָם זִכְרוֹנָם", {}),
+            ("למה הצרך", "לָמָּה הֻצְרַךְ", {}),
+            ("הצרך לומר", "הֻצְרַךְ לוֹמַר", {}),
+            ("הערב רב", "הָעֵרֶב רַב", {}),
+            ("מאמר הכתוב", "מַאֲמַר הַכָּתוּב", {}),
+            ("עון העגל", "עֲוֹן הָעֵגֶל", {}),
+            ("הוה ליה", "הֲוָה לֵיהּ", {}),
+            ("הדא הוא", "הֲדָא הוּא", {}),
+            ("ועין מה", "וְעַיֵּן מַה", {}),
+            ("לשון רבותינו", "לְשׁוֹן רַבּוֹתֵינוּ", {}),
+        ):
+            with self.subTest(text=text, opts=opts):
+                self.assertEqual(self.shape(text, **opts), nfc(expected))
+
     def test_mishnah_is_optional_and_resolves_context_before_lexicon(self):
         self.assertEqual(self.shape("רבי אינו הלל"), nfc("רַבִּי אֵינוֹ הִלֵּל"))
         for text, expected in (

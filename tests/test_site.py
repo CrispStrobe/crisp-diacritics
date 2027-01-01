@@ -595,7 +595,7 @@ class PlaygroundSiteTest(unittest.TestCase):
         page.select_option("#corpus", "mishnah")
         self.assertEqual(page.locator("#work-results tbody tr").count(), 61)
         page.select_option("#corpus", "kaufmann")
-        self.assertIn("78.67% → 85.18%", page.inner_text("#work-total"))
+        self.assertIn("78.74% → 85.18%", page.inner_text("#work-total"))
         page.select_option("#corpus", "overview")
         page.click('#work-results a[href="#hebrew?works=medieval"]')
         self.assertEqual(page.input_value("#corpus"), "medieval")
